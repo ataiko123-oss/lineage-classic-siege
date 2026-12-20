@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：不用等玩家，打開頁面對局就自動進行，電腦四十人自己打怪、PK、攻城、奪冠、結算、開下一場無限循環；玩家任何時間選完職業直接中途加入目前這一場、換掉一個電腦，離開電腦補回、對局不停止。一場十分鐘，地圖開闊、村莊離城堡很遠、中間是廣大野外與官道，前三分鐘出村打怪升級（野怪只在野外巡邏、不進村莊，野外同時是 PK 區，村莊內回血，殺死敵對血盟玩家也有經驗），後七分鐘五支血盟每組八人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城牆八名警衛弓箭手守城。全自動找敵、移動、普通攻擊、施放魔法與喝藥，自動依裝置效能調整畫質降低 LAG，手機也順暢。地面材質與三種音樂使用網路免費授權（CC0）素材。">
+<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：不用等玩家，打開頁面對局就自動進行，電腦四十人自己打怪、PK、攻城、奪冠、結算、開下一場無限循環；玩家任何時間選完職業直接中途加入目前這一場、換掉一個電腦，離開電腦補回、對局不停止。一場十分鐘，地圖開闊、五支血盟各有一個安全區村莊分佈地圖五處且都離城堡很遠、各有官道通往城門，中間是廣大野外與十五處獵場、一百八十隻十種怪物分佈繁多，前三分鐘出村打怪升級（野怪只在野外巡邏、不進任何村莊，野外同時是 PK 區，村莊內回血回魔且不可 PK，殺死敵對血盟玩家也有經驗），後七分鐘五支血盟每組八人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城牆八名警衛弓箭手守城。全自動只鎖定最近的敵人、移動、普通攻擊、施放魔法與喝藥，畫面穩定不震動，自動依裝置效能調整畫質降低 LAG，手機也順暢。地面材質與三種音樂使用網路免費授權（CC0）素材。">
 <meta name="keywords" content="天堂經典版,攻城遊戲,王族,騎士,法師,妖精射手,血盟攻城,奪王冠">
 <meta property="og:title" content="天堂經典版攻城遊戲">
 <meta property="og:description" content="非官方同人作品：不用等玩家、隨時中途加入，電腦四十人自動對戰無限循環；王族、騎士、法師、妖精射手五支血盟每組八人，一場十分鐘攻城奪王冠，殺人有經驗。">
@@ -719,7 +719,7 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
     <div id="ticker"></div>
     <div id="announce"><div class="big"></div><div class="sub"></div></div>
     <div id="joy"><div id="joyKnob"></div></div>
-    <div id="autoBadge" title="全自動戰鬥：自動找敵、移動、普通攻擊、施放魔法、低血喝藥">🤖 全自動戰鬥中</div>
+    <div id="autoBadge" title="全自動戰鬥：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥">🤖 全自動戰鬥中</div>
     <div id="magicBar" title="全自動魔法欄：普通攻擊與魔法都自動施放，不用按">
       <div id="magicCap">🤖 自動魔法欄 · 不用按</div>
       <div id="magicSlots">
@@ -754,8 +754,15 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
         <h2>選擇職業 · 點選立即中途加入</h2>
         <div class="classes" id="classPick"></div>
         <div class="pickHint">👆 點選任一職業立即中途加入目前這一場（等級配合階段），之後全自動掛機看戰鬥</div>
-        <details class="rulesShort"><summary>📜 規則：一場 10 分鐘（打怪 3 分＋攻城 7 分）· 素材來源</summary>一場 <b>10 分鐘</b>：前 <b>3 分鐘</b>出村打怪＋PK（<b>地圖開闊、村莊離城堡很遠</b>，中間是廣大野外獵場與官道；<b>野怪只在野外巡邏、不進村莊</b>，村莊回血、<b>殺人有經驗，等級越高給越多</b>），後 <b>7 分鐘</b>沿官道長途奔襲攻城。五支血盟每組 8 人共 40 人；<b>不用等玩家</b>，沒真人時電腦四十人自己打完整場、結算、開下一場無限循環，<b>玩家任何時間選完職業直接中途加入目前這一場目前階段、換掉一個電腦（等級配合階段），離開電腦補回、對局不停止</b>；破唯一城門、打倒守護塔掉王冠，只有王族摸冠奪冠；城牆八名警衛弓箭手。畫面下方<b>自動魔法欄</b>顯示普通攻擊與魔法冷卻、施放時亮起，全部自動不用按。畫質會自動依裝置效能調整、降低 LAG，手機也順暢。
-        <div class="credits">🎨 <b>素材與音樂來源（全部免費）</b>：地面材質來自 <a href="https://ambientcg.com/view?id=Grass001" target="_blank" rel="noopener">ambientCG</a>（Grass001 草地、Ground025 泥土、PavingStones046 石板，CC0 免費授權）；音樂來自 <a href="https://opengameart.org/content/battle-theme-a" target="_blank" rel="noopener">OpenGameArt</a>（打怪《Battle Theme A》cynicmusic、攻城《Epic Boss Battle》Juhani Junkala、奪冠《A Legend Will Rise》CodeManu，皆 CC0）。角色造型（王族紅髮深紅披風、騎士重甲劍盾、法師長袍法杖、妖精輕甲長弓）為程式繪製的暗黑奇幻風格，未使用任何官方圖檔或官方音樂。字體、程式庫、連線、上鏈（Base Sepolia 免費測試網）與主機全部使用免費資源，遊玩完全免費。</div></details>
+        <details class="rulesShort"><summary>📜 規則：一場 10 分鐘（打怪 3 分＋攻城 7 分）· 素材來源</summary>一場 <b>10 分鐘</b>：前 <b>3 分鐘</b>出村打怪＋PK（<b>五支血盟各有一個安全區村莊</b>——蒼藍村、緋紅村、翡翠村、紫曜村、琥珀村分佈地圖五處，都離城堡很遠、各有一條官道通往城門；<b>出生與重生在自己血盟村莊，村內回血回魔、不可 PK</b>。野外<b>十五處獵場共 180 隻、十種怪物</b>（野狼、哥布林、毒蜘蛛、殭屍、骷髏兵、獸人戰士、巨魔、石像鬼、暗影騎士、黑暗妖精）分佈繁多，走到哪都打得到怪；<b>野怪只在野外巡邏、不進任何村莊</b>，<b>殺人有經驗，等級越高給越多</b>），後 <b>7 分鐘</b>沿各自村莊官道長途奔襲攻城。<b>全自動戰鬥只鎖定距離最近的敵人</b>（怪物或敵對血盟），不追遠處敵人；<b>畫面穩定不震動</b>。五支血盟每組 8 人共 40 人；<b>不用等玩家</b>，沒真人時電腦四十人自己打完整場、結算、開下一場無限循環，<b>玩家任何時間選完職業直接中途加入目前這一場目前階段、換掉一個電腦（等級配合階段），離開電腦補回、對局不停止</b>；破唯一城門、打倒守護塔掉王冠，只有王族摸冠奪冠；城牆八名警衛弓箭手。畫面下方<b>自動魔法欄</b>顯示普通攻擊與魔法冷卻、施放時亮起，全部自動不用按。畫質會自動依裝置效能調整、降低 LAG，手機也順暢。
+        <div class="credits">🎨 <b>素材來源與授權清單（全部免費授權或原創繪製）</b>：<br>
+        • <b>地面材質</b>：<a href="https://ambientcg.com/view?id=Grass001" target="_blank" rel="noopener">ambientCG</a>（Grass001 草地、Ground025 泥土、PavingStones046 石板）— <b>CC0</b> 免費授權。<br>
+        • <b>音樂</b>：<a href="https://opengameart.org/content/battle-theme-a" target="_blank" rel="noopener">OpenGameArt</a>（打怪《Battle Theme A》cynicmusic、攻城《Epic Boss Battle》Juhani Junkala、奪冠《A Legend Will Rise》CodeManu）— 皆 <b>CC0</b>。<br>
+        • <b>角色、怪物、建築、裝飾、特效</b>：全部<b>程式原創繪製</b>（Canvas 手繪：王族紅髮深紅披風、騎士重甲劍盾、法師長袍法杖、妖精輕甲長弓、十種怪物、城堡城門、村莊房屋噴泉旗幟招牌、樹木火把柵欄與技能特效），未使用任何官方圖檔。<br>
+        • <b>圖示</b>：介面與技能圖示為裝置系統 emoji 字型顯示，未打包任何圖示檔；<b>音效</b>為 Web Audio 程式合成，無音效檔。<br>
+        • <b>字體</b>：Google Fonts <a href="https://fonts.google.com/specimen/Noto+Sans+TC" target="_blank" rel="noopener">Noto Sans TC</a>／<a href="https://fonts.google.com/specimen/Noto+Serif+TC" target="_blank" rel="noopener">Noto Serif TC</a> — <b>SIL Open Font License 1.1</b>。<br>
+        • <b>程式庫</b>：<a href="https://github.com/ethers-io/ethers.js/blob/main/README.md" target="_blank" rel="noopener">ethers.js</a>（上鏈）與 <a href="https://github.com/peers/peerjs" target="_blank" rel="noopener">PeerJS</a>（連線）— 皆 <b>MIT</b> 授權。<br>
+        • <b>連線、上鏈與主機</b>：PeerJS 公共信令、Base Sepolia 免費測試網、免費靜態主機；未使用官方音樂，遊玩完全免費。</div></details>
         <div id="careerLine"></div>
         <div class="setRow">
           <button class="setBtn" id="soundBtn" type="button">音效開</button>
@@ -763,7 +770,7 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
           <button class="setBtn" id="speedBtn" type="button">速度 ×1</button>
           <button class="setBtn" id="chainBtnWait" type="button">⛓ 上鏈紀錄</button>
         </div>
-        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥：自動找敵、移動靠近、普通攻擊、施放魔法、低血喝藥，完全不用按鍵</b><br>想接管時：WASD / 方向鍵 / 按住滑鼠 / 手機搖桿移動，放開即恢復全自動 · Esc 選單 · 三種音樂自動切換（打怪／攻城／奪冠）</div>
+        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥：只鎖定最近的敵人、移動靠近、普通攻擊、施放魔法、低血喝藥，完全不用按鍵</b><br>想接管時：WASD / 方向鍵 / 按住滑鼠 / 手機搖桿移動，放開即恢復全自動 · Esc 選單 · 三種音樂自動切換（打怪／攻城／奪冠）</div>
       </section>
 
       <section class="winSec" id="winSettle">
@@ -800,7 +807,7 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
         <div class="setRow">
           <button class="setBtn danger" id="leaveBtn" type="button">離開對局（電腦補回你的位置、對局繼續進行）</button>
         </div>
-        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥中：自動找敵、移動、普通攻擊、施放魔法、低血喝藥，不用按任何攻擊或魔法鍵</b><br>手動移動（WASD / 滑鼠 / 搖桿）可隨時接管，放開恢復全自動 · Esc 開關選單<br>前 3 分鐘打怪＋PK（殺人有經驗）· 後 7 分鐘破城門、打守護塔掉王冠、王族摸冠奪冠 · 村莊回血</div>
+        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥中：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥，不用按任何攻擊或魔法鍵</b><br>手動移動（WASD / 滑鼠 / 搖桿）可隨時接管，放開恢復全自動 · Esc 開關選單<br>前 3 分鐘打怪＋PK（殺人有經驗）· 後 7 分鐘破城門、打守護塔掉王冠、王族摸冠奪冠 · 五村各屬一血盟、村內回血不可 PK</div>
       </section>
 
       <section class="winSec" id="winChain">
@@ -846,14 +853,23 @@ var CROWN={x:CX,y:580};                           // 守護塔王冠祭壇
 var GAME_TIME=10*60;          /* 整場十分鐘 */
 var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分鐘（殺人也有經驗） */
 var SIEGE_TIME=7*60;          /* 第二階段：攻城七分鐘（整場 GAME_TIME=HUNT+SIEGE=十分鐘） */
-var VILLAGE={x:CX,y:3220,rx:430,ry:220};   /* 安全區村莊（全部人在此重生）— 離城門約 2120 距離，攻城要沿官道長途奔襲 */
+/* 五個安全區村莊：五支血盟各有一個自己的村莊，分佈地圖西／西南／東／東南／南五處，
+   每個村莊離城門都約 2100 距離、各有一條官道通往城門；出生與重生在自己血盟村莊，
+   村內回血回魔、不可 PK，野怪不進任何村莊 */
+var VILLAGES=[
+ {name:"蒼藍村",x:520,y:2920,rx:275,ry:178},
+ {name:"緋紅村",x:980,y:3240,rx:275,ry:178},
+ {name:"翡翠村",x:2680,y:2920,rx:275,ry:178},
+ {name:"紫曜村",x:2220,y:3240,rx:275,ry:178},
+ {name:"琥珀村",x:1600,y:3340,rx:275,ry:172}
+];
 
-var FACTIONS=[ /* 五組血盟，每組 8 人共 40 人 */
- {name:"蒼藍血盟",icon:"🌊",color:"#3b82f6",dark:"#1e3a8a",spawn:{x:1340,y:3174},side:"村莊西區"},
- {name:"緋紅血盟",icon:"🔥",color:"#ef4444",dark:"#7f1d1d",spawn:{x:1440,y:3340},side:"村莊西南區"},
- {name:"翡翠血盟",icon:"🌿",color:"#22c55e",dark:"#14532d",spawn:{x:1860,y:3174},side:"村莊東區"},
- {name:"紫曜血盟",icon:"🌙",color:"#a855f7",dark:"#581c87",spawn:{x:1760,y:3340},side:"村莊東南區"},
- {name:"琥珀血盟",icon:"⭐",color:"#f59e0b",dark:"#92400e",spawn:{x:1600,y:3070},side:"村莊北區"}
+var FACTIONS=[ /* 五組血盟，每組 8 人共 40 人；spawn=自己血盟村莊北側重生點 */
+ {name:"蒼藍血盟",icon:"🌊",color:"#3b82f6",dark:"#1e3a8a",spawn:{x:VILLAGES[0].x,y:VILLAGES[0].y-78},side:"蒼藍村（地圖西邊）"},
+ {name:"緋紅血盟",icon:"🔥",color:"#ef4444",dark:"#7f1d1d",spawn:{x:VILLAGES[1].x,y:VILLAGES[1].y-78},side:"緋紅村（地圖西南）"},
+ {name:"翡翠血盟",icon:"🌿",color:"#22c55e",dark:"#14532d",spawn:{x:VILLAGES[2].x,y:VILLAGES[2].y-78},side:"翡翠村（地圖東邊）"},
+ {name:"紫曜血盟",icon:"🌙",color:"#a855f7",dark:"#581c87",spawn:{x:VILLAGES[3].x,y:VILLAGES[3].y-78},side:"紫曜村（地圖東南）"},
+ {name:"琥珀血盟",icon:"⭐",color:"#f59e0b",dark:"#92400e",spawn:{x:VILLAGES[4].x,y:VILLAGES[4].y-78},side:"琥珀村（地圖南邊）"}
 ];
 var TEAM_SIZE=8;
 var CLASSES={
@@ -870,24 +886,57 @@ var CLASSES={
    desc:"輕甲上身、背負箭袋手持長弓的妖精，射程最遠、攻速最快，三重矢齊射壓制城門。",
    s1:{name:"三重矢",key:"Q",cd:7,mp:25,ic:"🏹"},s2:{name:"疾風步",key:"E",cd:12,mp:20,ic:"🍃"}}
 };
-var MONSTER_TYPES={
+var MONSTER_TYPES={ /* 十種怪物：村外低等、荒原高等，種類繁多 */
  wolf:{name:"野狼",lv:2,hp:200,dmg:13,xp:34,speed:104,range:46,cd:1.0},
  goblin:{name:"哥布林",lv:3,hp:270,dmg:16,xp:48,speed:94,range:44,cd:1.05},
+ spider:{name:"毒蜘蛛",lv:4,hp:300,dmg:21,xp:66,speed:118,range:44,cd:.95},
+ zombie:{name:"殭屍",lv:4,hp:370,dmg:19,xp:62,speed:78,range:46,cd:1.15},
  skeleton:{name:"骷髏兵",lv:5,hp:430,dmg:22,xp:80,speed:86,range:46,cd:1.1},
+ orc:{name:"獸人戰士",lv:6,hp:560,dmg:27,xp:102,speed:92,range:50,cd:1.1},
  troll:{name:"巨魔",lv:7,hp:780,dmg:32,xp:138,speed:74,range:56,cd:1.25},
- wraith:{name:"暗影騎士",lv:9,hp:1080,dmg:41,xp:205,speed:90,range:52,cd:1.15}
+ gargoyle:{name:"石像鬼",lv:8,hp:880,dmg:36,xp:165,speed:96,range:52,cd:1.15},
+ wraith:{name:"暗影騎士",lv:9,hp:1080,dmg:41,xp:205,speed:90,range:52,cd:1.15},
+ darkelf:{name:"黑暗妖精",lv:10,hp:960,dmg:44,xp:240,speed:112,range:52,cd:1.05}
 };
-var HUNT_ZONES=[ /* 野怪只在這些野外區域巡邏徘徊，不往村莊走、不進安全區（地圖放大後獵場更分散） */
- {name:"西野獵場",x:560,y:2520,r:300,types:["wolf","wolf","wolf","wolf","wolf","wolf","goblin","goblin","goblin","goblin"]},
- {name:"東野獵場",x:2640,y:2520,r:300,types:["wolf","wolf","wolf","wolf","wolf","wolf","goblin","goblin","goblin","goblin"]},
- {name:"西北荒原",x:540,y:720,r:300,types:["skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]},
- {name:"東北荒原",x:2660,y:720,r:300,types:["skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]},
- {name:"中央荒原",x:CX,y:2020,r:330,types:["goblin","goblin","goblin","skeleton","skeleton","skeleton","skeleton","troll","troll","wraith"]},
- {name:"西南荒原",x:540,y:1620,r:290,types:["goblin","goblin","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]},
- {name:"東南荒原",x:2660,y:1620,r:290,types:["goblin","goblin","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]}
+function mt(){var a=[];for(var i=0;i<arguments.length;i+=2)
+  for(var j=0;j<arguments[i+1];j++)a.push(arguments[i]);return a;} /* 怪物組成表：種類,數量,… */
+var HUNT_ZONES=[ /* 十五處獵場共 180 隻怪分佈全圖：五村村外＋野外各處，走到哪都打得到怪；
+                    野怪只在自己的獵場巡邏，不進任何村莊、不進城堡 */
+ {name:"蒼藍村外獵場",x:520,y:2370,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+ {name:"緋紅村外獵場",x:980,y:2700,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+ {name:"翡翠村外獵場",x:2680,y:2370,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+ {name:"紫曜村外獵場",x:2220,y:2700,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+ {name:"琥珀村外獵場",x:1600,y:2780,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+ {name:"西部荒原",x:500,y:1820,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
+ {name:"東部荒原",x:2700,y:1820,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
+ {name:"西中荒原",x:1050,y:1680,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
+ {name:"東中荒原",x:2150,y:1680,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
+ {name:"中央荒原",x:CX,y:2050,r:320,types:mt("skeleton",3,"orc",3,"troll",2,"gargoyle",2,"darkelf",1,"wraith",1)},
+ {name:"城門荒原",x:CX,y:1520,r:300,types:mt("orc",3,"skeleton",3,"troll",2,"gargoyle",2,"wraith",1,"darkelf",1)},
+ {name:"城西荒原",x:620,y:1280,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
+ {name:"城東荒原",x:2580,y:1280,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
+ {name:"西北荒原",x:540,y:760,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)},
+ {name:"東北荒原",x:2660,y:760,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)}
 ];
 var COMP=["prince","knight","knight","knight","mage","mage","elf","elf"]; /* 每組組成：王族1、騎士3、法師2、妖精射手2 */
-var NAMES=["亞瑟","蘭斯","梅林","希爾","凱恩","羅賓","艾莉","索爾","薇拉","雷歐","菲歐","格溫","達克","露娜","伊凡","賽琳","奧丁","芙蕾","凱爾","諾亞","米拉","傑洛","安雅","洛克","希雅","泰瑞","艾登","莉莉","梵恩","雪兒","萊恩","可可","迪恩","瑪雅","修恩","琳恩","札克","歐若","肯恩","蒂亞"];
+var NAMES=["Arthur","Lancelot","Merlin","Legolas","Tristan","Gawain","Percival","Gareth",
+"Morgana","Guinevere","Elaine","Viviane","Rowan","Cedric","Alaric","Theron",
+"Kael","Darius","Lysander","Evander","Seraphina","Isolde","Freya","Astrid",
+"Sigrid","Bjorn","Ragnar","Leif","Ingrid","Ronan","Finnian","Caspian",
+"Dorian","Lucian","Valeria","Octavia","Aurelia","Cyrus","Helena","Marcus",
+"Felix","Adrian","Silas","Orion","Lyra","Nova","Atlas","Raven"]; /* 電腦角色全英文名 */
+function shuffledBotNames(){ /* 每場隨機分配、不重複 */
+  var a=NAMES.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function freshBotName(self){ /* 真人離開、電腦補回時換一個場上沒人用的英文名 */
+  var used={};
+  units.forEach(function(u){if(u!==self)used[u.name]=true;});
+  var pool=NAMES.filter(function(n){return !used[n];});
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]
+    :NAMES[Math.floor(Math.random()*NAMES.length)];
+}
 
 /* 城牆：四面圍牆，南牆只留一座城門 */
 var WALLS=[];
@@ -905,17 +954,31 @@ var TOWERS=[
  {x:GATE.x-92,y:GATE.y,gate:true},{x:GATE.x+92,y:GATE.y,gate:true}
 ];
 /* 場景物件（兼作碰撞圓） */
-var HOUSES=[{x:1260,y:3060},{x:1250,y:3380},{x:1940,y:3060},{x:1950,y:3380},{x:1600,y:3440},{x:560,y:1380},{x:2640,y:1380},{x:420,y:1080},{x:2800,y:1060},{x:520,y:1980},{x:2680,y:1980},{x:430,y:2820},{x:2780,y:2800},{x:900,y:1620},{x:2300,y:1620}];
-var GUARDS=[{x:1490,y:3030,dir:1},{x:1710,y:3030,dir:-1},{x:1220,y:3220,dir:1},{x:1980,y:3220,dir:-1}];
+var HOUSES=[]; /* 每個村莊五棟房屋＋野外廢屋 */
+VILLAGES.forEach(function(v){
+  [[-185,-95],[185,-95],[-195,95],[195,95],[0,150]].forEach(function(o){
+    HOUSES.push({x:v.x+o[0],y:v.y+o[1]});
+  });
+});
+[[560,1380],[2640,1380],[420,1080],[2800,1060],[520,1980],[2680,1980],[900,1620],[2300,1620]]
+  .forEach(function(p){HOUSES.push({x:p[0],y:p[1]});});
+var GUARDS=[]; /* 每個村莊北口兩名村莊守衛（穿該血盟顏色） */
+VILLAGES.forEach(function(v,vi){
+  GUARDS.push({x:v.x-125,y:v.y-132,dir:1,f:vi});
+  GUARDS.push({x:v.x+125,y:v.y-132,dir:-1,f:vi});
+});
 var TREES=[],TORCHES=[],FENCES=[];
 (function scenery(){
   var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
   for(var i=0;i<420;i++){
     var x=60+rnd()*(WORLD.w-120),y=60+rnd()*(WORLD.h-120);
     if(x>CASTLE.x-90&&x<CASTLE.x+CASTLE.w+90&&y>CASTLE.y-90&&y<CASTLE.y+CASTLE.h+90)continue;
-    if(Math.abs(x-CX)<120&&y>GATE.y-60)continue;
-    var dvx=(x-VILLAGE.x)/(VILLAGE.rx+70),dvy=(y-VILLAGE.y)/(VILLAGE.ry+70);
-    if(dvx*dvx+dvy*dvy<1)continue;
+    if(onRoad(x,y,100))continue; /* 五條官道上不長樹 */
+    var inVil=false;
+    for(var vi2=0;vi2<VILLAGES.length;vi2++){var vv=VILLAGES[vi2];
+      var dvx=(x-vv.x)/(vv.rx+70),dvy=(y-vv.y)/(vv.ry+70);
+      if(dvx*dvx+dvy*dvy<1){inVil=true;break;}}
+    if(inVil)continue; /* 五個村莊內不長樹 */
     TREES.push({x:x,y:y,r:22+rnd()*16,s:rnd()});
   }
   // 城門與祭壇火把
@@ -933,7 +996,7 @@ var TREES=[],TORCHES=[],FENCES=[];
 var OBSTACLES=[];
 HOUSES.forEach(function(h){OBSTACLES.push({x:h.x,y:h.y,r:64});});
 GUARDS.forEach(function(g){OBSTACLES.push({x:g.x,y:g.y,r:24});});
-OBSTACLES.push({x:VILLAGE.x,y:VILLAGE.y,r:46}); /* 村莊噴泉 */
+VILLAGES.forEach(function(v){OBSTACLES.push({x:v.x,y:v.y,r:46});}); /* 五個村莊噴泉 */
 TOWERS.forEach(function(t){OBSTACLES.push({x:t.x,y:t.y,r:t.gate?34:40});});
 OBSTACLES.push({x:CROWN.x,y:CROWN.y-92,r:44}); // 守護塔
 
@@ -979,7 +1042,7 @@ var matchNo=1,matchState="playing",settleLeft=0,lastWinner=-1,joined=false,settl
 var career={matches:0,wins:[0,0,0,0,0],captures:[0,0,0,0,0],kills:[0,0,0,0,0]}; /* 五支血盟累計戰績（跨場保留） */
 var myCareer={matches:0,wins:0,captures:0,kills:0}; /* 玩家個人累計戰績（跨場保留） */
 var pendingClass=null,repickDrawnFor=0; /* 結算時重選的下一場職業；沒選=null 沿用上一場 */
-var cam={x:0,y:0},shake=0,soundOn=true,potions=3,autoBattle=true,autoMagic=true; /* 全自動戰鬥固定開啟：自動找敵/移動/普通攻擊/施放魔法/喝藥，玩家不用按攻擊或魔法鍵（無開關） */
+var cam={x:0,y:0},soundOn=true,potions=3,autoBattle=true,autoMagic=true; /* 全自動戰鬥固定開啟：只鎖定最近的敵人/移動/普通攻擊/施放魔法/喝藥，玩家不用按攻擊或魔法鍵（無開關） */
 var GATE_MAX=5500,gateHp=GATE_MAX,gateBroken=false,gateWarn={};
 var GATE_OBJ={x:GATE.x,y:GATE.y,isGate:true,alive:true,faction:-99,name:"城門"};
 /* 守護塔：王冠在塔上拿不到，打倒守護塔才掉王冠 */
@@ -1006,7 +1069,7 @@ function damageTower(src,amount){
     }
   });
   if(towerHp<=0){
-    towerHp=0;towerBroken=true;crownDropped=true;shake=Math.max(shake,9);
+    towerHp=0;towerBroken=true;crownDropped=true;
     burst(CROWN.x,CROWN.y-92,"#a16207",64,310,{vz:220,r:6});
     burst(CROWN.x,CROWN.y-92,"#ffd75e",36,240,{vz:200});
     smoke(CROWN.x,CROWN.y-92,16);
@@ -1037,7 +1100,23 @@ function dist(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function rand(a,b){return a+Math.random()*(b-a);}
 function inCastle(x,y){return x>CASTLE.x+18&&x<CASTLE.x+CASTLE.w-18&&y>CASTLE.y+18&&y<CASTLE.y+CASTLE.h-18;}
-function inSafe(x,y){var dx=(x-VILLAGE.x)/VILLAGE.rx,dy=(y-VILLAGE.y)/VILLAGE.ry;return dx*dx+dy*dy<=1;}
+function villageOf(f){return VILLAGES[f];}
+function inSafe(x,y){ /* 任一村莊內都是安全區：回血回魔、不可 PK */
+  for(var i=0;i<VILLAGES.length;i++){var v=VILLAGES[i];
+    var dx=(x-v.x)/v.rx,dy=(y-v.y)/v.ry;
+    if(dx*dx+dy*dy<=1)return true;}
+  return false;
+}
+function onRoad(x,y,pad){ /* 是否在任一條村莊—城門官道上（疾行範圍） */
+  if(y<GATE.y+10)return false;
+  var lim=pad||88;
+  for(var i=0;i<VILLAGES.length;i++){var v=VILLAGES[i];
+    var ax=v.x,ay=v.y-40,bx=GATE_OUT.x,by=GATE_OUT.y;
+    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+    var t=len2?((x-ax)*dx+(y-ay)*dy)/len2:0;t=t<0?0:t>1?1:t;
+    if(Math.hypot(x-(ax+dx*t),y-(ay+dy*t))<lim)return true;}
+  return false;
+}
 function getPlayerName(){var v=($("playerName").value||"").replace(/[<>&"'`]/g,"").trim().slice(0,8);return v||"荊浪子荊";}
 /* 等角投影 */
 function iso(x,y){return{x:(x-y)*0.86,y:(x+y)*0.5};}
@@ -1155,7 +1234,7 @@ function makeUnit(fIdx,cls,isPlayer,nameIdx){
     level:1,xp:0,atkMul:1,def:0,baseHp:c.hp,mobKills:0,kills:0,
     tx:f.spawn.x,ty:f.spawn.y,think:rand(0,.3),slot:nameIdx%TEAM_SIZE,flash:0};
 }
-function setupGame(){ /* 開新的一場：全員回安全區村莊、等級重置（觀戰或已加入都一樣，對局不停） */
+function setupGame(){ /* 開新的一場：全員回自己血盟村莊、等級重置（觀戰或已加入都一樣，對局不停） */
   var prevCls=units.map(function(u){return u.cls;});
   var prevPlayerSlot=(player&&joined)?player.id:-1;
   units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;
@@ -1173,6 +1252,7 @@ function setupGame(){ /* 開新的一場：全員回安全區村莊、等級重�
     desired[rec.slot]=rec.pendingCls||prevCls[rec.slot]||COMP[rec.slot%TEAM_SIZE];
   });
   var nameIdx=0;
+  var namePool=shuffledBotNames(); /* 電腦英文名每場隨機分配、不重複 */
   for(var f=0;f<FACTIONS.length;f++){
     var counts={prince:1,knight:3,mage:2,elf:2},comp=[null,null,null,null,null,null,null,null];
     var reserved=[];
@@ -1189,13 +1269,14 @@ function setupGame(){ /* 開新的一場：全員回安全區村莊、等級重�
     for(var i=0;i<TEAM_SIZE;i++){
       if(!comp[i])comp[i]=rest.pop();
       var u=makeUnit(f,comp[i],f*TEAM_SIZE+i===playerSlot,nameIdx++);
+      u.name=namePool[u.id];
       var ang=(i/TEAM_SIZE)*Math.PI*2;
       u.x=FACTIONS[f].spawn.x+Math.cos(ang)*58;
       u.y=FACTIONS[f].spawn.y+Math.sin(ang)*40;
       units.push(u);if(f*TEAM_SIZE+i===playerSlot)player=u;
     }
   }
-  player.name=joined?getPlayerName():NAMES[player.id%NAMES.length];
+  if(joined)player.name=getPlayerName(); /* 真人名字維持原樣；觀戰時該位置是電腦，用英文名 */
   if(!joined)player.isPlayer=false; /* 觀戰選角時不標真人，四十人全是電腦自動對戰 */
   if(netRole==="host"){ /* 下一場：真人保留原位置繼續取代電腦，重選職業已生效 */
     netMatchId++;
@@ -1236,10 +1317,10 @@ function gainXp(u,amount,raw){ /* raw=true 不吃打怪階段經驗加速（殺�
 function spawnMonsters(){
   monsters=[];
   HUNT_ZONES.forEach(function(z,zi){
-    z.types.forEach(function(type,i){
-      var t=MONSTER_TYPES[type],ang=(i/z.types.length)*Math.PI*2+zi*.7;
-      var hx=z.x+Math.cos(ang)*z.r*.62,hy=z.y+Math.sin(ang)*z.r*.5;
-      /* 野怪只在自己的野外區域巡邏徘徊，不往村莊走、不進安全區，玩家要出村打怪 */
+    z.types.forEach(function(type){
+      var t=MONSTER_TYPES[type],ang=rand(0,Math.PI*2),rr=rand(.12,.8)*z.r;
+      var hx=z.x+Math.cos(ang)*rr,hy=z.y+Math.sin(ang)*rr*.8;
+      /* 野怪散佈在自己的獵場巡邏徘徊，不往村莊走、不進任何安全區，玩家要出村打怪 */
       monsters.push({isMonster:true,type:type,name:t.name,lv:t.lv,faction:-2,zone:zi,
         x:hx,y:hy,homeX:hx,homeY:hy,zx:z.x,zy:z.y,zr:z.r,
         patrolX:hx,patrolY:hy,patrolT:rand(0,3),
@@ -1267,7 +1348,7 @@ function damageMonster(src,m,amount,kind){
       if(o!==src&&o.alive&&o.faction===src.faction&&dist(o,m)<260)gainXp(o,Math.round(m.xp*.18));
     });
     if(src.isPlayer)feed("🐺 擊殺 "+m.name+"（Lv."+m.lv+"），獲得 "+m.xp+" 經驗");
-    else if(m.type==="wraith"||m.type==="troll")
+    else if(m.type==="wraith"||m.type==="troll"||m.type==="darkelf"||m.type==="gargoyle")
       feed("🐺 "+FACTIONS[src.faction].name+"「"+src.name+"」擊殺 "+m.name+"（Lv."+m.lv+"）");
   }
 }
@@ -1281,21 +1362,19 @@ function updateMonsters(dt){
         burst(m.x,m.y,"#a3e635",12,110,{vz:110});}
       return;
     }
-    /* 鎖定附近玩家（安全區內玩家不打）；被拉太遠離開巡邏區就放棄追擊、回去巡邏 */
-    if(m.aggro&&Math.hypot(m.x-m.zx,m.y-m.zy)>m.zr+300)m.aggro=null;
-    var tgt=(m.aggro&&m.aggro.alive&&!inSafe(m.aggro.x,m.aggro.y)&&dist(m,m.aggro)<520)?m.aggro:null;
-    if(!tgt){
-      m.scanT-=dt; /* 找目標降頻掃描，不每幀掃全部單位 */
-      if(m.scanT<=0){
-        m.scanT=.18;
-        var bd=275;
-        units.forEach(function(o){
-          if(!o.alive||inSafe(o.x,o.y))return;
-          var d=dist(m,o);if(d<bd){bd=d;tgt=o;}
-        });
-        m.aggro=tgt;
-      }
+    /* 只打最近的敵人：定期重掃，永遠鎖定距離最近的玩家（安全區內不打），離開範圍就放棄、回巡邏 */
+    m.scanT-=dt; /* 找目標降頻掃描，不每幀掃全部單位 */
+    if(m.scanT<=0){
+      m.scanT=.18;
+      var bd2=380,near=null;
+      units.forEach(function(o){
+        if(!o.alive||inSafe(o.x,o.y))return;
+        var d=dist(m,o);if(d<bd2){bd2=d;near=o;}
+      });
+      m.aggro=near;
     }
+    var tgt=(m.aggro&&m.aggro.alive&&!inSafe(m.aggro.x,m.aggro.y)&&dist(m,m.aggro)<460)?m.aggro:null;
+    if(!tgt)m.aggro=null;
     m.moving=false;
     if(tgt){
       var d=dist(m,tgt);
@@ -1325,14 +1404,16 @@ function updateMonsters(dt){
         m.dir=hx<0?-1:1;m.walk+=dt*7;m.moving=true;
       }
     }
-    /* 保險：野怪絕不進安全區村莊，靠近邊界就推回野外並放棄追擊 */
-    var evx=(m.x-VILLAGE.x)/(VILLAGE.rx*1.18),evy=(m.y-VILLAGE.y)/(VILLAGE.ry*1.18);
-    if(evx*evx+evy*evy<1){
-      var ex=(m.x-VILLAGE.x)/VILLAGE.rx,ey=(m.y-VILLAGE.y)/VILLAGE.ry;
-      var es=Math.sqrt(ex*ex+ey*ey)||.01;
-      m.x=VILLAGE.x+ex/es*VILLAGE.rx*1.22;
-      m.y=VILLAGE.y+ey/es*VILLAGE.ry*1.22;
-      m.aggro=null;m.patrolX=m.homeX;m.patrolY=m.homeY;
+    /* 保險：野怪絕不進任何村莊，靠近任一村莊邊界就推回野外並放棄追擊 */
+    for(var vzi=0;vzi<VILLAGES.length;vzi++){var vz=VILLAGES[vzi];
+      var evx=(m.x-vz.x)/(vz.rx*1.18),evy=(m.y-vz.y)/(vz.ry*1.18);
+      if(evx*evx+evy*evy<1){
+        var ex=(m.x-vz.x)/vz.rx,ey=(m.y-vz.y)/vz.ry;
+        var es=Math.sqrt(ex*ex+ey*ey)||.01;
+        m.x=vz.x+ex/es*vz.rx*1.22;
+        m.y=vz.y+ey/es*vz.ry*1.22;
+        m.aggro=null;m.patrolX=m.homeX;m.patrolY=m.homeY;
+      }
     }
     /* 不穿城牆與城門 */
     var mwalls=WALLS.concat([{x:GATE.x-56,y:GATE.y-15,w:112,h:30}]);
@@ -1369,8 +1450,7 @@ function damage(src,tgt,amount,kind){
   burst(tgt.x,tgt.y,kind==="magic"?"#fb923c":kind==="bolt"?"#a5f3fc":kind==="arrow"?"#fde68a":"#fca5a5",7,120);
   if(Math.random()<.2)smoke(tgt.x,tgt.y,2); /* 白色煙霧 */
   if(kind==="magic"&&Math.random()<.3)fx({type:"ring",x:tgt.x,y:tgt.y,r:56,life:.5,color:"#f97316"});
-  if(tgt.isPlayer){shake=Math.max(shake,3.2);beep(140,.12,"sawtooth",.045);} /* 受擊畫面震動 */
-  else if(src&&src.isPlayer)shake=Math.max(shake,kind==="magic"?2.4:1.5); /* 自己命中敵人也有打擊震動 */
+  if(tgt.isPlayer)beep(140,.12,"sawtooth",.045); /* 受擊提示音（畫面不震動） */
   if(tgt.hp<=0)kill(src,tgt);
 }
 function kill(src,tgt){
@@ -1391,7 +1471,7 @@ function kill(src,tgt){
     if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
     if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
   }
-  feed((phase===1&&src&&src.cls?"⚔️ 野外 PK：":"💀 ")+FACTIONS[tgt.faction].name+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」被 "+(src&&src.name?src.name:"箭塔")+" 擊倒"+(phase===1?" — 回安全區村莊重生":""));
+  feed((phase===1&&src&&src.cls?"⚔️ 野外 PK：":"💀 ")+FACTIONS[tgt.faction].name+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」被 "+(src&&src.name?src.name:"箭塔")+" 擊倒"+(phase===1?" — 回自己血盟村莊重生":""));
   if(tgt.cls==="prince"&&crownHolder===tgt.faction){
     crownHolder=-1;resetTower();
     announce("王冠回到守護塔上！",FACTIONS[tgt.faction].name+" 王族陣亡 — 守護塔修復，必須再打倒守護塔才會掉王冠");
@@ -1401,7 +1481,7 @@ function kill(src,tgt){
     fx({type:"pillar",x:CROWN.x,y:CROWN.y,life:1.6,color:"#ffd75e"});
     beep(220,.5,"triangle",.09);updateHUD(true);
   }
-  if(tgt.isPlayer){announce("你陣亡了",phase===1?"野外 PK 陣亡 — 8 秒後在安全區村莊復活，再出村打怪升級":"8 秒後在安全區村莊復活，再衝唯一城門");beep(110,.6,"sawtooth",.07);
+  if(tgt.isPlayer){announce("你陣亡了",phase===1?"野外 PK 陣亡 — 8 秒後在自己血盟村莊復活，再出村打怪升級":"8 秒後在自己血盟村莊復活，再衝唯一城門");beep(110,.6,"sawtooth",.07);
     var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===tgt.faction;})[0];
     if(mate)setTimeout(function(){aiShout(mate,"撐住！你在村莊復活後直接衝城門，我們掩護你！","clan");},900);}
 }
@@ -1430,7 +1510,7 @@ function damageGate(src,amount){
     }
   });
   if(gateHp<=0){
-    gateHp=0;gateBroken=true;shake=Math.max(shake,8);
+    gateHp=0;gateBroken=true;
     burst(GATE.x,GATE.y,"#a16207",60,300,{vz:210,r:6});
     burst(GATE.x,GATE.y,"#fbbf24",30,220,{vz:180});
     smoke(GATE.x,GATE.y,14);
@@ -1506,13 +1586,13 @@ function castSkill(u,which){
     var a=Math.atan2(t.y-u.y,t.x-u.x);
     burst(u.x,u.y,"#e0f2fe",10,120);
     u.x=t.x-Math.cos(a)*40;u.y=t.y-Math.sin(a)*40;resolveWalls(u);
-    damage(u,t,58*(u.atkMul||1),"melee");t.stun=1.4;u.swing=.2;slashFx(u);if(u.isPlayer)shake=Math.max(shake,2.6);
+    damage(u,t,58*(u.atkMul||1),"melee");t.stun=1.4;u.swing=.2;slashFx(u);
     addFloater(t.x,t.y,"暈眩！","#fde68a",15);burst(t.x,t.y,"#fde68a",14,150);
     beep(180,.2,"square",.06);
   }else if(u.cls==="knight"&&which===2){
     u.buffDef=6;heal(u,125);addFloater(u.x,u.y,"鋼鐵意志","#93c5fd",16);beep(440,.3,"triangle",.06);
   }else if(u.cls==="mage"&&which===1){
-    magicCircle(t.x,t.y,152,"#ef4444");if(u.isPlayer)shake=Math.max(shake,2);
+    magicCircle(t.x,t.y,152,"#ef4444");
     fireProjectile(u,t,98*(u.atkMul||1),"bigfire",98);
     addFloater(u.x,u.y,"烈焰火球！","#fb923c",15);beep(200,.35,"sawtooth",.05);
   }else if(u.cls==="mage"&&which===2){
@@ -1520,8 +1600,7 @@ function castSkill(u,which){
       .sort(function(p,q){return p.hp/p.maxHp-q.hp/q.maxHp;})[0]||u;
     heal(hurt,235);addFloater(u.x,u.y,"治癒術","#4ade80",16);beep(740,.3,"sine",.06);
   }else if(u.cls==="elf"&&which===1){
-    foes.slice().sort(function(p,q){return dist(u,p)-dist(u,q);}).slice(0,3)
-      .forEach(function(o){if(dist(u,o)<360)fireProjectile(u,o,44*(u.atkMul||1),"arrow",0);});
+    for(var ai2=0;ai2<3;ai2++)fireProjectile(u,t,36*(u.atkMul||1),"arrow",0); /* 三箭齊射最近的敵人 */
     addFloater(u.x,u.y,"三重矢！","#fde68a",16);beep(990,.15,"square",.04);
   }else if(u.cls==="elf"&&which===2){
     u.speedBuff=4;burst(u.x,u.y,"#a7f3d0",16,130);
@@ -1576,7 +1655,7 @@ function moveToward(u,tx,ty,dt){
   u.moving=false;
   if(d<7)return Math.hypot(tx-u.x,ty-u.y)<16;
   var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
-  if(Math.abs(u.x-CX)<96&&u.y>GATE.y&&u.y<VILLAGE.y)spd*=1.38; /* 村莊—城門官道疾行，長途奔襲不拖沓 */
+  if(onRoad(u.x,u.y))spd*=1.38; /* 五條村莊—城門官道疾行，長途奔襲不拖沓 */
   u.x+=dx/d*spd*dt;u.y+=dy/d*spd*dt;
   u.face=Math.atan2(dy,dx);u.dir=dx<0?-1:1;u.walk+=dt*10.5;u.moving=true;
   resolveWalls(u);
@@ -1595,61 +1674,57 @@ function lineBlocked(x1,y1,x2,y2){
 
 /* ================= AI ================= */
 function huntThink(u){
-  var best=null,bs=1e12;
+  /* 只打最近的敵人：怪物與敵對血盟一起比距離，只鎖定最近的一個，不追遠處敵人；
+     最近的敵人超出索敵範圍時，前往最近的獵場，進入範圍再鎖定最近的 */
+  var best=null,bd=640;
   monsters.forEach(function(m){
     if(!m.alive)return;
-    var score=dist(u,m)-m.xp*.45; /* 出村到野外找巡邏的野怪打，偏好近的與高經驗的 */
-    if(score<bs){bs=score;best=m;}
+    var d=dist(u,m);if(d<bd){bd=d;best=m;}
   });
-  /* 野外 PK：自動優先打怪，但敵對血盟進入交戰距離就迎戰（村莊安全區內不 PK） */
-  var foe=null,fd=1e12;
   if(!inSafe(u.x,u.y))units.forEach(function(o){
     if(!o.alive||o.faction===u.faction||inSafe(o.x,o.y))return;
-    var d=dist(u,o);if(d<fd){fd=d;foe=o;}
+    var d=dist(u,o);if(d<bd){bd=d;best=o;}
   });
-  var engageR=Math.max(CLASSES[u.cls].range+150,330);
-  if(foe&&fd<engageR&&(!best||fd<dist(u,best)*.9||fd<CLASSES[u.cls].range+40))best=foe;
   u.target=best;u.guardTarget=null;u.towerTarget=null;
   if(best){u.tx=best.x;u.ty=best.y;}
   else{
-    var east=FACTIONS[u.faction].spawn.x>CX;
-    var zi=(east?1:0)+(u.slot%3===2?2:0);
-    var z=HUNT_ZONES[zi];
-    u.tx=z.x+Math.cos(u.slot*2.4)*90;u.ty=z.y+Math.sin(u.slot*2.4)*70;
+    var z=null,zd=1e12;
+    HUNT_ZONES.forEach(function(hz){
+      var d=Math.hypot(u.x-hz.x,u.y-hz.y);if(d<zd){zd=d;z=hz;}
+    });
+    u.tx=z.x+Math.cos(u.slot*2.4+u.faction)*100;
+    u.ty=z.y+Math.sin(u.slot*2.4+u.faction)*76;
   }
   var allyHurt=units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.55&&dist(u,o)<230;});
-  if(best&&dist(u,best)<360&&Math.random()<.75)castSkill(u,1);
+  if(best&&bd<360&&Math.random()<.75)castSkill(u,1);
   if((allyHurt||u.hp<u.maxHp*.45)&&Math.random()<.82)castSkill(u,2);
   if(u.cls==="elf"&&u.hp<u.maxHp*.35)castSkill(u,2);
 }
 function aiThink(u){
-  /* 低血退回安全區村莊回血，補滿再出戰（守城方與搶掉落王冠的王族除外） */
+  /* 低血退回自己血盟村莊回血，補滿再出戰（守城方與搶掉落王冠的王族除外） */
   if(u.retreat){
     if(u.hp>u.maxHp*(u.cls==="prince"?.72:.88)||(phase===2&&crownHolder===u.faction))u.retreat=false; /* 王族回血到七成就回戰場，不在村莊久等 */
     else{u.target=null;u.guardTarget=null;u.towerTarget=null;
-      u.tx=VILLAGE.x+(u.slot-5)*24;u.ty=VILLAGE.y+(u.faction%2?38:-38);return;}
+      var rsp=FACTIONS[u.faction].spawn; /* 退回自己血盟村莊回血 */
+      u.tx=rsp.x+(u.slot-4)*22;u.ty=rsp.y+(u.slot%2?30:-6);return;}
   }else if(u.hp<u.maxHp*(u.cls==="prince"?.16:.26)&&!inSafe(u.x,u.y)&&crownHolder!==u.faction&&
       !(u.cls==="prince"&&crownDropped)&&Math.random()<.55){
     u.retreat=true;u.target=null;u.guardTarget=null;u.towerTarget=null;
-    u.tx=VILLAGE.x;u.ty=VILLAGE.y;return;
+    var rsp2=FACTIONS[u.faction].spawn;u.tx=rsp2.x;u.ty=rsp2.y;return;
   }
   if(phase===1){huntThink(u);return;}
   var myPrince=princeOf(u.faction);
   var defending=crownHolder===u.faction;
-  var best=null,bs=1e12;
+  var best=null,bd=520; /* 只打最近的敵人：純距離最近，不依職業或血量加權，超出範圍不追 */
   units.forEach(function(o){
     if(!o.alive||o.faction===u.faction)return;
     if(inSafe(o.x,o.y))return;
     var d=dist(u,o);
+    if(d>=bd)return;
     if(defending&&!inCastle(o.x,o.y)&&dist(o,GATE)>150)return; /* 守城不追出城門太遠 */
-    if(d>450)return; /* 太遠先跳過，不做視線檢查（降低計算） */
     if(!gateBroken&&inCastle(u.x,u.y)!==inCastle(o.x,o.y))return; /* 未破門不能隔門打內外 */
     if(d>CLASSES[u.cls].range&&lineBlocked(u.x,u.y,o.x,o.y))return;
-    var score=d;
-    if(myPrince&&myPrince.alive)score-=Math.max(0,320-dist(o,myPrince))*.9;
-    if(o.cls==="prince")score-=130;
-    if(o.hp<o.maxHp*.3)score-=60;
-    if(score<bs){bs=score;best=o;}
+    bd=d;best=o;
   });
   u.target=best;
   /* 城牆警衛弓箭手：在射程附近時列入攻擊目標（守城方不打警衛） */
@@ -1659,7 +1734,7 @@ function aiThink(u){
     WALL_GUARDS.forEach(function(g){
       if(!g.alive)return;
       var d=dist(u,g);
-      if(d<bd2&&(!best||d<dist(u,best)+40)){bd2=d;bg=g;}
+      if(d<bd2&&(!best||d<dist(u,best))){bd2=d;bg=g;} /* 警衛比最近敵人還近才列入目標 */
     });
     u.guardTarget=bg;
   }
@@ -1731,7 +1806,7 @@ function updateWallGuards(dt){
       if(!o.alive||inSafe(o.x,o.y))return;
       if(crownHolder>=0&&o.faction===crownHolder)return; /* 不射守城方 */
       if(inCastle(o.x,o.y)&&crownHolder>=0)return; /* 已進內城者由守軍處理，警衛守城牆外 */
-      var d=dist(g,o)+(o.cls==="prince"?-45:0);
+      var d=dist(g,o); /* 警衛弓箭手也只射最近的敵人 */
       if(d<bd){bd=d;best=o;}
     });
     if(best){
@@ -1753,7 +1828,7 @@ function updateUnit(u,dt){
       u.x=f.spawn.x+rand(-48,48);u.y=f.spawn.y+rand(-30,30);
       burst(u.x,u.y,"#ffffff",16,130,{vz:130});
       fx({type:"ring",x:u.x,y:u.y,r:42,life:.6,color:FACTIONS[u.faction].color});
-      if(u.isPlayer){potions=3;feed(phase===1?"✨ 你在安全區村莊復活 — 出村打怪升級（野外 PK 區，小心敵人）！":"✨ 你在安全區村莊復活 — 往北前往唯一城門！");
+      if(u.isPlayer){potions=3;feed(phase===1?"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 出村打怪升級（野外 PK 區，小心敵人）！":"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 沿官道前往唯一城門！");
 }
       else if(running&&Math.random()<.3)aiShout(u,pickLine(SHOUT_RESPAWN),u.faction===(player?player.faction:-1)?"clan":"all");
     }
@@ -1765,7 +1840,7 @@ function updateUnit(u,dt){
   u.mp=Math.min(u.maxMp,u.mp+dt*4.6);
   u.hp=Math.min(u.maxHp,u.hp+dt*1.7);
   if(u.bubbleT>0)u.bubbleT-=dt;
-  /* 村莊會回血：在安全區村莊內持續回復血量與魔力，顯示回血效果 */
+  /* 村莊會回血：在任一村莊內持續回復血量與魔力，顯示回血效果 */
   if(inSafe(u.x,u.y)&&(u.hp<u.maxHp||u.mp<u.maxMp)){
     u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.055*dt);
     u.mp=Math.min(u.maxMp,u.mp+u.maxMp*.1*dt);
@@ -1781,7 +1856,7 @@ function updateUnit(u,dt){
     return;
   }
   if(u.isPlayer){updatePlayer(u,dt);return;}
-  if(inSafe(u.x,u.y)){ /* 在安全區村莊：不出手，先出發前往城門/目標 */
+  if(inSafe(u.x,u.y)){ /* 在村莊安全區：不出手，先出發前往城門/目標 */
     u.think-=dt;if(u.think<=0){u.think=.27;aiThink(u);}
     moveToward(u,u.tx,u.ty,dt);return;
   }
@@ -1845,6 +1920,7 @@ function updatePlayer(u,dt){
   if(manual){
     var len=Math.hypot(mx,my);mx/=len;my/=len;
     var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
+    if(onRoad(u.x,u.y))spd*=1.38; /* 手動走官道也疾行 */
     u.x+=mx*spd*dt;u.y+=my*spd*dt;
     u.face=Math.atan2(my,mx);u.dir=mx<0?-1:1;u.walk+=dt*11;u.moving=true;
     resolveWalls(u);
@@ -1852,7 +1928,7 @@ function updatePlayer(u,dt){
   var c=CLASSES[u.cls];
   autoBattle=true;autoMagic=true; /* 全自動固定開啟，無法關閉 */
   {
-    /* 全自動戰鬥：與電腦補位共用 AI 腦——自動找敵、自動移動靠近、自動施放魔法、自動推進目標，完全不用按鍵 */
+    /* 全自動戰鬥：與電腦補位共用 AI 腦——只鎖定最近的敵人、自動移動靠近、自動施放魔法、自動推進目標，完全不用按鍵 */
     u.think-=dt;
     if(u.think<=0){u.think=.3;aiThink(u);}
     if(u.hp<u.maxHp*.42&&potions>0&&!inSafe(u.x,u.y))usePotion(); /* 低血自動喝藥 */
@@ -1876,9 +1952,9 @@ function updatePlayer(u,dt){
   }
   var best=null,bd=c.range;
   if(!inSafe(u.x,u.y)){
-    if(phase===1){ /* 優先打怪，射程內沒有怪才 PK 敵對血盟 */
+    if(phase===1){ /* 只打最近的敵人：怪物與敵對血盟一起比距離 */
       monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
-      if(!best){bd=c.range;units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});}
+      units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
     }
     else units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y))){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
   }
@@ -1913,7 +1989,6 @@ function captureCrown(prince){
   playCrownMusic(); /* 每次奪冠易主播放專屬凱旋樂段 */
   resetGate();resetTower(); /* 奪冠易主：城門與守護塔修復、王冠回到塔上，敵人要重新破門打塔 */
   prince.channel=0;prince.hp=Math.min(prince.maxHp,prince.hp+260);
-  shake=Math.max(shake,6);
   var fl=$("flash");fl.style.transition="none";fl.style.opacity=.75;
   requestAnimationFrame(function(){fl.style.transition="opacity .7s";fl.style.opacity=0;});
   fx({type:"pillar",x:CROWN.x,y:CROWN.y,life:2.6,color:"#ffd75e"});
@@ -1921,10 +1996,10 @@ function captureCrown(prince){
   magicCircle(CROWN.x,CROWN.y,150,"#f59e0b");
   burst(CROWN.x,CROWN.y,"#ffd75e",70,280,{vz:230});
   announce(FACTIONS[prince.faction].name+" 奪得王冠！",
-    "王族「"+prince.name+"」摸到掉落的王冠立即稱王 — 敵人傳送回安全區村莊，城門與守護塔修復、王冠回到塔上！");
-  feed("👑 "+FACTIONS[prince.faction].name+" 摸掉落王冠立即奪冠，敵軍傳送回村莊，城門與守護塔修復！");
-  feed("🌀 敵人傳送回安全區村莊；🏰🗼 城門與守護塔修復，王冠回到塔上，須重新破門打塔。");
-  addBlock("奪冠事件",FACTIONS[prince.faction].name+" 王族「"+prince.name+"」奪得王冠（第 "+captures[prince.faction]+" 次奪冠，剩餘 "+fmtTime(timeLeft)+"，敵軍傳送回安全區村莊）",true);
+    "王族「"+prince.name+"」摸到掉落的王冠立即稱王 — 敵人傳送回各自血盟村莊，城門與守護塔修復、王冠回到塔上！");
+  feed("👑 "+FACTIONS[prince.faction].name+" 摸掉落王冠立即奪冠，敵軍傳送回各自村莊，城門與守護塔修復！");
+  feed("🌀 敵人傳送回各自血盟村莊；🏰🗼 城門與守護塔修復，王冠回到塔上，須重新破門打塔。");
+  addBlock("奪冠事件",FACTIONS[prince.faction].name+" 王族「"+prince.name+"」奪得王冠（第 "+captures[prince.faction]+" 次奪冠，剩餘 "+fmtTime(timeLeft)+"，敵軍傳送回各自血盟村莊）",true);
   aiShout(prince,pickLine(SHOUT_CROWN_WIN),"all");
   var foeP=units.filter(function(o){return o.alive&&o.cls==="prince"&&o.faction!==prince.faction;})[0];
   if(foeP)setTimeout(function(){aiShout(foeP,pickLine(SHOUT_CROWN_LOSE),"all");},1100);
@@ -1973,14 +2048,14 @@ function startSiegePhase(){
     var avg=us.reduce(function(a,u){return a+u.level;},0)/Math.max(1,us.length);
     return f.name+" 平均 Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i];
   }).join("；");
-  announce("⚔️ 攻城開始！","野外打怪＋PK 結束，全員沿官道長途奔襲城門 — 打破唯一城門、打倒守護塔掉王冠，王族摸冠立即奪冠！");
+  announce("⚔️ 攻城開始！","野外打怪＋PK 結束，全員沿各自村莊官道長途奔襲城門 — 打破唯一城門、打倒守護塔掉王冠，王族摸冠立即奪冠！");
   feed("⚔️ 第二階段攻城開始（7 分鐘）！你目前 Lv."+(player?player.level:1)+"，全軍匯集唯一城門！");
   feed("🏰 城門關閉（"+GATE_MAX+" 血）— 打破進內城再打守護塔（"+TOWER_MAX+" 血）掉王冠，小心城牆上八名警衛弓箭手！");
   addSystemChat("⚔️ 攻城階段開始："+lvText);
   addBlock("攻城階段","打怪升級結束，攻城開始（後 7 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   setMusicMode("siege"); /* 切換為攻城音樂 */
-  feed("🎵 音樂切換：攻城音樂《Epic Boss Battle》（CC0 史詩戰鼓，明顯比打怪音樂緊張）— 全軍沿官道長途奔襲城門！");
-  shake=Math.max(shake,5);updateHUD(true);
+  feed("🎵 音樂切換：攻城音樂《Epic Boss Battle》（CC0 史詩戰鼓，明顯比打怪音樂緊張）— 全軍沿各自村莊官道長途奔襲城門！");
+  updateHUD(true);
   var ally0=units.filter(function(o){return o.alive&&!o.isPlayer&&player&&o.faction===player.faction&&o.cls==="knight";})[0];
   if(ally0)setTimeout(function(){aiShout(ally0,"升級完成！全軍匯集唯一城門，破門後打守護塔掉王冠！","clan");},800);
 }
@@ -2000,13 +2075,13 @@ function updateCamera(dt){
       var best=null,bs=1e12;
       units.forEach(function(u){
         if(u.cls!=="prince"||!u.alive)return;
-        var sc=phase===2?dist(u,GATE):-u.level*1000+dist(u,VILLAGE)*.01;
+        var sc=phase===2?dist(u,GATE):-u.level*1000;
         if(sc<bs){bs=sc;best=u;}
       });
       specTarget=best;
     }
   }
-  var tx=specTarget?specTarget.x:VILLAGE.x,ty=specTarget?specTarget.y:VILLAGE.y;
+  var tx=specTarget?specTarget.x:CX,ty=specTarget?specTarget.y:2300;
   var sp=iso(tx,ty);
   cam.x+=(sp.x-cam.x)*Math.min(1,dt*2.4);cam.y+=(sp.y-cam.y)*Math.min(1,dt*2.4);
 }
@@ -2046,7 +2121,7 @@ function step(dt){
           burst(p.x,p.y,"#f97316",54,300,{vz:220,r:5.8});
           burst(p.x,p.y,"#fff7cc",26,210,{vz:240});
           burst(p.x,p.y,"#ffffff",16,240,{vz:200,r:5});
-          smoke(p.x,p.y,14);shake=Math.max(shake,4.5);
+          smoke(p.x,p.y,14);
           units.forEach(function(o){
             if(o.alive&&o.faction!==p.faction&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe)
               damage(p.src,o,p.dmg,"magic");
@@ -2103,7 +2178,6 @@ function step(dt){
   floaters=floaters.filter(function(f){f.t+=dt;return f.t<.95;});
   effects=effects.filter(function(e){e.t+=dt;return e.t<e.life;});
   updateCamera(dt);
-  shake=Math.max(0,shake-dt*15);
   updateHUD();
 }
 var hudTick=0,hudCache={};
@@ -2128,7 +2202,7 @@ function updateHUD(force){
   var phaseLeft=phase===1?Math.max(0,timeLeft-SIEGE_TIME):timeLeft;
   setTextCached("timerMain",settling?("🏁 第 "+matchNo+" 場結算 · 下一場 "+fmtTime(settleLeft)):
     ("第 "+matchNo+" 場 · "+(phase===1?"🐺 打怪＋PK":"⚔️ 攻城")+" "+fmtTime(phaseLeft)+(paused?" · 已暫停":"")+" · ☰"));
-  setTextCached("timerSub",phase===1?"野怪在野外巡邏不進村 · 出村打怪＋PK · 村莊回血 · 殺人有經驗":
+  setTextCached("timerSub",phase===1?"五村各屬一血盟 · 怪物繁多只打最近敵人 · 村內回血不可PK · 殺人有經驗":
     crownDropped?"👑 王冠已掉落 — 王族摸到立即奪冠":
     crownHolder<0?("🏰 城門 "+(gateBroken?"已破":Math.ceil(gateHp)+" / "+GATE_MAX)+" · 🗼 守護塔 "+Math.ceil(towerHp)+" / "+TOWER_MAX):
     ("👑 "+FACTIONS[crownHolder].name+"守城 · 🏰 "+(gateBroken?"城門已破":Math.ceil(gateHp)+" / "+GATE_MAX)+" · 🗼 "+Math.ceil(towerHp)+" / "+TOWER_MAX));
@@ -2277,7 +2351,6 @@ function settleTick(dt){
   floaters=floaters.filter(function(f){f.t+=dt;return f.t<.95;});
   effects=effects.filter(function(e){e.t+=dt;return e.t<e.life;});
   updateCamera(dt);
-  shake=Math.max(0,shake-dt*15);
   updateNextMatchLabel();
   updateHUD();
   if(settleLeft<=0&&netRole!=="client")startNextMatch(); /* 倒數結束自動下一場：有沒有真人都一樣 */
@@ -2286,10 +2359,10 @@ function startNextMatch(){
   matchNo++;matchState="playing";settleLeft=0;lastWinner=-1;
   if(pendingClass){selectedClass=pendingClass;pendingClass=null;} /* 重選職業生效；沒選沿用上一場，不卡住 */
   if(joined)hideWin(); /* 觀戰時選角視窗留著，背景對局照樣開新場 */
-  setupGame();running=true;paused=false; /* 等級/城門/守護塔/王冠重置，全員回安全區村莊；真人保留原位置 */
+  setupGame();running=true;paused=false; /* 等級/城門/守護塔/王冠重置，全員回自己血盟村莊；真人保留原位置 */
   if(joined){setMusicMode("hunt");startMusic();}
   updateLiveStatus();
-  announce("⚔️ 第 "+matchNo+" 場開始！","全員回安全區村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘破城門、打守護塔奪冠！");
+  announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘破城門、打守護塔奪冠！");
   feed("⚔️ 第 "+matchNo+" 場開始 — 野怪只在野外巡邏、不進村莊，出村打怪升級，殺敵對血盟也有經驗！");
   if(joined)addBlock("開戰紀錄","第 "+matchNo+" 場自動開始（前 3 分鐘野外打怪升級＋PK、殺人有經驗，後 7 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills,false);
   updateHUD(true);
@@ -2959,36 +3032,40 @@ function buildGroundCache(){
         ctx.beginPath();ctx.arc(fp.x-12,fp.y+6,2.3,0,7);ctx.fill();}
     }
   }
-  /* 安全區村莊廣場（靜態部分；回血脈動圈在每幀動態疊加） */
-  var vc=iso(VILLAGE.x,VILLAGE.y);
-  villagePath(1.03);ctx.fillStyle=groundPattern("stone")||"#463822";ctx.fill();
-  var vg=ctx.createRadialGradient(vc.x,vc.y-58,30,vc.x,vc.y,470);
-  vg.addColorStop(0,"rgba(255,196,110,.20)");vg.addColorStop(.7,"rgba(90,64,32,.28)");vg.addColorStop(1,"rgba(30,22,12,.45)");
-  villagePath(1.03);ctx.fillStyle=vg;ctx.fill();
-  [.78,.54,.3].forEach(function(sc){
-    villagePath(sc);ctx.strokeStyle="rgba(230,210,170,.16)";ctx.lineWidth=8;ctx.stroke();
-  });
-  villagePath(1);ctx.strokeStyle="rgba(255,215,94,.4)";ctx.lineWidth=11;ctx.stroke();
-  /* 村莊主路：往北直通唯一城門 */
+  /* 五條官道：五個村莊各有一條路通往唯一城門（CC0 泥土材質），在官道上疾行 */
   ctx.lineCap="round";ctx.lineJoin="round";
-  FACTIONS.forEach(function(f){
-    var a=iso(f.spawn.x,f.spawn.y),b=iso(VILLAGE.x,VILLAGE.y);
-    ctx.strokeStyle="rgba(122,98,62,.6)";ctx.lineWidth=30;
+  VILLAGES.forEach(function(v,vi){
+    var a=iso(v.x,v.y-40),b=iso(GATE_OUT.x,GATE_OUT.y);
+    ctx.strokeStyle="rgba(24,17,9,.55)";ctx.lineWidth=128;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  });
-  /* 村莊—城門長官道（CC0 泥土材質） */
-  poly(isoRect(CX-82,GATE.y+24,164,VILLAGE.y-GATE.y-6),groundPattern("dirt")||"#4a3a24");
-  poly(isoRect(CX-82,GATE.y+24,164,VILLAGE.y-GATE.y-6),"rgba(20,14,8,.30)");
-  ctx.strokeStyle="rgba(216,178,90,.35)";ctx.lineWidth=3;
-  [CX-82,CX+82].forEach(function(x){
-    var a=iso(x,GATE.y+24),b=iso(x,VILLAGE.y+18);
+    ctx.strokeStyle=groundPattern("dirt")||"#4a3a24";ctx.lineWidth=112;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle="rgba(20,14,8,.30)";ctx.lineWidth=112;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.strokeStyle=FACTIONS[vi].color;ctx.globalAlpha=.5;ctx.lineWidth=3.4;
+    ctx.setLineDash([26,30]);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+    var lp=iso(v.x+(GATE_OUT.x-v.x)*.3,v.y+(GATE_OUT.y-v.y)*.3);
+    ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+    ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4;
+    var roadLabel="🛣️ "+v.name+" → 城門";
+    ctx.strokeText(roadLabel,lp.x,lp.y);
+    ctx.fillStyle="#e8dcc0";ctx.fillText(roadLabel,lp.x,lp.y);
   });
-  ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-  [[CX,1900,"🛣️ 官道 · 往北攻城門"],[CX,2720,"🛣️ 官道 · 往南回村莊"]].forEach(function(t){
-    var tp=iso(t[0],t[1]);
-    ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4;ctx.strokeText(t[2],tp.x,tp.y);
-    ctx.fillStyle="#e8dcc0";ctx.fillText(t[2],tp.x,tp.y);
+  /* 五個安全區村莊廣場（靜態部分；回血脈動圈在每幀動態疊加），廣場邊框用各血盟顏色 */
+  VILLAGES.forEach(function(v,vi){
+    var vc=iso(v.x,v.y);
+    villagePath(v,1.03);ctx.fillStyle=groundPattern("stone")||"#463822";ctx.fill();
+    var vg=ctx.createRadialGradient(vc.x,vc.y-44,24,vc.x,vc.y,330);
+    vg.addColorStop(0,"rgba(255,196,110,.20)");vg.addColorStop(.7,"rgba(90,64,32,.28)");vg.addColorStop(1,"rgba(30,22,12,.45)");
+    villagePath(v,1.03);ctx.fillStyle=vg;ctx.fill();
+    [.78,.54,.3].forEach(function(sc){
+      villagePath(v,sc);ctx.strokeStyle="rgba(230,210,170,.16)";ctx.lineWidth=8;ctx.stroke();
+    });
+    villagePath(v,1);ctx.strokeStyle=FACTIONS[vi].color;ctx.globalAlpha=.55;ctx.lineWidth=10;ctx.stroke();
+    ctx.globalAlpha=1;
+    groundEllipse(FACTIONS[vi].spawn.x,FACTIONS[vi].spawn.y,56,"rgba(255,255,255,.07)",FACTIONS[vi].color,3.6);
   });
   groundEllipse(GATE.x,GATE.y+96,205,"rgba(70,54,34,.45)"); /* 城門前焦土 */
   groundEllipse(GATE.x,GATE.y+40,130,"rgba(52,40,26,.45)");
@@ -3010,10 +3087,6 @@ function buildGroundCache(){
   [CX-54,CX+54].forEach(function(x){
     var a=iso(x,CROWN.y-10),b=iso(x,GATE.y);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  });
-  /* 各血盟村莊重生圈 */
-  FACTIONS.forEach(function(f){
-    groundEllipse(f.spawn.x,f.spawn.y,56,"rgba(255,255,255,.07)",f.color,3.6);
   });
   ctx=prevCtx;
   groundCache={cv:cv,minX:minX,minY:minY,maxX:maxX,maxY:maxY};
@@ -3040,10 +3113,11 @@ function buildStaticRender(nowFn){
   TREES.forEach(function(t){add(t.x,t.y,function(){drawTree(t);});});
   FENCES.forEach(function(f){add(f.x,f.y,function(){drawFence(f);});});
   TORCHES.forEach(function(t){add(t.x,t.y,function(){drawTorch(t,nowFn());});});
-  FACTIONS.forEach(function(f){add(f.spawn.x,f.spawn.y-44,function(){drawVillageBanner(f,nowFn());});});
+  FACTIONS.forEach(function(f,fi){add(f.spawn.x,f.spawn.y-44,function(){drawVillageBanner(f,fi,nowFn());});});
   GUARDS.forEach(function(g){add(g.x,g.y,function(){drawGuard(g,nowFn());});});
-  add(VILLAGE.x,VILLAGE.y,function(){drawFountain(nowFn());});
-  add(CX-235,VILLAGE.y-235,function(){drawVillageSign();});
+  VILLAGES.forEach(function(v){add(v.x,v.y,function(){drawFountain(v,nowFn());});});
+  FACTIONS.forEach(function(f,fi){var v=VILLAGES[fi];
+    add(v.x,v.y-v.ry-16,function(){drawVillageSign(fi);});});
   add(CROWN.x,CROWN.y-40,function(){drawAltar(nowFn());});
 }
 var drawNow=0;
@@ -3056,8 +3130,7 @@ function draw(){
   if(skyCache)ctx.drawImage(skyCache,0,0,W,H); /* 夜空快取貼圖 */
   else{ctx.fillStyle="#0d1220";ctx.fillRect(0,0,W,H);}
   ctx.save();
-  var shx=shake?rand(-shake,shake):0,shy=shake?rand(-shake,shake):0;
-  ctx.translate(W/2+shx,H/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+  ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y); /* 畫面穩定不震動 */
   view={x0:cam.x-W/2/zoom,x1:cam.x+W/2/zoom,y0:cam.y-H/2/zoom,y1:cam.y+H/2/zoom};
 
   /* ---- 地面靜態快取：只貼可見範圍 ---- */
@@ -3069,28 +3142,29 @@ function draw(){
     ctx.drawImage(gc.cv,(gx0-gc.minX)*GROUND_GS,(gy0-gc.minY)*GROUND_GS,
       (gx1-gx0)*GROUND_GS,(gy1-gy0)*GROUND_GS,gx0,gy0,gx1-gx0,gy1-gy0);
 
-  /* 安全區村莊回血光環（動態部分） */
-  if(visible(VILLAGE.x,VILLAGE.y,640)){
-    villagePath(1);ctx.strokeStyle="rgba(74,222,128,.95)";ctx.lineWidth=4;
+  /* 五個村莊回血光環（動態部分） */
+  VILLAGES.forEach(function(v){
+    if(!visible(v.x,v.y,560))return;
+    villagePath(v,1);ctx.strokeStyle="rgba(74,222,128,.95)";ctx.lineWidth=4;
     ctx.setLineDash([17,12]);ctx.lineDashOffset=-now*26;ctx.stroke();ctx.setLineDash([]);
-    villagePath(.955+.02*Math.sin(now*2.4));
-    ctx.strokeStyle="rgba(74,222,128,.32)";ctx.lineWidth=17;ctx.stroke();
-    villagePath(.62+.015*Math.sin(now*2.4+1.4));
-    ctx.strokeStyle="rgba(134,239,172,.20)";ctx.lineWidth=13;ctx.stroke();
+    villagePath(v,.955+.02*Math.sin(now*2.4));
+    ctx.strokeStyle="rgba(74,222,128,.30)";ctx.lineWidth=15;ctx.stroke();
+    villagePath(v,.62+.015*Math.sin(now*2.4+1.4));
+    ctx.strokeStyle="rgba(134,239,172,.18)";ctx.lineWidth=12;ctx.stroke();
     ctx.font="900 21px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-    for(var hi=0;hi<10;hi++){
-      var ha=hi/10*Math.PI*2+now*.12;
-      var hp2=iso(VILLAGE.x+Math.cos(ha)*VILLAGE.rx*.82,VILLAGE.y+Math.sin(ha)*VILLAGE.ry*.82);
+    for(var hi=0;hi<8;hi++){
+      var ha=hi/8*Math.PI*2+now*.12;
+      var hp2=iso(v.x+Math.cos(ha)*v.rx*.82,v.y+Math.sin(ha)*v.ry*.82);
       var rise=(now*26+hi*19)%54;
       ctx.globalAlpha=Math.max(0,.78-rise/72);ctx.fillStyle="#4ade80";
       ctx.fillText("＋",hp2.x,hp2.y-rise);
     }
     ctx.globalAlpha=1;
-  }
+  });
   /* 練功區（打怪階段） */
   if(phase===1)HUNT_ZONES.forEach(function(z){
     if(!visible(z.x,z.y,z.r+160))return;
-    groundEllipse(z.x,z.y,z.r,"rgba(120,160,70,.13)","rgba(120,170,70,.55)",3);
+    groundEllipse(z.x,z.y,z.r,"rgba(120,160,70,.09)","rgba(120,170,70,.42)",3);
     var zp=iso(z.x,z.y-z.r*.72);
     ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
     ctx.strokeStyle="rgba(0,0,0,.92)";ctx.lineWidth=4;
@@ -3464,17 +3538,17 @@ function drawGate(now){
   /* 門洞陰影 */
   groundEllipse(GATE.x,GATE.y,64,"rgba(90,70,45,.22)");
 }
-function villagePath(scale){
+function villagePath(v,scale){
   scale=scale||1;
   ctx.beginPath();
   for(var i=0;i<=48;i++){
     var a=i/48*Math.PI*2;
-    var p=iso(VILLAGE.x+Math.cos(a)*VILLAGE.rx*scale,VILLAGE.y+Math.sin(a)*VILLAGE.ry*scale);
+    var p=iso(v.x+Math.cos(a)*v.rx*scale,v.y+Math.sin(a)*v.ry*scale);
     if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
   }
   ctx.closePath();
 }
-function drawVillageBanner(f,now){
+function drawVillageBanner(f,fi,now){
   var c=iso(f.spawn.x,f.spawn.y-44);
   ctx.strokeStyle="#2c2114";ctx.lineWidth=5;
   ctx.beginPath();ctx.moveTo(c.x,c.y+34);ctx.lineTo(c.x,c.y-78);ctx.stroke();
@@ -3487,13 +3561,13 @@ function drawVillageBanner(f,now){
   ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1.8;ctx.stroke();
   ctx.font="900 16px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=4;
-  var label=f.name+" · 重生點";
+  var label=f.icon+" "+f.name+" · "+VILLAGES[fi].name+"重生點";
   ctx.strokeText(label,c.x,c.y+58);
   ctx.fillStyle="#fff";ctx.fillText(label,c.x,c.y+58);
 }
-function drawFountain(now){
-  var c=iso(VILLAGE.x,VILLAGE.y);
-  groundEllipse(VILLAGE.x,VILLAGE.y,60,"rgba(0,0,0,.42)");
+function drawFountain(v,now){
+  var c=iso(v.x,v.y);
+  groundEllipse(v.x,v.y,60,"rgba(0,0,0,.42)");
   ctx.fillStyle="#4c5464";
   ctx.beginPath();ctx.ellipse(c.x,c.y,74,42,0,0,7);ctx.fill();
   ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=2;ctx.stroke();
@@ -3520,11 +3594,12 @@ function drawFountain(now){
   ctx.beginPath();ctx.ellipse(c.x,c.y-82+Math.sin(now*3)*2.5,8,13,0,0,7);ctx.fill();
   ctx.font="900 17px 'Noto Serif TC',serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=4.4;
-  ctx.strokeText("安 全 區 村 莊 💚 回 血",c.x,c.y+62);
-  ctx.fillStyle="#ffe9a8";ctx.fillText("安 全 區 村 莊 💚 回 血",c.x,c.y+62);
+  ctx.strokeText("安 全 區 💚 回 血 回 魔",c.x,c.y+62);
+  ctx.fillStyle="#ffe9a8";ctx.fillText("安 全 區 💚 回 血 回 魔",c.x,c.y+62);
 }
-function drawVillageSign(){
-  var c=iso(CX-235,VILLAGE.y-235);
+function drawVillageSign(fi){
+  var v=VILLAGES[fi],f=FACTIONS[fi];
+  var c=iso(v.x,v.y-v.ry-16);
   ctx.strokeStyle="#2c1e10";ctx.lineWidth=6;
   ctx.beginPath();ctx.moveTo(c.x-38,c.y+16);ctx.lineTo(c.x-38,c.y-52);ctx.stroke();
   ctx.beginPath();ctx.moveTo(c.x+38,c.y+16);ctx.lineTo(c.x+38,c.y-52);ctx.stroke();
@@ -3533,24 +3608,25 @@ function drawVillageSign(){
   ctx.fillStyle=bg;rrPath(ctx,c.x-86,c.y-98,172,56,9);ctx.fill();
   ctx.strokeStyle="#ffd75e";ctx.lineWidth=2.6;rrPath(ctx,c.x-86,c.y-98,172,56,9);ctx.stroke();
   ctx.textAlign="center";
-  ctx.font="900 21px 'Noto Serif TC',serif";ctx.fillStyle="#ffe9a8";
-  ctx.fillText("🛡️ 安全區村莊",c.x,c.y-70);
+  ctx.font="900 19px 'Noto Serif TC',serif";ctx.fillStyle="#ffe9a8";
+  ctx.fillText("🛡️ "+v.name+"（"+f.name+"）",c.x,c.y-70);
   ctx.font="700 13.5px 'Noto Sans TC',sans-serif";ctx.fillStyle="#cdeacb";
   ctx.fillText("村莊內不可 PK · 站著回血回魔",c.x,c.y-50);
 }
 function drawGuard(g,now){
   var c=iso(g.x,g.y);
   groundEllipse(g.x,g.y,27,"rgba(0,0,0,.42)","rgba(255,215,94,.75)",2.6);
-  var vsp=unitSprite("knight",0,true,0,false,0);
+  var vsp=unitSprite("knight",g.f||0,true,0,false,0);
   var vbob=Math.sin(now*2+g.x)*.9;
   if(vsp)drawSprite(vsp,c.x,c.y-vbob,g.dir<0,1.06/1.13);
-  else drawCharacter(ctx,{cls:"knight",faction:0,x:c.x,y:c.y,s:1.06,flip:g.dir<0,
+  else drawCharacter(ctx,{cls:"knight",faction:g.f||0,x:c.x,y:c.y,s:1.06,flip:g.dir<0,
     flash:false,bob:vbob,walk:now*2,moving:false,swing:0,guard:true});
   var gls=labelScale();
   ctx.font="900 "+Math.round(14*gls)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=3.8;
-  ctx.strokeText("村莊守衛",c.x,c.y-148-12*(gls-1));
-  ctx.fillStyle="#ffe9a8";ctx.fillText("村莊守衛",c.x,c.y-148-12*(gls-1));
+  var glabel=VILLAGES[g.f||0].name+"守衛";
+  ctx.strokeText(glabel,c.x,c.y-148-12*(gls-1));
+  ctx.fillStyle="#ffe9a8";ctx.fillText(glabel,c.x,c.y-148-12*(gls-1));
 }
 function drawHouseAt(h){
   var x=h.x-62,y=h.y-50,w=124,d=100,H=74;
@@ -3876,6 +3952,102 @@ function drawMonsterBody(m,now,leg,sw){ /* ctx 已平移到腳底、面朝右（
     ctx.fillStyle="#fef3c7";
     ctx.beginPath();ctx.moveTo(-10,-92);ctx.lineTo(-7,-104);ctx.lineTo(-3,-92);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(10,-92);ctx.lineTo(7,-104);ctx.lineTo(3,-92);ctx.closePath();ctx.fill();
+  }else if(m.type==="spider"){
+    ctx.strokeStyle="#2e2438";ctx.lineWidth=5;
+    for(var li=0;li<4;li++){
+      var lx=-14+li*11;
+      ctx.beginPath();ctx.moveTo(lx,-26);ctx.quadraticCurveTo(lx-16,-44,lx-24,-6);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(lx,-24);ctx.quadraticCurveTo(lx+4,-46,lx+16,-8);ctx.stroke();
+    }
+    var sg=ctx.createLinearGradient(0,-48,0,-12);sg.addColorStop(0,"#4c3a5e");sg.addColorStop(1,"#241a30");
+    ctx.fillStyle=sg;ellPath(ctx,-10,-28,25,18);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.fillStyle="#a855f7";ellPath(ctx,-14,-34,7,5);ctx.fill();
+    ctx.fillStyle="#382a48";ellPath(ctx,17,-30,14,12);ctx.fill();
+    ctx.fillStyle="#ef4444";
+    ellPath(ctx,22,-34,2.6,2.6);ctx.fill();ellPath(ctx,28,-31,2.2,2.2);ctx.fill();
+    ellPath(ctx,21,-27,2,2);ctx.fill();ellPath(ctx,27,-25,1.8,1.8);ctx.fill();
+    ctx.fillStyle="#e5e7eb";
+    ctx.beginPath();ctx.moveTo(26,-20);ctx.lineTo(29,-9);ctx.lineTo(32,-20);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(17,-19);ctx.lineTo(19,-9);ctx.lineTo(22,-19);ctx.closePath();ctx.fill();
+  }else if(m.type==="zombie"){
+    limb(ctx,-7,-34,-8-leg,-4,10,"#3f4a3a");limb(ctx,7,-34,8+leg,-4,10,"#46523f");
+    ctx.fillStyle="#5b6650";ellPath(ctx,0,-52,17,22);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.fillStyle="#6d4c2f";ctx.fillRect(-15,-44,30,7);
+    limb(ctx,-13,-64,16,-58+leg*.4,9,"#7d8a6a"); /* 雙臂前伸 */
+    limb(ctx,13,-66,30,-60-sw*10,9,"#87936f");
+    ctx.fillStyle="#93a37c";ellPath(ctx,2,-86,14,15);ctx.fill();
+    ctx.fillStyle="#1c2416";ellPath(ctx,-3,-88,3,3.6);ctx.fill();ellPath(ctx,8,-88,3,3.6);ctx.fill();
+    ctx.fillStyle="#fef08a";ellPath(ctx,-3,-88,1.3,1.3);ctx.fill();ellPath(ctx,8,-88,1.3,1.3);ctx.fill();
+    ctx.strokeStyle="#33402a";ctx.lineWidth=2.6;
+    ctx.beginPath();ctx.moveTo(-4,-74);ctx.lineTo(9,-76);ctx.stroke();
+  }else if(m.type==="orc"){
+    limb(ctx,-11,-40,-13-leg,-4,14,"#4a3b28");limb(ctx,11,-40,13+leg,-4,14,"#4a3b28");
+    var og=ctx.createLinearGradient(0,-92,0,-32);og.addColorStop(0,"#5f7a3d");og.addColorStop(1,"#3c5226");
+    ctx.fillStyle=og;ellPath(ctx,0,-62,25,31);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#6b4423";ctx.fillRect(-22,-46,44,10);
+    ctx.fillStyle="#8a8f98";ellPath(ctx,-24,-84,13,9);ctx.fill();ellPath(ctx,24,-84,13,9);ctx.fill();
+    limb(ctx,-24,-76,-34,-50+leg*.5,14,"#52703a");
+    limb(ctx,24,-76,36,-54-sw*20,14,"#52703a");
+    ctx.save();ctx.translate(37,-54-sw*20);ctx.rotate(.4-sw*1.2);
+    ctx.fillStyle="#6b4423";rrPath(ctx,-3,-46,7,48,3);ctx.fill();
+    ctx.fillStyle="#cbd5e1";ctx.beginPath();ctx.moveTo(3,-46);ctx.quadraticCurveTo(26,-38,22,-16);
+    ctx.quadraticCurveTo(12,-24,3,-22);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle="#6d8a48";ellPath(ctx,0,-102,17,15);ctx.fill();
+    ctx.fillStyle="#241a10";ctx.beginPath();ctx.moveTo(-6,-114);ctx.lineTo(0,-130);ctx.lineTo(7,-114);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#7f1d1d";ellPath(ctx,-6,-104,2.8,2.8);ctx.fill();ellPath(ctx,6,-104,2.8,2.8);ctx.fill();
+    ctx.fillStyle="#fef3c7";
+    ctx.beginPath();ctx.moveTo(-9,-90);ctx.lineTo(-6,-101);ctx.lineTo(-2,-90);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(9,-90);ctx.lineTo(6,-101);ctx.lineTo(2,-90);ctx.closePath();ctx.fill();
+  }else if(m.type==="gargoyle"){
+    ctx.fillStyle="#3d4454"; /* 蝠翼 */
+    ctx.beginPath();ctx.moveTo(-12,-78);ctx.quadraticCurveTo(-58,-112,-64,-66);
+    ctx.quadraticCurveTo(-46,-76,-40,-58);ctx.quadraticCurveTo(-28,-68,-16,-56);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(12,-78);ctx.quadraticCurveTo(54,-110,60,-64);
+    ctx.quadraticCurveTo(44,-74,38,-56);ctx.quadraticCurveTo(27,-66,16,-54);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(148,163,184,.5)";ctx.lineWidth=1.8;ctx.stroke();
+    limb(ctx,-10,-36,-14-leg,-4,13,"#4b5468");limb(ctx,10,-36,14+leg,-4,13,"#4b5468");
+    var gg=ctx.createLinearGradient(0,-92,0,-30);gg.addColorStop(0,"#6b768c");gg.addColorStop(1,"#39415a");
+    ctx.fillStyle=gg;ellPath(ctx,0,-60,23,30);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=2;ctx.stroke();
+    limb(ctx,-20,-74,-32,-44+leg*.5,12,"#57627a");
+    limb(ctx,20,-74,33,-48-sw*18,12,"#57627a");
+    ctx.fillStyle="#e5e7eb";
+    [-38,-32,-26].forEach(function(cx2){ctx.beginPath();ctx.moveTo(cx2,-44);ctx.lineTo(cx2+2,-32);ctx.lineTo(cx2+5,-44);ctx.closePath();ctx.fill();});
+    ctx.fillStyle="#79839c";ellPath(ctx,0,-100,16,15);ctx.fill();
+    ctx.fillStyle="#39415a";
+    ctx.beginPath();ctx.moveTo(-13,-108);ctx.quadraticCurveTo(-24,-126,-14,-132);ctx.quadraticCurveTo(-8,-120,-6,-110);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(13,-108);ctx.quadraticCurveTo(24,-126,14,-132);ctx.quadraticCurveTo(8,-120,6,-110);ctx.closePath();ctx.fill();
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    ctx.fillStyle="#facc15";ellPath(ctx,-6,-102,2.8,2.8);ctx.fill();ellPath(ctx,6,-102,2.8,2.8);ctx.fill();
+    ctx.restore();
+    ctx.fillStyle="#fef3c7";
+    ctx.beginPath();ctx.moveTo(-7,-88);ctx.lineTo(-4,-97);ctx.lineTo(-1,-88);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(7,-88);ctx.lineTo(4,-97);ctx.lineTo(1,-88);ctx.closePath();ctx.fill();
+  }else if(m.type==="darkelf"){
+    limb(ctx,-7,-40,-8-leg,-4,9,"#2a2438");limb(ctx,7,-40,8+leg,-4,9,"#2a2438");
+    var dg=ctx.createLinearGradient(0,-88,0,-34);dg.addColorStop(0,"#3b3157");dg.addColorStop(1,"#1d1830");
+    ctx.fillStyle=dg;ellPath(ctx,0,-60,16,27);ctx.fill();
+    ctx.strokeStyle="rgba(168,85,247,.6)";ctx.lineWidth=1.8;ctx.stroke();
+    ctx.fillStyle="#7e57c2";ctx.fillRect(-14,-48,28,6);
+    limb(ctx,-14,-74,-23,-52+leg*.5,8,"#4a3f6e");
+    limb(ctx,14,-74,24,-56-sw*16,8,"#4a3f6e");
+    ctx.save();ctx.translate(25,-56-sw*16);ctx.rotate(-.6-sw*1.3);
+    ctx.fillStyle="#e0e7ff";ctx.beginPath();ctx.moveTo(-2.6,-4);ctx.lineTo(0,-34);ctx.lineTo(2.6,-4);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#a855f7";ctx.fillRect(-7,-6,14,4);ctx.restore();
+    ctx.fillStyle="#8d7bb8";ellPath(ctx,0,-96,13,14);ctx.fill();
+    ctx.fillStyle="#e5e7eb"; /* 白髮 */
+    ctx.beginPath();ctx.moveTo(-13,-100);ctx.quadraticCurveTo(-16,-70,-10,-58);
+    ctx.quadraticCurveTo(-6,-84,-4,-96);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(13,-100);ctx.quadraticCurveTo(16,-70,10,-58);
+    ctx.quadraticCurveTo(6,-84,4,-96);ctx.closePath();ctx.fill();
+    ellPath(ctx,0,-104,14,9);ctx.fill();
+    ctx.fillStyle="#8d7bb8"; /* 長耳 */
+    ctx.beginPath();ctx.moveTo(-11,-98);ctx.lineTo(-26,-106);ctx.lineTo(-12,-88);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(11,-98);ctx.lineTo(26,-106);ctx.lineTo(12,-88);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#f472b6";ellPath(ctx,-5,-96,2.4,2.4);ctx.fill();ellPath(ctx,5,-96,2.4,2.4);ctx.fill();
   }else{ /* wraith 暗影騎士 */
     var fl=now?Math.sin(now*3+m.homeY)*3:0;
     ctx.translate(0,fl-4);
@@ -3915,14 +4087,14 @@ function drawMonster(m,now){
   var bob=m.moving?Math.abs(Math.sin(m.walk))*3.4:Math.sin(now*2.2+m.homeX)*1.2;
   var swing=m.swing>0?Math.sin((.2-m.swing)/.2*Math.PI):0;
   drawShadow(c.x,c.y+2,38,18);
-  groundEllipse(m.x,m.y,m.type==="troll"?34:26,null,"rgba(163,230,53,.55)",2.2);
+  groundEllipse(m.x,m.y,(m.type==="troll"||m.type==="orc"||m.type==="gargoyle")?34:26,null,"rgba(163,230,53,.55)",2.2);
   var sp=monsterSprite(m,swing);
   if(sp)drawSprite(sp,c.x,c.y-bob,m.dir<0,1);
   else{ctx.save();ctx.translate(c.x,c.y-bob);ctx.scale(m.dir<0?-1:1,1);
     drawMonsterBody(m,now,m.moving?Math.sin(m.walk)*8:0,swing);ctx.restore();}
   if(m.flash>0)drawGlow("white",c.x,c.y-bob-52,54,.4);
   var ls2=labelScale();
-  var topY=c.y-(m.type==="troll"?140:m.type==="wolf"?96:126)-bob-10*(ls2-1),w=58*ls2;
+  var topY=c.y-(m.type==="troll"?140:m.type==="wolf"?96:m.type==="spider"?84:126)-bob-10*(ls2-1),w=58*ls2;
   ctx.font="900 "+Math.round(13*ls2)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   var label="Lv."+m.lv+" "+m.name;
   ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=3.6;
@@ -4084,7 +4256,7 @@ function closeMenu(){
 }
 function leaveGame(){ /* 本機玩家離開：電腦立刻補回你的位置，對局不停止、繼續打完整場開下一場 */
   if(!joined)return;
-  if(player){player.isPlayer=false;player.human=false;player.name=NAMES[player.id%NAMES.length];}
+  if(player){player.isPlayer=false;player.human=false;player.name=freshBotName(player);}
   joined=false;pendingClass=null;paused=false;running=true;
   try{if(netConn)netConn.close();}catch(e){}
   try{if(netPeer)netPeer.destroy();}catch(e){}
@@ -4131,7 +4303,7 @@ function syncAutoBtn(){
 }
 function toggleAuto(){ /* 無開關：點了只提示全自動規則 */
   syncAutoBtn();
-  feed("🤖 全自動戰鬥固定開啟：自動找敵、移動、普通攻擊、施放魔法、低血喝藥 — 不用按鍵，手動移動可接管、放開恢復");
+  feed("🤖 全自動戰鬥固定開啟：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥 — 不用按鍵，手動移動可接管、放開恢復");
   beep(980,.16,"triangle",.06);
 }
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
@@ -4140,12 +4312,12 @@ syncAutoBtn();
 /* ================= 短暫提示與頭上喊話（無組隊視窗、無對話視窗） ================= */
 var lastAiShout=0;
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
-var SHOUT_HUNT=["野怪在野外巡邏不進村，出村打怪升級！","野外是 PK 區，看到敵對血盟就打！","村莊離城很遠，攻城要沿官道長途奔襲！","沒血就退回村莊回血，野怪不會追進村！","先打狼和哥布林，等級夠了再去荒原！","巨魔經驗高，騎士頂前面，法師注意敵人 PK！","升級了！血量攻擊都變強了！","被打就退回村莊，安全區裡回血又不能 PK！"];
+var SHOUT_HUNT=["野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","五個村莊各有官道，攻城沿自己村的路長途奔襲！","沒血就退回自己村莊回血，野怪不會追進村！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","巨魔經驗高，騎士頂前面，法師注意敵人 PK！","升級了！血量攻擊都變強了！","被打就退回村莊，安全區裡回血又不能 PK！"];
 var SHOUT_GATE=["集中火力打城門，打破才能進內城打守護塔！","城牆上有八名警衛弓箭手，法師先壓制他們！","騎士頂前面打城門，妖精射手後排輸出！","城門血量在掉了，全部壓上破門！"];
 var SHOUT_DEFEND=["守住城門與守護塔！王冠在塔上，不能讓他們打倒！","警衛弓箭手在城牆上射擊，退到門內打！","王族在祭壇旁，保護守護塔！"];
 var SHOUT_CROWN_WIN=["王冠到手！全軍守城，守住唯一城門與守護塔！","稱王了！敵人傳送回村莊了，門口佈防！"];
 var SHOUT_CROWN_LOSE=["可惡，被傳送回村莊了…重新集結衝城門！","還沒結束！破門打塔，王冠再搶回來！"];
-var SHOUT_RESPAWN=["我在安全區村莊復活了，馬上回城門！","復活了，這次跟緊王族衝門打塔！","村莊重生完畢，往北支援！"];
+var SHOUT_RESPAWN=["我在自己村莊復活了，馬上回城門！","復活了，這次跟緊王族衝門打塔！","村莊重生完畢，往北支援！"];
 var SHOUT_HELP=["王族倒了！快掩護，別讓王冠被搶走！","求援！守護塔這邊快撐不住了！","治療跟上，前排快沒血了！"];
 var SHOUT_KILL=["倒下一個，繼續壓！","漂亮！城門口清出一條路了！","就是這樣，往內城推進打守護塔！"];
 function addChat(ch,faction,name,text){
@@ -4521,7 +4693,7 @@ function netHostAccept(conn){
     delete netPeers[conn.peer];
     netHumans=1+Object.keys(netPeers).length;
     if(unit&&unit.human){
-      unit.human=false;unit.netId=null;unit.name=NAMES[unit.id%NAMES.length];
+      unit.human=false;unit.netId=null;unit.name=freshBotName(unit);
       feed("🌐 真人玩家「"+rec.name+"」離開，電腦自動補回該位置（真人 "+netHumans+"/40）");
     }
     updateNetLabel();netBroadcast();
@@ -4531,10 +4703,10 @@ function netHostAccept(conn){
 }
 function netAutoAttack(u){
   var c=CLASSES[u.cls],best=null,bd=c.range;
-  if(phase===1){
+  if(phase===1){ /* 只打最近的敵人：怪物與敵對血盟一起比距離 */
     monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
-    if(!best){bd=c.range;units.forEach(function(o){
-      if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});}
+    units.forEach(function(o){
+      if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
   }else{
     units.forEach(function(o){
       if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y))){
@@ -4599,7 +4771,7 @@ function netApplyState(st,force){
     $("hud").style.display="block";
     running=true;
     if(joined){setMusicMode("hunt");startMusic();}
-    announce("⚔️ 第 "+matchNo+" 場開始！","全員回安全區村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘攻城奪冠！");
+    announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘攻城奪冠！");
     feed("🌐 第 "+matchNo+" 場自動開始，已同步進入戰場（累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -4662,7 +4834,7 @@ function netApplyState(st,force){
   }
   if(crownHolder>=0&&crownHolder!==prevHolder){
     playCrownMusic();
-    announce(FACTIONS[crownHolder].name+" 奪得王冠！","敵人傳送回安全區村莊，城門與守護塔修復、王冠回到塔上！");
+    announce(FACTIONS[crownHolder].name+" 奪得王冠！","敵人傳送回各自血盟村莊，城門與守護塔修復、王冠回到塔上！");
   }
   updateNetLabel();updateHUD(true);
 }
@@ -4780,7 +4952,7 @@ function playerSlotIndex(){
 }
 function renderLobby(){
   var af=$("assignedFaction");
-  if(af)af.innerHTML='系統自動分配血盟：<b style="color:'+FACTIONS[selectedFaction].color+'">'+FACTIONS[selectedFaction].icon+' '+FACTIONS[selectedFaction].name+'</b>';
+  if(af)af.innerHTML='系統自動分配血盟：<b style="color:'+FACTIONS[selectedFaction].color+'">'+FACTIONS[selectedFaction].icon+' '+FACTIONS[selectedFaction].name+'</b> · 村莊：<b style="color:'+FACTIONS[selectedFaction].color+'">🏠 '+VILLAGES[selectedFaction].name+'</b>（出生／重生／回血）';
   var st=$("connStatus");
   if(st)st.textContent="● 電腦四十人自動對戰中（不用等玩家）：選職業直接中途加入目前這一場目前階段，換掉一個電腦並全自動戰鬥。";
   updateLiveStatus();
@@ -4836,7 +5008,7 @@ function joinGame(){
     hideWin();
     announce("⚔️ 中途加入第 "+matchNo+" 場",
       FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" — 目前"+(phase===1?"打怪＋PK 階段（殺人有經驗）":"攻城階段")+"，全自動戰鬥不用按鍵");
-    feed("🤖 已中途加入、換掉一個電腦：不用按鍵，角色自動找敵、移動、攻擊、放魔法、喝藥 — 掛機看戰鬥即可");
+    feed("🤖 已中途加入、換掉一個電腦：不用按鍵，角色只鎖定最近的敵人、移動、攻擊、放魔法、喝藥 — 掛機看戰鬥即可");
   }
   updateHUD(true);
   beep(523,.25,"triangle",.07);
@@ -4845,7 +5017,7 @@ $("startBtn2").addEventListener("click",skipSettlement); /* 不按也會在倒�
 /* 不用等玩家：打開頁面對局就自動進行，電腦四十人自己打怪、PK、攻城、奪冠、結算、開下一場無限循環；
    選角視窗浮在戰場上，玩家任何時間選完職業直接中途加入目前這一場。 */
 setupGame();running=true;paused=false;
-var vilIso=iso(VILLAGE.x,VILLAGE.y-30);cam.x=vilIso.x;cam.y=vilIso.y;
+var vilIso=iso(VILLAGES[selectedFaction].x,VILLAGES[selectedFaction].y-30);cam.x=vilIso.x;cam.y=vilIso.y;
 renderLobby();showWin("winWait");syncSettingBtns();updateHUD(true);updateLiveStatus();
 </script>
 </body>
