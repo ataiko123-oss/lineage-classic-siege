@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：不用等玩家，打開頁面對局就自動進行，電腦四十人自己打怪、PK、攻城、奪冠、結算、開下一場無限循環；玩家任何時間選完職業直接中途加入目前這一場、換掉一個電腦，離開電腦補回、對局不停止。一場十分鐘，地圖開闊、五支血盟各有一個安全區村莊分佈地圖五處且都離城堡很遠、各有官道通往城門，中間是廣大野外與十五處獵場、一百八十隻十種怪物分佈繁多，前三分鐘出村打怪升級（野怪只在野外巡邏、不進任何村莊，野外同時是 PK 區，村莊內回血回魔且不可 PK，殺死敵對血盟玩家也有經驗），後七分鐘五支血盟每組八人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城牆八名警衛弓箭手守城。全自動只鎖定最近的敵人、移動、普通攻擊、施放魔法與喝藥，畫面穩定不震動，自動依裝置效能調整畫質降低 LAG，手機也順暢。地面材質與三種音樂使用網路免費授權（CC0）素材。">
+<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：不用等玩家，打開頁面對局就自動進行，電腦四十人自己打怪、PK、攻城、奪冠、結算、開下一場無限循環；玩家任何時間選完職業直接中途加入目前這一場、換掉一個電腦，離開電腦補回、對局不停止。一場十分鐘，地圖開闊、五支血盟各有一個安全區村莊，彼此距離大幅拉遠、分佈地圖五處且都離城堡很遠、野外空間更大、各有官道通往城門，中間是廣大野外與十五處獵場、一百八十隻十種怪物分佈繁多，前三分鐘出村打怪升級（野怪只在野外巡邏、不進任何村莊，野外同時是 PK 區，村莊內回血回魔且不可 PK，殺死敵對血盟玩家也有經驗，打怪與殺人經驗全血盟共享分配、隊友在遠處打怪你也分得到並顯示共享經驗提示，怪物會掉落武器與裝備、掉在地上發光，角色自動撿起並自動穿上更好的裝備提升攻擊防禦、舊裝備自動回收），後七分鐘五支血盟每組八人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城堡只有兩名警衛弓箭手守城。全自動只鎖定最近的敵人、移動、普通攻擊、施放魔法與喝藥，畫面穩定不震動，自動依裝置效能調整畫質降低 LAG，手機也順暢。地面材質與三種音樂使用網路免費授權（CC0）素材。">
 <meta name="keywords" content="天堂經典版,攻城遊戲,王族,騎士,法師,妖精射手,血盟攻城,奪王冠">
 <meta property="og:title" content="天堂經典版攻城遊戲">
-<meta property="og:description" content="非官方同人作品：不用等玩家、隨時中途加入，電腦四十人自動對戰無限循環；王族、騎士、法師、妖精射手五支血盟每組八人，一場十分鐘攻城奪王冠，殺人有經驗。">
+<meta property="og:description" content="非官方同人作品：不用等玩家、隨時中途加入，電腦四十人自動對戰無限循環；王族、騎士、法師、妖精射手五支血盟每組八人，一場十分鐘攻城奪王冠，殺人有經驗、血盟經驗共享、怪掉武器裝備自動穿、五村莊距離拉遠、城堡只有兩名弓手。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:,">
 <title>天堂經典版攻城遊戲｜王族、騎士、法師、妖精射手血盟攻城奪王冠</title>
@@ -705,6 +705,23 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
   #magicBar{bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #autoBadge{bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+/* ===== 裝備欄（魔法欄上方）：怪掉武器裝備自動撿起穿上，品質顏色邊框 ===== */
+#equipBar{margin-bottom:4px}
+#equipSlots{display:flex;gap:5px;justify-content:center}
+.eslot{width:54px;min-height:35px;border-radius:6px;background:rgba(12,11,16,.84);
+border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),0 3px 10px rgba(0,0,0,.5);padding:2px 1px 3px}
+.eslot .eic{display:block;font-size:15px;line-height:1.15;text-shadow:0 2px 4px #000}
+.eslot .ename{display:block;font-size:8.5px;font-weight:900;color:#e8dcc0;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
+.eslot.empty{opacity:.52}
+#equipSum{font-size:9.5px;font-weight:900;color:#fde68a;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);margin-top:3px;white-space:nowrap}
+#autoBadge{bottom:calc(182px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:760px){
+.eslot{width:47px;min-height:33px}
+.eslot .eic{font-size:13px}
+.eslot .ename{font-size:8px}
+#equipSum{font-size:8.5px}
+#autoBadge{bottom:calc(170px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
 </style>
 </head>
 <body>
@@ -720,8 +737,17 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
     <div id="announce"><div class="big"></div><div class="sub"></div></div>
     <div id="joy"><div id="joyKnob"></div></div>
     <div id="autoBadge" title="全自動戰鬥：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥">🤖 全自動戰鬥中</div>
-    <div id="magicBar" title="全自動魔法欄：普通攻擊與魔法都自動施放，不用按">
-      <div id="magicCap">🤖 自動魔法欄 · 不用按</div>
+    <div id="magicBar" title="全自動魔法欄：普通攻擊與魔法都自動施放，不用按；上方裝備欄顯示怪掉裝備自動撿起穿上的結果">
+<div id="equipBar" title="裝備欄：打怪掉落武器／盔甲／副手／飾品（普通～傳說），角色自動撿起並穿上更好的，舊裝備自動回收">
+<div id="equipSlots">
+<div class="eslot empty" id="eqWeapon"><span class="eic">⚔️</span><span class="ename">武器（空）</span></div>
+<div class="eslot empty" id="eqArmor"><span class="eic">🛡️</span><span class="ename">盔甲（空）</span></div>
+<div class="eslot empty" id="eqOffhand"><span class="eic">🔰</span><span class="ename">副手（空）</span></div>
+<div class="eslot empty" id="eqAccessory"><span class="eic">💍</span><span class="ename">飾品（空）</span></div>
+</div>
+<div id="equipSum">🎁 裝備：打怪掉落自動撿起穿上 · 🤝 血盟共享經驗</div>
+</div>
+<div id="magicCap">🤖 自動魔法欄 · 不用按</div>
       <div id="magicSlots">
         <div class="mslot atk" id="msAtk"><span class="mic">⚔️</span><span class="mname">普通攻擊</span><i class="mcd"></i><em class="msec"></em></div>
         <div class="mslot" id="msS1"><span class="mic">✨</span><span class="mname">魔法一</span><i class="mcd"></i><em class="msec"></em></div>
@@ -754,11 +780,11 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
         <h2>選擇職業 · 點選立即中途加入</h2>
         <div class="classes" id="classPick"></div>
         <div class="pickHint">👆 點選任一職業立即中途加入目前這一場（等級配合階段），之後全自動掛機看戰鬥</div>
-        <details class="rulesShort"><summary>📜 規則：一場 10 分鐘（打怪 3 分＋攻城 7 分）· 素材來源</summary>一場 <b>10 分鐘</b>：前 <b>3 分鐘</b>出村打怪＋PK（<b>五支血盟各有一個安全區村莊</b>——蒼藍村、緋紅村、翡翠村、紫曜村、琥珀村分佈地圖五處，都離城堡很遠、各有一條官道通往城門；<b>出生與重生在自己血盟村莊，村內回血回魔、不可 PK</b>。野外<b>十五處獵場共 180 隻、十種怪物</b>（野狼、哥布林、毒蜘蛛、殭屍、骷髏兵、獸人戰士、巨魔、石像鬼、暗影騎士、黑暗妖精）分佈繁多，走到哪都打得到怪；<b>野怪只在野外巡邏、不進任何村莊</b>，<b>殺人有經驗，等級越高給越多</b>），後 <b>7 分鐘</b>沿各自村莊官道長途奔襲攻城。<b>全自動戰鬥只鎖定距離最近的敵人</b>（怪物或敵對血盟），不追遠處敵人；<b>畫面穩定不震動</b>。五支血盟每組 8 人共 40 人；<b>不用等玩家</b>，沒真人時電腦四十人自己打完整場、結算、開下一場無限循環，<b>玩家任何時間選完職業直接中途加入目前這一場目前階段、換掉一個電腦（等級配合階段），離開電腦補回、對局不停止</b>；破唯一城門、打倒守護塔掉王冠，只有王族摸冠奪冠；城牆八名警衛弓箭手。畫面下方<b>自動魔法欄</b>顯示普通攻擊與魔法冷卻、施放時亮起，全部自動不用按。畫質會自動依裝置效能調整、降低 LAG，手機也順暢。
+        <details class="rulesShort"><summary>📜 規則：一場 10 分鐘（打怪 3 分＋攻城 7 分）· 素材來源</summary>一場 <b>10 分鐘</b>：前 <b>3 分鐘</b>出村打怪＋PK（<b>五支血盟各有一個安全區村莊</b>——蒼藍村、緋紅村、翡翠村、紫曜村、琥珀村彼此距離大幅拉遠、分佈地圖五處，都離城堡很遠、野外空間更大、各有一條官道通往城門；<b>出生與重生在自己血盟村莊，村內回血回魔、不可 PK</b>。野外<b>十五處獵場共 180 隻、十種怪物</b>（野狼、哥布林、毒蜘蛛、殭屍、骷髏兵、獸人戰士、巨魔、石像鬼、暗影騎士、黑暗妖精）分佈繁多，走到哪都打得到怪；<b>野怪只在野外巡邏、不進任何村莊</b>，<b>殺人有經驗，等級越高給越多</b>；<b>血盟經驗共享</b>：打怪與殺人的經驗擊殺者得全額，同血盟其餘七人無論距離多遠各得 15%，隊友在遠處打怪你也分得到、會顯示共享經驗提示，全血盟一起升級；<b>怪會掉武器裝備會自動穿</b>：打死怪物有機率掉落劍／弓／法杖／盔甲／盾／飾品等裝備（普通、優秀、稀有、史詩、傳說五種品質與名稱），掉在地上發光，角色自動跑去撿起並自動穿上更好的裝備，攻擊、防禦、生命隨之提升，換下來的舊裝備自動回收成經驗，裝備與數值顯示在下方魔法欄上方），後 <b>7 分鐘</b>沿各自村莊官道長途奔襲攻城。<b>全自動戰鬥只鎖定距離最近的敵人</b>（怪物或敵對血盟），不追遠處敵人；<b>畫面穩定不震動</b>。五支血盟每組 8 人共 40 人；<b>不用等玩家</b>，沒真人時電腦四十人自己打完整場、結算、開下一場無限循環，<b>玩家任何時間選完職業直接中途加入目前這一場目前階段、換掉一個電腦（等級配合階段），離開電腦補回、對局不停止</b>；破唯一城門、打倒守護塔掉王冠，只有王族摸冠奪冠；城堡只有兩名警衛弓箭手（城門兩側）。畫面下方<b>自動魔法欄</b>顯示普通攻擊與魔法冷卻、施放時亮起，全部自動不用按。畫質會自動依裝置效能調整、降低 LAG，手機也順暢。
         <div class="credits">🎨 <b>素材來源與授權清單（全部免費授權或原創繪製）</b>：<br>
         • <b>地面材質</b>：<a href="https://ambientcg.com/view?id=Grass001" target="_blank" rel="noopener">ambientCG</a>（Grass001 草地、Ground025 泥土、PavingStones046 石板）— <b>CC0</b> 免費授權。<br>
         • <b>音樂</b>：<a href="https://opengameart.org/content/battle-theme-a" target="_blank" rel="noopener">OpenGameArt</a>（打怪《Battle Theme A》cynicmusic、攻城《Epic Boss Battle》Juhani Junkala、奪冠《A Legend Will Rise》CodeManu）— 皆 <b>CC0</b>。<br>
-        • <b>角色、怪物、建築、裝飾、特效</b>：全部<b>程式原創繪製</b>（Canvas 手繪：王族紅髮深紅披風、騎士重甲劍盾、法師長袍法杖、妖精輕甲長弓、十種怪物、城堡城門、村莊房屋噴泉旗幟招牌、樹木火把柵欄與技能特效），未使用任何官方圖檔。<br>
+        • <b>角色、怪物、建築、裝飾、特效</b>：全部<b>程式原創繪製</b>（Canvas 手繪：王族紅髮深紅披風、騎士重甲劍盾、法師長袍法杖、妖精輕甲長弓、十種怪物、城堡城門、村莊房屋噴泉旗幟招牌、樹木火把柵欄、掉落裝備與技能特效），未使用任何官方圖檔。<br>
         • <b>圖示</b>：介面與技能圖示為裝置系統 emoji 字型顯示，未打包任何圖示檔；<b>音效</b>為 Web Audio 程式合成，無音效檔。<br>
         • <b>字體</b>：Google Fonts <a href="https://fonts.google.com/specimen/Noto+Sans+TC" target="_blank" rel="noopener">Noto Sans TC</a>／<a href="https://fonts.google.com/specimen/Noto+Serif+TC" target="_blank" rel="noopener">Noto Serif TC</a> — <b>SIL Open Font License 1.1</b>。<br>
         • <b>程式庫</b>：<a href="https://github.com/ethers-io/ethers.js/blob/main/README.md" target="_blank" rel="noopener">ethers.js</a>（上鏈）與 <a href="https://github.com/peers/peerjs" target="_blank" rel="noopener">PeerJS</a>（連線）— 皆 <b>MIT</b> 授權。<br>
@@ -807,7 +833,7 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
         <div class="setRow">
           <button class="setBtn danger" id="leaveBtn" type="button">離開對局（電腦補回你的位置、對局繼續進行）</button>
         </div>
-        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥中：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥，不用按任何攻擊或魔法鍵</b><br>手動移動（WASD / 滑鼠 / 搖桿）可隨時接管，放開恢復全自動 · Esc 開關選單<br>前 3 分鐘打怪＋PK（殺人有經驗）· 後 7 分鐘破城門、打守護塔掉王冠、王族摸冠奪冠 · 五村各屬一血盟、村內回血不可 PK</div>
+        <div class="keys"><b style="color:#4ade80">🤖 全自動戰鬥中：只鎖定最近的敵人、移動、普通攻擊、施放魔法、低血喝藥，不用按任何攻擊或魔法鍵</b><br>手動移動（WASD / 滑鼠 / 搖桿）可隨時接管，放開恢復全自動 · Esc 開關選單<br>前 3 分鐘打怪＋PK（血盟共享經驗、怪掉裝備自動撿穿）· 後 7 分鐘破城門、打守護塔掉王冠、王族摸冠奪冠 · 五村距離拉遠各屬一血盟、村內回血不可 PK · 城堡只有兩名弓手</div>
       </section>
 
       <section class="winSec" id="winChain">
@@ -844,24 +870,24 @@ details.rulesShort[open ] summary:after{content:" ▾ 收合"}
 <script>
 "use strict";
 /* ================= 世界設定：單一城門 ================= */
-var WORLD={w:3200,h:3600}; /* 地圖放大：村莊、野外獵場、官道、城堡距離更開闊，遠景看大戰場全貌 */
-var CX=1600;                                      // 地圖中軸（官道／城門／村莊都在中軸上）
-var CASTLE={x:1050,y:260,w:1100,h:840};           // 城牆範圍（南牆 y=1100）
+var WORLD={w:6400,h:4750}; /* 地圖再放大：五村莊彼此距離大幅拉遠、離城堡更遠，野外空間更大，遠景看大戰場全貌 */
+var CX=3200; // 地圖中軸（官道／城門／琥珀村都在中軸上）
+var CASTLE={x:2650,y:260,w:1100,h:840}; // 城牆範圍（南牆 y=1100）
 var GATE={x:CX,y:1100};                           // 唯一城門
 var GATE_OUT={x:CX,y:1245},GATE_IN={x:CX,y:970};
 var CROWN={x:CX,y:580};                           // 守護塔王冠祭壇
 var GAME_TIME=10*60;          /* 整場十分鐘 */
 var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分鐘（殺人也有經驗） */
 var SIEGE_TIME=7*60;          /* 第二階段：攻城七分鐘（整場 GAME_TIME=HUNT+SIEGE=十分鐘） */
-/* 五個安全區村莊：五支血盟各有一個自己的村莊，分佈地圖西／西南／東／東南／南五處，
-   每個村莊離城門都約 2100 距離、各有一條官道通往城門；出生與重生在自己血盟村莊，
-   村內回血回魔、不可 PK，野怪不進任何村莊 */
+/* 五個安全區村莊：五支血盟各有一個自己的村莊，沿城門南方大弧線分佈地圖西／西南／東／東南／南五處，
+村莊彼此相距約 1500、每個村莊離城門都約 3150 距離（距離大幅拉遠、野外空間更大），
+各有一條官道通往城門；出生與重生在自己血盟村莊，村內回血回魔、不可 PK，野怪不進任何村莊 */
 var VILLAGES=[
- {name:"蒼藍村",x:520,y:2920,rx:275,ry:178},
- {name:"緋紅村",x:980,y:3240,rx:275,ry:178},
- {name:"翡翠村",x:2680,y:2920,rx:275,ry:178},
- {name:"紫曜村",x:2220,y:3240,rx:275,ry:178},
- {name:"琥珀村",x:1600,y:3340,rx:275,ry:172}
+{name:"蒼藍村",x:589,y:2861,rx:275,ry:178},
+{name:"緋紅村",x:1721,y:3881,rx:275,ry:178},
+{name:"翡翠村",x:5811,y:2861,rx:275,ry:178},
+{name:"紫曜村",x:4679,y:3881,rx:275,ry:178},
+{name:"琥珀村",x:3200,y:4250,rx:275,ry:172}
 ];
 
 var FACTIONS=[ /* 五組血盟，每組 8 人共 40 人；spawn=自己血盟村莊北側重生點 */
@@ -900,23 +926,23 @@ var MONSTER_TYPES={ /* 十種怪物：村外低等、荒原高等，種類繁多
 };
 function mt(){var a=[];for(var i=0;i<arguments.length;i+=2)
   for(var j=0;j<arguments[i+1];j++)a.push(arguments[i]);return a;} /* 怪物組成表：種類,數量,… */
-var HUNT_ZONES=[ /* 十五處獵場共 180 隻怪分佈全圖：五村村外＋野外各處，走到哪都打得到怪；
-                    野怪只在自己的獵場巡邏，不進任何村莊、不進城堡 */
- {name:"蒼藍村外獵場",x:520,y:2370,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
- {name:"緋紅村外獵場",x:980,y:2700,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
- {name:"翡翠村外獵場",x:2680,y:2370,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
- {name:"紫曜村外獵場",x:2220,y:2700,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
- {name:"琥珀村外獵場",x:1600,y:2780,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
- {name:"西部荒原",x:500,y:1820,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
- {name:"東部荒原",x:2700,y:1820,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
- {name:"西中荒原",x:1050,y:1680,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
- {name:"東中荒原",x:2150,y:1680,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
- {name:"中央荒原",x:CX,y:2050,r:320,types:mt("skeleton",3,"orc",3,"troll",2,"gargoyle",2,"darkelf",1,"wraith",1)},
- {name:"城門荒原",x:CX,y:1520,r:300,types:mt("orc",3,"skeleton",3,"troll",2,"gargoyle",2,"wraith",1,"darkelf",1)},
- {name:"城西荒原",x:620,y:1280,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
- {name:"城東荒原",x:2580,y:1280,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
- {name:"西北荒原",x:540,y:760,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)},
- {name:"東北荒原",x:2660,y:760,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)}
+var HUNT_ZONES=[ /* 十五處獵場共 180 隻怪分佈全圖：五村村外（沿官道往城門方向）＋廣大野外各處，走到哪都打得到怪；
+野怪只在自己的獵場巡邏，不進任何村莊、不進城堡 */
+{name:"蒼藍村外獵場",x:1103,y:2514,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+{name:"緋紅村外獵場",x:2012,y:3334,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+{name:"翡翠村外獵場",x:5297,y:2514,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+{name:"紫曜村外獵場",x:4388,y:3334,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+{name:"琥珀村外獵場",x:3200,y:3630,r:275,types:mt("wolf",4,"goblin",3,"spider",3,"zombie",2)},
+{name:"西部荒原",x:900,y:1750,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
+{name:"東部荒原",x:5500,y:1750,r:300,types:mt("goblin",3,"zombie",3,"skeleton",3,"spider",2,"orc",1)},
+{name:"西中荒原",x:1750,y:2350,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
+{name:"東中荒原",x:4650,y:2350,r:290,types:mt("skeleton",4,"orc",3,"zombie",2,"goblin",2,"spider",1)},
+{name:"中央荒原",x:CX,y:2650,r:320,types:mt("skeleton",3,"orc",3,"troll",2,"gargoyle",2,"darkelf",1,"wraith",1)},
+{name:"城門荒原",x:CX,y:1650,r:300,types:mt("orc",3,"skeleton",3,"troll",2,"gargoyle",2,"wraith",1,"darkelf",1)},
+{name:"城西荒原",x:1950,y:1350,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
+{name:"城東荒原",x:4450,y:1350,r:280,types:mt("skeleton",4,"orc",3,"troll",2,"gargoyle",2,"wraith",1)},
+{name:"西北荒原",x:1100,y:750,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)},
+{name:"東北荒原",x:5300,y:750,r:300,types:mt("skeleton",3,"troll",3,"gargoyle",2,"wraith",2,"darkelf",2)}
 ];
 var COMP=["prince","knight","knight","knight","mage","mage","elf","elf"]; /* 每組組成：王族1、騎士3、法師2、妖精射手2 */
 var NAMES=["Arthur","Lancelot","Merlin","Legolas","Tristan","Gawain","Percival","Gareth",
@@ -960,7 +986,7 @@ VILLAGES.forEach(function(v){
     HOUSES.push({x:v.x+o[0],y:v.y+o[1]});
   });
 });
-[[560,1380],[2640,1380],[420,1080],[2800,1060],[520,1980],[2680,1980],[900,1620],[2300,1620]]
+[[1150,1450],[5250,1450],[750,1050],[5650,1020],[950,2150],[5450,2150],[2100,1800],[4300,1800]]
   .forEach(function(p){HOUSES.push({x:p[0],y:p[1]});});
 var GUARDS=[]; /* 每個村莊北口兩名村莊守衛（穿該血盟顏色） */
 VILLAGES.forEach(function(v,vi){
@@ -970,7 +996,7 @@ VILLAGES.forEach(function(v,vi){
 var TREES=[],TORCHES=[],FENCES=[];
 (function scenery(){
   var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
-  for(var i=0;i<420;i++){
+  for(var i=0;i<850;i++){ /* 地圖放大後樹木數量同步增加，野外不空曠 */
     var x=60+rnd()*(WORLD.w-120),y=60+rnd()*(WORLD.h-120);
     if(x>CASTLE.x-90&&x<CASTLE.x+CASTLE.w+90&&y>CASTLE.y-90&&y<CASTLE.y+CASTLE.h+90)continue;
     if(onRoad(x,y,100))continue; /* 五條官道上不長樹 */
@@ -986,7 +1012,7 @@ var TREES=[],TORCHES=[],FENCES=[];
    [CROWN.x-150,CROWN.y+120],[CROWN.x+150,CROWN.y+120],[CROWN.x-150,CROWN.y-40],[CROWN.x+150,CROWN.y-40],
    [CX-260,900],[CX+260,900],[CX-260,1230],[CX+260,1230],
    [CX-154,1450],[CX+154,1450],[CX-154,1800],[CX+154,1800],[CX-154,2150],[CX+154,2150],
-   [CX-154,2500],[CX+154,2500],[CX-154,2850],[CX+154,2850]].forEach(function(p){TORCHES.push({x:p[0],y:p[1]});});
+   [CX-154,2500],[CX+154,2500],[CX-154,2850],[CX+154,2850],[CX-154,3200],[CX+154,3200],[CX-154,3550],[CX+154,3550],[CX-154,3900],[CX+154,3900]].forEach(function(p){TORCHES.push({x:p[0],y:p[1]});});
   FACTIONS.forEach(function(f){TORCHES.push({x:f.spawn.x-70,y:f.spawn.y-40});TORCHES.push({x:f.spawn.x+70,y:f.spawn.y-40});});
   // 木柵欄：城門外兩側防線
   for(var fx=CX-520;fx<=CX-210;fx+=42)FENCES.push({x:fx,y:1280});
@@ -1035,6 +1061,8 @@ var units=[],projectiles=[],particles=[],floaters=[],effects=[];
 var player=null,selectedClass="prince",selectedFaction=Math.floor(Math.random()*FACTIONS.length); /* 系統自動分配血盟 */
 var running=false,paused=false,speed=1,timeLeft=GAME_TIME,elapsed=0;
 var phase=1,monsters=[],mobKills=[0,0,0,0,0]; /* phase 1=打怪升級 2=攻城 */
+var drops=[],dropUid=0; /* 怪物掉落的武器裝備（地上發光，自動撿起穿上） */
+var sharedXpPending=0,sharedXpMobs=0,sharedXpKills=0,sharedXpLastFlush=0; /* 血盟共享經驗提示累計（節流顯示） */
 var crownHolder=-1,holdTime=[0,0,0,0,0],kills=[0,0,0,0,0],captures=[0,0,0,0,0];
 /* ===== 不用等玩家：playing=對局中 settlement=結算重選；沒真人時電腦四十人自己打、結算、開下一場無限循環 ===== */
 var SETTLE_TIME=15; /* 結算顯示與下一場倒數（秒），到時自動開始下一場 */
@@ -1086,7 +1114,7 @@ function damageTower(src,amount){
 var WALL_GUARDS=[];
 function resetGate(){gateHp=GATE_MAX;gateBroken=false;gateWarn={};}
 function resetWallGuards(){
-  WALL_GUARDS=[1120,1260,1390,1495,1705,1810,1940,2080].map(function(x,i){ /* 城牆八名警衛弓箭手 */
+  WALL_GUARDS=[GATE.x-260,GATE.x+260].map(function(x,i){ /* 城堡只有兩名警衛弓箭手：守在唯一城門兩側城牆上 */
     return{id:i,x:x,y:GATE.y,isGuard:true,name:"警衛弓箭手",faction:-1,
       hp:640,maxHp:640,alive:true,respawn:0,atkTimer:rand(.2,1),flash:0,
       dir:x<GATE.x?1:-1,walk:rand(0,6),face:Math.PI/2};
@@ -1122,7 +1150,7 @@ function getPlayerName(){var v=($("playerName").value||"").replace(/[<>&"'`]/g,"
 function iso(x,y){return{x:(x-y)*0.86,y:(x+y)*0.5};}
 function isoInv(ix,iy){var u=ix/0.86,v=iy*2;return{x:(u+v)/2,y:(v-u)/2};}
 /* 等角俯視：鏡頭拉遠涵蓋城門瓶頸與周邊大混戰全貌，像攻城影片一樣看全場 */
-function zoomF(){return clamp(Math.min(innerWidth/2550,innerHeight/1650),0.27,0.54);} /* 角色遠景：鏡頭大幅拉遠，人物更小、距離更遠，一眼看村莊/野外/城牆城門/內城與五組混戰全貌 */
+function zoomF(){return clamp(Math.min(innerWidth/2650,innerHeight/1720),0.25,0.54);} /* 角色遠景：鏡頭大幅拉遠，人物更小、距離更遠，一眼看村莊/野外/城牆城門/內城與五組混戰全貌 */
 function labelScale(){return clamp(.62/zoomF(),1.2,2.35);} /* 遠景下名牌/血條等比補償放大，保持可讀 */
 
 /* ================= 音效 ================= */
@@ -1231,13 +1259,13 @@ function makeUnit(fIdx,cls,isPlayer,nameIdx){
     hp:c.hp,maxHp:c.hp,mp:c.mp,maxMp:c.mp,alive:true,respawn:0,
     atkTimer:rand(0,.4),s1Cd:0,s2Cd:0,dir:1,face:-Math.PI/2,walk:rand(0,6),moving:false,
     stun:0,slow:0,buffAtk:0,buffDef:0,speedBuff:0,channel:0,target:null,guardTarget:null,towerTarget:null,swing:0,bubble:"",bubbleT:0,retreat:false,healFx:0,human:false,netId:null,netIdle:0,
-    level:1,xp:0,atkMul:1,def:0,baseHp:c.hp,mobKills:0,kills:0,
+    level:1,xp:0,atkMul:1,def:0,baseHp:c.hp,mobKills:0,kills:0,equip:{weapon:null,armor:null,offhand:null,accessory:null},lootTarget:null,sharedXpTotal:0,equipAtk:0,equipDef:0,equipHp:0,equipScore:0,
     tx:f.spawn.x,ty:f.spawn.y,think:rand(0,.3),slot:nameIdx%TEAM_SIZE,flash:0};
 }
 function setupGame(){ /* 開新的一場：全員回自己血盟村莊、等級重置（觀戰或已加入都一樣，對局不停） */
   var prevCls=units.map(function(u){return u.cls;});
   var prevPlayerSlot=(player&&joined)?player.id:-1;
-  units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;
+  units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;drops=[];dropUid=0;sharedXpPending=0;sharedXpMobs=0;sharedXpKills=0;
   crownHolder=-1;holdTime=[0,0,0,0,0];kills=[0,0,0,0,0];captures=[0,0,0,0,0];
   phase=1;mobKills=[0,0,0,0,0];spawnMonsters();
   resetGate();resetWallGuards();resetTower();
@@ -1295,24 +1323,246 @@ function setupGame(){ /* 開新的一場：全員回自己血盟村莊、等級�
 function princeOf(f){for(var i=0;i<units.length;i++)if(units[i].faction===f&&units[i].cls==="prince")return units[i];return null;}
 var MAX_LEVEL=15;
 function xpNext(lv){return 90+(lv-1)*80;}
-function gainXp(u,amount,raw){ /* raw=true 不吃打怪階段經驗加速（殺人經驗用） */
-  if(!u||!u.alive||!u.cls||u.level>=MAX_LEVEL)return;
-  if(phase===1&&!raw)amount=Math.round(amount*3.4); /* 三分鐘練功：打怪經驗加速，明顯升級 */
+
+/* ===== 怪掉武器裝備會自動穿＋血盟經驗共享 =====
+掉落：劍/弓/法杖（依擊殺者職業）/盔甲/盾等副手/飾品，普通~傳說五品質，地上發光；
+角色自動跑去撿起並穿上更好的（攻擊/防禦/生命提升），舊裝備自動回收成經驗。
+共享：打怪與殺人經驗擊殺者得全額，同血盟其餘七人無論距離各得 15%，全血盟一起升級。 */
+var EQUIP_SLOTS=[{key:"weapon",label:"武器",icon:"⚔️"},{key:"armor",label:"盔甲",icon:"🛡️"},
+{key:"offhand",label:"副手",icon:"🔰"},{key:"accessory",label:"飾品",icon:"💍"}];
+var QUALITIES=[{name:"普通",color:"#cbd5e1",prefix:"粗製"},{name:"優秀",color:"#4ade80",prefix:"精良"},
+{name:"稀有",color:"#38bdf8",prefix:"稀有"},{name:"史詩",color:"#c084fc",prefix:"史詩"},
+{name:"傳說",color:"#fb923c",prefix:"傳說"}];
+var ITEM_NAMES={
+  weapon:{prince:["王者長劍","獅心劍","君主之刃","破城劍","龍牙劍"],
+    knight:["騎士劍","鋼鐵長劍","守護者之劍","屠龍劍","聖劍"],
+    mage:["學徒法杖","奧術法杖","烈焰法杖","星辰法杖","大法師之杖"],
+    elf:["獵手長弓","疾風弓","月光長弓","精靈王弓","穿雲弓"]},
+  armor:["皮甲","鎖子甲","板甲","龍鱗甲","黑曜石鎧甲"],
+  offhand:{prince:["木盾","鋼盾","獅紋盾","龍紋盾","王者之盾"],
+    knight:["木盾","鋼盾","塔盾","龍紋盾","聖騎士盾"],
+    mage:["咒文書","奧術典籍","烈焰魔導書","星辰法典","禁咒之書"],
+    elf:["皮箭袋","疾風箭袋","月光箭袋","精靈箭袋","穿雲箭袋"]},
+  accessory:["力量戒指","守護項鍊","疾風耳環","生命寶石","王者徽章"]};
+var ITEM_ICONS={weapon:{prince:"⚔️",knight:"🗡️",mage:"🪄",elf:"🏹"},armor:"🛡️",
+  offhand:{prince:"🛡️",knight:"🛡️",mage:"📖",elf:"🎯"},accessory:"💍"};
+function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔力上限 */
+  var c=CLASSES[u.cls],atk=0,def=0,hp=0,score=0;
+  EQUIP_SLOTS.forEach(function(sl){var it=u.equip&&u.equip[sl.key];
+    if(it){atk+=it.atk||0;def+=it.def||0;hp+=it.hp||0;score+=it.score||0;}});
+  u.equipAtk=atk;u.equipDef=def;u.equipHp=hp;u.equipScore=score;
+  u.maxHp=c.hp+Math.round(c.hp*.08)*(u.level-1)+hp;
+  u.maxMp=c.mp+8*(u.level-1);
+  u.atkMul=(1+(u.level-1)*.065)*(1+atk); /* 裝備攻擊以百分比疊加，普攻/魔法/攻城都受益 */
+  u.def=Math.min(.55,(u.level-1)*.024+def); /* 裝備防禦為減傷比例 */
+  if(u.hp>u.maxHp)u.hp=u.maxHp;
+}
+function bestEquipQuality(u){var q=-1;
+  EQUIP_SLOTS.forEach(function(sl){var it=u.equip&&u.equip[sl.key];if(it&&it.quality>q)q=it.quality;});
+  return q;}
+function isBetterItem(u,item){
+  if(!u||!item)return false;
+  if(item.clsReq&&item.clsReq!==u.cls)return false; /* 武器/副手依職業，別的職業穿不了 */
+  var cur=u.equip[item.slot];
+  return!cur||item.score>cur.score+2;
+}
+function itemStatText(item){
+  var parts=[];
+  if(item.atk)parts.push("攻擊+"+Math.round(item.atk*100)+"%");
+  if(item.def)parts.push("防禦+"+Math.round(item.def*100)+"%");
+  if(item.hp)parts.push("生命+"+item.hp);
+  return parts.join(" ");
+}
+function equipDetailText(u){
+  if(!u)return "—";
+  return EQUIP_SLOTS.map(function(sl){var it=u.equip&&u.equip[sl.key];
+    return sl.label+"："+(it?it.icon+QUALITIES[it.quality].name+"·"+it.name+"（"+itemStatText(it)+"）":"空");}).join(" · ");
+}
+function equipSig(u){
+  if(!u||!u.equip)return "";
+  return EQUIP_SLOTS.map(function(sl){var it=u.equip[sl.key];
+    return it?it.quality+":"+it.score+":"+it.name:"-";}).join("|");
+}
+function equipItem(u,item){ /* 自動穿上更好的裝備，換下的舊裝備自動回收成經驗 */
+  var old=u.equip[item.slot],oldMax=u.maxHp;
+  u.equip[item.slot]=item;
+  recalcStats(u);
+  if(u.maxHp>oldMax)u.hp=Math.min(u.maxHp,u.hp+(u.maxHp-oldMax));
+  u.lootTarget=null;
+  var q=QUALITIES[item.quality];
+  addFloater(u.x,u.y,"🎁 自動穿上 "+q.name+"·"+item.name,q.color,15,26);
+  burst(u.x,u.y,q.color,22,170,{vz:170});
+  fx({type:"ring",x:u.x,y:u.y,r:46,life:.75,color:q.color});
+  var recycleXp=0;
+  if(old){recycleXp=8+old.quality*8+Math.floor(old.score/14);gainXp(u,recycleXp,true);}
+  if(u.isPlayer){
+    feed("🎁 你自動撿起並穿上【"+q.name+"】"+item.icon+item.name+"（"+itemStatText(item)+"）"+
+    (old?" — 換下的舊裝備「"+old.name+"」已自動回收 +"+recycleXp+" 經驗":"")+
+    "，目前裝備攻擊+"+Math.round(u.equipAtk*100)+"%／防禦+"+Math.round(u.equipDef*100)+"%／生命+"+u.equipHp);
+    beep(1046,.22,"triangle",.07);setTimeout(function(){beep(1568,.28,"triangle",.06);},120);
+  }else if(item.quality>=3)
+  feed("🎁 "+FACTIONS[u.faction].name+"「"+u.name+"」自動穿上【"+q.name+"】"+item.icon+item.name+"（"+itemStatText(item)+"）");
+  updateHUD(true);
+}
+function rollDrop(src,m){ /* 打死怪物有機率掉落武器裝備，高等怪掉率與品質更好 */
+  if(netRole==="client")return; /* 連線時由房主決定掉落並同步 */
+  var chance=.36+m.lv*.012;
+  if(Math.random()>chance)return;
+  var sr=Math.random(),slot=sr<.34?"weapon":sr<.62?"armor":sr<.8?"offhand":"accessory";
+  var qr=Math.random(),quality=0;
+  var pLegend=.004+m.lv*.002,pEpic=pLegend+.025+m.lv*.005,pRare=pEpic+.12+m.lv*.008,pGood=pRare+.32;
+  if(qr<pLegend)quality=4;else if(qr<pEpic)quality=3;else if(qr<pRare)quality=2;else if(qr<pGood)quality=1;
+  var score=Math.round(m.lv*10+quality*12+rand(0,12));
+  var tier=clamp(Math.floor((m.lv-2)/2)+Math.floor(quality/2),0,4);
+  var base=(slot==="weapon"||slot==="offhand")?ITEM_NAMES[slot][src.cls][tier]:ITEM_NAMES[slot][tier];
+  var item={slot:slot,quality:quality,score:score,
+    name:QUALITIES[quality].prefix+base,
+    icon:(slot==="weapon"||slot==="offhand")?ITEM_ICONS[slot][src.cls]:ITEM_ICONS[slot],
+    clsReq:(slot==="weapon"||slot==="offhand")?src.cls:null,atk:0,def:0,hp:0};
+  if(slot==="weapon")item.atk=score*.0012;
+  else if(slot==="armor"){item.def=score*.0009;item.hp=Math.round(score*1.2);}
+  else if(slot==="offhand"){item.def=score*.0006;item.hp=Math.round(score*.6);item.atk=score*.0004;}
+  else{item.atk=score*.0006;item.def=score*.0004;item.hp=Math.round(score*.8);}
+  var drop={id:dropUid++,x:m.x+rand(-26,26),y:m.y+rand(-18,18),item:item,
+    ownerFaction:src.faction,t:0,life:45,claimedBy:null,claimT:0};
+  /* 自動撿取指派：擊殺者優先，其次同血盟中穿得上且更好的最近隊友 */
+  var claimer=null;
+  if(isBetterItem(src,item))claimer=src;
+  else{
+    var bd=900;
+    units.forEach(function(o){
+      if(o.alive&&o.faction===src.faction&&isBetterItem(o,item)){
+        var d=dist(o,drop);if(d<bd){bd=d;claimer=o;}}
+    });
+  }
+  if(claimer&&(!claimer.lootTarget||item.score>claimer.lootTarget.item.score)){drop.claimedBy=claimer.id;claimer.lootTarget=drop;} /* 已在撿更好的裝備就不搶目標，這件留給其他隊友 */
+  if(drops.length>=70){var oldDrop=drops.shift();
+    units.forEach(function(o){if(o.lootTarget===oldDrop)o.lootTarget=null;});}
+  drops.push(drop);
+  var q=QUALITIES[quality];
+  addFloater(drop.x,drop.y,"🎁 掉落【"+q.name+"】"+item.name,q.color,14,18);
+  burst(drop.x,drop.y,q.color,18,150,{vz:150});
+  fx({type:"ring",x:drop.x,y:drop.y,r:38,life:.7,color:q.color});
+  if(src.isPlayer||quality>=3||(joined&&player&&src.faction===player.faction&&quality>=2))
+  feed("🎁 "+m.name+" 掉落【"+q.name+"】"+item.icon+item.name+"（"+itemStatText(item)+"）— 在地上發光，"+
+  (claimer?(claimer.isPlayer?"你正自動跑去撿起穿上":"「"+claimer.name+"」正自動跑去撿起穿上"):"同血盟走過去會自動撿起／回收"));
+}
+function recycleDrop(u,drop){ /* 撿到不比身上好的裝備：自動回收成經驗，不佔背包 */
+  var xp=10+drop.item.quality*10+Math.floor(drop.item.score/12);
+  gainXp(u,xp,true);
+  addFloater(u.x,u.y,"♻️ 回收「"+drop.item.name+"」+"+xp+" 經驗","#a3e635",13,22);
+  burst(u.x,u.y,"#a3e635",12,110,{vz:120});
+  if(u.isPlayer)feed("♻️ 你撿起「"+drop.item.name+"」但不比身上裝備好，已自動回收 +"+xp+" 經驗");
+  if(u.lootTarget===drop)u.lootTarget=null;
+}
+function findLootFor(u){ /* 附近同血盟掉落、且比身上更好的裝備，自動跑去撿 */
+  if(phase!==1||!u.alive||u.retreat)return null;
+  var best=null,bd=u.isPlayer?760:620;
+  drops.forEach(function(d){
+    if(d.ownerFaction!==u.faction)return;
+    if(d.claimedBy!==null&&d.claimedBy!==undefined&&d.claimedBy!==u.id)return;
+    if(!isBetterItem(u,d.item))return;
+    var dd=dist(u,d);if(dd<bd){bd=dd;best=d;}
+  });
+  return best;
+}
+function updateDrops(dt){
+  if(netRole==="client"){ /* 掉落由房主同步，本地只讓發光動畫計時 */
+    drops.forEach(function(d){d.t+=dt;});
+    return;
+  }
+  for(var i=drops.length-1;i>=0;i--){
+    var d=drops[i];d.t+=dt;
+    if(d.claimedBy!==null&&d.claimedBy!==undefined){
+      d.claimT+=dt;
+      var claimer=units[d.claimedBy];
+      if(!claimer||!claimer.alive||claimer.retreat||phase!==1||d.claimT>14){
+        if(claimer&&claimer.lootTarget===d)claimer.lootTarget=null;
+        d.claimedBy=null;d.claimT=0;
+      }
+    }
+    if(d.t>=d.life){ /* 太久沒撿就消失 */
+      units.forEach(function(o){if(o.lootTarget===d)o.lootTarget=null;});
+      drops.splice(i,1);continue;
+    }
+    /* 自動撿起：走近就撿；更好的自動穿上，不更好的同血盟自動回收，敵人走過可搶穿更好的 */
+    var cands=units.filter(function(o){return o.alive&&dist(o,d)<50;})
+    .sort(function(a,b){return dist(a,d)-dist(b,d);});
+    for(var ci=0;ci<cands.length;ci++){
+      var u=cands[ci];
+      if(isBetterItem(u,d.item)){equipItem(u,d.item);drops.splice(i,1);break;}
+      if(u.faction===d.ownerFaction){
+        /* 已指派隊友來撿、或附近有隊友穿得上更好的，就不回收掉別人的裝備 */
+        var reserved=(d.claimedBy!==null&&d.claimedBy!==undefined&&d.claimedBy!==u.id)||
+        units.some(function(o){return o.alive&&o.id!==u.id&&o.faction===d.ownerFaction&&
+          isBetterItem(o,d.item)&&dist(o,d)<900;});
+        if(!reserved){recycleDrop(u,d);drops.splice(i,1);break;}
+      }
+    }
+  }
+}
+function shareXp(src,amount,raw,kind){ /* 血盟經驗共享：其餘七人無論距離各得 15%（含重生中，一起升級） */
+  var per=Math.max(1,Math.round(amount*.15));
+  units.forEach(function(o){
+    if(o.faction===src.faction&&o.id!==src.id)gainXp(o,per,raw,{shared:true,kind:kind});
+  });
+  return per;
+}
+function flushSharedXp(){
+  if(sharedXpPending<=0||!player||!joined)return;
+  var n=sharedXpPending,mobs=sharedXpMobs,killsN=sharedXpKills;
+  sharedXpPending=0;sharedXpMobs=0;sharedXpKills=0;sharedXpLastFlush=performance.now();
+  addFloater(player.x,player.y,"🤝 共享經驗 +"+n,"#7dd3fc",16,38);
+  burst(player.x,player.y,"#7dd3fc",10,90,{vz:130});
+  feed("🤝 血盟共享經驗 +"+n+"（隊友在遠處"+(mobs&&killsN?"打怪／殺人":killsN?"殺人":"打怪")+"，你在遠處也分得到 — 全血盟一起升級，累計共享 "+(player.sharedXpTotal||0)+"）");
+}
+function encodeItem(item){
+  return item?[item.slot,item.quality,item.score,Math.round((item.atk||0)*1000),
+  Math.round((item.def||0)*1000),item.hp||0,item.name,item.icon,item.clsReq||""]:null;
+}
+function decodeItem(a){
+  if(!a||!EQUIP_SLOTS.some(function(sl){return sl.key===a[0];}))return null;
+  return{slot:a[0],quality:clamp(Math.floor(Number(a[1])||0),0,4),
+    score:clamp(Math.floor(Number(a[2])||0),0,400),
+    atk:clamp((Number(a[3])||0)/1000,0,.6),def:clamp((Number(a[4])||0)/1000,0,.4),
+    hp:clamp(Math.floor(Number(a[5])||0),0,600),
+    name:String(a[6]||"裝備").replace(/[<>&"']/g,"").slice(0,14),
+    icon:String(a[7]||"🎁").slice(0,4),
+    clsReq:CLASSES[a[8]]?a[8]:null};
+}
+function encodeEquip(u){return EQUIP_SLOTS.map(function(sl){return encodeItem(u.equip[sl.key]);});}
+function decodeEquip(arr){
+  var eq={weapon:null,armor:null,offhand:null,accessory:null};
+  if(Array.isArray(arr))arr.forEach(function(a){var it=decodeItem(a);if(it)eq[it.slot]=it;});
+  return eq;
+}
+
+function gainXp(u,amount,raw,opts){ /* raw=true 不吃打怪階段經驗加速（殺人/回收經驗用）；opts.shared=血盟共享經驗 */
+  opts=opts||{};
+  if(!u||!u.cls||u.level>=MAX_LEVEL)return 0;
+  if(!u.alive&&!opts.shared)return 0; /* 共享經驗重生中也分得到，血盟一起升級不落隊 */
+  if(phase===1&&!raw)amount=Math.round(amount*1.7); /* 三分鐘練功加速；已計入全血盟共享，避免等級爆表 */
+  amount=Math.max(1,Math.round(amount));
   u.xp+=amount;
+  if(opts.shared&&netRole!=="client"){ /* 連線客戶端以房主同步的累計值顯示共享提示 */
+    u.sharedXpTotal=(u.sharedXpTotal||0)+amount;
+    if(u.isPlayer&&joined){sharedXpPending+=amount;
+      if(opts.kind==="kill")sharedXpKills++;else sharedXpMobs++;}
+  }
   while(u.xp>=xpNext(u.level)){
     u.xp-=xpNext(u.level);u.level++;
-    var hpGain=Math.round(u.baseHp*.08);
-    u.maxHp+=hpGain;u.hp=Math.min(u.maxHp,u.hp+hpGain+u.maxHp*.22);
-    u.maxMp+=8;u.mp=u.maxMp;
-    u.atkMul=1+(u.level-1)*.065;
-    u.def=Math.min(.42,(u.level-1)*.024);
+    var oldMax=u.maxHp;
+    recalcStats(u); /* 等級與裝備一起重算 */
+    u.hp=Math.min(u.maxHp,u.hp+(u.maxHp-oldMax)+u.maxHp*.22);
+    u.mp=u.maxMp;
     addFloater(u.x,u.y,"⬆ Lv."+u.level+" 升級！","#ffd75e",17);
     fx({type:"ring",x:u.x,y:u.y,r:52,life:.8,color:"#ffd75e"});
     burst(u.x,u.y,"#ffd75e",20,150,{vz:170});
     if(u.isPlayer){beep(784,.22,"triangle",.08);setTimeout(function(){beep(1174,.3,"triangle",.08);},130);
-      feed("⬆ 你升到 Lv."+u.level+"！血量、攻擊、防禦提升（攻擊 ×"+u.atkMul.toFixed(2)+"）");}
+      feed("⬆ 你升到 Lv."+u.level+"！血量、攻擊、防禦提升（攻擊 ×"+u.atkMul.toFixed(2)+"，含裝備+"+Math.round(u.equipAtk*100)+"%）");}
     else if(u.cls==="prince")feed("⬆ "+FACTIONS[u.faction].name+" 王族「"+u.name+"」升到 Lv."+u.level);
   }
+  return amount;
 }
 function spawnMonsters(){
   monsters=[];
@@ -1342,12 +1592,11 @@ function damageMonster(src,m,amount,kind){
   burst(m.x,m.y,"#a3e635",24,190,{vz:120});smoke(m.x,m.y,3);
   if(src&&src.cls){
     mobKills[src.faction]++;src.mobKills++;
-    addFloater(m.x,m.y,"+"+m.xp+" 經驗","#a3e635",14);
-    gainXp(src,m.xp);
-    units.forEach(function(o){ /* 附近隊友分享經驗 */
-      if(o!==src&&o.alive&&o.faction===src.faction&&dist(o,m)<260)gainXp(o,Math.round(m.xp*.18));
-    });
-    if(src.isPlayer)feed("🐺 擊殺 "+m.name+"（Lv."+m.lv+"），獲得 "+m.xp+" 經驗");
+addFloater(m.x,m.y,"+"+m.xp+" 經驗","#a3e635",14);
+var gainedXp=gainXp(src,m.xp);
+var perShare=shareXp(src,m.xp,false,"mob"); /* 血盟經驗共享：隊友在遠處也分得到 */
+rollDrop(src,m); /* 怪會掉武器裝備：地上發光，自動撿起穿上 */
+if(src.isPlayer)feed("🐺 擊殺 "+m.name+"（Lv."+m.lv+"），獲得 "+gainedXp+" 經驗（血盟共享：同血盟隊友無論多遠各 +"+(phase===1?Math.round(perShare*1.7):perShare)+"，一起升級）");
     else if(m.type==="wraith"||m.type==="troll"||m.type==="darkelf"||m.type==="gargoyle")
       feed("🐺 "+FACTIONS[src.faction].name+"「"+src.name+"」擊殺 "+m.name+"（Lv."+m.lv+"）");
   }
@@ -1466,7 +1715,8 @@ function kill(src,tgt){
       addFloater(src.x,src.y,"⚔️ 擊殺 +"+killXp+" 經驗","#fde68a",16,30);
       burst(src.x,src.y,"#ffd75e",16,150,{vz:180});
       gainXp(src,killXp,true); /* 升級時頭上顯示升級飄字與光圈特效 */
-      if(src.isPlayer)feed("⚔️ 你擊殺 "+FACTIONS[tgt.faction].name+" Lv."+tgt.level+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」，獲得 "+killXp+" 經驗（殺人有經驗，等級越高給越多）");
+var perShareK=shareXp(src,killXp,true,"kill"); /* 殺人經驗也全血盟共享 */
+if(src.isPlayer)feed("⚔️ 你擊殺 "+FACTIONS[tgt.faction].name+" Lv."+tgt.level+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」，獲得 "+killXp+" 經驗（殺人有經驗，等級越高給越多；血盟共享：隊友各 +"+perShareK+"）");
     }
     if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
     if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
@@ -1655,7 +1905,7 @@ function moveToward(u,tx,ty,dt){
   u.moving=false;
   if(d<7)return Math.hypot(tx-u.x,ty-u.y)<16;
   var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
-  if(onRoad(u.x,u.y))spd*=1.38; /* 五條村莊—城門官道疾行，長途奔襲不拖沓 */
+  if(onRoad(u.x,u.y))spd*=1.5; /* 五條村莊—城門官道疾行，長途奔襲不拖沓 */
   u.x+=dx/d*spd*dt;u.y+=dy/d*spd*dt;
   u.face=Math.atan2(dy,dx);u.dir=dx<0?-1:1;u.walk+=dt*10.5;u.moving=true;
   resolveWalls(u);
@@ -1693,10 +1943,16 @@ function huntThink(u){
       var d=Math.hypot(u.x-hz.x,u.y-hz.y);if(d<zd){zd=d;z=hz;}
     });
     u.tx=z.x+Math.cos(u.slot*2.4+u.faction)*100;
-    u.ty=z.y+Math.sin(u.slot*2.4+u.faction)*76;
-  }
-  var allyHurt=units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.55&&dist(u,o)<230;});
-  if(best&&bd<360&&Math.random()<.75)castSkill(u,1);
+u.ty=z.y+Math.sin(u.slot*2.4+u.faction)*76;
+}
+/* 自動撿裝備：附近有比身上更好的同血盟掉落，先跑去撿起穿上（移動途中敵人進射程照樣自動攻擊） */
+if(!u.retreat){
+if(u.lootTarget&&drops.indexOf(u.lootTarget)<0)u.lootTarget=null;
+if(!u.lootTarget)u.lootTarget=findLootFor(u);
+if(u.lootTarget){u.tx=u.lootTarget.x;u.ty=u.lootTarget.y;}
+}
+var allyHurt=units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.55&&dist(u,o)<230;});
+if(best&&bd<360&&Math.random()<.75)castSkill(u,1);
   if((allyHurt||u.hp<u.maxHp*.45)&&Math.random()<.82)castSkill(u,2);
   if(u.cls==="elf"&&u.hp<u.maxHp*.35)castSkill(u,2);
 }
@@ -1704,16 +1960,17 @@ function aiThink(u){
   /* 低血退回自己血盟村莊回血，補滿再出戰（守城方與搶掉落王冠的王族除外） */
   if(u.retreat){
     if(u.hp>u.maxHp*(u.cls==="prince"?.72:.88)||(phase===2&&crownHolder===u.faction))u.retreat=false; /* 王族回血到七成就回戰場，不在村莊久等 */
-    else{u.target=null;u.guardTarget=null;u.towerTarget=null;
-      var rsp=FACTIONS[u.faction].spawn; /* 退回自己血盟村莊回血 */
+    else{u.target=null;u.guardTarget=null;u.towerTarget=null;u.lootTarget=null;
+var rsp=FACTIONS[u.faction].spawn; /* 退回自己血盟村莊回血 */
       u.tx=rsp.x+(u.slot-4)*22;u.ty=rsp.y+(u.slot%2?30:-6);return;}
   }else if(u.hp<u.maxHp*(u.cls==="prince"?.16:.26)&&!inSafe(u.x,u.y)&&crownHolder!==u.faction&&
       !(u.cls==="prince"&&crownDropped)&&Math.random()<.55){
-    u.retreat=true;u.target=null;u.guardTarget=null;u.towerTarget=null;
+    u.retreat=true;u.target=null;u.guardTarget=null;u.towerTarget=null;u.lootTarget=null;
     var rsp2=FACTIONS[u.faction].spawn;u.tx=rsp2.x;u.ty=rsp2.y;return;
   }
   if(phase===1){huntThink(u);return;}
-  var myPrince=princeOf(u.faction);
+u.lootTarget=null; /* 攻城階段不分心撿裝備，走過掉落仍會自動撿穿 */
+var myPrince=princeOf(u.faction);
   var defending=crownHolder===u.faction;
   var best=null,bd=520; /* 只打最近的敵人：純距離最近，不依職業或血量加權，超出範圍不追 */
   units.forEach(function(o){
@@ -1879,7 +2136,12 @@ function updateUnit(u,dt){
     if(u.atkTimer<=0)basicAttack(u,TOWER_OBJ);
     return;
   }
-  if(u.cls==="prince"&&phase===2){
+  if(phase===1&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0){
+moveToward(u,u.lootTarget.x,u.lootTarget.y,dt); /* 自動跑去撿裝備 */
+if(t&&t.alive&&dist(u,t)<=c.range&&u.atkTimer<=0)basicAttack(u,t);
+return;
+}
+if(u.cls==="prince"&&phase===2){
     if(crownHolder===u.faction)moveToward(u,u.tx,u.ty,dt);
     else if(crownDropped)moveToward(u,CROWN_DROP.x,CROWN_DROP.y,dt); /* 王冠已掉：王族直衝摸冠，不戀戰 */
     else if(t&&t.alive&&dist(u,t)<195&&!inCastle(u.x,u.y)){
@@ -1920,7 +2182,7 @@ function updatePlayer(u,dt){
   if(manual){
     var len=Math.hypot(mx,my);mx/=len;my/=len;
     var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
-    if(onRoad(u.x,u.y))spd*=1.38; /* 手動走官道也疾行 */
+    if(onRoad(u.x,u.y))spd*=1.5; /* 手動走官道也疾行 */
     u.x+=mx*spd*dt;u.y+=my*spd*dt;
     u.face=Math.atan2(my,mx);u.dir=mx<0?-1:1;u.walk+=dt*11;u.moving=true;
     resolveWalls(u);
@@ -1944,8 +2206,10 @@ function updatePlayer(u,dt){
         u.face=Math.atan2(TOWER_OBJ.y-u.y,TOWER_OBJ.x-u.x);
         u.dir=TOWER_OBJ.x<u.x?-1:1;
         if(u.atkTimer<=0)basicAttack(u,TOWER_OBJ);
-      }else if(at&&at.alive&&!inSafe(at.x,at.y)){
-        if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
+      }else if(phase===1&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0){
+moveToward(u,u.lootTarget.x,u.lootTarget.y,dt); /* 自動跑去撿裝備穿上 */
+}else if(at&&at.alive&&!inSafe(at.x,at.y)){
+if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
         else{u.face=Math.atan2(at.y-u.y,at.x-u.x);u.dir=at.x<u.x?-1:1;}
       }else moveToward(u,u.tx,u.ty,dt);
     }
@@ -2042,7 +2306,8 @@ function startSiegePhase(){
   monsters.forEach(function(m){if(m.alive)burst(m.x,m.y,"#a3e635",8,120,{vz:100});});
   monsters=[];
   resetGate();resetWallGuards();resetTower();potions=3;
-  units.forEach(function(u){u.target=null;u.guardTarget=null;u.towerTarget=null;u.retreat=false;});
+  units.forEach(function(u){u.target=null;u.guardTarget=null;u.towerTarget=null;u.retreat=false;u.lootTarget=null;});
+ flushSharedXp(); /* 攻城開始前把累計共享經驗提示顯示出來 */
   var lvText=FACTIONS.map(function(f,i){
     var us=units.filter(function(u){return u.faction===i;});
     var avg=us.reduce(function(a,u){return a+u.level;},0)/Math.max(1,us.length);
@@ -2050,7 +2315,7 @@ function startSiegePhase(){
   }).join("；");
   announce("⚔️ 攻城開始！","野外打怪＋PK 結束，全員沿各自村莊官道長途奔襲城門 — 打破唯一城門、打倒守護塔掉王冠，王族摸冠立即奪冠！");
   feed("⚔️ 第二階段攻城開始（7 分鐘）！你目前 Lv."+(player?player.level:1)+"，全軍匯集唯一城門！");
-  feed("🏰 城門關閉（"+GATE_MAX+" 血）— 打破進內城再打守護塔（"+TOWER_MAX+" 血）掉王冠，小心城牆上八名警衛弓箭手！");
+  feed("🏰 城門關閉（"+GATE_MAX+" 血）— 打破進內城再打守護塔（"+TOWER_MAX+" 血）掉王冠，小心城門兩側城堡僅有的兩名警衛弓箭手！");
   addSystemChat("⚔️ 攻城階段開始："+lvText);
   addBlock("攻城階段","打怪升級結束，攻城開始（後 7 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   setMusicMode("siege"); /* 切換為攻城音樂 */
@@ -2171,7 +2436,9 @@ function step(dt){
       life:rand(1.4,2.4),t:0,color:"rgba(210,215,228,.55)",r:rand(7,13),smoke:true,glow:false});
   }
   updateMonsters(dt);
-  updateCrown(dt);
+ updateDrops(dt); /* 掉落裝備自動撿起穿上/回收/消失 */
+ if(sharedXpPending>0&&performance.now()-sharedXpLastFlush>4200)flushSharedXp(); /* 共享經驗提示節流顯示 */
+ updateCrown(dt);
   updateTowers(dt);
   updateWallGuards(dt);
   particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz||0)*dt;p.vz-=190*dt;if(p.z<0)p.z=0;p.vx*=.93;p.vy*=.93;return p.t<p.life;});
@@ -2202,7 +2469,7 @@ function updateHUD(force){
   var phaseLeft=phase===1?Math.max(0,timeLeft-SIEGE_TIME):timeLeft;
   setTextCached("timerMain",settling?("🏁 第 "+matchNo+" 場結算 · 下一場 "+fmtTime(settleLeft)):
     ("第 "+matchNo+" 場 · "+(phase===1?"🐺 打怪＋PK":"⚔️ 攻城")+" "+fmtTime(phaseLeft)+(paused?" · 已暫停":"")+" · ☰"));
-  setTextCached("timerSub",phase===1?"五村各屬一血盟 · 怪物繁多只打最近敵人 · 村內回血不可PK · 殺人有經驗":
+  setTextCached("timerSub",phase===1?"五村距離拉遠各屬一血盟 · 血盟共享經驗 · 怪掉裝備自動穿 · 村內回血不可PK":
     crownDropped?"👑 王冠已掉落 — 王族摸到立即奪冠":
     crownHolder<0?("🏰 城門 "+(gateBroken?"已破":Math.ceil(gateHp)+" / "+GATE_MAX)+" · 🗼 守護塔 "+Math.ceil(towerHp)+" / "+TOWER_MAX):
     ("👑 "+FACTIONS[crownHolder].name+"守城 · 🏰 "+(gateBroken?"城門已破":Math.ceil(gateHp)+" / "+GATE_MAX)+" · 🗼 "+Math.ceil(towerHp)+" / "+TOWER_MAX));
@@ -2217,11 +2484,11 @@ function updateHUD(force){
     if(hudCache.mpW!==mpw){hudCache.mpW=mpw;$("mpFill").style.width=mpw;}
     setTextCached("hpText",player.alive?Math.ceil(player.hp)+" / "+player.maxHp:"陣亡 — "+Math.ceil(player.respawn)+" 秒後村莊復活");
     setTextCached("pNameLine",player.name+" "+FACTIONS[player.faction].icon+CLASSES[player.cls].name+
-      " Lv."+player.level+" 經驗"+Math.floor(player.xp)+"/"+xpNext(player.level)+" 🧪×"+potions);
+" Lv."+player.level+" 經驗"+Math.floor(player.xp)+"/"+xpNext(player.level)+" 🎁"+player.equipScore);
     if(force||hudTick%4===0)updateMagicBar(); /* 魔法欄約 15fps 更新即可 */
   }
 }
-var magicBarCls="";
+var magicBarCls="",equipBarSig="";
 function setSlot(id,cdLeft,cdMax,flashAt,nomp,secText){
   var el=$(id);if(!el)return;
   var pct=cdMax>0?clamp(cdLeft/cdMax*100,0,100):0;
@@ -2246,29 +2513,57 @@ function updateMagicBar(){
   setSlot("msS1",Math.max(0,player.s1Cd),c.s1.cd,castFlash.s1,player.mp<c.s1.mp);
   setSlot("msS2",Math.max(0,player.s2Cd),c.s2.cd,castFlash.s2,player.mp<c.s2.mp);
   setSlot("msPot",0,1,castFlash.pot,potions<=0,"×"+potions);
+updateEquipBar(); /* 裝備欄跟魔法欄一起更新 */
+}
+function updateEquipBar(){ /* 魔法欄上方裝備欄：四格品質邊框＋攻擊/防禦/生命加成＋共享經驗累計 */
+  if(!player||!player.equip)return;
+  var sig=equipSig(player)+"|"+(player.sharedXpTotal||0);
+  if(sig===equipBarSig)return;equipBarSig=sig;
+  EQUIP_SLOTS.forEach(function(sl){
+    var el=$("eq"+sl.key.charAt(0).toUpperCase()+sl.key.slice(1));
+    if(!el)return;
+    var it=player.equip[sl.key];
+    if(it){
+      var q=QUALITIES[it.quality];
+      el.className="eslot";el.style.borderColor=q.color;
+      el.title=""+it.name+"（"+itemStatText(it)+"）— 打怪掉落自動撿起穿上";
+      el.innerHTML='<span class="eic">'+it.icon+'</span><span class="ename" style="color:'+q.color+'">'+q.name+"·"+sl.label+"</span>";
+    }else{
+      el.className="eslot empty";el.style.borderColor="";
+      el.title=sl.label+"（空）— 打怪掉落後自動撿起穿上";
+      el.innerHTML='<span class="eic">'+sl.icon+'</span><span class="ename">'+sl.label+"（空）</span>";
+    }
+  });
+  var sum=$("equipSum");
+  if(sum)sum.textContent="🎁 裝備 攻擊+"+Math.round(player.equipAtk*100)+"% 防禦+"+
+  Math.round(player.equipDef*100)+"% 生命+"+player.equipHp+
+  " · 🤝 共享經驗累計 "+(player.sharedXpTotal||0);
 }
 function renderMenuStandings(force){
   if(winOpen!=="winMenu"&&!force)return; /* 選單沒開就不重建 DOM（降低 LAG） */
   var ms=$("menuStatus");
   if(ms){
     var musicTxt=musicMode==="hunt"?"🎵 打怪音樂":musicMode==="crown"?"👑🎵 奪冠凱旋音樂":"⚔️🎵 攻城音樂";
-    ms.innerHTML="第 "+matchNo+" 場 · "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK（殺人有經驗）":"⚔️ 第二階段 攻城奪冠")+
+    ms.innerHTML="第 "+matchNo+" 場 · "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK（血盟共享經驗、怪掉裝備自動穿）":"⚔️ 第二階段 攻城奪冠")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 40 人")+
       (netRole==="client"?"（選單開啟時房主對局持續進行）":"（選單開啟時對局暫停）")+
       "<br>🏰 城門 "+(phase===1?"關閉（攻城階段開放）":gateBroken?"已攻破":Math.ceil(gateHp)+" / "+GATE_MAX)+
       " · 🗼 守護塔 "+(phase===1?"攻城階段開放":towerBroken?"已倒下，王冠掉落":Math.ceil(towerHp)+" / "+TOWER_MAX)+
       "<br>"+(crownDropped?"👑 王冠已掉落 — 王族摸到立即奪冠":crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"守城中":"👑 王冠在守護塔上")+
       " · "+musicTxt+(musicOn?"":"（已靜音）")+
-      "<br>⚙️ 畫質自動（"+["高","中","低"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 地圖 "+WORLD.w+"×"+WORLD.h+"（不用等玩家、隨時中途加入）";
+      (player?"<br>🎁 你的裝備："+equipDetailText(player)+
+"<br>🤝 血盟共享經驗：你已累計分到 "+(player.sharedXpTotal||0)+"（隊友遠處打怪／殺人你也分得到，全血盟一起升級）":"")+
+"<br>⚙️ 畫質自動（"+["高","中","低"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 地圖 "+WORLD.w+"×"+WORLD.h+"（五村距離拉遠、不用等玩家、隨時中途加入）";
   }
   var el=$("menuStandings");
   if(el)el.innerHTML=FACTIONS.map(function(f,i){
     var us=units.filter(function(u){return u.faction===i;});
     var alive=us.filter(function(u){return u.alive;}).length;
     var avg=us.reduce(function(a,u){return a+u.level;},0)/Math.max(1,us.length);
-    return '<div class="srow"><span class="dot" style="background:'+f.color+'"></span>'+
-      '<span class="fname">'+f.icon+' '+f.name+(player&&joined&&i===player.faction?"（你）":"")+(crownHolder===i?" 👑":"")+'</span>'+
-      '<span class="meta">均Lv '+avg.toFixed(1)+' · 存活 '+alive+'/'+TEAM_SIZE+' · 擊殺 '+kills[i]+' · 🏆'+career.wins[i]+'</span></div>';
+var avgEq=us.reduce(function(a,u){return a+(u.equipScore||0);},0)/Math.max(1,us.length);
+return '<div class="srow"><span class="dot" style="background:'+f.color+'"></span>'+
+'<span class="fname">'+f.icon+' '+f.name+(player&&joined&&i===player.faction?"（你）":"")+(crownHolder===i?" 👑":"")+'</span>'+
+'<span class="meta">均Lv '+avg.toFixed(1)+' · 🎁裝備'+Math.round(avgEq)+' · 存活 '+alive+'/'+TEAM_SIZE+' · 擊殺 '+kills[i]+' · 🏆'+career.wins[i]+'</span></div>';
   }).join("");
   var mc=$("menuCareer");
   if(mc)mc.textContent="🏆 你的累計戰績：勝場 "+myCareer.wins+" · 奪冠 "+myCareer.captures+" · 擊殺 "+myCareer.kills+"（共 "+myCareer.matches+" 場）";
@@ -2326,13 +2621,15 @@ function updateNextMatchLabel(){
 function showSettlement(winner){
   if(winner===undefined||winner<0)winner=lastWinner;
   $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"第 "+matchNo+" 場攻城結束";
-  $("endSub").textContent="第 "+matchNo+" 場十分鐘結束（三分鐘野外打怪＋PK＋七分鐘攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0):"");
-  $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
-    FACTIONS.map(function(f,i){
-      var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/TEAM_SIZE;
-      return '<tr class="'+(i===winner?"winner":"")+'"><td><span style="color:'+f.color+'">■</span> '+f.icon+' '+f.name+(i===winner?" 👑":"")+'</td>'+
-        "<td>Lv."+avg.toFixed(1)+"</td><td>"+mobKills[i]+"</td><td>"+fmtTime(holdTime[i])+"</td><td>"+captures[i]+"</td><td>"+kills[i]+"</td></tr>";
-    }).join("")+"</table>";
+  $("endSub").textContent="第 "+matchNo+" 場十分鐘結束（三分鐘野外打怪＋PK＋七分鐘攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0)+"／🎁裝備"+player.equipScore+"／🤝共享經驗"+(player.sharedXpTotal||0):"");
+  $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>🎁裝備</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
+FACTIONS.map(function(f,i){
+var us2=units.filter(function(u){return u.faction===i;});
+var avg=us2.reduce(function(a,u){return a+u.level;},0)/TEAM_SIZE;
+var avgEq=us2.reduce(function(a,u){return a+(u.equipScore||0);},0)/TEAM_SIZE;
+return '<tr class="'+(i===winner?"winner":"")+'"><td><span style="color:'+f.color+'">■</span> '+f.icon+' '+f.name+(i===winner?" 👑":"")+'</td>'+
+"<td>Lv."+avg.toFixed(1)+"</td><td>"+Math.round(avgEq)+"</td><td>"+mobKills[i]+"</td><td>"+fmtTime(holdTime[i])+"</td><td>"+captures[i]+"</td><td>"+kills[i]+"</td></tr>";
+}).join("")+"</table>";
   $("endCareer").innerHTML="<table><tr><th>累計戰績（跨場保留）</th><th>勝場</th><th>奪冠</th><th>擊殺</th></tr>"+
     FACTIONS.map(function(f,i){
       return '<tr><td><span style="color:'+f.color+'">■</span> '+f.icon+' '+f.name+'</td><td>🏆 '+career.wins[i]+"</td><td>"+career.captures[i]+"</td><td>"+career.kills[i]+"</td></tr>";
@@ -2362,8 +2659,8 @@ function startNextMatch(){
   setupGame();running=true;paused=false; /* 等級/城門/守護塔/王冠重置，全員回自己血盟村莊；真人保留原位置 */
   if(joined){setMusicMode("hunt");startMusic();}
   updateLiveStatus();
-  announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘破城門、打守護塔奪冠！");
-  feed("⚔️ 第 "+matchNo+" 場開始 — 野怪只在野外巡邏、不進村莊，出村打怪升級，殺敵對血盟也有經驗！");
+  announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（血盟共享經驗、怪掉裝備自動穿），後 7 分鐘破城門、打守護塔奪冠！");
+  feed("⚔️ 第 "+matchNo+" 場開始 — 五村距離拉遠，野怪只在野外巡邏、不進村莊，出村打怪升級（血盟共享經驗、怪掉裝備自動撿穿），殺敵對血盟也有經驗！");
   if(joined)addBlock("開戰紀錄","第 "+matchNo+" 場自動開始（前 3 分鐘野外打怪升級＋PK、殺人有經驗，後 7 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills,false);
   updateHUD(true);
 }
@@ -2984,7 +3281,7 @@ function unitSprite(cls,faction,guard,walk,moving,swing){
     });
 }
 /* ===== 降低 LAG：地面靜態層預先繪製快取（材質/村莊廣場/官道/城內地板/紅毯），每幀只貼可見範圍 ===== */
-var GROUND_GS=0.38;
+var GROUND_GS=0.28; /* 地圖放大後降低地面快取解析度，控制記憶體與 LAG */
 function buildGroundCache(){
   var minX=iso(0,WORLD.h).x-340,maxX=iso(WORLD.w,0).x+340,minY=-340,maxY=iso(WORLD.w,WORLD.h).y+340;
   var cv=document.createElement("canvas");
@@ -3208,7 +3505,8 @@ function draw(){
     if(visible(st.x,st.y,320))R.push(st);
   }
   WALL_GUARDS.forEach(function(g){if(g.alive&&visible(g.x,g.y,260))R.push({d:g.x+g.y+46,fn:function(){drawWallGuard(g,now);}});});
-  monsters.forEach(function(m){if(m.alive&&visible(m.x,m.y,260))R.push({d:m.x+m.y,fn:function(){drawMonster(m,now);}});});
+  drops.forEach(function(d){if(visible(d.x,d.y,260))R.push({d:d.x+d.y-2,fn:function(){drawDrop(d,now);}});}); /* 地上發光的掉落裝備 */
+monsters.forEach(function(m){if(m.alive&&visible(m.x,m.y,260))R.push({d:m.x+m.y,fn:function(){drawMonster(m,now);}});});
   units.forEach(function(u){if(u.alive&&visible(u.x,u.y,260))R.push({d:u.x+u.y,fn:function(){drawUnit(u,now);}});});
   R.sort(function(a,b){return a.d-b.d;});
   R.forEach(function(r){r.fn();});
@@ -4105,6 +4403,71 @@ function drawMonster(m,now){
   ctx.fillStyle="#a3e635";
   if(m.hp>0){rrPath(ctx,c.x-w/2,topY,Math.max(5,w*clamp(m.hp/m.maxHp,0,1)),7*ls2,3);ctx.fill();}
 }
+
+function drawDrop(d,now){ /* 掉落裝備：地上發光光圈＋光柱＋浮動圖示＋品質名稱 */
+  var c=iso(d.x,d.y),q=QUALITIES[d.item.quality];
+  var bob=Math.sin(now*3.2+d.id*1.7)*3.5,pulse=.78+.22*Math.sin(now*5+d.id);
+  var fade=d.life-d.t<5?(Math.sin(now*10)>0?.45:1):1; /* 快消失時閃爍 */
+  ctx.save();ctx.globalAlpha=fade;
+  drawShadow(c.x,c.y+2,30,14);
+  groundEllipse(d.x,d.y,30*pulse+9,"rgba(0,0,0,.28)",q.color,3.2);
+  groundEllipse(d.x,d.y,17,null,q.color,2);
+  ctx.globalCompositeOperation="lighter";
+  ctx.globalAlpha=fade*(.30+.18*pulse);
+  ctx.strokeStyle=q.color;ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(c.x,c.y-4);ctx.lineTo(c.x,c.y-78-bob);ctx.stroke();
+  ctx.globalAlpha=fade*.5;ctx.lineWidth=2.4;ctx.strokeStyle="#ffffff";
+  ctx.beginPath();ctx.moveTo(c.x,c.y-4);ctx.lineTo(c.x,c.y-78-bob);ctx.stroke();
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=fade;
+  /* 裝備圖示（原創手繪）：劍/弓/法杖/盔甲/盾/飾品 */
+  ctx.save();ctx.translate(c.x,c.y-36-bob);
+  ctx.strokeStyle=q.color;ctx.fillStyle=q.color;ctx.lineWidth=3.4;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.shadowColor=q.color;ctx.shadowBlur=13;
+  var slot=d.item.slot;
+  if(slot==="weapon"&&d.item.clsReq==="elf"){
+    ctx.beginPath();ctx.arc(-4,0,17,-1.15,1.15);ctx.stroke();
+    ctx.lineWidth=1.8;ctx.beginPath();
+    ctx.moveTo(-4+Math.cos(-1.15)*17,Math.sin(-1.15)*17);
+    ctx.lineTo(-4+Math.cos(1.15)*17,Math.sin(1.15)*17);ctx.stroke();
+    ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(17,0);ctx.stroke();
+  }else if(slot==="weapon"&&d.item.clsReq==="mage"){
+    ctx.beginPath();ctx.moveTo(-11,17);ctx.lineTo(8,-12);ctx.stroke();
+    ctx.beginPath();ctx.arc(12,-16,7.5,0,7);ctx.fill();
+    ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(9.5,-18.5,2.4,0,7);ctx.fill();
+  }else if(slot==="weapon"){
+    ctx.beginPath();ctx.moveTo(-13,14);ctx.lineTo(11,-13);ctx.stroke();
+    ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(11,-13);ctx.lineTo(16,-18);ctx.lineTo(13,-8);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(-7,7);ctx.lineTo(1,15);ctx.stroke();
+    ctx.beginPath();ctx.arc(-15,16,3.4,0,7);ctx.fill();
+  }else if(slot==="armor"){
+    ctx.beginPath();ctx.moveTo(-13,-12);ctx.lineTo(13,-12);ctx.lineTo(16,10);ctx.lineTo(7,17);
+    ctx.lineTo(-7,17);ctx.lineTo(-16,10);ctx.closePath();
+    ctx.globalAlpha=fade*.82;ctx.fill();ctx.globalAlpha=fade;ctx.stroke();
+    ctx.strokeStyle="rgba(10,10,16,.65)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-13,-2);ctx.lineTo(13,-2);ctx.moveTo(0,-12);ctx.lineTo(0,17);ctx.stroke();
+  }else if(slot==="offhand"){
+    ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(14,-11);ctx.lineTo(14,4);
+    ctx.quadraticCurveTo(14,14,0,19);ctx.quadraticCurveTo(-14,14,-14,4);
+    ctx.lineTo(-14,-11);ctx.closePath();
+    ctx.globalAlpha=fade*.82;ctx.fill();ctx.globalAlpha=fade;ctx.stroke();
+    ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();
+  }else{
+    ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(12,-4);ctx.lineTo(0,18);ctx.lineTo(-12,-4);ctx.closePath();
+    ctx.globalAlpha=fade*.85;ctx.fill();ctx.globalAlpha=fade;ctx.stroke();
+    ctx.strokeStyle="#ffffff";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(-12,-4);ctx.lineTo(12,-4);ctx.moveTo(0,-17);ctx.lineTo(0,18);ctx.stroke();
+  }
+  ctx.restore();
+  if(d.item.quality>=2||(player&&joined&&d.ownerFaction===player.faction)){
+    var ls=labelScale();
+    ctx.font="900 "+Math.round(12.5*ls)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+    var label="🎁"+d.item.name;
+    ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=3.6;
+    ctx.strokeText(label,c.x,c.y-88-bob);
+    ctx.fillStyle=q.color;ctx.fillText(label,c.x,c.y-88-bob);
+  }
+  ctx.restore();
+}
 function drawUnit(u,now){
   var f=FACTIONS[u.faction],c=iso(u.x,u.y);
   var bob=u.moving?Math.abs(Math.sin(u.walk))*4.4:Math.sin(now*2.4+u.id)*1.1;
@@ -4115,7 +4478,9 @@ function drawUnit(u,now){
   if(u.cls==="prince")groundEllipse(u.x,u.y,41+Math.sin(now*3.2+u.id)*3,null,"rgba(255,215,94,.55)",2.6);
   if(u.buffAtk>0)groundEllipse(u.x,u.y,38+Math.sin(now*7)*2.5,null,"rgba(255,215,94,.85)",3);
   if(u.buffDef>0){ctx.strokeStyle="rgba(147,197,253,.9)";ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(c.x,c.y-58,42,0,7);ctx.stroke();}
+ctx.beginPath();ctx.arc(c.x,c.y-58,42,0,7);ctx.stroke();}
+var bestQ=bestEquipQuality(u); /* 稀有以上裝備在腳下透出品質光圈 */
+if(bestQ>=2)groundEllipse(u.x,u.y,35+Math.sin(now*4+u.id)*2.5,null,QUALITIES[bestQ].color,2.2);
   if(u.isPlayer){ /* 玩家腳下光暈 */
     ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.55;
     ctx.drawImage(glowSprite("gold"),c.x-64,c.y-42,128,68);
@@ -4312,8 +4677,8 @@ syncAutoBtn();
 /* ================= 短暫提示與頭上喊話（無組隊視窗、無對話視窗） ================= */
 var lastAiShout=0;
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
-var SHOUT_HUNT=["野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","五個村莊各有官道，攻城沿自己村的路長途奔襲！","沒血就退回自己村莊回血，野怪不會追進村！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","巨魔經驗高，騎士頂前面，法師注意敵人 PK！","升級了！血量攻擊都變強了！","被打就退回村莊，安全區裡回血又不能 PK！"];
-var SHOUT_GATE=["集中火力打城門，打破才能進內城打守護塔！","城牆上有八名警衛弓箭手，法師先壓制他們！","騎士頂前面打城門，妖精射手後排輸出！","城門血量在掉了，全部壓上破門！"];
+var SHOUT_HUNT=["野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","五個村莊距離拉遠各有官道，攻城沿自己村的路長途奔襲！","沒血就退回自己村莊回血，野怪不會追進村！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","巨魔經驗高，騎士頂前面，法師注意敵人 PK！","血盟經驗共享！我在遠處打怪，你們也分得到經驗，一起升級！","怪掉裝備了！地上發光的那件自動撿起來穿上，攻擊防禦都提升！","升級了！血量攻擊都變強了！","被打就退回村莊，安全區裡回血又不能 PK！"];
+var SHOUT_GATE=["集中火力打城門，打破才能進內城打守護塔！","城堡只有兩名警衛弓箭手守城門兩側，法師先壓制他們！","騎士頂前面打城門，妖精射手後排輸出！","城門血量在掉了，全部壓上破門！"];
 var SHOUT_DEFEND=["守住城門與守護塔！王冠在塔上，不能讓他們打倒！","警衛弓箭手在城牆上射擊，退到門內打！","王族在祭壇旁，保護守護塔！"];
 var SHOUT_CROWN_WIN=["王冠到手！全軍守城，守住唯一城門與守護塔！","稱王了！敵人傳送回村莊了，門口佈防！"];
 var SHOUT_CROWN_LOSE=["可惡，被傳送回村莊了…重新集結衝城門！","還沒結束！破門打塔，王冠再搶回來！"];
@@ -4651,7 +5016,7 @@ function netHostAccept(conn){
     if(msg.t==="hello"){
       var u=netAssignSlot(msg);
       if(!u){try{conn.send({t:"full"});}catch(e){}return;}
-      u.human=true;u.netId=conn.peer;
+      u.human=true;u.netId=conn.peer;u.sharedXpTotal=0;
       u.name=String(msg.name||"真人玩家").replace(/[<>&"'`]/g,"").slice(0,8)||"真人玩家";
       netPeers[conn.peer]={conn:conn,slot:u.id,name:u.name};
       boostJoinLevel(u); /* 中途加入目前階段，等級配合階段 */
@@ -4730,8 +5095,10 @@ function netSnapshot(){
     holder:crownHolder,hold:holdTime,cap:captures,kills:kills,mob:mobKills,
     humans:netHumans,
     u:units.map(function(u){return[Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mp),
-      u.alive?1:0,u.level,Math.round(u.xp),(u.human||u.isPlayer)?1:0,u.name,u.dir,u.moving?1:0,u.cls];}),
-    m:monsters.map(function(m){return[Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.alive?1:0];}),
+u.alive?1:0,u.level,Math.round(u.xp),(u.human||u.isPlayer)?1:0,u.name,u.dir,u.moving?1:0,u.cls,
+u.sharedXpTotal||0,encodeEquip(u)];}), /* 共享經驗累計＋四格裝備同步 */
+m:monsters.map(function(m){return[Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.alive?1:0];}),
+d:drops.map(function(d){return[Math.round(d.x),Math.round(d.y),d.ownerFaction,encodeItem(d.item)];}), /* 地上掉落裝備同步 */
     g:WALL_GUARDS.map(function(g){return[Math.round(g.hp),g.alive?1:0];})};
 }
 function netBroadcast(){
@@ -4771,7 +5138,7 @@ function netApplyState(st,force){
     $("hud").style.display="block";
     running=true;
     if(joined){setMusicMode("hunt");startMusic();}
-    announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（殺人有經驗），後 7 分鐘攻城奪冠！");
+    announce("⚔️ 第 "+matchNo+" 場開始！","全員回自己血盟村莊、等級重置 — 前 3 分鐘野外打怪＋PK（血盟共享經驗、怪掉裝備自動穿），後 7 分鐘攻城奪冠！");
     feed("🌐 第 "+matchNo+" 場自動開始，已同步進入戰場（累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -4806,10 +5173,16 @@ function netApplyState(st,force){
     u.human=!!a[7];
     if(i!==netSlot)u.name=String(a[8]||"").replace(/[<>&"'`]/g,"").slice(0,8)||u.name;
     u.dir=a[9]<0?-1:1;u.moving=!!a[10];
-    if(a[11]&&CLASSES[a[11]])u.cls=a[11];
-    u.maxHp=CLASSES[u.cls].hp+Math.round(CLASSES[u.cls].hp*.08)*(u.level-1);
-    u.atkMul=1+(u.level-1)*.065;
-    u.def=Math.min(.42,(u.level-1)*.024);
+if(a[11]&&CLASSES[a[11]])u.cls=a[11];
+var prevShared=u.sharedXpTotal||0,prevEqScore=u.equipScore||0;
+u.sharedXpTotal=Math.max(prevShared,Math.floor(Number(a[12])||0));
+if(i===netSlot&&joined&&u.sharedXpTotal>prevShared){ /* 房主同步的共享經驗增量 → 顯示提示 */
+sharedXpPending+=u.sharedXpTotal-prevShared;sharedXpMobs++;
+}
+if(Array.isArray(a[13]))u.equip=decodeEquip(a[13]);
+recalcStats(u); /* 等級＋裝備重算攻擊/防禦/生命 */
+if(i===netSlot&&joined&&(u.equipScore||0)>prevEqScore)
+feed("🎁 你自動撿起並穿上更好的裝備："+equipDetailText(u)+"（攻擊+"+Math.round(u.equipAtk*100)+"%／防禦+"+Math.round(u.equipDef*100)+"%／生命+"+u.equipHp+"）");
   });
   if(player&&selectedClass!==player.cls){selectedClass=player.cls;selectedFaction=player.faction;refreshPlayerUI();}
   if(phase===1&&st.m.length&&monsters.length!==st.m.length)spawnMonsters();
@@ -4820,9 +5193,16 @@ function netApplyState(st,force){
     m.hp=Number(a[2])||0;m.alive=!!a[3];
   });
   st.g.forEach(function(a,i){
-    var g=WALL_GUARDS[i];if(!g)return;
-    g.hp=Number(a[0])||0;g.alive=!!a[1];
-  });
+var g=WALL_GUARDS[i];if(!g)return;
+g.hp=Number(a[0])||0;g.alive=!!a[1];
+});
+if(Array.isArray(st.d))drops=st.d.map(function(a){
+var it=decodeItem(a&&a[3]);if(!it)return null;
+var dx2=clamp(Number(a[0])||0,0,WORLD.w),dy2=clamp(Number(a[1])||0,0,WORLD.h);
+return{id:Math.round(dx2)*3+Math.round(dy2),x:dx2,y:dy2,item:it,
+ownerFaction:clamp(Math.floor(Number(a[2])||0),0,FACTIONS.length-1),
+t:0,life:45,claimedBy:null,claimT:0};
+}).filter(Boolean);
   if(prevPhase===1&&phase===2){
     setMusicMode("siege");
     announce("⚔️ 攻城開始！","打破唯一城門、打倒守護塔掉王冠，王族摸冠立即奪冠！");
@@ -4970,12 +5350,9 @@ function boostJoinLevel(u){
   if(phase===2)target=Math.max(target,5);
   target=Math.min(target,MAX_LEVEL);
   if(target>u.level){
-    u.level=target;u.xp=0;
-    u.maxHp=u.baseHp+Math.round(u.baseHp*.08)*(u.level-1);
-    u.maxMp=CLASSES[u.cls].mp+8*(u.level-1);
-    u.atkMul=1+(u.level-1)*.065;
-    u.def=Math.min(.42,(u.level-1)*.024);
-  }
+u.level=target;u.xp=0;
+recalcStats(u); /* 等級配合階段，裝備加成保留 */
+}
   if(!u.alive){var f=FACTIONS[u.faction];u.x=f.spawn.x+rand(-48,48);u.y=f.spawn.y+rand(-30,30);}
   u.alive=true;u.respawn=0;u.hp=u.maxHp;u.mp=u.maxMp;
 }
@@ -4992,7 +5369,7 @@ function joinGame(){
   if(!unit)return;
   joined=true;hasPlayed=true;
   player=unit;unit.isPlayer=true;unit.human=true;unit.name=getPlayerName();
-  unit.kills=0;unit.mobKills=0; /* 個人戰績從加入這一刻起算 */
+  unit.kills=0;unit.mobKills=0;unit.sharedXpTotal=0; /* 個人戰績與共享經驗從加入這一刻起算（裝備保留該角色已穿的） */
   selectedFaction=unit.faction;selectedClass=unit.cls;
   boostJoinLevel(unit); /* 等級配合目前階段，滿血滿魔直接上場 */
   potions=3;paused=false;running=true;
@@ -5007,8 +5384,8 @@ function joinGame(){
   }else{
     hideWin();
     announce("⚔️ 中途加入第 "+matchNo+" 場",
-      FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" — 目前"+(phase===1?"打怪＋PK 階段（殺人有經驗）":"攻城階段")+"，全自動戰鬥不用按鍵");
-    feed("🤖 已中途加入、換掉一個電腦：不用按鍵，角色只鎖定最近的敵人、移動、攻擊、放魔法、喝藥 — 掛機看戰鬥即可");
+      FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" — 目前"+(phase===1?"打怪＋PK 階段（血盟共享經驗、怪掉裝備自動穿）":"攻城階段")+"，全自動戰鬥不用按鍵");
+    feed("🤖 已中途加入、換掉一個電腦：不用按鍵，角色只鎖定最近的敵人、移動、攻擊、放魔法、喝藥、自動撿穿怪掉的裝備 — 隊友遠處打怪你也分得到共享經驗，掛機看戰鬥即可");
   }
   updateHUD(true);
   beep(523,.25,"triangle",.07);
