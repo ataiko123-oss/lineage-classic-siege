@@ -46,7 +46,13 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 #timer.low{color:#ff7b6b}
 #crownState{font-size:10.5px;font-weight:700;margin-top:1px;white-space:nowrap;color:#e8dcc0}
 #crownState b{color:#ffd75e}
-#rightBox{position:absolute;top:7px;right:7px;width:156px;padding:6px 7px}
+#gateBox{margin-top:4px}
+#gateLabel{font-size:10.5px;font-weight:900;color:#fca5a5;white-space:nowrap;text-shadow:0 1px 2px #000}
+#gateLabel.broken{color:#4ade80}
+#gateBar{height:9px;background:#14090a;border:1px solid rgba(255,180,120,.65);border-radius:2px;overflow:hidden;margin-top:2px;min-width:168px}
+#gateFill{display:block;height:100%;width:100%;background:linear-gradient(180deg,#fbbf24,#dc2626 55%,#7f1d1d);transition:width .18s}
+#gateFill.broken{background:linear-gradient(180deg,#86efac,#16a34a)}
+#rightBox{position:absolute;top:7px;right:7px;width:172px;padding:6px 7px}
 #factions{display:flex;flex-direction:column;gap:2.5px}
 .frow{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700}
 .frow .dot{width:8px;height:8px;flex:none;border:1px solid rgba(255,255,255,.55);border-radius:2px}
@@ -176,7 +182,9 @@ tr.winner td{background:rgba(185,28,28,.22)}
   .prow .pname{font-size:10px}
   .pbar{height:5px}.pbar.mp{display:none}
   #feed{display:none}
-  #rightBox{width:106px;top:6px;right:5px;padding:5px 6px}
+  #rightBox{width:118px;top:6px;right:5px;padding:5px 6px}
+  #controls{flex-wrap:wrap}
+  #controls .cbtn{flex:1 1 42%}
   .frow{font-size:9.5px}
   #controls .cbtn{font-size:9px}
   .frow{font-size:10.5px;gap:4px}.frow .hold{display:none}
@@ -204,15 +212,15 @@ tr.winner td{background:rgba(185,28,28,.22)}
 }
 
 /* ===== 對話窗（小、半透明、可收合） ===== */
-#chatBox{position:absolute;right:7px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:262px;pointer-events:auto;overflow:hidden}
-#chatHead{display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid rgba(216,178,90,.35)}
-#chatHead .ct{font-family:"Noto Serif TC",serif;font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd75e;margin-right:2px}
-.chatTab{background:rgba(0,0,0,.35);color:#cfd6e4;border:1px solid rgba(216,178,90,.4);border-radius:3px;padding:2px 8px;font-size:10.5px;font-weight:900;min-height:22px}
+#chatBox{position:absolute;right:10px;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:348px;max-width:calc(100vw - 20px);pointer-events:auto;overflow:hidden}
+#chatHead{display:flex;align-items:center;gap:5px;padding:6px 8px;border-bottom:1px solid rgba(216,178,90,.35)}
+#chatHead .ct{font-family:"Noto Serif TC",serif;font-size:13px;font-weight:900;letter-spacing:2px;color:#ffd75e;margin-right:2px}
+.chatTab{background:rgba(0,0,0,.35);color:#cfd6e4;border:1px solid rgba(216,178,90,.4);border-radius:3px;padding:3px 11px;font-size:12px;font-weight:900;min-height:26px}
 .chatTab.sel{background:rgba(185,28,28,.55);color:#ffe9a8;border-color:#ffd75e}
 #chatBadge{display:none;background:#dc2626;color:#fff;font-size:9.5px;font-weight:900;border-radius:8px;padding:0 6px;line-height:16px}
-#chatToggle{margin-left:auto;background:rgba(0,0,0,.35);color:#ffe9a8;border:1px solid rgba(216,178,90,.5);border-radius:3px;width:24px;height:22px;font-size:11px;font-weight:900;line-height:1}
-#chatMsgs{height:116px;overflow-y:auto;padding:5px 7px;display:flex;flex-direction:column;gap:2.5px;scrollbar-width:thin}
-.chatMsg{font-size:11.5px;line-height:1.45;color:#e8e2d2;text-shadow:0 1px 2px #000;word-break:break-word}
+#chatToggle{margin-left:auto;background:rgba(0,0,0,.35);color:#ffe9a8;border:1px solid rgba(216,178,90,.5);border-radius:3px;width:30px;height:26px;font-size:13px;font-weight:900;line-height:1}
+#chatMsgs{height:188px;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+.chatMsg{font-size:13.5px;line-height:1.55;color:#e8e2d2;text-shadow:0 1px 2px #000;word-break:break-word}
 .chatMsg .who{font-weight:900}
 .chatMsg .tag{font-size:9px;font-weight:900;border-radius:2px;padding:0 3px;margin-right:3px;background:rgba(255,255,255,.14);color:#cfd6e4}
 .chatMsg.sys{color:#ffd75e}
@@ -220,9 +228,9 @@ tr.winner td{background:rgba(185,28,28,.22)}
 .chatMsg.chain{color:#a5f3fc}
 .chatMsg.chain .who{color:#67e8f9}
 #chatForm{display:flex;gap:4px;padding:4px 6px 6px;border-top:1px solid rgba(216,178,90,.25)}
-#chatInput{flex:1;min-width:0;background:rgba(6,8,14,.85);color:#ffe9a8;border:1px solid rgba(216,178,90,.55);border-radius:3px;padding:5px 7px;font-family:inherit;font-size:12px;min-height:28px}
+#chatInput{flex:1;min-width:0;background:rgba(6,8,14,.85);color:#ffe9a8;border:1px solid rgba(216,178,90,.55);border-radius:3px;padding:7px 9px;font-family:inherit;font-size:13.5px;min-height:34px}
 #chatInput:focus{outline:2px solid rgba(255,215,94,.65)}
-#chatSend{background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#ffe9a8;border:1px solid #e8c877;border-radius:3px;padding:0 10px;font-size:11.5px;font-weight:900;min-height:28px}
+#chatSend{background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#ffe9a8;border:1px solid #e8c877;border-radius:3px;padding:0 14px;font-size:13px;font-weight:900;min-height:34px}
 #chatBox.collapsed #chatMsgs,#chatBox.collapsed #chatForm{display:none}
 /* ===== 雲端區塊鏈（免費測試網公鏈） ===== */
 #chainMini{pointer-events:auto;margin-top:5px;border-top:1px solid rgba(103,232,249,.35);padding-top:4px;font-size:9.5px;line-height:1.5;color:#c8e6ee;cursor:pointer}
@@ -257,13 +265,13 @@ tr.winner td{background:rgba(185,28,28,.22)}
 #endProof b{color:#67e8f9}
 #endProof .hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;color:#9fb0cc;word-break:break-all}
 #endProof a{color:#67e8f9;font-weight:900}
-@media (max-height:540px){#chatMsgs{height:54px}#minimap{display:none}#feed{display:none}}
+@media (max-height:540px){#chatMsgs{height:96px}#minimap{display:none}#feed{display:none}}
 @media (max-width:760px){
-  #chatBox{width:min(198px,54vw);right:5px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #chatMsgs{height:62px;padding:4px 6px}
-  .chatMsg{font-size:10.5px}
-  #chatInput{font-size:11.5px;min-height:26px;padding:4px 6px}
-  #chatSend{min-height:26px;padding:0 8px}
+  #chatBox{width:min(322px,86vw);right:6px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #chatMsgs{height:138px;padding:7px 9px}
+  .chatMsg{font-size:12.5px}
+  #chatInput{font-size:13px;min-height:32px;padding:6px 8px}
+  #chatSend{min-height:32px;padding:0 12px}
   #chainMini{font-size:8.5px}
   .frow{font-size:9.5px}
   #controls .cbtn{font-size:9px}
@@ -285,6 +293,7 @@ tr.winner td{background:rgba(185,28,28,.22)}
       <div id="timerBox" class="panel">
         <div id="timer">10:00</div>
         <div id="crownState">王冠尚未被奪取</div>
+        <div id="gateBox"><div id="gateLabel">🏰 城門 5500 / 5500</div><div id="gateBar"><i id="gateFill"></i></div></div>
       </div>
     </div>
     <div id="rightBox" class="panel">
@@ -293,6 +302,7 @@ tr.winner td{background:rgba(185,28,28,.22)}
         <button class="cbtn" id="speedBtn" type="button">速度 ×1</button>
         <button class="cbtn" id="pauseBtn" type="button">暫停</button>
         <button class="cbtn" id="soundBtn" type="button">音效開</button>
+        <button class="cbtn" id="musicBtn" type="button">🎵音樂開</button>
       </div>
       <canvas id="minimap" width="176" height="124"></canvas>
       <div id="chainMini" title="點開雲端區塊鏈紀錄">
@@ -375,8 +385,10 @@ tr.winner td{background:rgba(185,28,28,.22)}
       <h2>攻城規則</h2>
       <div class="rules">
         <div>🌐 <b>連線版</b>：先在大廳建立／加入房間，真人佔一個名額，<b>人數不足的空位全部由電腦補滿</b>四支血盟共 40 人。</div>
-        <div>🏰 城堡<b>只有一座城門</b>，四組人馬從安全區村莊出發，全部擠在門前混戰突破。</div>
-        <div>👑 <b>只有王族</b>能奪取王冠：突破城門進入內城，在守護塔王冠祭壇旁停留 4 秒。</div>
+        <div>🏰 城堡<b>只有一座城門</b>，城門一開始關閉並有血條，<b>必須打破城門才能進入內城</b>；未破門前任何人不能穿過。奪冠易主後城門修復關閉、血量回滿，要重新破門。</div>
+        <div>👑 <b>只有王族</b>能奪取王冠：打破城門進入內城，<b>摸到王冠立即奪冠，不用讀秒</b>；其他職業碰到王冠不能奪冠。</div>
+        <div>🏹 <b>城堡上有四名警衛弓箭手</b>站在城牆上，會自動射擊射程內的攻城敵人；警衛可被擊殺，過一段時間在城堡上重生。</div>
+        <div>🎵 <b>攻城音樂</b>：開戰後自動播放原創史詩攻城配樂（鼓聲、號角與弦樂），可用「音樂」按鈕開關／靜音。</div>
         <div>🌀 奪冠成功後，<b>所有敵人被傳送回安全區村莊</b>，必須重新從唯一城門進攻。</div>
         <div>🛡️ <b>全部人都在安全區村莊重生</b>：村莊內不可攻擊、也不可被攻擊，有守衛與房屋駐守。</div>
         <div>⏳ 攻城持續 <b>10 分鐘</b>，結束時持有王冠的血盟獲勝；陣亡後 8 秒在村莊復活。</div>
@@ -514,6 +526,18 @@ var player=null,selectedClass="prince",selectedFaction=0,roomCode=null;
 var running=false,paused=false,speed=1,timeLeft=GAME_TIME,elapsed=0;
 var crownHolder=-1,holdTime=[0,0,0,0],kills=[0,0,0,0],captures=[0,0,0,0];
 var cam={x:0,y:0},shake=0,soundOn=true,potions=3,autoBattle=true;
+var GATE_MAX=5500,gateHp=GATE_MAX,gateBroken=false,gateWarn={};
+var GATE_OBJ={x:GATE.x,y:GATE.y,isGate:true,alive:true,faction:-99,name:"城門"};
+var WALL_GUARDS=[];
+function resetGate(){gateHp=GATE_MAX;gateBroken=false;gateWarn={};}
+function resetWallGuards(){
+  WALL_GUARDS=[880,1045,1355,1520].map(function(x,i){
+    return{id:i,x:x,y:GATE.y,isGuard:true,name:"警衛弓箭手",faction:-1,
+      hp:680,maxHp:680,alive:true,respawn:0,atkTimer:rand(.2,1),flash:0,
+      dir:x<GATE.x?1:-1,walk:rand(0,6),face:Math.PI/2};
+  });
+}
+resetWallGuards();
 var keys={},joyVec={x:0,y:0},mouseMove=null;
 var uid=0;
 function $(id){return document.getElementById(id);}
@@ -544,6 +568,90 @@ function beep(f,d,type,vol){
   }catch(e){}
 }
 function fanfare(){[523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){beep(f,.4,"triangle",.09);},i*135);});}
+/* ===== 攻城音樂：原創史詩配樂，WebAudio 即時生成（鼓聲／號角／弦樂），無版權音檔 ===== */
+var musicOn=true,musicTimer=null,musicGain=null,musicStep=0,musicNextT=0;
+var NOTE={D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,Bb3:233.08,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,Bb4:466.16,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880};
+var CHORDS=[["D3","F3","A3"],["Bb3","D4","F4"],["F3","A3","C4"],["A3","C4","E4"],
+            ["D3","F3","A3"],["Bb3","D4","F4"],["G3","Bb3","D4"],["A3","C4","E4"]];
+var HORN=[["D4",0,2],["F4",2,1],["A4",3,1],["D5",4,3],["C5",7,1],
+          ["Bb4",8,2],["A4",10,1],["F4",11,1],["G4",12,2],["A4",14,2],
+          ["F4",16,2],["A4",18,1],["C5",19,1],["F5",20,3],["E5",23,1],
+          ["D5",24,2],["C5",26,1],["Bb4",27,1],["A4",28,4],
+          ["D4",32,2],["F4",34,1],["A4",35,1],["D5",36,3],["F5",39,1],
+          ["E5",40,2],["D5",42,1],["Bb4",43,1],["C5",44,2],["D5",46,2],
+          ["G4",48,2],["Bb4",50,1],["D5",51,1],["G5",52,3],["F5",55,1],
+          ["E5",56,2],["C5",58,1],["A4",59,1],["D5",60,4]];
+function ensureAC(){
+  if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  return AC;
+}
+function musicNote(freq,t,dur,type,vol,slideTo){
+  var o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  f.type="lowpass";f.frequency.value=type==="sawtooth"?1500:3200;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.09,dur*.3));
+  g.gain.setValueAtTime(vol,Math.max(t,t+dur-.09));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f);f.connect(g);g.connect(musicGain);
+  o.start(t);o.stop(t+dur+.03);
+}
+function musicDrum(t,vol,deep){
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";o.frequency.setValueAtTime(deep?92:150,t);
+  o.frequency.exponentialRampToValueAtTime(42,t+.24);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+.3);
+  o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+.32);
+  var len=Math.floor(AC.sampleRate*.09),buf=AC.createBuffer(1,len,AC.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=AC.createBufferSource();src.buffer=buf;
+  var nf=AC.createBiquadFilter();nf.type="bandpass";nf.frequency.value=deep?420:1900;
+  var ng=AC.createGain();ng.gain.setValueAtTime(vol*.55,t);
+  ng.gain.exponentialRampToValueAtTime(0.0001,t+.1);
+  src.connect(nf);nf.connect(ng);ng.connect(musicGain);src.start(t);
+}
+function scheduleMusic(){
+  if(!musicOn||!AC)return;
+  var spb=60/96/2; /* 96 BPM，八分音符為一步，共 64 步循環 */
+  while(musicNextT<AC.currentTime+.55){
+    var step=musicStep%64,bar=Math.floor(step/8),beat=step%8,t=musicNextT;
+    if(beat===0){ /* 弦樂和弦鋪底 */
+      CHORDS[bar].forEach(function(n){
+        musicNote(NOTE[n],t,spb*8.4,"sawtooth",.016);
+        musicNote(NOTE[n]*2.003,t,spb*8.4,"triangle",.011);
+      });
+      musicNote(NOTE[CHORDS[bar][0]]/2,t,spb*8.4,"triangle",.045); /* 低音 */
+    }
+    if(beat%2===0)musicDrum(t,beat===0?.34:.2,beat===0);
+    if(beat===3||beat===6)musicDrum(t,.13,false);
+    if(bar===7&&beat>=4)musicDrum(t,.16+beat*.02,false); /* 過門鼓點 */
+    HORN.forEach(function(h){
+      if(h[1]===step){ /* 號角主旋律（雙聲部） */
+        musicNote(NOTE[h[0]],t,spb*h[2]*.96,"sawtooth",.052);
+        musicNote(NOTE[h[0]]/2,t,spb*h[2]*.96,"triangle",.034);
+      }
+    });
+    musicStep++;musicNextT+=spb;
+  }
+}
+function startMusic(){
+  if(!musicOn)return;
+  try{
+    ensureAC();
+    if(!musicGain){musicGain=AC.createGain();musicGain.gain.value=.62;musicGain.connect(AC.destination);}
+    if(musicTimer)return;
+    musicStep=0;musicNextT=AC.currentTime+.08;
+    scheduleMusic();
+    musicTimer=setInterval(scheduleMusic,220);
+  }catch(e){}
+}
+function stopMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+}
 
 /* ================= 特效 ================= */
 function burst(x,y,color,n,spd,opts){
@@ -578,6 +686,7 @@ function makeUnit(fIdx,cls,isPlayer,nameIdx){
 function setupGame(){
   units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;
   crownHolder=-1;holdTime=[0,0,0,0];kills=[0,0,0,0];captures=[0,0,0,0];
+  resetGate();resetWallGuards();
   timeLeft=GAME_TIME;elapsed=0;speed=1;paused=false;potions=3;autoBattle=true;syncAutoBtn();
   $("speedBtn").textContent="速度 ×1";$("pauseBtn").textContent="暫停";
   var nameIdx=0,playerUsed=false;
@@ -605,6 +714,8 @@ function setupGame(){
 /* ================= 戰鬥 ================= */
 function princeOf(f){for(var i=0;i<units.length;i++)if(units[i].faction===f&&units[i].cls==="prince")return units[i];return null;}
 function damage(src,tgt,amount,kind){
+  if(tgt&&tgt.isGate){damageGate(src,amount);return;}
+  if(tgt&&tgt.isGuard){damageGuard(src,tgt,amount,kind);return;}
   if(!tgt.alive)return;
   if(inSafe(tgt.x,tgt.y))return;              /* 安全區內不可被攻擊 */
   if(src&&src.cls&&inSafe(src.x,src.y))return; /* 安全區內不可攻擊 */
@@ -620,7 +731,7 @@ function kill(src,tgt){
   tgt.hp=0;tgt.alive=false;tgt.respawn=8;tgt.channel=0;
   burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,24,190,{vz:120});
   smoke(tgt.x,tgt.y,4);
-  if(src&&src.faction!==undefined&&src.faction!==tgt.faction){
+  if(src&&src.faction!==undefined&&src.faction>=0&&src.faction!==tgt.faction){
     kills[src.faction]++;
     if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
     if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
@@ -645,6 +756,55 @@ function heal(u,amount){
   addFloater(u.x,u.y,"+"+Math.round(amount),"#4ade80",14);
   burst(u.x,u.y,"#4ade80",9,60,{vz:110});
   fx({type:"ring",x:u.x,y:u.y,r:30,life:.55,color:"#4ade80"});
+}
+function damageGate(src,amount){
+  if(gateBroken)return;
+  if(src&&src.cls&&inSafe(src.x,src.y))return;
+  amount*=rand(.9,1.1);
+  gateHp-=amount;
+  addFloater(GATE.x+rand(-46,46),GATE.y+18,Math.round(amount),"#fbbf24",14);
+  burst(GATE.x+rand(-52,52),GATE.y+10,"#d6a35c",5,120,{vz:90});
+  if(Math.random()<.35)smoke(GATE.x+rand(-50,50),GATE.y,1);
+  if(src&&src.isPlayer)beep(96,.14,"square",.05);
+  var pct=gateHp/GATE_MAX;
+  [75,50,25].forEach(function(th){
+    if(pct*100<=th&&!gateWarn[th]&&gateHp>0){
+      gateWarn[th]=true;
+      feed("🏰 城門血量剩 "+th+"%（"+Math.ceil(gateHp)+" / "+GATE_MAX+"）— 繼續攻擊城門！");
+      addSystemChat("🏰 城門血量剩 "+th+"%，打破城門才能進入內城！");
+      beep(180,.3,"sawtooth",.06);
+    }
+  });
+  if(gateHp<=0){
+    gateHp=0;gateBroken=true;shake=Math.max(shake,8);
+    burst(GATE.x,GATE.y,"#a16207",60,300,{vz:210,r:6});
+    burst(GATE.x,GATE.y,"#fbbf24",30,220,{vz:180});
+    smoke(GATE.x,GATE.y,14);
+    fx({type:"ring",x:GATE.x,y:GATE.y,r:170,life:.9,color:"#fbbf24"});
+    announce("城門被攻破了！","唯一城門已破 — 全軍衝進內城，王族摸王冠立即奪冠！");
+    feed("💥 城門被攻破！可以進入內城了！");
+    addBlock("破門事件","唯一城門被攻破（剩餘 "+fmtTime(timeLeft)+"），攻城方衝入內城",false);
+    beep(70,.7,"sawtooth",.1);
+    setTimeout(function(){beep(523,.35,"triangle",.08);},180);
+  }
+  updateHUD(true);
+}
+function damageGuard(src,g,amount,kind){
+  if(!g.alive)return;
+  if(src&&src.cls&&inSafe(src.x,src.y))return;
+  if(crownHolder>=0&&src&&src.faction===crownHolder)return;
+  amount*=rand(.85,1.15);
+  g.hp-=amount;g.flash=.12;
+  addFloater(g.x+rand(-9,9),g.y-40,Math.round(amount),"#fde68a",13);
+  burst(g.x,g.y-30,kind==="magic"?"#fb923c":"#fca5a5",4,95);
+  if(g.hp<=0){
+    g.hp=0;g.alive=false;g.respawn=20;
+    burst(g.x,g.y-30,"#ffd75e",26,200,{vz:140});
+    smoke(g.x,g.y,4);
+    feed("🏹 城堡警衛弓箭手被 "+(src&&src.name?src.name:"攻城軍")+" 擊殺 — 20 秒後在城堡上重生");
+    addSystemChat("🏹 一名警衛弓箭手被擊殺，20 秒後在城堡上重生。");
+    beep(240,.35,"triangle",.07);
+  }
 }
 function fireProjectile(src,tgt,dmg,kind,aoe){
   var dx=tgt.x-src.x,dy=tgt.y-src.y,d=Math.sqrt(dx*dx+dy*dy)||1;
@@ -672,8 +832,8 @@ function castSkill(u,which){
   /* 先驗證目標，避免空放扣魔 */
   var t=null;
   if(u.cls==="knight"&&which===1){t=nearest(foes.filter(function(o){return inCastle(o.x,o.y)===inCastle(u.x,u.y);}),310);if(!t)return false;}
-  if(u.cls==="mage"&&which===1){t=nearest(foes,345);if(!t)return false;}
-  if(u.cls==="elf"&&which===1){t=nearest(foes,350);if(!t)return false;}
+  if(u.cls==="mage"&&which===1){t=nearest(foes.filter(function(o){return gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y);}),345);if(!t)return false;}
+  if(u.cls==="elf"&&which===1){t=nearest(foes.filter(function(o){return gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y);}),350);if(!t)return false;}
   u.mp-=sk.mp;
   if(which===1)u.s1Cd=sk.cd;else u.s2Cd=sk.cd;
   if(u.cls==="prince"&&which===1){
@@ -718,7 +878,8 @@ function usePotion(){
 /* ================= 移動與碰撞（唯一城門路徑） ================= */
 function resolveWalls(u){
   var r=15,i,w,nx,ny,dx,dy,d2,d;
-  for(i=0;i<WALLS.length;i++){w=WALLS[i];
+  var walls=gateBroken?WALLS:WALLS.concat([{x:GATE.x-56,y:GATE.y-15,w:112,h:30,side:"gate"}]);
+  for(i=0;i<walls.length;i++){w=walls[i];
     nx=clamp(u.x,w.x,w.x+w.w);ny=clamp(u.y,w.y,w.y+w.h);
     dx=u.x-nx;dy=u.y-ny;d2=dx*dx+dy*dy;
     if(d2<r*r){
@@ -735,10 +896,15 @@ function resolveWalls(u){
 function waypoint(u,tx,ty){
   var zu=inCastle(u.x,u.y),zt=inCastle(tx,ty);
   if(zu===zt)return{x:tx,y:ty};
-  if(!zu&&zt){ /* 進攻：先匯集城門外，再穿唯一城門 */
+  if(!zu&&zt){ /* 進攻：先匯集城門外 */
+    if(!gateBroken){ /* 城門未破：到門前攻擊城門，不能進內城 */
+      if(dist(u,GATE_OUT)>120)return GATE_OUT;
+      return{x:GATE.x+clamp(u.x-GATE.x,-78,78),y:GATE.y+56};
+    }
     if(dist(u,GATE_OUT)>58&&!(Math.abs(u.x-GATE.x)<58&&u.y<GATE_OUT.y))return GATE_OUT;
     return GATE_IN;
   }
+  if(!gateBroken)return{x:GATE.x+clamp(u.x-GATE.x,-78,78),y:GATE.y-56}; /* 內城也受阻於未破城門 */
   /* 撤出：先到城門內側，再穿門而出 */
   if(dist(u,GATE_IN)>58&&Math.abs(u.x-GATE.x)>=58)return GATE_IN;
   return GATE_OUT;
@@ -760,6 +926,7 @@ function lineBlocked(x1,y1,x2,y2){
     var px=x1+(x2-x1)*i/n,py=y1+(y2-y1)*i/n;
     for(var j=0;j<WALLS.length;j++){var w=WALLS[j];
       if(px>w.x+2&&px<w.x+w.w-2&&py>w.y+2&&py<w.y+w.h-2)return true;}
+    if(!gateBroken&&px>GATE.x-54&&px<GATE.x+54&&py>GATE.y-14&&py<GATE.y+14)return true;
   }
   return false;
 }
@@ -774,6 +941,7 @@ function aiThink(u){
     if(inSafe(o.x,o.y))return;
     var d=dist(u,o);
     if(defending&&!inCastle(o.x,o.y)&&dist(o,GATE)>150)return; /* 守城不追出城門太遠 */
+    if(!gateBroken&&inCastle(u.x,u.y)!==inCastle(o.x,o.y))return; /* 未破門不能隔門打內外 */
     if(d>CLASSES[u.cls].range&&lineBlocked(u.x,u.y,o.x,o.y))return;
     var score=d;
     if(myPrince&&myPrince.alive)score-=Math.max(0,320-dist(o,myPrince))*.9;
@@ -782,6 +950,17 @@ function aiThink(u){
     if(d<450&&score<bs){bs=score;best=o;}
   });
   u.target=best;
+  /* 城牆警衛弓箭手：在射程附近時列入攻擊目標（守城方不打警衛） */
+  u.guardTarget=null;
+  if(crownHolder!==u.faction){
+    var bg=null,bd2=CLASSES[u.cls].range+70;
+    WALL_GUARDS.forEach(function(g){
+      if(!g.alive)return;
+      var d=dist(u,g);
+      if(d<bd2&&(!best||d<dist(u,best)+40)){bd2=d;bg=g;}
+    });
+    u.guardTarget=bg;
+  }
   var ang=(u.slot/10)*Math.PI*2;
   if(u.cls==="prince"){
     if(defending){u.tx=CROWN.x+Math.cos(ang)*36;u.ty=CROWN.y+34;}
@@ -807,6 +986,49 @@ function aiThink(u){
   if(foesNear&&Math.random()<.78)castSkill(u,1);
   if((allyHurt||u.hp<u.maxHp*.45)&&Math.random()<.82)castSkill(u,2);
   if(u.cls==="elf"&&u.hp<u.maxHp*.35)castSkill(u,2);
+}
+function gateInRange(u){
+  return !gateBroken&&!inCastle(u.x,u.y)&&!inSafe(u.x,u.y)&&
+    dist(u,GATE)<=CLASSES[u.cls].range+30;
+}
+function attackGate(u){
+  var c=CLASSES[u.cls];
+  u.face=Math.atan2(GATE.y-u.y,GATE.x-u.x);u.dir=GATE.x<u.x?-1:1;
+  if(u.atkTimer>0)return;
+  u.atkTimer=c.atkCd;
+  var dmg=c.dmg*(u.buffAtk>0?1.35:1)*1.15;
+  if(u.cls==="mage")fireProjectile(u,GATE_OBJ,dmg,"bolt",0);
+  else if(u.cls==="elf")fireProjectile(u,GATE_OBJ,dmg,"arrow",0);
+  else{damageGate(u,dmg);u.swing=.2;slashFx(u);if(u.isPlayer)beep(110,.12,"square",.05);}
+}
+function updateWallGuards(dt){
+  WALL_GUARDS.forEach(function(g){
+    g.flash-=dt;g.atkTimer-=dt;
+    if(!g.alive){
+      g.respawn-=dt;
+      if(g.respawn<=0){
+        g.alive=true;g.hp=g.maxHp;
+        burst(g.x,g.y-40,"#ffd75e",18,140,{vz:130});
+        feed("🏹 警衛弓箭手已在城堡上重生");
+      }
+      return;
+    }
+    var best=null,bd=355;
+    units.forEach(function(o){
+      if(!o.alive||inSafe(o.x,o.y))return;
+      if(crownHolder>=0&&o.faction===crownHolder)return; /* 不射守城方 */
+      if(inCastle(o.x,o.y)&&crownHolder>=0)return; /* 已進內城者由守軍處理，警衛守城牆外 */
+      var d=dist(g,o)+(o.cls==="prince"?-45:0);
+      if(d<bd){bd=d;best=o;}
+    });
+    if(best){
+      g.dir=best.x<g.x?-1:1;g.face=Math.atan2(best.y-g.y,best.x-g.x);
+      if(g.atkTimer<=0){
+        g.atkTimer=1.05;
+        fireProjectile({x:g.x,y:g.y,faction:crownHolder,name:"警衛弓箭手"},best,23,"arrow",0);
+      }
+    }
+  });
 }
 function updateUnit(u,dt){
   u.moving=false;
@@ -838,6 +1060,16 @@ function updateUnit(u,dt){
   u.think-=dt;
   if(u.think<=0){u.think=.27;aiThink(u);}
   var c=CLASSES[u.cls],t=u.target;
+  /* 破門優先：城門在射程內且身邊沒有貼身敵人時，自動攻擊城門 */
+  if(gateInRange(u)&&(!t||!t.alive||dist(u,t)>175)){
+    attackGate(u);return;
+  }
+  if(u.guardTarget&&u.guardTarget.alive&&dist(u,u.guardTarget)<=c.range+24&&(!t||!t.alive||dist(u,t)>150)){
+    u.face=Math.atan2(u.guardTarget.y-u.y,u.guardTarget.x-u.x);
+    u.dir=u.guardTarget.x<u.x?-1:1;
+    if(u.atkTimer<=0)basicAttack(u,u.guardTarget);
+    return;
+  }
   if(u.cls==="prince"){
     if(crownHolder===u.faction)moveToward(u,u.tx,u.ty,dt);
     else if(t&&t.alive&&dist(u,t)<195&&!inCastle(u.x,u.y)){
@@ -890,14 +1122,20 @@ function updatePlayer(u,dt){
     if(u.hp<u.maxHp*.35&&potions>0&&!inSafe(u.x,u.y))usePotion(); /* 低血自動喝藥 */
     if(!manual){ /* 手動移動時不搶控制 */
       var at=u.target;
-      if(at&&at.alive&&!inSafe(at.x,at.y)){
+      if(gateInRange(u)&&(!at||!at.alive||dist(u,at)>175)){
+        attackGate(u);
+      }else if(u.guardTarget&&u.guardTarget.alive&&dist(u,u.guardTarget)<=c.range+24&&(!at||!at.alive||dist(u,at)>150)){
+        u.face=Math.atan2(u.guardTarget.y-u.y,u.guardTarget.x-u.x);
+        u.dir=u.guardTarget.x<u.x?-1:1;
+        if(u.atkTimer<=0)basicAttack(u,u.guardTarget);
+      }else if(at&&at.alive&&!inSafe(at.x,at.y)){
         if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
         else{u.face=Math.atan2(at.y-u.y,at.x-u.x);u.dir=at.x<u.x?-1:1;}
       }else moveToward(u,u.tx,u.ty,dt);
     }
   }
   var best=null,bd=c.range;
-  if(!inSafe(u.x,u.y))units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+  if(!inSafe(u.x,u.y))units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y))){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
   if(autoBattle)u.target=best||u.target;
   if(autoBattle&&best&&u.atkTimer<=0)basicAttack(u,best);
   var hint=$("hint");
@@ -906,10 +1144,13 @@ function updatePlayer(u,dt){
     hint.textContent="🛡️ 安全區村莊：不可攻擊／被攻擊 — 往北前往唯一城門";
   }else if(dist(u,CROWN)<78&&crownHolder!==u.faction){
     hint.style.display="block";
-    hint.textContent=u.cls==="prince"?"👑 停留在祭壇旁奪取王冠…":"👑 只有王族能拿王冠 — 護衛你的王族！";
+    hint.textContent=u.cls==="prince"?"👑 摸到王冠立即奪冠，不用讀秒！":"👑 只有王族能拿王冠 — 護衛你的王族！";
+  }else if(!gateBroken&&!inCastle(u.x,u.y)&&dist(u,GATE)<330){
+    hint.style.display="block";
+    hint.textContent="🏰 攻擊城門！城門血量 "+Math.ceil(gateHp)+" / "+GATE_MAX+"，打破才能進內城（小心城牆警衛弓箭手）";
   }else if(!inCastle(u.x,u.y)&&crownHolder!==u.faction&&elapsed<26){
     hint.style.display="block";
-    hint.textContent="🏰 全軍匯集唯一城門，突破門前混戰！";
+    hint.textContent="🏰 全軍匯集唯一城門，先打破城門才能進內城！";
   }else hint.style.display="none";
 }
 
@@ -917,18 +1158,14 @@ function updatePlayer(u,dt){
 function updateCrown(dt){
   if(crownHolder>=0)holdTime[crownHolder]+=dt;
   units.forEach(function(u){
-    if(u.cls!=="prince"||!u.alive)return;
+    if(u.cls!=="prince"||!u.alive)return; /* 只有王族能拿王冠 */
     if(crownHolder===u.faction){u.channel=0;return;}
-    if(dist(u,CROWN)<62){
-      if(u.channel===0)aiShout(u,pickLine(SHOUT_CHANNEL),u.faction===(player?player.faction:-1)?"clan":"all");
-      u.channel+=dt;
-      if(Math.random()<dt*10)burst(CROWN.x+rand(-20,20),CROWN.y,"#ffd75e",2,46,{vz:150});
-      if(u.channel>=4)captureCrown(u);
-    }else u.channel=Math.max(0,u.channel-dt*1.5);
+    if(dist(u,CROWN)<66)captureCrown(u); /* 摸王冠立即奪冠，不用讀秒 */
   });
 }
 function captureCrown(prince){
   crownHolder=prince.faction;captures[prince.faction]++;
+  resetGate(); /* 奪冠易主：城門修復關閉、血量回滿，敵人要重新破門 */
   prince.channel=0;prince.hp=Math.min(prince.maxHp,prince.hp+260);
   fanfare();shake=Math.max(shake,6);
   var fl=$("flash");fl.style.transition="none";fl.style.opacity=.75;
@@ -938,9 +1175,9 @@ function captureCrown(prince){
   magicCircle(CROWN.x,CROWN.y,150,"#f59e0b");
   burst(CROWN.x,CROWN.y,"#ffd75e",70,280,{vz:230});
   announce(FACTIONS[prince.faction].name+" 奪得王冠！",
-    "王族「"+prince.name+"」登上守護塔祭壇稱王 — 所有敵人被傳送回安全區村莊！");
-  feed("👑 "+FACTIONS[prince.faction].name+" 奪冠成功，敵軍傳送回安全區村莊！");
-  addSystemChat("🌀 傳送：所有敵人已被傳送回安全區村莊，須重新從唯一城門進攻。");
+    "王族「"+prince.name+"」摸到王冠立即稱王 — 敵人傳送回安全區村莊，城門修復關閉、血量回滿！");
+  feed("👑 "+FACTIONS[prince.faction].name+" 摸王冠立即奪冠，敵軍傳送回村莊，城門修復關閉！");
+  addSystemChat("🌀 傳送：所有敵人已被傳送回安全區村莊；🏰 城門已修復關閉（"+GATE_MAX+" / "+GATE_MAX+"），須重新打破城門才能進內城。");
   addBlock("奪冠事件",FACTIONS[prince.faction].name+" 王族「"+prince.name+"」奪得王冠（第 "+captures[prince.faction]+" 次奪冠，剩餘 "+fmtTime(timeLeft)+"，敵軍傳送回安全區村莊）",true);
   aiShout(prince,pickLine(SHOUT_CROWN_WIN),"all");
   var foeP=units.filter(function(o){return o.alive&&o.cls==="prince"&&o.faction!==prince.faction;})[0];
@@ -1014,6 +1251,9 @@ function step(dt){
             if(o.alive&&o.faction!==p.faction&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe)
               damage(p.src,o,p.dmg,"magic");
           });
+          WALL_GUARDS.forEach(function(g){
+            if(g.alive&&Math.hypot(g.x-p.x,g.y-p.y)<p.aoe)damage(p.src,g,p.dmg,"magic");
+          });
           beep(150,.28,"sawtooth",.045);
         }else{
           damage(p.src,p.tgt,p.dmg,p.kind==="arrow"||p.kind==="tower"?"arrow":p.kind==="bolt"?"bolt":"magic");
@@ -1036,6 +1276,7 @@ function step(dt){
   });
   updateCrown(dt);
   updateTowers(dt);
+  updateWallGuards(dt);
   particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz||0)*dt;p.vz-=190*dt;if(p.z<0)p.z=0;p.vx*=.93;p.vy*=.93;return p.t<p.life;});
   floaters=floaters.filter(function(f){f.t+=dt;return f.t<.95;});
   effects=effects.filter(function(e){e.t+=dt;return e.t<e.life;});
@@ -1055,6 +1296,13 @@ function updateHUD(force){
     hudTimer=14;
     $("crownState").innerHTML=crownHolder<0?"👑 王冠在守護塔祭壇 — 無主":
       "👑 <b>"+FACTIONS[crownHolder].name+"</b> 守城中";
+    var gl=$("gateLabel"),gf=$("gateFill");
+    if(gl&&gf){
+      gl.textContent=gateBroken?"🏰 城門已被攻破 — 可進入內城":"🏰 城門 "+Math.ceil(gateHp)+" / "+GATE_MAX+"（打破才能進）";
+      gl.className=gateBroken?"broken":"";
+      gf.style.width=clamp(gateHp/GATE_MAX*100,0,100)+"%";
+      gf.className=gateBroken?"broken":"";
+    }
     $("factions").innerHTML=FACTIONS.map(function(f,i){
       var alive=units.filter(function(u){return u.faction===i&&u.alive;}).length;
       return '<div class="frow"><span class="dot" style="background:'+f.color+'"></span>'+
@@ -1101,7 +1349,7 @@ function announce(big,sub){
   annTimer=setTimeout(function(){a.style.opacity=0;},3500);
 }
 function endGame(){
-  running=false;
+  running=false;stopMusic();
   var winner=crownHolder;
   if(winner<0){
     var best=-1;winner=0;
@@ -1567,6 +1815,7 @@ function draw(){
   TORCHES.forEach(function(t){add(t.x,t.y,function(){drawTorch(t,now);});});
   FACTIONS.forEach(function(f){add(f.spawn.x,f.spawn.y-44,function(){drawVillageBanner(f,now);});});
   GUARDS.forEach(function(g){add(g.x,g.y,function(){drawGuard(g,now);});});
+  WALL_GUARDS.forEach(function(g){if(g.alive)add(g.x,g.y+46,function(){drawWallGuard(g,now);});});
   add(VILLAGE.x,VILLAGE.y,function(){drawFountain(now);});
   add(1015,1288,function(){drawVillageSign();});
   add(CROWN.x,CROWN.y-40,function(){drawAltar(now);});
@@ -1726,9 +1975,100 @@ function drawTower(t,now){
   var wav=Math.sin(now*5+t.x)*3;
   ctx.beginPath();ctx.moveTo(c.x,c.y-H-46);ctx.lineTo(c.x+34,c.y-H-38+wav);ctx.lineTo(c.x,c.y-H-28);ctx.closePath();ctx.fill();
 }
+function drawWallGuard(g,now){
+  var c=iso(g.x,g.y);
+  var feetY=c.y-92; /* 站在城牆上方 */
+  ctx.fillStyle="rgba(0,0,0,.4)";
+  ctx.beginPath();ctx.ellipse(c.x,feetY+3,26,10,0,0,7);ctx.fill();
+  drawCharacter(ctx,{cls:"elf",faction:crownHolder>=0?crownHolder:0,x:c.x,y:feetY,s:.98,
+    flip:g.dir<0,flash:g.flash>0,bob:Math.sin(now*2.2+g.id*1.7)*1.1,walk:now*2,moving:false,swing:0,guard:true});
+  var w=66,topY=feetY-138;
+  ctx.font="900 14px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4;
+  ctx.strokeText("🏹 警衛弓箭手",c.x,topY-6);
+  ctx.fillStyle="#ffe9a8";ctx.fillText("🏹 警衛弓箭手",c.x,topY-6);
+  ctx.fillStyle="rgba(0,0,0,.78)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,12,4);ctx.fill();
+  ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8,3);ctx.fill();
+  ctx.fillStyle="#f59e0b";
+  if(g.hp>0){rrPath(ctx,c.x-w/2,topY,Math.max(5,w*clamp(g.hp/g.maxHp,0,1)),8,3);ctx.fill();}
+}
 function drawGate(now){
   var a=iso(GATE.x-92,GATE.y),b=iso(GATE.x+92,GATE.y);
   var topY=Math.min(a.y,b.y)-136;
+  var gc=iso(GATE.x,GATE.y);
+  if(!gateBroken){
+    /* 關閉的厚重城門：雙扇木門 + 鐵條 + 裂痕（依血量） */
+    var doorTop=topY+52,doorBot=gc.y+34;
+    var lg=ctx.createLinearGradient(gc.x-88,0,gc.x+88,0);
+    lg.addColorStop(0,"#4a2f1a");lg.addColorStop(.5,"#6e4525");lg.addColorStop(1,"#3d2716");
+    ctx.fillStyle=lg;
+    ctx.beginPath();
+    ctx.moveTo(gc.x-88,doorTop+26);ctx.lineTo(gc.x,doorTop);
+    ctx.lineTo(gc.x,doorBot);ctx.lineTo(gc.x-88,doorBot+20);
+    ctx.closePath();ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(gc.x,doorTop);ctx.lineTo(gc.x+88,doorTop-26);
+    ctx.lineTo(gc.x+88,doorBot-20);ctx.lineTo(gc.x,doorBot);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(20,12,6,.85)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(gc.x,doorTop);ctx.lineTo(gc.x,doorBot);ctx.stroke();
+    ctx.strokeStyle="rgba(30,18,10,.55)";ctx.lineWidth=2;
+    [-66,-44,-22,22,44,66].forEach(function(off){
+      ctx.beginPath();ctx.moveTo(gc.x+off,doorTop+Math.abs(off)*-.29+8);
+      ctx.lineTo(gc.x+off,doorBot-Math.abs(off)*.23);ctx.stroke();
+    });
+    ctx.fillStyle="rgba(38,42,52,.92)";
+    [.22,.52,.82].forEach(function(f){
+      var yy=doorTop+(doorBot-doorTop)*f;
+      ctx.beginPath();
+      ctx.moveTo(gc.x-88,yy+20);ctx.lineTo(gc.x,yy);ctx.lineTo(gc.x+88,yy-20);
+      ctx.lineTo(gc.x+88,yy-9);ctx.lineTo(gc.x,yy+11);ctx.lineTo(gc.x-88,yy+31);
+      ctx.closePath();ctx.fill();
+    });
+    ctx.fillStyle="#c9d4e6";
+    for(var ri=-3;ri<=3;ri++){ctx.beginPath();ctx.arc(gc.x+ri*24,doorTop+(doorBot-doorTop)*.52-ri*5.4+5,3,0,7);ctx.fill();}
+    var pct=gateHp/GATE_MAX;
+    if(pct<.72){ /* 受損裂痕與火光 */
+      ctx.strokeStyle="rgba(15,8,4,.9)";ctx.lineWidth=2.6;
+      ctx.beginPath();ctx.moveTo(gc.x-30,doorTop+34);ctx.lineTo(gc.x-14,doorTop+74);
+      ctx.lineTo(gc.x-34,doorTop+108);ctx.stroke();
+      if(pct<.45){ctx.beginPath();ctx.moveTo(gc.x+38,doorTop+18);ctx.lineTo(gc.x+20,doorTop+66);
+        ctx.lineTo(gc.x+44,doorTop+104);ctx.stroke();}
+      if(pct<.28){
+        ctx.save();ctx.globalCompositeOperation="lighter";
+        var fg2=ctx.createRadialGradient(gc.x,doorBot-44,4,gc.x,doorBot-44,86);
+        fg2.addColorStop(0,"rgba(249,115,22,.55)");fg2.addColorStop(1,"rgba(249,115,22,0)");
+        ctx.fillStyle=fg2;ctx.beginPath();ctx.arc(gc.x,doorBot-44,86,0,7);ctx.fill();ctx.restore();
+      }
+    }
+  }else{
+    /* 破門：碎木與瓦礫 */
+    ctx.fillStyle="#4a2f1a";
+    [[-70,16,-.5],[-34,26,.35],[6,20,-.2],[48,28,.55],[76,12,-.65]].forEach(function(pl){
+      ctx.save();ctx.translate(gc.x+pl[0],gc.y+pl[1]);ctx.rotate(pl[2]);
+      ctx.fillRect(-34,-6,68,12);ctx.restore();
+    });
+    groundEllipse(GATE.x,GATE.y+16,76,"rgba(90,70,50,.4)");
+    ctx.font="900 17px 'Noto Serif TC',serif";ctx.textAlign="center";
+    ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=4.4;
+    ctx.strokeText("城門已破 — 衝進內城！",gc.x,gc.y+72);
+    ctx.fillStyle="#4ade80";ctx.fillText("城門已破 — 衝進內城！",gc.x,gc.y+72);
+  }
+  /* 城門血條 */
+  if(!gateBroken){
+    var bw=196,bx=gc.x-bw/2,by=topY-46;
+    ctx.font="900 16px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+    ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4.4;
+    var glab="🏰 城門 "+Math.ceil(gateHp)+" / "+GATE_MAX;
+    ctx.strokeText(glab,gc.x,by-7);
+    ctx.fillStyle="#fca5a5";ctx.fillText(glab,gc.x,by-7);
+    ctx.fillStyle="rgba(0,0,0,.8)";rrPath(ctx,bx-2,by-2,bw+4,16,4);ctx.fill();
+    ctx.fillStyle="#450a0a";rrPath(ctx,bx,by,bw,12,3);ctx.fill();
+    var gw=bw*clamp(gateHp/GATE_MAX,0,1);
+    if(gw>0){var gg=ctx.createLinearGradient(bx,0,bx+bw,0);
+      gg.addColorStop(0,"#dc2626");gg.addColorStop(.6,"#f97316");gg.addColorStop(1,"#fbbf24");
+      ctx.fillStyle=gg;rrPath(ctx,bx,by,Math.max(7,gw),12,3);ctx.fill();}
+  }
   /* 吊閘橫樑（升起） */
   ctx.fillStyle="#3a2a18";
   ctx.beginPath();
@@ -2042,7 +2382,10 @@ function drawMinimap(){
   mmx.strokeStyle="#4ade80";mmx.lineWidth=1.6;mmx.stroke();
   mmx.fillStyle="#ffe9a8";mmx.font="900 9px 'Noto Sans TC',sans-serif";mmx.textAlign="center";
   mmx.fillText("安全區村莊",VILLAGE.x*sx,VILLAGE.y*sy+12);
-  mmx.fillStyle="#fbbf24";mmx.fillRect((GATE.x-30)*sx,(GATE.y-7)*sy,60*sx,14*sy+3);
+  mmx.fillStyle=gateBroken?"#4ade80":"#ef4444";mmx.fillRect((GATE.x-34)*sx,(GATE.y-8)*sy,68*sx,16*sy+3);
+  mmx.fillStyle="#ffe9a8";mmx.font="900 8.5px 'Noto Sans TC',sans-serif";
+  mmx.fillText(gateBroken?"城門已破":"城門 "+Math.ceil(gateHp/GATE_MAX*100)+"%",GATE.x*sx,(GATE.y-16)*sy);
+  WALL_GUARDS.forEach(function(g){if(g.alive){mmx.fillStyle="#ffd75e";mmx.beginPath();mmx.arc(g.x*sx,g.y*sy,2.6,0,7);mmx.fill();}});
   mmx.fillStyle="#ffd75e";mmx.beginPath();mmx.arc(CROWN.x*sx,CROWN.y*sy,4.4,0,7);mmx.fill();
   FACTIONS.forEach(function(f){mmx.fillStyle=f.color;mmx.fillRect(f.spawn.x*sx-3,f.spawn.y*sy-3,6,6);});
   units.forEach(function(u){
@@ -2110,7 +2453,13 @@ $("potionBtn").addEventListener("click",function(){if(running)usePotion();});
 function manualAttack(){
   if(!player||!player.alive||player.atkTimer>0||inSafe(player.x,player.y))return;
   var c=CLASSES[player.cls],best=null,bd=c.range;
-  units.forEach(function(o){if(o.alive&&o.faction!==player.faction&&!inSafe(o.x,o.y)){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
+  units.forEach(function(o){if(o.alive&&o.faction!==player.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(player.x,player.y))){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
+  if(gateInRange(player)&&(!best||dist(player,GATE)<bd+60)){attackGate(player);return;}
+  if(crownHolder!==player.faction){
+    var bg=null,bgd=c.range+24;
+    WALL_GUARDS.forEach(function(g){if(g.alive){var d=dist(player,g);if(d<bgd){bgd=d;bg=g;}}});
+    if(bg&&(!best||bgd<bd)){basicAttack(player,bg);return;}
+  }
   if(best)basicAttack(player,best);
 }
 $("atkBtn").addEventListener("click",function(){if(running)manualAttack();});
@@ -2128,7 +2477,8 @@ $("autoBtn").addEventListener("click",function(){if(running)toggleAuto();});
 function togglePause(){
   if(!running)return;paused=!paused;
   $("pauseBtn").textContent=paused?"繼續":"暫停";
-  if(paused)announce("暫停","按「繼續」回到戰場");
+  if(paused){announce("暫停","按「繼續」回到戰場");stopMusic();}
+  else startMusic();
 }
 $("pauseBtn").addEventListener("click",togglePause);
 $("speedBtn").addEventListener("click",function(){
@@ -2138,14 +2488,20 @@ $("speedBtn").addEventListener("click",function(){
 $("soundBtn").addEventListener("click",function(){
   soundOn=!soundOn;this.textContent=soundOn?"音效開":"音效關";
 });
+$("musicBtn").addEventListener("click",function(){
+  musicOn=!musicOn;
+  this.textContent=musicOn?"🎵音樂開":"🔇音樂關";
+  if(musicOn&&running&&!paused)startMusic();else stopMusic();
+  feed(musicOn?"🎵 攻城音樂開啟":"🔇 攻城音樂已靜音");
+});
 
 
 /* ================= 對話窗 ================= */
 var chatChannel="all",chatCollapsed=false,chatUnread=0,lastAiShout=0;
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
-var SHOUT_GATE=["城門口火力太猛，法師範圍魔法壓過去！","衝門！不要停在門口被箭雨洗！","騎士頂前面，妖精射手後排輸出！","唯一城門就是決戰點，全部壓上！"];
-var SHOUT_DEFEND=["守住城門！不要讓他們進內城！","箭塔啟動了，退到門內打！","王族在祭壇旁，保護王冠！"];
-var SHOUT_CHANNEL=["我在祭壇奪冠了，掩護我 4 秒！","王冠就在眼前，擋住敵人！","吟唱中，誰都別讓他們靠近祭壇！"];
+var SHOUT_GATE=["集中火力打城門，打破才能進內城！","城牆上有警衛弓箭手，法師先壓制他們！","騎士頂前面打城門，妖精射手後排輸出！","城門血量在掉了，全部壓上破門！"];
+var SHOUT_DEFEND=["守住城門！城門修復了，他們要重新破門！","警衛弓箭手在城牆上射擊，退到門內打！","王族在祭壇旁，保護王冠！"];
+var SHOUT_CHANNEL=["摸到王冠就奪冠，掩護王族衝祭壇！","王冠就在眼前，擋住敵人！","王族快摸王冠，不用讀秒！"];
 var SHOUT_CROWN_WIN=["王冠到手！全軍守城，守住唯一城門！","稱王了！敵人傳送回村莊了，門口佈防！"];
 var SHOUT_CROWN_LOSE=["可惡，被傳送回村莊了…重新集結衝城門！","還沒結束！從唯一城門再打進去！"];
 var SHOUT_RESPAWN=["我在安全區村莊復活了，馬上回城門！","復活了，這次跟緊王族衝門！","村莊重生完畢，往北支援！"];
@@ -2563,14 +2919,17 @@ function startGame(){
   $("endOverlay").style.display="none";
   $("hud").style.display="block";
   setupGame();running=true;paused=false;
+  startMusic(); /* 開戰後自動播放攻城音樂 */
   if(innerWidth<=760)setChatCollapsed(true);
   addBlock("開戰紀錄","攻城開始（10 分鐘）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜房間 "+roomCode+"｜真人 1＋電腦 39｜唯一城門 · 安全區村莊重生",false);
-  announce("攻城開始！","房間 "+roomCode+" · 真人 1＋電腦 39 · 從安全區村莊出發，匯集唯一城門！");
+  announce("攻城開始！","房間 "+roomCode+" · 真人 1＋電腦 39 · 先打破城門才能進內城，王族摸王冠立即奪冠！");
   var ally0=units.filter(function(o){return !o.isPlayer&&o.faction===player.faction&&o.cls==="knight";})[0];
   if(ally0)setTimeout(function(){aiShout(ally0,"全軍往北！匯集唯一城門，護送王族進內城！","clan");},700);
   var foe0=units.filter(function(o){return o.faction!==player.faction&&o.cls==="prince";})[0];
   if(foe0)setTimeout(function(){aiShout(foe0,"王冠是我們的，城門見！","all");},1600);
   feed("⚔️ 攻城戰開始，持續 10 分鐘！陣亡後在安全區村莊重生。");
+  feed("🏰 城門關閉中（"+GATE_MAX+" 血）— 打破城門才能進內城，小心城牆上四名警衛弓箭手！");
+  feed("🎵 攻城音樂播放中（「音樂」按鈕可靜音）");
   feed("🤖 自動戰鬥已開啟（T 或「自動」鈕可關閉，手動移動優先）");
   beep(523,.25,"triangle",.07);
 }
