@@ -1,0 +1,2584 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：四支血盟各十人，王族、騎士、法師、妖精射手齊聚唯一城門血盟攻城，只有王族能奪王冠，奪冠後敵人傳送回安全區村莊。">
+<meta name="keywords" content="天堂經典版,攻城遊戲,王族,騎士,法師,妖精射手,血盟攻城,奪王冠">
+<meta property="og:title" content="天堂經典版攻城遊戲">
+<meta property="og:description" content="非官方同人作品：王族、騎士、法師、妖精射手四支血盟血盟攻城，奪王冠稱王。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:,">
+<title>天堂經典版攻城遊戲｜王族、騎士、法師、妖精射手血盟攻城奪王冠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#f3ead2;font-family:"Noto Sans TC",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+#wrap{position:fixed;inset:0}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(2,4,10,.55) 88%,rgba(0,0,5,.85) 100%);mix-blend-mode:multiply}
+#nightTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,30,80,.16),rgba(5,8,25,.22))}
+#flash{position:absolute;inset:0;pointer-events:none;background:#fff8dd;opacity:0;transition:opacity .5s}
+#hud{position:absolute;inset:0;pointer-events:none;display:none}
+/* ===== 經典式介面 ===== */
+.panel{background:linear-gradient(180deg,rgba(28,24,20,.74),rgba(12,11,14,.78));border:1px solid rgba(138,109,53,.85);outline:1px solid rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(216,178,90,.18),0 3px 10px rgba(0,0,0,.45);border-radius:4px;backdrop-filter:blur(3px)}
+/* 左側隊伍列表 */
+#party{position:absolute;top:7px;left:7px;width:146px;padding:5px 6px 6px}
+#party h3{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:11px;letter-spacing:2px;color:#ffd75e;text-align:center;border-bottom:1px solid rgba(216,178,90,.4);padding-bottom:3px;white-space:nowrap;overflow:hidden}
+.prow{display:flex;align-items:center;gap:4px;padding:1.4px 2px;border-radius:3px}
+.prow.me{background:rgba(216,178,90,.16)}
+.prow.dead{opacity:.38}
+.prow .pic{width:15px;height:15px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;background:radial-gradient(circle at 40% 35%,#3d4257,#171a26);border:1px solid rgba(216,178,90,.55);border-radius:3px}
+.prow .pinfo{flex:1;min-width:0}
+.prow .pname{font-size:10px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;color:#f0e6cc}
+.prow .pname i{font-style:normal;color:#ffd75e;font-size:10px}
+.pbar{height:4.5px;background:#101018;border:1px solid rgba(255,255,255,.28);margin-top:2px;position:relative}
+.pbar>i{display:block;height:100%;background:linear-gradient(180deg,#ff8a7a,#c81e1e 55%,#7f1d1d)}
+.pbar.mp{height:3px;margin-top:1px}
+.pbar.mp>i{background:linear-gradient(180deg,#7dd3fc,#2563eb 60%,#1e3a8a)}
+/* 頂部計時 / 血盟戰況 */
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;padding:5px}
+#timerBox{padding:3px 14px 4px;text-align:center;min-width:148px}
+#timer{font-family:"Noto Serif TC",serif;font-size:20px;font-weight:900;letter-spacing:3px;line-height:1;color:#ffe9a8;text-shadow:0 2px 6px #000}
+#timer.low{color:#ff7b6b}
+#crownState{font-size:10.5px;font-weight:700;margin-top:1px;white-space:nowrap;color:#e8dcc0}
+#crownState b{color:#ffd75e}
+#rightBox{position:absolute;top:7px;right:7px;width:156px;padding:6px 7px}
+#factions{display:flex;flex-direction:column;gap:2.5px}
+.frow{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700}
+.frow .dot{width:8px;height:8px;flex:none;border:1px solid rgba(255,255,255,.55);border-radius:2px}
+.frow .fname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.frow .alive{flex:none}
+.frow .alive{color:#cfd6e4;font-variant-numeric:tabular-nums}
+.frow .hold{color:#ffd75e;font-size:9.5px;white-space:nowrap}
+#controls{display:flex;gap:4px;margin-top:5px;pointer-events:auto}
+.cbtn{flex:1;min-width:0;overflow:hidden;background:linear-gradient(180deg,rgba(58,49,37,.9),rgba(28,25,19,.9));color:#f3ead2;border:1px solid rgba(216,178,90,.6);border-radius:3px;padding:3px 1px;font-size:10.5px;font-weight:700;min-height:26px;white-space:nowrap}
+.cbtn:hover{background:linear-gradient(180deg,#57492e,#2a2417)}
+#minimap{display:block;margin-top:5px;width:100%;height:auto;border:1px solid rgba(216,178,90,.5);background:rgba(8,10,16,.85)}
+#feed{position:absolute;left:7px;top:286px;display:flex;flex-direction:column;gap:3px;max-width:min(252px,52vw)}
+.feedItem{background:rgba(8,8,12,.62);border-left:3px solid #b91c1c;padding:2.5px 7px;font-size:10.5px;font-weight:500;animation:feedIn .25s ease;text-shadow:0 1px 2px #000}
+@keyframes feedIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1}}
+#announce{position:absolute;top:15%;left:0;right:0;text-align:center;padding:0 14px;pointer-events:none;opacity:0;transition:opacity .3s}
+#announce .big{font-family:"Noto Serif TC",serif;font-size:clamp(21px,4vw,36px);font-weight:900;color:#ffe9a8;text-shadow:0 0 24px rgba(255,190,40,.65),0 3px 8px #000;letter-spacing:4px}
+#announce .sub{font-size:clamp(11.5px,2vw,14.5px);font-weight:700;color:#fff;text-shadow:0 2px 6px #000;margin-top:4px}
+#hint{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(10,8,8,.85);border:1px solid rgba(255,215,94,.65);color:#ffe9a8;padding:4px 11px;border-radius:3px;font-size:12px;font-weight:700;display:none;white-space:nowrap}
+/* ===== 底部紅龍狀態欄 ===== */
+#bottomBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(648px,97vw);height:66px;pointer-events:auto;
+ background:linear-gradient(180deg,rgba(43,33,24,.88) 0%,rgba(23,19,16,.88) 34%,rgba(13,11,14,.9) 100%);backdrop-filter:blur(3px);border:1px solid #8a6d35;outline:1px solid #000;border-radius:6px 6px 4px 4px;
+ box-shadow:inset 0 1px 0 rgba(255,220,150,.35),inset 0 0 34px rgba(185,28,28,.28),0 8px 26px rgba(0,0,0,.7);display:flex;align-items:stretch;overflow:hidden}
+#bottomBar:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#7f1d1d,#dc2626 30%,#fbbf24 50%,#dc2626 70%,#7f1d1d)}
+.dragon{flex:none;width:54px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 60%,rgba(220,38,38,.4),transparent 72%)}
+.dragon svg{width:50px;height:42px;filter:drop-shadow(0 2px 3px #000)}
+.dragon.flip{transform:scaleX(-1)}
+#statusMid{flex:1;min-width:0;padding:10px 6px 6px 2px;display:flex;flex-direction:column;justify-content:center}
+#pName{font-size:11.5px;font-weight:900;display:flex;gap:7px;white-space:nowrap;overflow:hidden;align-items:baseline;text-shadow:0 1px 3px #000}
+#pName .cls{color:#ffd75e;font-size:11px}
+#pName .lv{color:#9fb0cc;font-size:10px;font-weight:700}
+.bar{height:12px;background:#0a0a10;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 2px 5px #000;overflow:hidden;margin-top:5px;position:relative;border-radius:2px}
+.bar>i{display:block;height:100%;transition:width .15s}
+#hpFill{background:linear-gradient(180deg,#fca5a5,#dc2626 45%,#7f1d1d)}
+#mpBar{height:8px}
+#mpFill{background:linear-gradient(180deg,#93c5fd,#2563eb 50%,#172554)}
+.bar span{position:absolute;inset:0;text-align:center;font-size:10px;font-weight:900;line-height:12px;text-shadow:0 1px 2px #000;letter-spacing:1px}
+#hotkeys{flex:none;display:flex;align-items:center;gap:4px;padding:11px 5px 6px 3px}
+.slot{width:40px;height:46px;position:relative;border:1px solid #8a6d35;border-radius:4px;background:radial-gradient(circle at 50% 32%,#333a52,#12141f 74%);color:#ffe9a8;font-weight:900;font-size:9.5px;line-height:1.15;padding:3px 1px 0;white-space:nowrap;overflow:hidden;box-shadow:inset 0 0 0 1px #000,inset 0 0 14px rgba(0,0,0,.75)}
+.slot .ic{display:block;font-size:15px;line-height:1.15;text-shadow:0 2px 4px #000}
+.slot small{display:block;font-size:8px;color:#cfd6e4;font-weight:700;margin-top:1px}
+.slot .key{position:absolute;top:1px;left:3px;font-size:8.5px;color:#ffd75e;font-weight:900;text-shadow:0 1px 2px #000}
+.slot .cd{position:absolute;inset:0;background:rgba(0,0,0,.68);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;border-radius:4px}
+.slot:active{filter:brightness(1.35)}
+.slot.atk{border-color:#e8c877;background:radial-gradient(circle at 50% 32%,#5b2b2b,#1d1014 76%)}
+.slot.autoOn{border-color:#4ade80;background:radial-gradient(circle at 50% 32%,#1e4d33,#0d1a12 76%);box-shadow:inset 0 0 0 1px #000,0 0 14px rgba(74,222,128,.55)}
+.slot.autoOff{opacity:.62}
+#joy{position:absolute;left:12px;bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:92px;height:92px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);pointer-events:auto;display:none;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:50%;background:rgba(255,233,168,.32);border:2px solid rgba(255,233,168,.8);transform:translate(-50%,-50%)}
+body.touch #joy{display:block}
+/* ===== 選單 ===== */
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;background:radial-gradient(ellipse at 50% 32%,rgba(90,20,16,.42),rgba(4,5,10,.9) 78%);overflow-y:auto}
+.card{width:min(848px,100%);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(30,24,20,.94),rgba(12,11,15,.94));border:1px solid #a8843c;outline:1px solid #000;border-radius:8px;padding:16px 18px 15px;box-shadow:inset 0 0 0 1px rgba(216,178,90,.25),0 24px 70px rgba(0,0,0,.75)}
+h1{font-family:"Noto Serif TC",serif;margin:0;text-align:center;font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:4px;color:#ffe9a8;text-shadow:0 0 26px rgba(220,38,38,.55),0 3px 8px #000}
+.subtitle{text-align:center;color:#d8c49a;font-weight:700;margin:5px 0 8px;font-size:13px}
+.fanNotice{max-width:640px;margin:0 auto 12px;text-align:center;font-size:12.5px;font-weight:900;line-height:1.55;color:#ffe9a8;background:rgba(185,28,28,.22);border:1px solid rgba(255,215,94,.75);border-radius:6px;padding:6px 12px}
+.fanNotice b{color:#fff}
+h2{font-family:"Noto Serif TC",serif;font-size:14.5px;color:#ffd75e;margin:13px 0 7px;letter-spacing:2px;border-bottom:1px solid rgba(216,178,90,.35);padding-bottom:5px}
+.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.classCard{border:1px solid rgba(216,178,90,.4);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25));border-radius:6px;padding:9px 9px;text-align:left;color:#f3ead2}
+.classCard:hover{border-color:rgba(216,178,90,.85)}
+.classCard.sel{border-color:#ffd75e;background:rgba(185,28,28,.18);box-shadow:0 0 0 1px #ffd75e inset,0 0 18px rgba(220,38,38,.3)}
+.classCard canvas{display:block;margin:0 auto;width:72px;height:86px}
+.classCard .cname{font-family:"Noto Serif TC",serif;font-size:16px;font-weight:900;margin:6px 0 2px;text-align:center}
+.classCard .role{font-size:12px;color:#ffd75e;font-weight:900;text-align:center}
+.classCard p{font-size:11.5px;line-height:1.45;color:#d8d2c2;margin:7px 0 0}
+.classCard .stat{font-size:10.5px;color:#9fb0cc;margin-top:7px;line-height:1.5}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12.5px;line-height:1.55;color:#e6dec9}
+.rules b{color:#ffd75e}
+.armies{display:flex;flex-wrap:wrap;gap:8px}
+.army{display:flex;align-items:center;gap:6px;border:1px solid rgba(216,178,90,.4);border-radius:3px;padding:4px 9px;font-size:12px;font-weight:700;background:rgba(0,0,0,.3)}
+.army i{width:11px;height:11px;border-radius:2px;display:block}
+.bigBtn{display:block;width:100%;margin-top:14px;padding:10px;font-family:"Noto Serif TC",serif;font-size:18px;font-weight:900;letter-spacing:7px;color:#ffe9a8;background:linear-gradient(180deg,#b91c1c,#7f1d1d 55%,#450a0a);border:1px solid #e8c877;border-radius:6px;box-shadow:0 8px 26px rgba(185,28,28,.45),inset 0 1px 0 rgba(255,220,150,.6);text-shadow:0 2px 4px #000}
+.bigBtn:hover{filter:brightness(1.14)}
+.keys{text-align:center;color:#9aa3b8;font-size:11.5px;margin-top:8px;line-height:1.6}
+#endOverlay{display:none}
+#endStats{margin:10px auto 4px;max-width:468px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+th{color:#ffd75e;font-family:"Noto Serif TC",serif;letter-spacing:1px}
+td:first-child{text-align:left;font-weight:900}
+tr.winner td{background:rgba(185,28,28,.22)}
+
+/* ===== 連線大廳 ===== */
+.roomBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(216,178,90,.45);border-radius:8px;padding:8px 9px}
+.roomBar label{font-size:12px;font-weight:900;color:#ffd75e}
+.roomBar input{background:#0d0f16;color:#ffe9a8;border:1px solid rgba(216,178,90,.6);border-radius:5px;padding:6px 8px;font-family:inherit;font-size:12.5px;font-weight:700;min-height:32px;width:112px}
+.roomBar input:focus{outline:2px solid rgba(255,215,94,.7)}
+.roomBtn{background:linear-gradient(180deg,#57492e,#2a2417);color:#ffe9a8;border:1px solid #d8b25a;border-radius:5px;padding:6px 11px;font-size:12.5px;font-weight:900;min-height:32px}
+.roomBtn:hover{filter:brightness(1.25)}
+#roomCode{font-size:12px;font-weight:900;color:#cfd6e4}
+#roomCode b{color:#ffd75e;letter-spacing:2px}
+#connStatus{flex-basis:100%;font-size:12px;font-weight:700;color:#9aa3b8}
+#connStatus.on{color:#4ade80}
+.factionPick{display:flex;flex-wrap:wrap;gap:8px}
+.factionBtn{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.32);color:#f3ead2;border:1px solid rgba(216,178,90,.4);border-radius:6px;padding:6px 11px;font-size:13px;font-weight:900;min-height:34px}
+.factionBtn i{width:13px;height:13px;border-radius:3px;display:block}
+.factionBtn.sel{border-color:#ffd75e;background:rgba(185,28,28,.2);box-shadow:0 0 0 1px #ffd75e inset}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.rosterCol{border:1px solid rgba(216,178,90,.35);border-radius:8px;padding:6px 6px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.3))}
+.rosterCol h4{margin:0 0 5px;font-size:13px;font-family:"Noto Serif TC",serif;letter-spacing:1px;display:flex;align-items:center;gap:6px}
+.rosterCol h4 i{width:12px;height:12px;border-radius:3px;display:block;flex:none}
+.slotRow{display:flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 4px;border-radius:4px;color:#d8d2c2}
+.slotRow.me{background:rgba(255,215,94,.18);color:#fff;font-weight:900;outline:1px solid rgba(255,215,94,.65)}
+.slotRow .who{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slotRow .clsName{color:#9fb0cc;font-size:11px;white-space:nowrap}
+.badge{font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;white-space:nowrap;line-height:1.5}
+.badge.human{background:#b91c1c;color:#ffe9a8;border:1px solid #ffd75e}
+.badge.ai{background:#26314a;color:#a9c2e8;border:1px solid #46587a}
+.connDot{font-size:10px;color:#4ade80;white-space:nowrap}
+.connDot.aiC{color:#7d8aa5}
+.bigBtn:disabled{filter:grayscale(.75) brightness(.55);cursor:not-allowed}
+@media (max-width:760px){
+  .roster{grid-template-columns:1fr 1fr}
+  .slotRow{font-size:11.5px;gap:3px;padding:3px 3px}
+  .slotRow .clsName{display:none}
+  .connDot{display:none}
+  .badge{padding:1px 4px}
+  .roomBar input{flex:1;min-width:104px}
+  #party .badge{display:none}
+  .classes{grid-template-columns:1fr 1fr}
+  .rules{grid-template-columns:1fr}
+  .card{padding:13px 12px}
+  #party{width:94px;top:6px;left:5px;padding:4px 5px}
+  #party h3{font-size:11px;letter-spacing:1px}
+  .prow{gap:4px;padding:1.6px 1px}
+  .prow .pic{width:15px;height:15px;font-size:10px}
+  .prow .pname{font-size:10px}
+  .pbar{height:5px}.pbar.mp{display:none}
+  #feed{display:none}
+  #rightBox{width:106px;top:6px;right:5px;padding:5px 6px}
+  .frow{font-size:9.5px}
+  #controls .cbtn{font-size:9px}
+  .frow{font-size:10.5px;gap:4px}.frow .hold{display:none}
+  #minimap{display:none}
+  #controls .cbtn{font-size:10px;min-height:30px;white-space:nowrap;padding:4px 0}
+  #topbar{padding:6px 0}
+  #timer{font-size:15px;letter-spacing:1px}
+  #timerBox{min-width:88px;padding:3px 3px 4px}
+  #crownState{font-size:9.5px;white-space:nowrap}
+  .dragon{display:none}
+  #bottomBar{height:62px}
+  #statusMid{padding:10px 3px 6px 9px}
+  #pName{font-size:11.5px;gap:5px;white-space:nowrap}#pName .lv{display:none}
+  .slot{width:37px;height:44px;font-size:8.5px}
+  .slot .ic{font-size:14px}
+  #hotkeys{gap:4px;padding-right:8px}
+  #hint{bottom:150px;font-size:11px;max-width:92vw;white-space:normal;text-align:center}
+  .classCard{padding:8px}
+  .classCard canvas{width:58px;height:70px}
+  .classCard p{font-size:11.5px}
+  h1{letter-spacing:2px;font-size:clamp(22px,7vw,30px)}
+  .fanNotice{font-size:12px;padding:6px 9px}
+  h2{font-size:15px;margin:14px 0 8px}
+  .subtitle{margin-bottom:10px;font-size:13.5px}
+}
+
+/* ===== 對話窗（小、半透明、可收合） ===== */
+#chatBox{position:absolute;right:7px;bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:262px;pointer-events:auto;overflow:hidden}
+#chatHead{display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid rgba(216,178,90,.35)}
+#chatHead .ct{font-family:"Noto Serif TC",serif;font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd75e;margin-right:2px}
+.chatTab{background:rgba(0,0,0,.35);color:#cfd6e4;border:1px solid rgba(216,178,90,.4);border-radius:3px;padding:2px 8px;font-size:10.5px;font-weight:900;min-height:22px}
+.chatTab.sel{background:rgba(185,28,28,.55);color:#ffe9a8;border-color:#ffd75e}
+#chatBadge{display:none;background:#dc2626;color:#fff;font-size:9.5px;font-weight:900;border-radius:8px;padding:0 6px;line-height:16px}
+#chatToggle{margin-left:auto;background:rgba(0,0,0,.35);color:#ffe9a8;border:1px solid rgba(216,178,90,.5);border-radius:3px;width:24px;height:22px;font-size:11px;font-weight:900;line-height:1}
+#chatMsgs{height:116px;overflow-y:auto;padding:5px 7px;display:flex;flex-direction:column;gap:2.5px;scrollbar-width:thin}
+.chatMsg{font-size:11.5px;line-height:1.45;color:#e8e2d2;text-shadow:0 1px 2px #000;word-break:break-word}
+.chatMsg .who{font-weight:900}
+.chatMsg .tag{font-size:9px;font-weight:900;border-radius:2px;padding:0 3px;margin-right:3px;background:rgba(255,255,255,.14);color:#cfd6e4}
+.chatMsg.sys{color:#ffd75e}
+.chatMsg.sys .who{color:#fbbf24}
+.chatMsg.chain{color:#a5f3fc}
+.chatMsg.chain .who{color:#67e8f9}
+#chatForm{display:flex;gap:4px;padding:4px 6px 6px;border-top:1px solid rgba(216,178,90,.25)}
+#chatInput{flex:1;min-width:0;background:rgba(6,8,14,.85);color:#ffe9a8;border:1px solid rgba(216,178,90,.55);border-radius:3px;padding:5px 7px;font-family:inherit;font-size:12px;min-height:28px}
+#chatInput:focus{outline:2px solid rgba(255,215,94,.65)}
+#chatSend{background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#ffe9a8;border:1px solid #e8c877;border-radius:3px;padding:0 10px;font-size:11.5px;font-weight:900;min-height:28px}
+#chatBox.collapsed #chatMsgs,#chatBox.collapsed #chatForm{display:none}
+/* ===== 雲端區塊鏈（免費測試網公鏈） ===== */
+#chainMini{pointer-events:auto;margin-top:5px;border-top:1px solid rgba(103,232,249,.35);padding-top:4px;font-size:9.5px;line-height:1.5;color:#c8e6ee;cursor:pointer}
+#chainMini b{color:#a5f3fc;font-variant-numeric:tabular-nums}
+#chainMini .net{color:#67e8f9;font-weight:900}
+#chainSync.ok{color:#4ade80}#chainSync.bad{color:#fca5a5}
+#chainLatest{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0cc}
+.chainBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(8,20,28,.55);border:1px solid rgba(103,232,249,.45);border-radius:8px;padding:7px 9px;margin-top:7px;font-size:11.5px;color:#c8e6ee;line-height:1.55}
+.chainBar b{color:#a5f3fc}
+.chainBtn{background:linear-gradient(180deg,#155e75,#0c3542);color:#cffafe;border:1px solid #22d3ee;border-radius:5px;padding:5px 11px;font-size:11.5px;font-weight:900;min-height:30px}
+.chainBtn:hover{filter:brightness(1.3)}
+#chainOverlay{display:none;z-index:40;background:radial-gradient(ellipse at 50% 32%,rgba(12,60,80,.5),rgba(3,6,10,.92) 78%)}
+#chainCard{width:min(580px,100%)}
+#chainCard h1{font-size:clamp(19px,4vw,26px);letter-spacing:3px}
+.chainNote{font-size:12px;line-height:1.65;color:#d8e8ee;margin:8px 0}
+.chainNote b{color:#67e8f9}
+.walletRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(0,0,0,.4);border:1px solid rgba(103,232,249,.4);border-radius:6px;padding:7px 9px;font-size:11.5px;color:#c8e6ee}
+.walletRow code{color:#ffe9a8;font-size:11px;word-break:break-all}
+.walletRow a{color:#67e8f9;font-weight:900}
+#blockList{margin-top:9px;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.blockItem{border:1px solid rgba(103,232,249,.35);border-radius:6px;padding:6px 9px;background:rgba(6,16,24,.65);font-size:11px;line-height:1.55;color:#d8e8ee}
+.blockItem .bh{display:flex;flex-wrap:wrap;gap:7px;align-items:baseline}
+.blockItem .height{font-family:"Noto Serif TC",serif;font-weight:900;color:#67e8f9;font-size:12.5px}
+.blockItem .btype{font-weight:900;color:#ffe9a8}
+.blockItem .btime{color:#8fa3b8;font-size:10px}
+.blockItem .hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;color:#9fb0cc;word-break:break-all}
+.blockItem .hash b{color:#c8e6ee;font-family:inherit}
+.blockItem .txst{font-weight:900}
+.txst.done{color:#4ade80}.txst.wait{color:#fbbf24}.txst.local{color:#8fa3b8}
+.blockItem a{color:#67e8f9;font-weight:900;word-break:break-all}
+#endProof{margin:10px auto 2px;max-width:468px;border:1px solid rgba(103,232,249,.5);border-radius:6px;background:rgba(6,16,24,.7);padding:8px 11px;font-size:11.5px;line-height:1.65;color:#d8e8ee;text-align:left}
+#endProof b{color:#67e8f9}
+#endProof .hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;color:#9fb0cc;word-break:break-all}
+#endProof a{color:#67e8f9;font-weight:900}
+@media (max-height:540px){#chatMsgs{height:54px}#minimap{display:none}#feed{display:none}}
+@media (max-width:760px){
+  #chatBox{width:min(198px,54vw);right:5px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #chatMsgs{height:62px;padding:4px 6px}
+  .chatMsg{font-size:10.5px}
+  #chatInput{font-size:11.5px;min-height:26px;padding:4px 6px}
+  #chatSend{min-height:26px;padding:0 8px}
+  #chainMini{font-size:8.5px}
+  .frow{font-size:9.5px}
+  #controls .cbtn{font-size:9px}
+  #blockList{max-height:40vh}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="nightTint"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <div id="hud">
+    <div id="party" class="panel"><h3 id="partyTitle">隊伍</h3><div id="partyList"></div></div>
+    <div id="feed"></div>
+    <div id="topbar">
+      <div id="timerBox" class="panel">
+        <div id="timer">10:00</div>
+        <div id="crownState">王冠尚未被奪取</div>
+      </div>
+    </div>
+    <div id="rightBox" class="panel">
+      <div id="factions"></div>
+      <div id="controls">
+        <button class="cbtn" id="speedBtn" type="button">速度 ×1</button>
+        <button class="cbtn" id="pauseBtn" type="button">暫停</button>
+        <button class="cbtn" id="soundBtn" type="button">音效開</button>
+      </div>
+      <canvas id="minimap" width="176" height="124"></canvas>
+      <div id="chainMini" title="點開雲端區塊鏈紀錄">
+        <span class="net">⛓ Base Sepolia 測試網</span> <span id="chainSync">● 同步中…</span><br>
+        公鏈高度 <b id="pubHeight">—</b> · 遊戲區塊 <b id="gameHeight">0</b>
+        <span id="chainLatest">尚無上鏈紀錄（點此查看）</span>
+      </div>
+    </div>
+    <div id="announce"><div class="big"></div><div class="sub"></div></div>
+    <div id="chatBox" class="panel">
+      <div id="chatHead">
+        <span class="ct">對話</span>
+        <button class="chatTab sel" id="tabAll" type="button">全部</button>
+        <button class="chatTab" id="tabClan" type="button">血盟</button>
+        <span id="chatBadge">0</span>
+        <button id="chatToggle" type="button" aria-label="收合或展開對話窗">▾</button>
+      </div>
+      <div id="chatMsgs"></div>
+      <form id="chatForm">
+        <input id="chatInput" type="text" maxlength="60" placeholder="輸入訊息… Enter 送出" autocomplete="off">
+        <button id="chatSend" type="submit">送出</button>
+      </form>
+    </div>
+    <div id="hint"></div>
+    <div id="joy"><div id="joyKnob"></div></div>
+
+    <div id="bottomBar">
+      <div class="dragon" aria-hidden="true">
+        <svg viewBox="0 0 100 80"><path fill="#b91c1c" stroke="#450a0a" stroke-width="2" d="M8 62 Q2 40 20 34 L14 20 L28 30 Q40 12 58 16 L52 6 L66 14 Q84 12 92 26 L80 30 Q90 40 82 52 L70 44 Q72 62 56 66 L58 76 L44 66 Q24 74 14 66 L20 74 Z"/><path fill="#7f1d1d" d="M30 44 Q48 30 66 40 Q50 52 34 54 Z"/><circle cx="74" cy="28" r="3.4" fill="#fbbf24"/><path fill="#fbbf24" d="M84 34 L94 38 L84 42 Z"/></svg>
+      </div>
+      <div id="statusMid">
+        <div id="pName"><span id="pTitle">—</span><span class="cls" id="pClass">—</span><span class="lv">Lv.52 · 安全區村莊重生 · 唯一城門</span></div>
+        <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
+        <div class="bar" id="mpBar"><i id="mpFill"></i></div>
+      </div>
+      <div id="hotkeys">
+        <button class="slot autoOn" id="autoBtn" type="button"><span class="key">T</span><span class="ic">🤖</span>自動<small id="autoState">開啟中</small></button>
+        <button class="slot" id="potionBtn" type="button"><span class="key">R</span><span class="ic">🧪</span>藥水<small id="potionN">×3</small></button>
+        <button class="slot" id="skill2" type="button"></button>
+        <button class="slot" id="skill1" type="button"></button>
+        <button class="slot atk" id="atkBtn" type="button"><span class="key">␣</span><span class="ic">⚔️</span>攻擊<small>手動攻擊</small></button>
+      </div>
+      <div class="dragon flip" aria-hidden="true">
+        <svg viewBox="0 0 100 80"><path fill="#b91c1c" stroke="#450a0a" stroke-width="2" d="M8 62 Q2 40 20 34 L14 20 L28 30 Q40 12 58 16 L52 6 L66 14 Q84 12 92 26 L80 30 Q90 40 82 52 L70 44 Q72 62 56 66 L58 76 L44 66 Q24 74 14 66 L20 74 Z"/><path fill="#7f1d1d" d="M30 44 Q48 30 66 40 Q50 52 34 54 Z"/><circle cx="74" cy="28" r="3.4" fill="#fbbf24"/><path fill="#fbbf24" d="M84 34 L94 38 L84 42 Z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <h1>天堂經典版攻城遊戲</h1>
+      <div class="subtitle">連線大廳 · 四支血盟各十人 · 王族、騎士、法師、妖精射手血盟攻城奪王冠</div>
+      <div class="fanNotice">⚠️ <b>非官方同人作品</b>：本遊戲為玩家自製的同人創作，與《天堂》官方及相關權利人無關，並非官方遊戲。</div>
+
+      <h2>連線房間</h2>
+      <div class="roomBar">
+        <label for="playerName">玩家名稱</label>
+        <input id="playerName" type="text" value="荊浪子荊" maxlength="8" autocomplete="off">
+        <button class="roomBtn" id="createRoom" type="button">建立房間</button>
+        <span id="roomCode">房間代碼：<b>—</b></span>
+        <input id="joinCode" type="text" placeholder="輸入代碼加入" maxlength="8" autocomplete="off">
+        <button class="roomBtn" id="joinRoom" type="button">加入房間</button>
+        <div id="connStatus">● 尚未連線 — 建立或加入房間後，你佔一個真人名額，其餘空位由電腦自動補滿。</div>
+      </div>
+      <div class="chainBar">
+        <span>⛓ <b>雲端區塊鏈 · Base Sepolia 免費測試網公鏈</b>（Chain ID 84532，測試幣無價值、不收費、不連主網）</span>
+        <span id="lobbyChainState">同步中…</span>
+        <button class="chainBtn" id="lobbyChainBtn" type="button">查看上鏈紀錄</button>
+      </div>
+
+      <h2>選擇你的血盟</h2>
+      <div class="factionPick" id="factionPick"></div>
+
+      <h2>選擇你的職業</h2>
+      <div class="classes" id="classPick"></div>
+
+      <h2 id="rosterTitle">房間玩家列表（真人 1 · 電腦補位 39 · 共 40 人）</h2>
+      <div class="roster" id="roster"></div>
+
+      <h2>攻城規則</h2>
+      <div class="rules">
+        <div>🌐 <b>連線版</b>：先在大廳建立／加入房間，真人佔一個名額，<b>人數不足的空位全部由電腦補滿</b>四支血盟共 40 人。</div>
+        <div>🏰 城堡<b>只有一座城門</b>，四組人馬從安全區村莊出發，全部擠在門前混戰突破。</div>
+        <div>👑 <b>只有王族</b>能奪取王冠：突破城門進入內城，在守護塔王冠祭壇旁停留 4 秒。</div>
+        <div>🌀 奪冠成功後，<b>所有敵人被傳送回安全區村莊</b>，必須重新從唯一城門進攻。</div>
+        <div>🛡️ <b>全部人都在安全區村莊重生</b>：村莊內不可攻擊、也不可被攻擊，有守衛與房屋駐守。</div>
+        <div>⏳ 攻城持續 <b>10 分鐘</b>，結束時持有王冠的血盟獲勝；陣亡後 8 秒在村莊復活。</div>
+        <div>💬 <b>對話窗</b>：可切換全部／血盟頻道輸入訊息，電腦隊友與敵人會依戰況自動喊話，系統公告也會進對話窗。</div>
+        <div>⛓ <b>雲端區塊鏈（不用錢的公鏈）</b>：奪冠與結算雜湊寫上 <b>Base Sepolia 免費測試網</b>，可用區塊瀏覽器查證；錢包由瀏覽器自動產生，不需私鑰或助記詞。</div>
+      </div>
+
+      <button class="bigBtn" id="startBtn" type="button" disabled>請先建立或加入房間</button>
+      <div class="keys">移動：WASD / 方向鍵 / 滑鼠按住 &nbsp;·&nbsp; 攻擊：自動鎖定最近敵人 &nbsp;·&nbsp; 技能：Q / E &nbsp;·&nbsp; 藥水：R &nbsp;·&nbsp; <b style="color:#4ade80">自動戰鬥預設開啟（T 或「自動」鈕開關，手動移動優先）</b><br>手機：左側虛擬搖桿移動，底部快捷鍵格施放技能 · C 收合／展開對話窗</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="card">
+      <h1 id="endTitle">攻城結束</h1>
+      <div class="subtitle" id="endSub"></div>
+      <div id="endStats"></div>
+      <div id="endProof">⛓ 本場結算上鏈證明產生中…</div>
+      <button class="bigBtn" id="startBtn2" type="button">再戰一場</button>
+    </div>
+  </div>
+  <div class="overlay" id="chainOverlay">
+    <div class="card" id="chainCard">
+      <h1>⛓ 雲端區塊鏈紀錄</h1>
+      <div class="subtitle">Base Sepolia 免費測試網公鏈 · Chain ID 84532</div>
+      <div class="chainNote">這是<b>不用錢的公鏈測試網</b>：手續費使用水龍頭免費領取的<b>測試 ETH（沒有價值）</b>，全程不收費、不連主網、不碰真實資產。奪冠與結算事件先算出雜湊，再透過公開 RPC 把雜湊寫上測試網，點交易連結可在區塊瀏覽器查證。測試錢包由瀏覽器本機自動產生，<b>不需要輸入私鑰或助記詞</b>。</div>
+      <div class="walletRow">
+        <span>雲端同步：<b id="chainSync2">同步中…</b></span>
+        <span>公鏈高度：<b id="pubHeight2">—</b></span>
+        <span>遊戲區塊高度：<b id="gameHeight2">0</b></span>
+      </div>
+      <div class="walletRow" style="margin-top:6px">
+        <span>本機測試錢包：<code id="walletAddr">自動產生中…</code></span>
+        <button class="chainBtn" id="copyAddr" type="button">複製地址</button>
+        <span>餘額：<b id="walletBal">—</b> 測試 ETH</span>
+      </div>
+      <div class="walletRow" style="margin-top:6px">
+        <span id="queueState">待上鏈佇列：0 筆</span>
+        <a href="https://www.alchemy.com/faucets/base-sepolia" target="_blank" rel="noopener">免費領測試 ETH（水龍頭）↗</a>
+        <button class="chainBtn" id="retryChain" type="button">重新上鏈</button>
+        <button class="chainBtn" id="closeChain" type="button">關閉</button>
+      </div>
+      <div class="chainNote" style="margin:7px 0 0">若錢包沒有測試 ETH，紀錄會先排入待上鏈佇列、不影響遊戲：複製上方地址到水龍頭領取後（領取期間不要重新整理頁面），回來按「重新上鏈」即可寫上公鏈。</div>
+      <div id="blockList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<script>
+"use strict";
+/* ================= 世界設定：單一城門 ================= */
+var WORLD={w:2400,h:1700};
+var CASTLE={x:700,y:200,w:1000,h:760};            // 城牆範圍（南牆 y=960）
+var GATE={x:1200,y:960};                          // 唯一城門
+var GATE_OUT={x:1200,y:1095},GATE_IN={x:1200,y:830};
+var CROWN={x:1200,y:455};                         // 守護塔王冠祭壇
+var GAME_TIME=10*60;
+var VILLAGE={x:1200,y:1495,rx:378,ry:196};   /* 安全區村莊（全部人在此重生） */
+
+var FACTIONS=[
+ {name:"蒼藍血盟",color:"#3b82f6",dark:"#1e3a8a",spawn:{x:1020,y:1420},side:"村莊西北區"},
+ {name:"緋紅血盟",color:"#ef4444",dark:"#7f1d1d",spawn:{x:1050,y:1585},side:"村莊西南區"},
+ {name:"翡翠血盟",color:"#22c55e",dark:"#14532d",spawn:{x:1380,y:1420},side:"村莊東北區"},
+ {name:"紫曜血盟",color:"#a855f7",dark:"#581c87",spawn:{x:1350,y:1585},side:"村莊東南區"}
+];
+var CLASSES={
+ prince:{name:"王族",icon:"👑",role:"唯一能奪取王冠",hp:700,mp:130,dmg:32,range:76,speed:154,atkCd:.72,
+   desc:"血盟領袖。領導光環提升隊友攻擊，唯有王族能登上祭壇奪冠稱王。",
+   s1:{name:"領導光環",key:"Q",cd:14,mp:30,ic:"✨"},s2:{name:"王者治癒",key:"E",cd:16,mp:40,ic:"💚"}},
+ knight:{name:"騎士",icon:"🛡️",role:"前排坦克 · 近戰",hp:1020,mp:85,dmg:38,range:74,speed:152,atkCd:.78,
+   desc:"血量最高、劍盾齊備，衝鋒盾擊暈眩敵人，是城門口的鋼鐵壁壘。",
+   s1:{name:"衝鋒盾擊",key:"Q",cd:8,mp:20,ic:"💥"},s2:{name:"鋼鐵意志",key:"E",cd:18,mp:25,ic:"🛡️"}},
+ mage:{name:"法師",icon:"🔮",role:"範圍魔法 · 治癒",hp:470,mp:230,dmg:42,range:274,speed:146,atkCd:1.1,
+   desc:"閃電鏈跳躍敵群，烈焰火球引爆紅色魔法陣，城門混戰的火力核心。",
+   s1:{name:"烈焰火球",key:"Q",cd:6,mp:35,ic:"🔥"},s2:{name:"治癒術",key:"E",cd:10,mp:45,ic:"✚"}},
+ elf:{name:"妖精射手",icon:"🏹",role:"遠程射手 · 高速",hp:560,mp:115,dmg:26,range:306,speed:176,atkCd:.52,
+   desc:"射程最遠、攻速最快，金色箭矢如雨，三重矢齊射壓制城門。",
+   s1:{name:"三重矢",key:"Q",cd:7,mp:25,ic:"🏹"},s2:{name:"疾風步",key:"E",cd:12,mp:20,ic:"🍃"}}
+};
+var COMP=["prince","knight","knight","knight","knight","mage","mage","elf","elf","elf"];
+var NAMES=["亞瑟","蘭斯","梅林","希爾","凱恩","羅賓","艾莉","索爾","薇拉","雷歐","菲歐","格溫","達克","露娜","伊凡","賽琳","奧丁","芙蕾","凱爾","諾亞","米拉","傑洛","安雅","洛克","希雅","泰瑞","艾登","莉莉","梵恩","雪兒","萊恩","可可","迪恩","瑪雅","修恩","琳恩","札克","歐若","肯恩","蒂亞"];
+
+/* 城牆：四面圍牆，南牆只留一座城門 */
+var WALLS=[];
+(function buildWalls(){
+  var t=30,g=56,r=CASTLE,cx=r.x+r.w/2;
+  WALLS.push({x:r.x,y:r.y,w:r.w,h:t,side:"n"});
+  WALLS.push({x:r.x,y:r.y+r.h-t,w:cx-g-r.x,h:t,side:"s"});
+  WALLS.push({x:cx+g,y:r.y+r.h-t,w:r.x+r.w-(cx+g),h:t,side:"s"});
+  WALLS.push({x:r.x,y:r.y,w:t,h:r.h,side:"w"});
+  WALLS.push({x:r.x+r.w-t,y:r.y,w:t,h:r.h,side:"e"});
+})();
+var TOWERS=[
+ {x:CASTLE.x,y:CASTLE.y},{x:CASTLE.x+CASTLE.w,y:CASTLE.y},
+ {x:CASTLE.x,y:CASTLE.y+CASTLE.h},{x:CASTLE.x+CASTLE.w,y:CASTLE.y+CASTLE.h},
+ {x:GATE.x-92,y:GATE.y,gate:true},{x:GATE.x+92,y:GATE.y,gate:true}
+];
+/* 場景物件（兼作碰撞圓） */
+var HOUSES=[{x:905,y:1365},{x:900,y:1600},{x:1495,y:1365},{x:1500,y:1600},{x:1200,y:1652},{x:420,y:1120},{x:1980,y:1120},{x:300,y:880},{x:2120,y:860}];
+var GUARDS=[{x:1108,y:1322,dir:1},{x:1292,y:1322,dir:-1},{x:862,y:1495,dir:1},{x:1538,y:1495,dir:-1}];
+var TREES=[],TORCHES=[],FENCES=[];
+(function scenery(){
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  for(var i=0;i<130;i++){
+    var x=60+rnd()*(WORLD.w-120),y=60+rnd()*(WORLD.h-120);
+    if(x>CASTLE.x-90&&x<CASTLE.x+CASTLE.w+90&&y>CASTLE.y-90&&y<CASTLE.y+CASTLE.h+90)continue;
+    if(Math.abs(x-1200)<110&&y>900)continue;
+    var dvx=(x-VILLAGE.x)/(VILLAGE.rx+70),dvy=(y-VILLAGE.y)/(VILLAGE.ry+70);
+    if(dvx*dvx+dvy*dvy<1)continue;
+    TREES.push({x:x,y:y,r:22+rnd()*16,s:rnd()});
+  }
+  // 城門與祭壇火把
+  [[GATE.x-78,GATE.y+52],[GATE.x+78,GATE.y+52],[GATE.x-78,GATE.y-58],[GATE.x+78,GATE.y-58],
+   [CROWN.x-150,CROWN.y+120],[CROWN.x+150,CROWN.y+120],[CROWN.x-150,CROWN.y-40],[CROWN.x+150,CROWN.y-40],
+   [1050,760],[1350,760],[1050,1060],[1350,1060]].forEach(function(p){TORCHES.push({x:p[0],y:p[1]});});
+  FACTIONS.forEach(function(f){TORCHES.push({x:f.spawn.x-70,y:f.spawn.y-40});TORCHES.push({x:f.spawn.x+70,y:f.spawn.y-40});});
+  // 木柵欄：城門外兩側防線
+  for(var fx=760;fx<=1010;fx+=42)FENCES.push({x:fx,y:1120});
+  for(var fx2=1390;fx2<=1640;fx2+=42)FENCES.push({x:fx2,y:1120});
+  for(var fy=1180;fy<=1330;fy+=42){FENCES.push({x:760,y:fy});FENCES.push({x:1640,y:fy});}
+})();
+var OBSTACLES=[];
+HOUSES.forEach(function(h){OBSTACLES.push({x:h.x,y:h.y,r:64});});
+GUARDS.forEach(function(g){OBSTACLES.push({x:g.x,y:g.y,r:24});});
+OBSTACLES.push({x:VILLAGE.x,y:VILLAGE.y,r:46}); /* 村莊噴泉 */
+TOWERS.forEach(function(t){OBSTACLES.push({x:t.x,y:t.y,r:t.gate?34:40});});
+OBSTACLES.push({x:CROWN.x,y:CROWN.y-92,r:44}); // 守護塔
+
+/* ================= 狀態 ================= */
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+var mm=document.getElementById("minimap"),mmx=mm.getContext("2d");
+var units=[],projectiles=[],particles=[],floaters=[],effects=[];
+var player=null,selectedClass="prince",selectedFaction=0,roomCode=null;
+var running=false,paused=false,speed=1,timeLeft=GAME_TIME,elapsed=0;
+var crownHolder=-1,holdTime=[0,0,0,0],kills=[0,0,0,0],captures=[0,0,0,0];
+var cam={x:0,y:0},shake=0,soundOn=true,potions=3,autoBattle=true;
+var keys={},joyVec={x:0,y:0},mouseMove=null;
+var uid=0;
+function $(id){return document.getElementById(id);}
+function dist(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function rand(a,b){return a+Math.random()*(b-a);}
+function inCastle(x,y){return x>CASTLE.x+18&&x<CASTLE.x+CASTLE.w-18&&y>CASTLE.y+18&&y<CASTLE.y+CASTLE.h-18;}
+function inSafe(x,y){var dx=(x-VILLAGE.x)/VILLAGE.rx,dy=(y-VILLAGE.y)/VILLAGE.ry;return dx*dx+dy*dy<=1;}
+function getPlayerName(){var v=($("playerName").value||"").trim();return v||"荊浪子荊";}
+/* 等角投影 */
+function iso(x,y){return{x:(x-y)*0.86,y:(x+y)*0.5};}
+function isoInv(ix,iy){var u=ix/0.86,v=iy*2;return{x:(u+v)/2,y:(v-u)/2};}
+/* 視窗小點：鏡頭拉近、涵蓋範圍縮小，人物相對放大 */
+function zoomF(){return clamp(Math.min(innerWidth/780,innerHeight/580),0.74,1.6);}
+
+/* ================= 音效 ================= */
+var AC=null;
+function beep(f,d,type,vol){
+  if(!soundOn)return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(vol||.05,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.15));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));
+  }catch(e){}
+}
+function fanfare(){[523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){beep(f,.4,"triangle",.09);},i*135);});}
+
+/* ================= 特效 ================= */
+function burst(x,y,color,n,spd,opts){
+  opts=opts||{};
+  for(var i=0;i<n;i++){var a=rand(0,Math.PI*2),s=rand(spd*.25,spd);
+    particles.push({x:x,y:y,z:opts.z||rand(4,26),vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:rand(10,opts.vz||70),
+      life:rand(.35,.85),t:0,color:color,r:rand(2,opts.r||4.6),smoke:!!opts.smoke,glow:opts.glow!==false});}
+}
+function smoke(x,y,n){for(var i=0;i<n;i++)particles.push({x:x+rand(-26,26),y:y+rand(-16,16),z:rand(6,30),
+  vx:rand(-16,16),vy:rand(-22,-4),vz:rand(26,60),life:rand(.9,1.8),t:0,color:"rgba(190,195,210,.5)",r:rand(9,20),smoke:true,glow:false});}
+function addFloater(x,y,text,color,size){floaters.push({x:x,y:y,text:text,color:color,size:size||13,t:0});}
+function fx(e){e.t=0;effects.push(e);}
+function lightning(x1,y1,x2,y2,color){
+  var pts=[],n=7;
+  for(var i=0;i<=n;i++){var t=i/n;
+    pts.push({x:x1+(x2-x1)*t+(i&&i<n?rand(-17,17):0),y:y1+(y2-y1)*t+(i&&i<n?rand(-13,13):0),z:58+Math.sin(t*Math.PI)*18});}
+  fx({type:"bolt",pts:pts,life:.22,color:color||"#a5f3fc"});
+}
+function magicCircle(x,y,r,color){fx({type:"circle",x:x,y:y,r:r,life:.85,color:color||"#ef4444"});}
+function slashFx(u){fx({type:"slash",x:u.x,y:u.y,face:u.face,life:.2,color:u.cls==="prince"?"#ffd75e":"#e0f2fe"});}
+
+/* ================= 建立單位 ================= */
+function makeUnit(fIdx,cls,isPlayer,nameIdx){
+  var c=CLASSES[cls],f=FACTIONS[fIdx];
+  return{id:uid++,faction:fIdx,cls:cls,isPlayer:!!isPlayer,
+    name:NAMES[nameIdx%NAMES.length],x:f.spawn.x,y:f.spawn.y,
+    hp:c.hp,maxHp:c.hp,mp:c.mp,maxMp:c.mp,alive:true,respawn:0,
+    atkTimer:rand(0,.4),s1Cd:0,s2Cd:0,dir:1,face:-Math.PI/2,walk:rand(0,6),moving:false,
+    stun:0,slow:0,buffAtk:0,buffDef:0,speedBuff:0,channel:0,target:null,swing:0,
+    tx:f.spawn.x,ty:f.spawn.y,think:rand(0,.3),slot:nameIdx%10,flash:0};
+}
+function setupGame(){
+  units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;
+  crownHolder=-1;holdTime=[0,0,0,0];kills=[0,0,0,0];captures=[0,0,0,0];
+  timeLeft=GAME_TIME;elapsed=0;speed=1;paused=false;potions=3;autoBattle=true;syncAutoBtn();
+  $("speedBtn").textContent="速度 ×1";$("pauseBtn").textContent="暫停";
+  var nameIdx=0,playerUsed=false;
+  for(var f=0;f<4;f++)for(var i=0;i<10;i++){
+    var cls=COMP[i],isP=false;
+    if(f===selectedFaction&&cls===selectedClass&&!playerUsed){isP=true;playerUsed=true;}
+    var u=makeUnit(f,cls,isP,nameIdx++);
+    var ang=(i/10)*Math.PI*2;
+    u.x=FACTIONS[f].spawn.x+Math.cos(ang)*58;
+    u.y=FACTIONS[f].spawn.y+Math.sin(ang)*40;
+    units.push(u);if(isP)player=u;
+  }
+  player.name=getPlayerName();
+  var p=iso(player.x,player.y);cam.x=p.x;cam.y=p.y;
+  $("pTitle").textContent=player.name+" · "+FACTIONS[player.faction].name;
+  $("partyTitle").textContent=FACTIONS[player.faction].name+" · 隊伍";
+  $("pClass").textContent=CLASSES[player.cls].icon+" "+CLASSES[player.cls].name;
+  var c=CLASSES[player.cls];
+  $("skill1").innerHTML='<span class="key">Q</span><span class="ic">'+c.s1.ic+'</span>'+c.s1.name+'<small>MP '+c.s1.mp+'</small>';
+  $("skill2").innerHTML='<span class="key">E</span><span class="ic">'+c.s2.ic+'</span>'+c.s2.name+'<small>MP '+c.s2.mp+'</small>';
+  $("feed").innerHTML="";
+  updateHUD(true);
+}
+
+/* ================= 戰鬥 ================= */
+function princeOf(f){for(var i=0;i<units.length;i++)if(units[i].faction===f&&units[i].cls==="prince")return units[i];return null;}
+function damage(src,tgt,amount,kind){
+  if(!tgt.alive)return;
+  if(inSafe(tgt.x,tgt.y))return;              /* 安全區內不可被攻擊 */
+  if(src&&src.cls&&inSafe(src.x,src.y))return; /* 安全區內不可攻擊 */
+  if(tgt.buffDef>0)amount*=.45;
+  amount*=rand(.85,1.15);
+  tgt.hp-=amount;tgt.flash=.12;
+  addFloater(tgt.x+rand(-9,9),tgt.y,Math.round(amount),tgt.isPlayer?"#ff8a7a":kind==="magic"?"#fdba74":"#ffffff",kind==="magic"?15:13);
+  burst(tgt.x,tgt.y,kind==="magic"?"#fb923c":kind==="bolt"?"#a5f3fc":kind==="arrow"?"#fde68a":"#fca5a5",4,95);
+  if(tgt.isPlayer){shake=Math.max(shake,3);beep(140,.12,"sawtooth",.045);}
+  if(tgt.hp<=0)kill(src,tgt);
+}
+function kill(src,tgt){
+  tgt.hp=0;tgt.alive=false;tgt.respawn=8;tgt.channel=0;
+  burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,24,190,{vz:120});
+  smoke(tgt.x,tgt.y,4);
+  if(src&&src.faction!==undefined&&src.faction!==tgt.faction){
+    kills[src.faction]++;
+    if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
+    if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
+  }
+  feed("💀 "+FACTIONS[tgt.faction].name+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」被 "+(src&&src.name?src.name:"箭塔")+" 擊倒");
+  if(tgt.cls==="prince"&&crownHolder===tgt.faction){
+    crownHolder=-1;
+    announce("王冠成為無主之物！",FACTIONS[tgt.faction].name+" 王族陣亡 — 各血盟王族快登祭壇奪冠");
+    feed("👑 王冠回到守護塔祭壇！");
+    addBlock("王冠無主",FACTIONS[tgt.faction].name+" 王族「"+tgt.name+"」陣亡，王冠回到守護塔祭壇（剩餘 "+fmtTime(timeLeft)+"）",false);
+    aiShout(tgt,pickLine(SHOUT_HELP),"all");
+    fx({type:"pillar",x:CROWN.x,y:CROWN.y,life:1.6,color:"#ffd75e"});
+    beep(220,.5,"triangle",.09);updateHUD(true);
+  }
+  if(tgt.isPlayer){announce("你陣亡了","8 秒後在安全區村莊復活，再衝唯一城門");beep(110,.6,"sawtooth",.07);
+    var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===tgt.faction;})[0];
+    if(mate)setTimeout(function(){aiShout(mate,"撐住！你在村莊復活後直接衝城門，我們掩護你！","clan");},900);}
+}
+function heal(u,amount){
+  if(!u.alive)return;
+  u.hp=Math.min(u.maxHp,u.hp+amount);
+  addFloater(u.x,u.y,"+"+Math.round(amount),"#4ade80",14);
+  burst(u.x,u.y,"#4ade80",9,60,{vz:110});
+  fx({type:"ring",x:u.x,y:u.y,r:30,life:.55,color:"#4ade80"});
+}
+function fireProjectile(src,tgt,dmg,kind,aoe){
+  var dx=tgt.x-src.x,dy=tgt.y-src.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+  var spd=kind==="arrow"?620:kind==="bolt"?780:kind==="tower"?520:430;
+  projectiles.push({x:src.x,y:src.y,vx:dx/d*spd,vy:dy/d*spd,src:src,tgt:tgt,
+    dmg:dmg,kind:kind,aoe:aoe||0,life:1.7,faction:src.faction,tx:tgt.x,ty:tgt.y});
+}
+function basicAttack(u,tgt){
+  var c=CLASSES[u.cls];
+  u.atkTimer=c.atkCd;u.face=Math.atan2(tgt.y-u.y,tgt.x-u.x);u.dir=tgt.x<u.x?-1:1;
+  var dmg=c.dmg*(u.buffAtk>0?1.35:1);
+  if(u.cls==="mage")fireProjectile(u,tgt,dmg,"bolt",0);
+  else if(u.cls==="elf")fireProjectile(u,tgt,dmg,"arrow",0);
+  else{damage(u,tgt,dmg,"melee");u.swing=.2;slashFx(u);if(u.isPlayer)beep(320,.07,"square",.03);}
+}
+function castSkill(u,which){
+  var c=CLASSES[u.cls],sk=which===1?c.s1:c.s2;
+  if(!u||!u.alive||u.stun>0)return false;
+  var damaging=(u.cls==="knight"||u.cls==="mage"||u.cls==="elf")&&which===1;
+  if(damaging&&inSafe(u.x,u.y))return false;
+  if((which===1?u.s1Cd:u.s2Cd)>0||u.mp<sk.mp)return false;
+  var foes=units.filter(function(o){return o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y);});
+  var allies=units.filter(function(o){return o.alive&&o.faction===u.faction;});
+  function nearest(list,maxD){var best=null,bd=maxD;list.forEach(function(o){var d=dist(u,o);if(d<bd){bd=d;best=o;}});return best;}
+  /* 先驗證目標，避免空放扣魔 */
+  var t=null;
+  if(u.cls==="knight"&&which===1){t=nearest(foes.filter(function(o){return inCastle(o.x,o.y)===inCastle(u.x,u.y);}),310);if(!t)return false;}
+  if(u.cls==="mage"&&which===1){t=nearest(foes,345);if(!t)return false;}
+  if(u.cls==="elf"&&which===1){t=nearest(foes,350);if(!t)return false;}
+  u.mp-=sk.mp;
+  if(which===1)u.s1Cd=sk.cd;else u.s2Cd=sk.cd;
+  if(u.cls==="prince"&&which===1){
+    allies.forEach(function(o){if(dist(u,o)<240){o.buffAtk=8;burst(o.x,o.y,"#ffd75e",6,70,{vz:110});}});
+    fx({type:"ring",x:u.x,y:u.y,r:150,life:.8,color:"#ffd75e"});
+    addFloater(u.x,u.y,"領導光環！","#ffd75e",16);beep(880,.3,"triangle",.06);
+  }else if(u.cls==="prince"&&which===2){
+    allies.forEach(function(o){if(dist(u,o)<210)heal(o,155);});
+    addFloater(u.x,u.y,"王者治癒","#4ade80",16);beep(660,.3,"sine",.06);
+  }else if(u.cls==="knight"&&which===1){
+    var a=Math.atan2(t.y-u.y,t.x-u.x);
+    burst(u.x,u.y,"#e0f2fe",10,120);
+    u.x=t.x-Math.cos(a)*40;u.y=t.y-Math.sin(a)*40;resolveWalls(u);
+    damage(u,t,58,"melee");t.stun=1.4;u.swing=.2;slashFx(u);
+    addFloater(t.x,t.y,"暈眩！","#fde68a",15);burst(t.x,t.y,"#fde68a",14,150);
+    beep(180,.2,"square",.06);
+  }else if(u.cls==="knight"&&which===2){
+    u.buffDef=6;heal(u,125);addFloater(u.x,u.y,"鋼鐵意志","#93c5fd",16);beep(440,.3,"triangle",.06);
+  }else if(u.cls==="mage"&&which===1){
+    magicCircle(t.x,t.y,98,"#ef4444");
+    fireProjectile(u,t,98,"bigfire",98);
+    addFloater(u.x,u.y,"烈焰火球！","#fb923c",15);beep(200,.35,"sawtooth",.05);
+  }else if(u.cls==="mage"&&which===2){
+    var hurt=allies.filter(function(o){return o.hp<o.maxHp*.92;})
+      .sort(function(p,q){return p.hp/p.maxHp-q.hp/q.maxHp;})[0]||u;
+    heal(hurt,235);addFloater(u.x,u.y,"治癒術","#4ade80",16);beep(740,.3,"sine",.06);
+  }else if(u.cls==="elf"&&which===1){
+    foes.slice().sort(function(p,q){return dist(u,p)-dist(u,q);}).slice(0,3)
+      .forEach(function(o){if(dist(u,o)<360)fireProjectile(u,o,44,"arrow",0);});
+    addFloater(u.x,u.y,"三重矢！","#fde68a",16);beep(990,.15,"square",.04);
+  }else if(u.cls==="elf"&&which===2){
+    u.speedBuff=4;burst(u.x,u.y,"#a7f3d0",16,130);
+    addFloater(u.x,u.y,"疾風步","#a7f3d0",16);beep(1200,.2,"sine",.05);
+  }
+  return true;
+}
+function usePotion(){
+  if(!player||!player.alive||potions<=0||player.hp>=player.maxHp)return;
+  potions--;heal(player,320);beep(920,.25,"sine",.07);updateHUD(true);
+}
+
+/* ================= 移動與碰撞（唯一城門路徑） ================= */
+function resolveWalls(u){
+  var r=15,i,w,nx,ny,dx,dy,d2,d;
+  for(i=0;i<WALLS.length;i++){w=WALLS[i];
+    nx=clamp(u.x,w.x,w.x+w.w);ny=clamp(u.y,w.y,w.y+w.h);
+    dx=u.x-nx;dy=u.y-ny;d2=dx*dx+dy*dy;
+    if(d2<r*r){
+      if(d2<.01){u.y=w.y+w.h+r;continue;}
+      d=Math.sqrt(d2);u.x=nx+dx/d*r;u.y=ny+dy/d*r;
+    }
+  }
+  for(i=0;i<OBSTACLES.length;i++){var o=OBSTACLES[i];
+    dx=u.x-o.x;dy=u.y-o.y;d=Math.hypot(dx,dy);
+    if(d<o.r&&d>.01){u.x=o.x+dx/d*o.r;u.y=o.y+dy/d*o.r;}
+  }
+  u.x=clamp(u.x,26,WORLD.w-26);u.y=clamp(u.y,26,WORLD.h-26);
+}
+function waypoint(u,tx,ty){
+  var zu=inCastle(u.x,u.y),zt=inCastle(tx,ty);
+  if(zu===zt)return{x:tx,y:ty};
+  if(!zu&&zt){ /* 進攻：先匯集城門外，再穿唯一城門 */
+    if(dist(u,GATE_OUT)>58&&!(Math.abs(u.x-GATE.x)<58&&u.y<GATE_OUT.y))return GATE_OUT;
+    return GATE_IN;
+  }
+  /* 撤出：先到城門內側，再穿門而出 */
+  if(dist(u,GATE_IN)>58&&Math.abs(u.x-GATE.x)>=58)return GATE_IN;
+  return GATE_OUT;
+}
+function moveToward(u,tx,ty,dt){
+  var wp=waypoint(u,tx,ty);
+  var dx=wp.x-u.x,dy=wp.y-u.y,d=Math.hypot(dx,dy);
+  u.moving=false;
+  if(d<7)return Math.hypot(tx-u.x,ty-u.y)<16;
+  var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
+  u.x+=dx/d*spd*dt;u.y+=dy/d*spd*dt;
+  u.face=Math.atan2(dy,dx);u.dir=dx<0?-1:1;u.walk+=dt*10.5;u.moving=true;
+  resolveWalls(u);
+  return Math.hypot(tx-u.x,ty-u.y)<16;
+}
+function lineBlocked(x1,y1,x2,y2){
+  var d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.floor(d/18));
+  for(var i=1;i<n;i++){
+    var px=x1+(x2-x1)*i/n,py=y1+(y2-y1)*i/n;
+    for(var j=0;j<WALLS.length;j++){var w=WALLS[j];
+      if(px>w.x+2&&px<w.x+w.w-2&&py>w.y+2&&py<w.y+w.h-2)return true;}
+  }
+  return false;
+}
+
+/* ================= AI ================= */
+function aiThink(u){
+  var myPrince=princeOf(u.faction);
+  var defending=crownHolder===u.faction;
+  var best=null,bs=1e12;
+  units.forEach(function(o){
+    if(!o.alive||o.faction===u.faction)return;
+    if(inSafe(o.x,o.y))return;
+    var d=dist(u,o);
+    if(defending&&!inCastle(o.x,o.y)&&dist(o,GATE)>150)return; /* 守城不追出城門太遠 */
+    if(d>CLASSES[u.cls].range&&lineBlocked(u.x,u.y,o.x,o.y))return;
+    var score=d;
+    if(myPrince&&myPrince.alive)score-=Math.max(0,320-dist(o,myPrince))*.9;
+    if(o.cls==="prince")score-=130;
+    if(o.hp<o.maxHp*.3)score-=60;
+    if(d<450&&score<bs){bs=score;best=o;}
+  });
+  u.target=best;
+  var ang=(u.slot/10)*Math.PI*2;
+  if(u.cls==="prince"){
+    if(defending){u.tx=CROWN.x+Math.cos(ang)*36;u.ty=CROWN.y+34;}
+    else{u.tx=CROWN.x;u.ty=CROWN.y+6;}
+  }else if(defending){
+    var spots=[{x:GATE.x-70,y:845},{x:GATE.x+70,y:845},{x:GATE.x,y:800},
+      {x:GATE.x-150,y:880},{x:GATE.x+150,y:880},
+      {x:CROWN.x-130,y:CROWN.y+90},{x:CROWN.x+130,y:CROWN.y+90},
+      {x:CROWN.x-90,y:CROWN.y+170},{x:CROWN.x+90,y:CROWN.y+170},
+      {x:CROWN.x,y:CROWN.y+210}];
+    var s=spots[u.slot%spots.length];u.tx=s.x;u.ty=s.y;
+  }else if(myPrince&&myPrince.alive){
+    var front=u.cls==="knight"?78:-64;
+    var pa=Math.atan2(CROWN.y-myPrince.y,CROWN.x-myPrince.x);
+    var side=(u.slot-5)*27;
+    u.tx=myPrince.x+Math.cos(pa)*front-Math.sin(pa)*side;
+    u.ty=myPrince.y+Math.sin(pa)*front+Math.cos(pa)*side;
+  }else{
+    u.tx=CROWN.x+Math.cos(ang)*140;u.ty=CROWN.y+Math.sin(ang)*110+40;
+  }
+  var foesNear=units.some(function(o){return o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&dist(u,o)<330;});
+  var allyHurt=units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.55&&dist(u,o)<230;});
+  if(foesNear&&Math.random()<.78)castSkill(u,1);
+  if((allyHurt||u.hp<u.maxHp*.45)&&Math.random()<.82)castSkill(u,2);
+  if(u.cls==="elf"&&u.hp<u.maxHp*.35)castSkill(u,2);
+}
+function updateUnit(u,dt){
+  u.moving=false;
+  if(!u.alive){
+    u.respawn-=dt;
+    if(u.respawn<=0){
+      var f=FACTIONS[u.faction];
+      u.alive=true;u.hp=u.maxHp;u.mp=u.maxMp;u.stun=0;
+      u.x=f.spawn.x+rand(-48,48);u.y=f.spawn.y+rand(-30,30);
+      burst(u.x,u.y,"#ffffff",16,130,{vz:130});
+      fx({type:"ring",x:u.x,y:u.y,r:42,life:.6,color:FACTIONS[u.faction].color});
+      if(u.isPlayer){potions=3;feed("✨ 你在安全區村莊復活 — 往北前往唯一城門！");
+        addSystemChat("你已在安全區村莊復活，往北前往唯一城門。");}
+      else if(running&&Math.random()<.3)aiShout(u,pickLine(SHOUT_RESPAWN),u.faction===(player?player.faction:-1)?"clan":"all");
+    }
+    return;
+  }
+  u.atkTimer-=dt;u.s1Cd-=dt;u.s2Cd-=dt;u.stun-=dt;u.slow-=dt;
+  u.buffAtk-=dt;u.buffDef-=dt;u.speedBuff-=dt;u.flash-=dt;
+  if(u.swing>0)u.swing-=dt;
+  u.mp=Math.min(u.maxMp,u.mp+dt*4.6);
+  u.hp=Math.min(u.maxHp,u.hp+dt*1.7);
+  if(u.stun>0)return;
+  if(u.isPlayer){updatePlayer(u,dt);return;}
+  if(inSafe(u.x,u.y)){ /* 在安全區村莊：不出手，先出發前往城門/目標 */
+    u.think-=dt;if(u.think<=0){u.think=.27;aiThink(u);}
+    moveToward(u,u.tx,u.ty,dt);return;
+  }
+  u.think-=dt;
+  if(u.think<=0){u.think=.27;aiThink(u);}
+  var c=CLASSES[u.cls],t=u.target;
+  if(u.cls==="prince"){
+    if(crownHolder===u.faction)moveToward(u,u.tx,u.ty,dt);
+    else if(t&&t.alive&&dist(u,t)<195&&!inCastle(u.x,u.y)){
+      /* 王族在唯一城門外先參戰，突破混戰後才衝祭壇 */
+      if(dist(u,t)>c.range*.85)moveToward(u,t.x,t.y,dt);
+      else{u.face=Math.atan2(t.y-u.y,t.x-u.x);u.dir=t.x<u.x?-1:1;}
+    }
+    else moveToward(u,CROWN.x,CROWN.y+6,dt);
+    if(t&&t.alive&&dist(u,t)<=c.range&&u.atkTimer<=0)basicAttack(u,t);
+    return;
+  }
+  if(t&&t.alive){
+    var d=dist(u,t),want=c.range*.82;
+    if(d>want)moveToward(u,t.x,t.y,dt);
+    else if((u.cls==="mage"||u.cls==="elf")&&d<c.range*.4){
+      var a=Math.atan2(u.y-t.y,u.x-t.x);
+      moveToward(u,u.x+Math.cos(a)*95,u.y+Math.sin(a)*95,dt);
+    }else{u.face=Math.atan2(t.y-u.y,t.x-u.x);u.dir=t.x<u.x?-1:1;}
+    if(d<=c.range&&u.atkTimer<=0)basicAttack(u,t);
+  }else moveToward(u,u.tx,u.ty,dt);
+}
+function updatePlayer(u,dt){
+  var mx=0,my=0;
+  /* 螢幕方向 → 世界方向（等角逆轉換） */
+  var sx=0,sy=0;
+  if(keys["a"]||keys["arrowleft"])sx-=1;
+  if(keys["d"]||keys["arrowright"])sx+=1;
+  if(keys["w"]||keys["arrowup"])sy-=1;
+  if(keys["s"]||keys["arrowdown"])sy+=1;
+  sx+=joyVec.x;sy+=joyVec.y;
+  if(sx||sy){var w=isoInv(sx,sy);mx=w.x;my=w.y;}
+  else if(mouseMove){
+    var dx=mouseMove.x-u.x,dy=mouseMove.y-u.y;
+    if(Math.hypot(dx,dy)>18){mx=dx;my=dy;}
+  }
+  var len0=Math.hypot(mx,my);
+  var manual=len0>.1;
+  if(manual){
+    var len=Math.hypot(mx,my);mx/=len;my/=len;
+    var spd=CLASSES[u.cls].speed*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1);
+    u.x+=mx*spd*dt;u.y+=my*spd*dt;
+    u.face=Math.atan2(my,mx);u.dir=mx<0?-1:1;u.walk+=dt*11;u.moving=true;
+    resolveWalls(u);
+  }
+  var c=CLASSES[u.cls];
+  if(autoBattle){
+    /* 自動戰鬥：與電腦補位共用 AI 腦——自動鎖定、自動施法、自動推進目標 */
+    u.think-=dt;
+    if(u.think<=0){u.think=.3;aiThink(u);}
+    if(u.hp<u.maxHp*.35&&potions>0&&!inSafe(u.x,u.y))usePotion(); /* 低血自動喝藥 */
+    if(!manual){ /* 手動移動時不搶控制 */
+      var at=u.target;
+      if(at&&at.alive&&!inSafe(at.x,at.y)){
+        if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
+        else{u.face=Math.atan2(at.y-u.y,at.x-u.x);u.dir=at.x<u.x?-1:1;}
+      }else moveToward(u,u.tx,u.ty,dt);
+    }
+  }
+  var best=null,bd=c.range;
+  if(!inSafe(u.x,u.y))units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+  if(autoBattle)u.target=best||u.target;
+  if(autoBattle&&best&&u.atkTimer<=0)basicAttack(u,best);
+  var hint=$("hint");
+  if(inSafe(u.x,u.y)){
+    hint.style.display="block";
+    hint.textContent="🛡️ 安全區村莊：不可攻擊／被攻擊 — 往北前往唯一城門";
+  }else if(dist(u,CROWN)<78&&crownHolder!==u.faction){
+    hint.style.display="block";
+    hint.textContent=u.cls==="prince"?"👑 停留在祭壇旁奪取王冠…":"👑 只有王族能拿王冠 — 護衛你的王族！";
+  }else if(!inCastle(u.x,u.y)&&crownHolder!==u.faction&&elapsed<26){
+    hint.style.display="block";
+    hint.textContent="🏰 全軍匯集唯一城門，突破門前混戰！";
+  }else hint.style.display="none";
+}
+
+/* ================= 王冠 / 奪冠 ================= */
+function updateCrown(dt){
+  if(crownHolder>=0)holdTime[crownHolder]+=dt;
+  units.forEach(function(u){
+    if(u.cls!=="prince"||!u.alive)return;
+    if(crownHolder===u.faction){u.channel=0;return;}
+    if(dist(u,CROWN)<62){
+      if(u.channel===0)aiShout(u,pickLine(SHOUT_CHANNEL),u.faction===(player?player.faction:-1)?"clan":"all");
+      u.channel+=dt;
+      if(Math.random()<dt*10)burst(CROWN.x+rand(-20,20),CROWN.y,"#ffd75e",2,46,{vz:150});
+      if(u.channel>=4)captureCrown(u);
+    }else u.channel=Math.max(0,u.channel-dt*1.5);
+  });
+}
+function captureCrown(prince){
+  crownHolder=prince.faction;captures[prince.faction]++;
+  prince.channel=0;prince.hp=Math.min(prince.maxHp,prince.hp+260);
+  fanfare();shake=Math.max(shake,6);
+  var fl=$("flash");fl.style.transition="none";fl.style.opacity=.75;
+  requestAnimationFrame(function(){fl.style.transition="opacity .7s";fl.style.opacity=0;});
+  fx({type:"pillar",x:CROWN.x,y:CROWN.y,life:2.6,color:"#ffd75e"});
+  fx({type:"ring",x:CROWN.x,y:CROWN.y,r:230,life:1.1,color:"#ffd75e"});
+  magicCircle(CROWN.x,CROWN.y,150,"#f59e0b");
+  burst(CROWN.x,CROWN.y,"#ffd75e",70,280,{vz:230});
+  announce(FACTIONS[prince.faction].name+" 奪得王冠！",
+    "王族「"+prince.name+"」登上守護塔祭壇稱王 — 所有敵人被傳送回安全區村莊！");
+  feed("👑 "+FACTIONS[prince.faction].name+" 奪冠成功，敵軍傳送回安全區村莊！");
+  addSystemChat("🌀 傳送：所有敵人已被傳送回安全區村莊，須重新從唯一城門進攻。");
+  addBlock("奪冠事件",FACTIONS[prince.faction].name+" 王族「"+prince.name+"」奪得王冠（第 "+captures[prince.faction]+" 次奪冠，剩餘 "+fmtTime(timeLeft)+"，敵軍傳送回安全區村莊）",true);
+  aiShout(prince,pickLine(SHOUT_CROWN_WIN),"all");
+  var foeP=units.filter(function(o){return o.alive&&o.cls==="prince"&&o.faction!==prince.faction;})[0];
+  if(foeP)setTimeout(function(){aiShout(foeP,pickLine(SHOUT_CROWN_LOSE),"all");},1100);
+  units.forEach(function(o){
+    if(o.faction===prince.faction||!o.alive)return;
+    burst(o.x,o.y,"#c084fc",18,170,{vz:150});
+    fx({type:"ring",x:o.x,y:o.y,r:40,life:.6,color:"#c084fc"});
+    var f=FACTIONS[o.faction];
+    o.x=f.spawn.x+rand(-56,56);o.y=f.spawn.y+rand(-36,36);
+    o.channel=0;o.target=null;
+    burst(o.x,o.y,"#c084fc",18,170,{vz:150});
+  });
+  units.forEach(function(o){if(o.faction===prince.faction&&o.alive)o.hp=Math.min(o.maxHp,o.hp+190);});
+  if(player&&prince.faction===player.faction)potions=3;
+  updateHUD(true);
+}
+
+/* ================= 箭塔 ================= */
+var towerTimer=0;
+function updateTowers(dt){
+  if(crownHolder<0)return;
+  towerTimer-=dt;if(towerTimer>0)return;towerTimer=.85;
+  var all=TOWERS.concat([{x:CROWN.x,y:CROWN.y-92,guard:true}]);
+  all.forEach(function(tw){
+    var best=null,bd=tw.guard?340:315;
+    units.forEach(function(o){
+      if(!o.alive||o.faction===crownHolder||inSafe(o.x,o.y))return;
+      var d=Math.hypot(o.x-tw.x,o.y-tw.y);
+      if(d<bd){bd=d;best=o;}
+    });
+    if(best)fireProjectile({x:tw.x,y:tw.y,faction:crownHolder,name:tw.guard?"守護塔":"箭塔"},best,tw.guard?26:20,"tower",0);
+  });
+}
+
+/* ================= 主迴圈 ================= */
+var chatAiTimer=7;
+function step(dt){
+  elapsed+=dt;timeLeft-=dt;
+  chatAiTimer-=dt;
+  if(chatAiTimer<=0){chatAiTimer=rand(8,15);battleShout();}
+  if(timeLeft<=0){timeLeft=0;endGame();return;}
+  units.forEach(function(u){updateUnit(u,dt);});
+  for(var i=0;i<units.length;i++){var a=units[i];if(!a.alive)continue;
+    for(var j=i+1;j<units.length;j++){var b=units[j];if(!b.alive)continue;
+      var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+      if(d2<1936&&d2>.01){var d=Math.sqrt(d2),push=(44-d)/d*.3;
+        a.x-=dx*push*.5;a.y-=dy*push*.5;b.x+=dx*push*.5;b.y+=dy*push*.5;}
+    }
+  }
+  projectiles=projectiles.filter(function(p){
+    p.life-=dt;if(p.life<=0)return false;
+    /* 軌跡 */
+    if(p.kind==="arrow"||p.kind==="tower")
+      particles.push({x:p.x,y:p.y,z:56,vx:0,vy:0,vz:0,life:.28,t:0,color:"#fbbf24",r:2.6,smoke:false,glow:true});
+    else if(p.kind==="bolt")
+      particles.push({x:p.x,y:p.y,z:58,vx:rand(-20,20),vy:rand(-20,20),vz:rand(-10,30),life:.22,t:0,color:"#a5f3fc",r:2.8,smoke:false,glow:true});
+    else particles.push({x:p.x,y:p.y,z:58,vx:rand(-26,26),vy:rand(-26,26),vz:rand(0,44),life:.4,t:0,color:"#fb923c",r:4.4,smoke:false,glow:true});
+    if(p.tgt&&p.tgt.alive){
+      var dx=p.tgt.x-p.x,dy=p.tgt.y-p.y,d=Math.hypot(dx,dy)||1;
+      var spd=Math.hypot(p.vx,p.vy);
+      p.vx+=(dx/d*spd-p.vx)*Math.min(1,dt*7.5);
+      p.vy+=(dy/d*spd-p.vy)*Math.min(1,dt*7.5);
+      if(d<24){
+        if(p.aoe>0){
+          fx({type:"ring",x:p.x,y:p.y,r:p.aoe,life:.55,color:"#f97316"});
+          burst(p.x,p.y,"#f97316",38,260,{vz:190,r:5.4});
+          burst(p.x,p.y,"#fff7cc",16,180,{vz:220});
+          smoke(p.x,p.y,9);shake=Math.max(shake,4.5);
+          units.forEach(function(o){
+            if(o.alive&&o.faction!==p.faction&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe)
+              damage(p.src,o,p.dmg,"magic");
+          });
+          beep(150,.28,"sawtooth",.045);
+        }else{
+          damage(p.src,p.tgt,p.dmg,p.kind==="arrow"||p.kind==="tower"?"arrow":p.kind==="bolt"?"bolt":"magic");
+          if(p.kind==="bolt"){
+            /* 閃電鏈跳躍 */
+            var chained=0,from=p.tgt;
+            units.forEach(function(o){
+              if(chained>=2||!o.alive||o===p.tgt||o.faction===p.faction)return;
+              if(dist(from,o)<165){lightning(from.x,from.y,o.x,o.y);damage(p.src,o,p.dmg*.45,"bolt");chained++;}
+            });
+            lightning(p.src&&p.src.x!==undefined?p.src.x:p.x,p.src&&p.src.y!==undefined?p.src.y:p.y,p.tgt.x,p.tgt.y);
+            burst(p.tgt.x,p.tgt.y,"#ffffff",8,150,{vz:130});
+          }
+        }
+        return false;
+      }
+    }
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    return p.x>0&&p.x<WORLD.w&&p.y>0&&p.y<WORLD.h;
+  });
+  updateCrown(dt);
+  updateTowers(dt);
+  particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz||0)*dt;p.vz-=190*dt;if(p.z<0)p.z=0;p.vx*=.93;p.vy*=.93;return p.t<p.life;});
+  floaters=floaters.filter(function(f){f.t+=dt;return f.t<.95;});
+  effects=effects.filter(function(e){e.t+=dt;return e.t<e.life;});
+  var focus=player;
+  if(focus){var fp=iso(focus.x,focus.y);
+    cam.x+=(fp.x-cam.x)*Math.min(1,dt*5);cam.y+=(fp.y-cam.y)*Math.min(1,dt*5);}
+  shake=Math.max(0,shake-dt*15);
+  updateHUD();
+}
+var hudTimer=0;
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function updateHUD(force){
+  $("timer").textContent=fmtTime(timeLeft);
+  $("timer").className=timeLeft<120?"low":"";
+  hudTimer--;
+  if(force||hudTimer<=0){
+    hudTimer=14;
+    $("crownState").innerHTML=crownHolder<0?"👑 王冠在守護塔祭壇 — 無主":
+      "👑 <b>"+FACTIONS[crownHolder].name+"</b> 守城中";
+    $("factions").innerHTML=FACTIONS.map(function(f,i){
+      var alive=units.filter(function(u){return u.faction===i&&u.alive;}).length;
+      return '<div class="frow"><span class="dot" style="background:'+f.color+'"></span>'+
+        '<span class="fname">'+f.name+(player&&i===player.faction?"（你）":"")+(crownHolder===i?" 👑":"")+'</span>'+
+        '<span class="hold">守 '+fmtTime(holdTime[i])+'</span><span class="alive">'+alive+'/10</span></div>';
+    }).join("");
+    var party=units.filter(function(u){return player&&u.faction===player.faction;});
+    $("partyList").innerHTML=party.map(function(u){
+      return '<div class="prow'+(u.isPlayer?" me":"")+(u.alive?"":" dead")+'">'+
+        '<span class="pic">'+CLASSES[u.cls].icon+'</span><span class="pinfo">'+
+        '<span class="pname">'+(u.cls==="prince"?"👑":"")+u.name+' <i>'+CLASSES[u.cls].name+'</i> '+(u.isPlayer?'<span class="badge human">真人</span>':'<span class="badge ai">電腦</span>')+(u.alive?"":" · 復活 "+Math.ceil(u.respawn)+"s")+'</span>'+
+        '<span class="pbar" style="display:block"><i style="width:'+clamp(u.hp/u.maxHp*100,0,100)+'%"></i></span>'+
+        '<span class="pbar mp" style="display:block"><i style="width:'+clamp(u.mp/u.maxMp*100,0,100)+'%"></i></span>'+
+        '</span></div>';
+    }).join("");
+    $("potionN").textContent="×"+potions;
+  }
+  if(player){
+    $("hpFill").style.width=clamp(player.hp/player.maxHp*100,0,100)+"%";
+    $("mpFill").style.width=clamp(player.mp/player.maxMp*100,0,100)+"%";
+    $("hpText").textContent=player.alive?Math.ceil(player.hp)+" / "+player.maxHp:"陣亡 — "+Math.ceil(player.respawn)+" 秒後於安全區村莊復活";
+    setCd($("skill1"),player.s1Cd,CLASSES[player.cls].s1);
+    setCd($("skill2"),player.s2Cd,CLASSES[player.cls].s2);
+  }
+}
+function setCd(btn,cd,sk){
+  var old=btn.querySelector(".cd");if(old)old.remove();
+  if(cd>0){var d=document.createElement("div");d.className="cd";d.textContent=Math.ceil(cd);btn.appendChild(d);}
+  btn.style.opacity=player&&player.mp<sk.mp?.55:1;
+}
+function feed(msg){
+  var box=$("feed"),d=document.createElement("div");
+  d.className="feedItem";d.textContent=msg;box.appendChild(d);
+  while(box.children.length>5)box.removeChild(box.firstChild);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},6500);
+}
+var annTimer=null;
+function announce(big,sub){
+  addSystemChat(big+(sub?" — "+sub:""));
+  var a=$("announce");
+  a.querySelector(".big").textContent=big;
+  a.querySelector(".sub").textContent=sub||"";
+  a.style.opacity=1;clearTimeout(annTimer);
+  annTimer=setTimeout(function(){a.style.opacity=0;},3500);
+}
+function endGame(){
+  running=false;
+  var winner=crownHolder;
+  if(winner<0){
+    var best=-1;winner=0;
+    for(var i=0;i<4;i++){var s=holdTime[i]*10+kills[i];if(s>best){best=s;winner=i;}}
+  }
+  $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"攻城結束";
+  $("endSub").textContent=FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）");
+  $("endStats").innerHTML="<table><tr><th>血盟</th><th>守城時間</th><th>奪冠次數</th><th>擊殺</th></tr>"+
+    FACTIONS.map(function(f,i){
+      return '<tr class="'+(i===winner?"winner":"")+'"><td><span style="color:'+f.color+'">■</span> '+f.name+(i===winner?" 👑":"")+'</td>'+
+        "<td>"+fmtTime(holdTime[i])+"</td><td>"+captures[i]+"</td><td>"+kills[i]+"</td></tr>";
+    }).join("")+"</table>";
+  $("endOverlay").style.display="flex";
+  addSystemChat("🏁 攻城結束："+FACTIONS[winner].name+" 獲勝，結算紀錄上鏈中…");
+  addBlock("勝負結算",FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
+      return f.name+" 守城 "+fmtTime(holdTime[i])+"／奪冠 "+captures[i]+"／擊殺 "+kills[i];
+    }).join("；")+"｜玩家「"+getPlayerName()+"」（"+(player?FACTIONS[player.faction].name+" "+CLASSES[player.cls].name:"")+"）"+(player&&winner===player.faction?" 勝利":""),true);
+  fanfare();
+}
+
+/* ================= 平滑手繪角色（非像素） ================= */
+function rrPath(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();
+}
+function ellPath(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);}
+function limb(c,x1,y1,x2,y2,w,color){
+  c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+}
+/* o:{cls,faction,x,y(腳底),s,flip,flash,bob,walk,moving,swing,guard} 高約 112*s */
+function drawCharacter(c,o){
+  var f=FACTIONS[o.faction];
+  var main=o.guard?"#d8b25a":f.color, dark=o.guard?"#7c5a1e":f.dark;
+  var skin="#f4c99d",skinD="#dfa878",outline="rgba(24,17,12,.4)";
+  var legSwing=o.moving?Math.sin(o.walk)*11:0;
+  var armSwing=o.moving?Math.sin(o.walk)*6:0;
+  c.save();
+  c.translate(o.x,o.y-(o.bob||0));
+  c.scale((o.flip?-1:1)*(o.s||1),o.s||1);
+  c.lineJoin="round";c.lineCap="round";
+
+  /* 披風（身後） */
+  if(o.cls!=="mage"){
+    var cg=c.createLinearGradient(0,-84,0,-14);
+    cg.addColorStop(0,dark);cg.addColorStop(1,"rgba(10,8,14,.92)");
+    c.fillStyle=cg;
+    c.beginPath();
+    c.moveTo(-13,-82);
+    c.bezierCurveTo(-30,-66,-31,-34,-24,-12+Math.sin(o.walk*.7)*2);
+    c.bezierCurveTo(-14,-20,-6,-16,0,-22);
+    c.bezierCurveTo(4,-44,2,-68,-4,-84);
+    c.closePath();c.fill();c.strokeStyle=outline;c.lineWidth=1.6;c.stroke();
+  }
+  /* 妖精長髮（身後） */
+  if(o.cls==="elf"){
+    var hg=c.createLinearGradient(0,-112,0,-44);
+    hg.addColorStop(0,"#f3e2ac");hg.addColorStop(1,"#c9a45c");
+    c.fillStyle=hg;
+    c.beginPath();
+    c.moveTo(-14,-104);
+    c.bezierCurveTo(-22,-78,-20,-56,-15,-42);
+    c.bezierCurveTo(-8,-50,-6,-44,-3,-40);
+    c.bezierCurveTo(2,-58,4,-84,2,-104);
+    c.closePath();c.fill();
+  }
+  /* 腿與靴（法師長袍遮住） */
+  if(o.cls!=="mage"){
+    var legCol=o.cls==="knight"?"#77839a":o.cls==="prince"?"#4c4258":"#3c4a3a";
+    limb(c,-7,-42,-8-legSwing,-8,10.5,legCol);
+    limb(c,7,-42,8+legSwing,-8,10.5,legCol);
+    c.fillStyle="#33241a";
+    ellPath(c,-7-legSwing,-4,8.5,4.6);c.fill();
+    ellPath(c,9+legSwing,-4,8.5,4.6);c.fill();
+    if(o.cls==="knight"){ /* 膝甲 */
+      c.fillStyle="#aeb9cc";
+      ellPath(c,-8-legSwing*.6,-26,6,6.6);c.fill();
+      ellPath(c,8+legSwing*.6,-26,6,6.6);c.fill();
+    }
+  }
+  /* 後手臂 */
+  var sleeve=o.cls==="mage"?"#4c3575":o.cls==="elf"?"#35603f":o.cls==="prince"?"#ddd3ba":"#8b98ad";
+  limb(c,-15,-76,-23,-52+armSwing,10,sleeve);
+  c.fillStyle=skin;ellPath(c,-23,-50+armSwing,5,5);c.fill();
+
+  /* 軀幹 */
+  var bg;
+  if(o.cls==="mage"){
+    bg=c.createLinearGradient(0,-84,0,-2);
+    bg.addColorStop(0,"#6d4fa3");bg.addColorStop(.55,"#4c3575");bg.addColorStop(1,"#2e1f4d");
+    c.fillStyle=bg;
+    var sway=o.moving?Math.sin(o.walk)*3:0;
+    c.beginPath();
+    c.moveTo(-16,-82);
+    c.bezierCurveTo(-20,-54,-25,-26,-27+sway,-4);
+    c.quadraticCurveTo(0,3,27+sway,-4);
+    c.bezierCurveTo(25,-26,20,-54,16,-82);
+    c.quadraticCurveTo(0,-89,-16,-82);
+    c.closePath();c.fill();c.strokeStyle=outline;c.lineWidth=1.8;c.stroke();
+    /* 袍襟與腰帶 */
+    c.strokeStyle=main;c.lineWidth=3.4;
+    c.beginPath();c.moveTo(0,-80);c.quadraticCurveTo(2,-44,sway*.6,-8);c.stroke();
+    c.fillStyle="#2c1e10";rrPath(c,-15,-50,30,7,3);c.fill();
+    c.fillStyle="#ffd75e";rrPath(c,-4.5,-50,9,7,2);c.fill();
+    c.fillStyle="rgba(255,215,94,.9)";
+    [[-11,-30],[10,-22],[-6,-14]].forEach(function(p){
+      c.beginPath();c.arc(p[0],p[1],1.9,0,7);c.fill();});
+  }else{
+    bg=c.createLinearGradient(0,-86,0,-34);
+    if(o.cls==="prince"){bg.addColorStop(0,"#f4ecd8");bg.addColorStop(1,"#c9b992");}
+    else if(o.cls==="knight"){bg.addColorStop(0,"#d5dcea");bg.addColorStop(.5,"#93a1b8");bg.addColorStop(1,"#5d6a82");}
+    else{bg.addColorStop(0,"#4c8a58");bg.addColorStop(1,"#2c5535");}
+    c.fillStyle=bg;
+    c.beginPath();
+    c.moveTo(-17,-82);
+    c.bezierCurveTo(-19,-62,-16,-46,-14,-34);
+    c.quadraticCurveTo(0,-29,14,-34);
+    c.bezierCurveTo(16,-46,19,-62,17,-82);
+    c.quadraticCurveTo(0,-89,-17,-82);
+    c.closePath();c.fill();c.strokeStyle=outline;c.lineWidth=1.8;c.stroke();
+    if(o.cls==="knight"||o.guard){
+      /* 血盟罩袍 */
+      c.fillStyle=main;
+      c.beginPath();
+      c.moveTo(-8,-84);c.lineTo(8,-84);c.lineTo(10,-32);
+      c.quadraticCurveTo(0,-27,-10,-32);c.closePath();c.fill();
+      c.fillStyle="rgba(255,255,255,.92)";
+      c.fillRect(-2,-76,4,30);c.fillRect(-7,-66,14,4.4);
+    }else if(o.cls==="prince"){
+      /* 金邊胸甲 + 血盟斜肩帶 */
+      c.strokeStyle="#c9973f";c.lineWidth=2.6;
+      c.beginPath();c.moveTo(-13,-78);c.quadraticCurveTo(0,-70,13,-78);c.stroke();
+      c.save();c.beginPath();
+      c.moveTo(-17,-82);c.bezierCurveTo(-19,-62,-16,-46,-14,-34);
+      c.quadraticCurveTo(0,-29,14,-34);c.bezierCurveTo(16,-46,19,-62,17,-82);
+      c.quadraticCurveTo(0,-89,-17,-82);c.closePath();c.clip();
+      c.fillStyle=main;
+      c.save();c.translate(0,-60);c.rotate(.62);c.fillRect(-30,-6.5,60,13);c.restore();
+      c.restore();
+      c.fillStyle="#ffd75e";ellPath(c,0,-46,5,5);c.fill();
+      c.fillStyle="#ef4444";ellPath(c,0,-46,2.6,2.6);c.fill();
+    }else{
+      c.fillStyle="#5d4429";rrPath(c,-14,-46,28,7,3);c.fill();
+      c.fillStyle=main; /* 血盟圍巾 */
+      c.beginPath();c.moveTo(-11,-84);c.quadraticCurveTo(0,-76,11,-84);
+      c.quadraticCurveTo(6,-72,0,-71);c.quadraticCurveTo(-6,-72,-11,-84);
+      c.closePath();c.fill();
+    }
+    /* 肩甲 */
+    if(o.cls==="knight"||o.cls==="prince"||o.guard){
+      var sg=c.createRadialGradient(-17,-82,2,-17,-80,12);
+      sg.addColorStop(0,"#eef2fa");sg.addColorStop(1,o.cls==="prince"?"#c9a45c":"#77839a");
+      c.fillStyle=sg;ellPath(c,-17,-79,9.5,8);c.fill();c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
+      ellPath(c,17,-79,9.5,8);c.fill();c.stroke();
+    }
+    /* 裙甲 */
+    if(o.cls==="knight"||o.guard){
+      c.fillStyle="#77839a";
+      [-10,0,10].forEach(function(x){rrPath(c,x-5.5,-38,11,13,3);c.fill();});
+    }
+  }
+
+  /* 騎士大盾（後側） */
+  if(o.cls==="knight"){
+    var shg=c.createLinearGradient(-38,-84,-12,-34);
+    shg.addColorStop(0,"#e6ecf6");shg.addColorStop(1,"#7d8aa5");
+    c.fillStyle=shg;
+    c.beginPath();
+    c.moveTo(-38,-82);c.lineTo(-13,-82);
+    c.bezierCurveTo(-13,-58,-17,-42,-25.5,-33);
+    c.bezierCurveTo(-34,-42,-38,-58,-38,-82);
+    c.closePath();c.fill();c.strokeStyle=main;c.lineWidth=3.4;c.stroke();
+    c.fillStyle=main;
+    c.fillRect(-27.7,-76,4.4,32);c.fillRect(-34,-64,17,4.6);
+    c.fillStyle="#ffd75e";ellPath(c,-25.5,-61.5,3.4,3.4);c.fill();
+  }
+
+  /* 頭 */
+  c.fillStyle=skinD;rrPath(c,-5,-90,10,10,4);c.fill(); /* 脖子 */
+  if(o.cls==="elf"){ /* 尖耳 */
+    c.fillStyle=skin;
+    c.beginPath();c.moveTo(-12,-100);c.lineTo(-24,-106);c.lineTo(-12,-92);c.closePath();c.fill();
+    c.beginPath();c.moveTo(12,-100);c.lineTo(24,-106);c.lineTo(12,-92);c.closePath();c.fill();
+  }
+  var fg=c.createRadialGradient(-4,-102,3,0,-96,18);
+  fg.addColorStop(0,"#ffd9ae");fg.addColorStop(1,skin);
+  c.fillStyle=fg;ellPath(c,0,-96,13,15);c.fill();
+  c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
+  /* 五官 */
+  c.fillStyle="#2a1c14";
+  ellPath(c,-4.6,-96,1.7,2.3);c.fill();
+  ellPath(c,4.6,-96,1.7,2.3);c.fill();
+  c.strokeStyle="rgba(146,64,40,.85)";c.lineWidth=1.6;
+  c.beginPath();c.arc(0,-89.5,3.4,.25,Math.PI-.25);c.stroke();
+  c.fillStyle="rgba(244,140,120,.4)";
+  ellPath(c,-8.6,-90.5,3,1.9);c.fill();ellPath(c,8.6,-90.5,3,1.9);c.fill();
+
+  if(o.cls==="prince"){
+    /* 頭髮 + 王冠 */
+    c.fillStyle="#4a3220";
+    c.beginPath();c.arc(0,-100,13.4,Math.PI*1.02,Math.PI*1.98);
+    c.quadraticCurveTo(0,-108,-13,-100);c.closePath();c.fill();
+    var kg=c.createLinearGradient(0,-126,0,-106);
+    kg.addColorStop(0,"#ffe98a");kg.addColorStop(1,"#d99a26");
+    c.fillStyle=kg;c.strokeStyle="#9a6a12";c.lineWidth=1.6;
+    c.beginPath();
+    c.moveTo(-13,-107);c.lineTo(-14,-122);c.lineTo(-6.5,-112);
+    c.lineTo(0,-127);c.lineTo(6.5,-112);c.lineTo(14,-122);c.lineTo(13,-107);
+    c.closePath();c.fill();c.stroke();
+    c.fillStyle="#ef4444";ellPath(c,0,-110.5,3,3);c.fill();
+    c.fillStyle="#3b82f6";ellPath(c,-8,-110.5,2.2,2.2);c.fill();
+    c.fillStyle="#22c55e";ellPath(c,8,-110.5,2.2,2.2);c.fill();
+  }else if(o.cls==="knight"){
+    /* 頭盔 + 血盟羽飾 */
+    c.fillStyle=main;
+    c.beginPath();
+    c.moveTo(0,-126);
+    c.bezierCurveTo(13,-122,17,-110,13,-102);
+    c.bezierCurveTo(7,-110,3,-114,-1,-116);
+    c.bezierCurveTo(-2,-120,-1,-124,0,-126);
+    c.closePath();c.fill();
+    var hg2=c.createLinearGradient(-13,-114,13,-84);
+    hg2.addColorStop(0,"#eef2fa");hg2.addColorStop(.55,"#aeb9cc");hg2.addColorStop(1,"#6d7a92");
+    c.fillStyle=hg2;
+    c.beginPath();c.arc(0,-97,14.6,Math.PI,0);
+    c.lineTo(14.6,-86);c.quadraticCurveTo(0,-80,-14.6,-86);
+    c.closePath();c.fill();c.strokeStyle=outline;c.lineWidth=1.5;c.stroke();
+    c.fillStyle="#232936";rrPath(c,-9.5,-98.5,19,4.6,2.3);c.fill(); /* 眼縫 */
+    c.strokeStyle="rgba(35,41,54,.55)";c.lineWidth=1.7;
+    [-5,0,5].forEach(function(x){c.beginPath();c.moveTo(x,-91);c.lineTo(x,-85.5);c.stroke();});
+    c.fillStyle="#ffd75e";ellPath(c,0,-110,2.6,2.6);c.fill();
+  }else if(o.cls==="mage"){
+    /* 白鬍子 + 尖帽 */
+    var bgd=c.createLinearGradient(0,-92,0,-58);
+    bgd.addColorStop(0,"#f4f1e8");bgd.addColorStop(1,"#b9b2a0");
+    c.fillStyle=bgd;
+    c.beginPath();
+    c.moveTo(-11,-92);
+    c.bezierCurveTo(-12,-74,-6,-62,0,-56);
+    c.bezierCurveTo(6,-62,12,-74,11,-92);
+    c.quadraticCurveTo(0,-86,-11,-92);
+    c.closePath();c.fill();
+    var hatg=c.createLinearGradient(0,-140,0,-104);
+    hatg.addColorStop(0,"#7c5cbd");hatg.addColorStop(1,"#3d2a63");
+    c.fillStyle=hatg;
+    c.beginPath();
+    c.moveTo(-13,-106);
+    c.bezierCurveTo(-9,-124,-2,-134,10,-139);
+    c.bezierCurveTo(6,-128,9,-116,13,-106);
+    c.quadraticCurveTo(0,-100,-13,-106);
+    c.closePath();c.fill();c.strokeStyle=outline;c.lineWidth=1.5;c.stroke();
+    c.fillStyle="#4c3575";ellPath(c,0,-105,19,5.4);c.fill();
+    c.strokeStyle=main;c.lineWidth=2.6;
+    c.beginPath();c.ellipse(0,-105,19,5.4,0,0,7);c.stroke();
+    c.fillStyle="#ffd75e";
+    [[-4,-120],[5,-128]].forEach(function(p){
+      c.beginPath();c.arc(p[0],p[1],2,0,7);c.fill();});
+  }else{ /* elf */
+    c.fillStyle="#f3e2ac";
+    c.beginPath();c.arc(0,-99,13.6,Math.PI*1.0,Math.PI*2.0);
+    c.quadraticCurveTo(6,-107,0,-104);c.quadraticCurveTo(-7,-107,-13.6,-99);
+    c.closePath();c.fill();
+    c.strokeStyle="#c9973f";c.lineWidth=2.4; /* 金額環 */
+    c.beginPath();c.arc(0,-99,13,Math.PI*1.12,Math.PI*1.88);c.stroke();
+    c.fillStyle="#34d399";ellPath(c,0,-108.5,2.8,3.6);c.fill();
+  }
+
+  /* 前手臂 + 武器 */
+  var handX=21,handY=-56-armSwing*.6;
+  limb(c,15,-76,handX,handY,10,sleeve);
+  var swing=o.swing||0;
+  if(o.cls==="mage"){
+    limb(c,handX+3,-16,handX+8,-104,5,"#6b4423");
+    c.save();c.globalCompositeOperation="lighter";
+    var og=c.createRadialGradient(handX+8,-110,1,handX+8,-110,19);
+    og.addColorStop(0,"rgba(255,255,255,.95)");
+    og.addColorStop(.35,"rgba(192,132,252,.9)");
+    og.addColorStop(1,"rgba(168,85,247,0)");
+    c.fillStyle=og;ellPath(c,handX+8,-110,19,19);c.fill();c.restore();
+    c.fillStyle="#c084fc";ellPath(c,handX+8,-110,6.4,6.4);c.fill();
+    c.fillStyle="#f3e8ff";ellPath(c,handX+6,-112,2.4,2.4);c.fill();
+  }else if(o.cls==="elf"){
+    c.strokeStyle="#8a5a2b";c.lineWidth=4.6;
+    c.beginPath();c.arc(handX+2,-62,27,-1.22,1.22);c.stroke();
+    c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=1.5;
+    var bx=handX+2+Math.cos(1.22)*27,by=Math.sin(1.22)*27;
+    c.beginPath();c.moveTo(bx,-62-by);c.lineTo(bx,-62+by);c.stroke();
+    c.strokeStyle="#fde68a";c.lineWidth=2.8; /* 金箭 */
+    c.beginPath();c.moveTo(handX-6,-62);c.lineTo(handX+34,-62);c.stroke();
+    c.fillStyle="#fff7cc";
+    c.beginPath();c.moveTo(handX+40,-62);c.lineTo(handX+31,-66);
+    c.lineTo(handX+31,-58);c.closePath();c.fill();
+  }else if(o.guard){
+    limb(c,handX+4,-6,handX+7,-118,4.6,"#6b4423"); /* 守衛長矛 */
+    c.fillStyle="#e8eef8";
+    c.beginPath();c.moveTo(handX+7,-134);c.lineTo(handX+12,-116);
+    c.lineTo(handX+2,-116);c.closePath();c.fill();
+  }else{
+    /* 劍（揮砍動畫） */
+    c.save();c.translate(handX,handY);c.rotate(-.55-swing*1.7);
+    var blg=c.createLinearGradient(0,0,0,-48);
+    blg.addColorStop(0,"#c9d4e6");blg.addColorStop(1,"#ffffff");
+    c.fillStyle=blg;
+    c.beginPath();
+    c.moveTo(-3.4,-6);c.lineTo(0,-50);c.lineTo(3.4,-6);c.closePath();c.fill();
+    c.strokeStyle="rgba(90,105,130,.8)";c.lineWidth=1.2;c.stroke();
+    c.fillStyle="#c9973f";rrPath(c,-9,-8,18,4.6,2.3);c.fill();
+    c.fillStyle="#4a3220";rrPath(c,-2.6,-4,5.2,11,2.4);c.fill();
+    c.fillStyle=main;ellPath(c,0,9,3.6,3.6);c.fill();
+    c.restore();
+  }
+  c.fillStyle=skin;ellPath(c,handX,handY,5.2,5.2);c.fill();
+
+  if(o.flash){
+    c.save();c.globalAlpha=.5;c.globalCompositeOperation="lighter";
+    var flg=c.createRadialGradient(0,-62,4,0,-62,58);
+    flg.addColorStop(0,"rgba(255,255,255,.95)");flg.addColorStop(1,"rgba(255,255,255,0)");
+    c.fillStyle=flg;ellPath(c,0,-62,42,60);c.fill();c.restore();
+  }
+  c.restore();
+}
+
+
+/* ================= 繪圖 ================= */
+function resize(){
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize",resize);resize();
+function poly(pts,fill,stroke,lw){
+  ctx.beginPath();
+  pts.forEach(function(p,i){if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}
+}
+function isoRect(x,y,w,h,z){
+  z=z||0;
+  return[iso(x,y),iso(x+w,y),iso(x+w,y+h),iso(x,y+h)].map(function(p){return{x:p.x,y:p.y-z};});
+}
+function groundEllipse(x,y,r,fill,stroke,lw){
+  var p=iso(x,y);
+  ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.216,r*0.707,0,0,7);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}
+  return p;
+}
+var view={x0:0,x1:0,y0:0,y1:0};
+function visible(x,y,pad){
+  var p=iso(x,y);pad=pad||180;
+  return p.x>view.x0-pad&&p.x<view.x1+pad&&p.y>view.y0-pad&&p.y<view.y1+pad;
+}
+
+function draw(){
+  var W=innerWidth,H=innerHeight,zoom=zoomF(),now=performance.now()/1000;
+  ctx.fillStyle="#141a12";ctx.fillRect(0,0,W,H);
+  ctx.save();
+  var shx=shake?rand(-shake,shake):0,shy=shake?rand(-shake,shake):0;
+  ctx.translate(W/2+shx,H/2+shy);ctx.scale(zoom,zoom);ctx.translate(-cam.x,-cam.y);
+  view={x0:cam.x-W/2/zoom,x1:cam.x+W/2/zoom,y0:cam.y-H/2/zoom,y1:cam.y+H/2/zoom};
+
+  /* ---- 泥土地面 ---- */
+  poly(isoRect(-300,-300,WORLD.w+600,WORLD.h+600),"#3a3122");
+  var T=120;
+  for(var gx=0;gx<WORLD.w;gx+=T)for(var gy=0;gy<WORLD.h;gy+=T){
+    if(!visible(gx+T/2,gy+T/2,160))continue;
+    var inC=gx>CASTLE.x-60&&gx<CASTLE.x+CASTLE.w&&gy>CASTLE.y-60&&gy<CASTLE.y+CASTLE.h;
+    var alt=((gx+gy)/T)%2===0;
+    poly(isoRect(gx,gy,T,T),inC?(alt?"#4c4f58":"#454852"):(alt?"#3e3423":"#392f20"));
+    if(!inC&&((gx*7+gy*13)%5===0))groundEllipse(gx+60,gy+60,17,"rgba(52,74,40,.28)");
+  }
+  /* 安全區村莊廣場（安全區邊界） */
+  (function(){
+    var vc=iso(VILLAGE.x,VILLAGE.y);
+    var vg=ctx.createRadialGradient(vc.x,vc.y-58,30,vc.x,vc.y,430);
+    vg.addColorStop(0,"#5d5240");vg.addColorStop(.7,"#4c4434");vg.addColorStop(1,"#423a2c");
+    villagePath(1.03);ctx.fillStyle=vg;ctx.fill();
+    [.78,.54,.3].forEach(function(sc){
+      villagePath(sc);ctx.strokeStyle="rgba(255,240,200,.09)";ctx.lineWidth=10;ctx.stroke();
+    });
+    villagePath(1);ctx.strokeStyle="rgba(255,215,94,.4)";ctx.lineWidth=11;ctx.stroke();
+    villagePath(1);ctx.strokeStyle="rgba(74,222,128,.95)";ctx.lineWidth=4;
+    ctx.setLineDash([17,12]);ctx.lineDashOffset=-now*26;ctx.stroke();ctx.setLineDash([]);
+  })();
+  /* 村莊主路：往北直通唯一城門 */
+  ctx.lineCap="round";ctx.lineJoin="round";
+  FACTIONS.forEach(function(f){
+    var a=iso(f.spawn.x,f.spawn.y),b=iso(VILLAGE.x,VILLAGE.y);
+    ctx.strokeStyle="rgba(140,116,80,.5)";ctx.lineWidth=30;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  });
+  (function(){
+    var a=iso(1200,1420),b=iso(1200,1245),c2=iso(GATE_OUT.x,GATE_OUT.y);
+    ctx.strokeStyle="#55432a";ctx.lineWidth=72;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(b.x,b.y,c2.x,c2.y);ctx.stroke();
+    ctx.strokeStyle="rgba(220,196,150,.2)";ctx.lineWidth=44;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(b.x,b.y,c2.x,c2.y);ctx.stroke();
+  })();
+  /* 城內廣場與紅毯階梯 */
+  poly(isoRect(CASTLE.x+30,CASTLE.y+30,CASTLE.w-60,CASTLE.h-60),"rgba(90,95,108,.35)");
+  poly(isoRect(1158,470,84,490),"#7c1d2d");
+  poly(isoRect(1172,470,56,490),"#991b2f");
+  ctx.strokeStyle="rgba(255,215,94,.55)";ctx.lineWidth=3;
+  [1158,1242].forEach(function(x){
+    var a=iso(x,470),b=iso(x,960);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  });
+  /* 各血盟村莊重生圈 */
+  FACTIONS.forEach(function(f){
+    groundEllipse(f.spawn.x,f.spawn.y,56,"rgba(0,0,0,.16)",f.color,3.6);
+  });
+  /* 地面特效：魔法陣 / 擴散環 */
+  effects.forEach(function(e){
+    if(e.type==="circle"){
+      var p=e.t/e.life,alpha=Math.sin(Math.min(1,p)*Math.PI);
+      ctx.save();ctx.globalAlpha=alpha;
+      ctx.globalCompositeOperation="lighter";
+      groundEllipse(e.x,e.y,e.r,"rgba(220,38,38,.14)",e.color,4);
+      groundEllipse(e.x,e.y,e.r*.72,null,"rgba(248,113,113,.9)",2.4);
+      groundEllipse(e.x,e.y,e.r*.4,null,e.color,2);
+      var c=iso(e.x,e.y);
+      ctx.strokeStyle="rgba(254,202,202,.85)";ctx.lineWidth=2;
+      ctx.beginPath();
+      for(var i=0;i<=5;i++){var a=-Math.PI/2+i*4*Math.PI/5+now*1.4;
+        var px=c.x+Math.cos(a)*e.r*1.05,py=c.y+Math.sin(a)*e.r*.6;
+        if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+      ctx.stroke();
+      for(var j=0;j<12;j++){var a2=j/12*Math.PI*2-now*2;
+        ctx.fillStyle="#fecaca";
+        ctx.fillRect(c.x+Math.cos(a2)*e.r*1.16-3,c.y+Math.sin(a2)*e.r*.68-3,6,6);}
+      ctx.restore();
+    }else if(e.type==="ring"){
+      var pr=e.t/e.life;
+      ctx.save();ctx.globalAlpha=(1-pr)*.95;ctx.globalCompositeOperation="lighter";
+      groundEllipse(e.x,e.y,12+e.r*pr,null,e.color,5*(1-pr)+1.5);
+      ctx.restore();
+    }
+  });
+
+  /* ---- 深度排序物件 ---- */
+  var R=[];
+  function add(x,y,fn){if(visible(x,y,260))R.push({d:x+y,fn:fn});}
+  WALLS.forEach(function(w){
+    var horiz=w.w>w.h,len=horiz?w.w:w.h,n=Math.ceil(len/62);
+    for(var i=0;i<n;i++){
+      (function(i){
+        var segLen=Math.min(62,len-i*62);
+        var sx=horiz?w.x+i*62:w.x,sy=horiz?w.y:w.y+i*62;
+        var sw=horiz?segLen:w.w,sh=horiz?w.h:segLen;
+        add(sx+sw/2,sy+sh/2,function(){drawWallChunk(sx,sy,sw,sh,w.side);});
+      })(i);
+    }
+  });
+  TOWERS.forEach(function(t){add(t.x,t.y,function(){drawTower(t,now);});});
+  add(GATE.x,GATE.y,function(){drawGate(now);});
+  HOUSES.forEach(function(h){add(h.x,h.y,function(){drawHouse(h);});});
+  TREES.forEach(function(t){add(t.x,t.y,function(){drawTree(t);});});
+  FENCES.forEach(function(f){add(f.x,f.y,function(){drawFence(f);});});
+  TORCHES.forEach(function(t){add(t.x,t.y,function(){drawTorch(t,now);});});
+  FACTIONS.forEach(function(f){add(f.spawn.x,f.spawn.y-44,function(){drawVillageBanner(f,now);});});
+  GUARDS.forEach(function(g){add(g.x,g.y,function(){drawGuard(g,now);});});
+  add(VILLAGE.x,VILLAGE.y,function(){drawFountain(now);});
+  add(1015,1288,function(){drawVillageSign();});
+  add(CROWN.x,CROWN.y-40,function(){drawAltar(now);});
+  units.forEach(function(u){if(u.alive)add(u.x,u.y,function(){drawUnit(u,now);});});
+  R.sort(function(a,b){return a.d-b.d;});
+  R.forEach(function(r){r.fn();});
+
+  /* ---- 投射物 ---- */
+  projectiles.forEach(function(p){
+    var c=iso(p.x,p.y),c2=iso(p.x+p.vx*.045,p.y+p.vy*.045);
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    if(p.kind==="arrow"||p.kind==="tower"){
+      ctx.strokeStyle="#fde68a";ctx.lineWidth=3.4;
+      ctx.beginPath();ctx.moveTo(c.x,c.y-58);ctx.lineTo(c2.x,c2.y-58);ctx.stroke();
+      ctx.strokeStyle="#fffbeb";ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(c.x,c.y-58);ctx.lineTo(c2.x,c2.y-58);ctx.stroke();
+    }else{
+      var r=p.kind==="bigfire"?15:p.kind==="bolt"?8:10;
+      var g=ctx.createRadialGradient(c.x,c.y-60,1,c.x,c.y-60,r*2.1);
+      if(p.kind==="bolt"){g.addColorStop(0,"#ffffff");g.addColorStop(.4,"#67e8f9");g.addColorStop(1,"rgba(34,211,238,0)");}
+      else{g.addColorStop(0,"#fff7cc");g.addColorStop(.42,"#fb923c");g.addColorStop(1,"rgba(220,38,38,0)");}
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y-60,r*2.1,0,7);ctx.fill();
+    }
+    ctx.restore();
+  });
+  /* ---- 粒子 ---- */
+  particles.forEach(function(p){
+    var c=iso(p.x,p.y),a=1-p.t/p.life;
+    ctx.save();ctx.globalAlpha=p.smoke?a*.5:a;
+    if(p.glow)ctx.globalCompositeOperation="lighter";
+    ctx.fillStyle=p.color;
+    var r=p.smoke?p.r*(1+p.t):p.r;
+    ctx.beginPath();ctx.arc(c.x,c.y-p.z,r,0,7);ctx.fill();
+    ctx.restore();
+  });
+  /* ---- 空中特效 ---- */
+  effects.forEach(function(e){
+    var pr=e.t/e.life;
+    if(e.type==="bolt"){
+      ctx.save();ctx.globalAlpha=1-pr;ctx.globalCompositeOperation="lighter";
+      ctx.lineJoin="round";
+      [["rgba(34,211,238,.55)",7],["#a5f3fc",3.4],["#ffffff",1.6]].forEach(function(st){
+        ctx.strokeStyle=st[0];ctx.lineWidth=st[1];ctx.beginPath();
+        e.pts.forEach(function(pt,i){var c=iso(pt.x,pt.y);
+          if(i)ctx.lineTo(c.x,c.y-pt.z);else ctx.moveTo(c.x,c.y-pt.z);});
+        ctx.stroke();
+      });
+      ctx.restore();
+    }else if(e.type==="slash"){
+      var c=iso(e.x,e.y);
+      var d=iso(Math.cos(e.face),Math.sin(e.face));
+      var ang=Math.atan2(d.y,d.x);
+      ctx.save();ctx.globalAlpha=(1-pr)*.95;ctx.globalCompositeOperation="lighter";
+      ctx.strokeStyle=e.color;ctx.lineWidth=6*(1-pr)+2;ctx.lineCap="round";
+      ctx.beginPath();ctx.arc(c.x,c.y-60,50,ang-1.15+pr*1.5,ang+.25+pr*1.5);ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(c.x,c.y-60,55,ang-1.0+pr*1.5,ang+.1+pr*1.5);ctx.stroke();
+      ctx.restore();
+    }else if(e.type==="pillar"){
+      var c2=iso(e.x,e.y),alpha=Math.sin(Math.min(1,pr)*Math.PI);
+      ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation="lighter";
+      var g=ctx.createLinearGradient(c2.x-46,0,c2.x+46,0);
+      g.addColorStop(0,"rgba(255,190,40,0)");g.addColorStop(.5,"rgba(255,244,200,.92)");g.addColorStop(1,"rgba(255,190,40,0)");
+      ctx.fillStyle=g;ctx.fillRect(c2.x-46,c2.y-430,92,430);
+      groundEllipse(e.x,e.y,86,"rgba(255,215,94,.35)",null);
+      ctx.restore();
+    }
+  });
+  /* 奪冠吟唱光束 */
+  units.forEach(function(u){
+    if(u.cls==="prince"&&u.alive&&u.channel>0){
+      var a=iso(u.x,u.y),b=iso(CROWN.x,CROWN.y);
+      ctx.save();ctx.globalCompositeOperation="lighter";
+      ctx.strokeStyle="rgba(255,215,94,.85)";ctx.lineWidth=3.4;
+      ctx.beginPath();ctx.moveTo(a.x,a.y-76);ctx.lineTo(b.x,b.y-70);ctx.stroke();
+      ctx.strokeStyle=FACTIONS[u.faction].color;ctx.lineWidth=6;
+      ctx.beginPath();ctx.ellipse(b.x,b.y,86,50,0,Math.PI,Math.PI+Math.PI*2*(u.channel/4));ctx.stroke();
+      ctx.restore();
+    }
+  });
+  /* 飄字 */
+  ctx.textAlign="center";
+  floaters.forEach(function(f){
+    var c=iso(f.x,f.y);
+    ctx.globalAlpha=1-f.t/.95;
+    ctx.font="900 "+Math.round(f.size*1.3)+"px 'Noto Sans TC',sans-serif";
+    ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=3.4;
+    var yy=c.y-142-f.t*44;
+    ctx.strokeText(f.text,c.x,yy);ctx.fillStyle=f.color;ctx.fillText(f.text,c.x,yy);
+  });
+  ctx.globalAlpha=1;
+  ctx.restore();
+  drawMinimap();
+}
+
+function drawWallChunk(x,y,w,h,side){
+  var H=side==="s"?88:98;
+  var alpha=1;
+  if(side==="s"&&player&&inCastle(player.x,player.y))alpha=.45;
+  ctx.save();ctx.globalAlpha=alpha;
+  var b=isoRect(x,y,w,h,0),t=isoRect(x,y,w,h,H);
+  /* 南面 + 東面 */
+  poly([b[3],b[2],t[2],t[3]],"#3f434e","rgba(0,0,0,.45)",1.2);
+  poly([b[1],b[2],t[2],t[1]],"#4d525e","rgba(0,0,0,.45)",1.2);
+  /* 石磚線 */
+  ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=1.4;
+  [0.34,0.67].forEach(function(f){
+    ctx.beginPath();
+    ctx.moveTo(b[3].x+(t[3].x-b[3].x)*f,b[3].y+(t[3].y-b[3].y)*f);
+    ctx.lineTo(b[2].x+(t[2].x-b[2].x)*f,b[2].y+(t[2].y-b[2].y)*f);
+    ctx.stroke();
+  });
+  /* 頂面 + 城垛 */
+  poly(t,"#6d7280","rgba(0,0,0,.5)",1.4);
+  ctx.fillStyle="#7d828f";
+  var horiz=w>h;
+  var n=Math.max(1,Math.floor((horiz?w:h)/26));
+  for(var i=0;i<n;i++){
+    var fx=horiz?x+6+i*26:x+2,fy=horiz?y+2:y+6+i*26;
+    var fw=horiz?15:w-4,fh=horiz?h-4:15;
+    var bt=isoRect(fx,fy,fw,fh,H),tt=isoRect(fx,fy,fw,fh,H+13);
+    poly([bt[3],bt[2],tt[2],tt[3]],"#565b66");
+    poly([bt[1],bt[2],tt[2],tt[1]],"#626773");
+    poly(tt,"#878d9b","rgba(0,0,0,.4)",1);
+  }
+  ctx.restore();
+}
+function drawTower(t,now){
+  var c=iso(t.x,t.y),H=t.gate?172:150,r=t.gate?48:56;
+  groundEllipse(t.x,t.y,r+8,"rgba(0,0,0,.35)");
+  ctx.fillStyle="#454a56";
+  ctx.beginPath();
+  ctx.moveTo(c.x-r*.86,c.y);ctx.lineTo(c.x-r*.78,c.y-H);
+  ctx.lineTo(c.x+r*.78,c.y-H);ctx.lineTo(c.x+r*.86,c.y);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.09)";ctx.fillRect(c.x-r*.78,c.y-H,r*.5,H);
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.6;
+  for(var i=1;i<4;i++){ctx.beginPath();ctx.moveTo(c.x-r*.84,c.y-H*i/4);ctx.lineTo(c.x+r*.84,c.y-H*i/4);ctx.stroke();}
+  /* 塔頂平台 + 城垛 */
+  ctx.fillStyle="#6d7280";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-H,r*.92,r*.5,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.5)";ctx.stroke();
+  ctx.fillStyle="#7d828f";
+  for(var j=0;j<8;j++){var a=j/8*Math.PI*2;
+    ctx.fillRect(c.x+Math.cos(a)*r*.82-6,c.y-H+Math.sin(a)*r*.44-11,12,13);}
+  /* 窗口火光 */
+  ctx.fillStyle="#fbbf24";ctx.fillRect(c.x-4,c.y-H+34,8,13);
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createRadialGradient(c.x,c.y-H+40,2,c.x,c.y-H+40,42);
+  g.addColorStop(0,"rgba(251,191,36,.4)");g.addColorStop(1,"rgba(251,191,36,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y-H+40,42,0,7);ctx.fill();ctx.restore();
+  /* 旗幟 */
+  var col=crownHolder>=0?FACTIONS[crownHolder].color:"#991b1b";
+  ctx.strokeStyle="#2c2114";ctx.lineWidth=3.4;
+  ctx.beginPath();ctx.moveTo(c.x,c.y-H);ctx.lineTo(c.x,c.y-H-46);ctx.stroke();
+  ctx.fillStyle=col;
+  var wav=Math.sin(now*5+t.x)*3;
+  ctx.beginPath();ctx.moveTo(c.x,c.y-H-46);ctx.lineTo(c.x+34,c.y-H-38+wav);ctx.lineTo(c.x,c.y-H-28);ctx.closePath();ctx.fill();
+}
+function drawGate(now){
+  var a=iso(GATE.x-92,GATE.y),b=iso(GATE.x+92,GATE.y);
+  var topY=Math.min(a.y,b.y)-136;
+  /* 吊閘橫樑（升起） */
+  ctx.fillStyle="#3a2a18";
+  ctx.beginPath();
+  ctx.moveTo(a.x+14,topY+34);ctx.lineTo(b.x-14,topY-22);
+  ctx.lineTo(b.x-14,topY-8);ctx.lineTo(a.x+14,topY+48);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(190,200,215,.75)";ctx.lineWidth=3;
+  for(var i=0;i<=8;i++){
+    var t=i/8,x=a.x+22+(b.x-a.x-44)*t,y=topY+44+(topY-14-(topY+44))*t;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+26);ctx.stroke();
+  }
+  /* 城門橫匾 */
+  var c=iso(GATE.x,GATE.y);
+  ctx.fillStyle="#1c1410";ctx.strokeStyle="#d8b25a";ctx.lineWidth=2;
+  ctx.fillRect(c.x-64,topY-8,128,36);ctx.strokeRect(c.x-64,topY-8,128,36);
+  ctx.fillStyle="#ffe9a8";ctx.font="900 19px 'Noto Serif TC',serif";ctx.textAlign="center";
+  ctx.fillText("唯 一 城 門",c.x,topY+17);
+  /* 門洞陰影 */
+  groundEllipse(GATE.x,GATE.y,64,"rgba(0,0,0,.3)");
+}
+function villagePath(scale){
+  scale=scale||1;
+  ctx.beginPath();
+  for(var i=0;i<=48;i++){
+    var a=i/48*Math.PI*2;
+    var p=iso(VILLAGE.x+Math.cos(a)*VILLAGE.rx*scale,VILLAGE.y+Math.sin(a)*VILLAGE.ry*scale);
+    if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
+  }
+  ctx.closePath();
+}
+function drawVillageBanner(f,now){
+  var c=iso(f.spawn.x,f.spawn.y-44);
+  ctx.strokeStyle="#2c2114";ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(c.x,c.y+34);ctx.lineTo(c.x,c.y-78);ctx.stroke();
+  ctx.fillStyle=f.color;
+  var wav=Math.sin(now*4.4+f.spawn.x)*4.5;
+  ctx.beginPath();
+  ctx.moveTo(c.x,c.y-78);ctx.lineTo(c.x+62,c.y-64+wav);
+  ctx.lineTo(c.x+48,c.y-50+wav*.5);ctx.lineTo(c.x,c.y-42);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=1.8;ctx.stroke();
+  ctx.font="900 16px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=4;
+  var label=f.name+" · 重生點";
+  ctx.strokeText(label,c.x,c.y+58);
+  ctx.fillStyle="#fff";ctx.fillText(label,c.x,c.y+58);
+}
+function drawFountain(now){
+  var c=iso(VILLAGE.x,VILLAGE.y);
+  groundEllipse(VILLAGE.x,VILLAGE.y,58,"rgba(0,0,0,.35)");
+  ctx.fillStyle="#7d828f";
+  ctx.beginPath();ctx.ellipse(c.x,c.y,74,42,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.5)";ctx.lineWidth=2;ctx.stroke();
+  var wg=ctx.createRadialGradient(c.x-14,c.y-10,4,c.x,c.y,66);
+  wg.addColorStop(0,"#a5e3ff");wg.addColorStop(1,"#1d6fb8");
+  ctx.fillStyle=wg;
+  ctx.beginPath();ctx.ellipse(c.x,c.y-3,63,35,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;
+  for(var i=0;i<3;i++){
+    var r=16+((now*22+i*17)%42);
+    ctx.globalAlpha=.55-r/90;
+    ctx.beginPath();ctx.ellipse(c.x,c.y-3,r,r*.55,0,0,7);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#9aa1af";rrPath(ctx,c.x-9,c.y-58,18,56,6);ctx.fill();
+  ctx.fillStyle="#7d828f";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-58,26,14,0,0,7);ctx.fill();
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createRadialGradient(c.x,c.y-84,2,c.x,c.y-84,54);
+  g.addColorStop(0,"rgba(190,240,255,.9)");g.addColorStop(1,"rgba(80,180,255,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y-84,54,0,7);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle="#bfeaff";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-82+Math.sin(now*3)*2.5,8,13,0,0,7);ctx.fill();
+  ctx.font="900 17px 'Noto Serif TC',serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=4.4;
+  ctx.strokeText("安 全 區 村 莊",c.x,c.y+62);
+  ctx.fillStyle="#ffe9a8";ctx.fillText("安 全 區 村 莊",c.x,c.y+62);
+}
+function drawVillageSign(){
+  var c=iso(1015,1288);
+  ctx.strokeStyle="#2c1e10";ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(c.x-38,c.y+16);ctx.lineTo(c.x-38,c.y-52);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(c.x+38,c.y+16);ctx.lineTo(c.x+38,c.y-52);ctx.stroke();
+  var bg=ctx.createLinearGradient(0,c.y-96,0,c.y-44);
+  bg.addColorStop(0,"#2e5d3a");bg.addColorStop(1,"#173d24");
+  ctx.fillStyle=bg;rrPath(ctx,c.x-86,c.y-98,172,56,9);ctx.fill();
+  ctx.strokeStyle="#ffd75e";ctx.lineWidth=2.6;rrPath(ctx,c.x-86,c.y-98,172,56,9);ctx.stroke();
+  ctx.textAlign="center";
+  ctx.font="900 21px 'Noto Serif TC',serif";ctx.fillStyle="#ffe9a8";
+  ctx.fillText("🛡️ 安全區村莊",c.x,c.y-70);
+  ctx.font="700 13.5px 'Noto Sans TC',sans-serif";ctx.fillStyle="#cdeacb";
+  ctx.fillText("村莊內不可攻擊 · 不可被攻擊",c.x,c.y-50);
+}
+function drawGuard(g,now){
+  var c=iso(g.x,g.y);
+  groundEllipse(g.x,g.y,27,"rgba(0,0,0,.42)","rgba(255,215,94,.75)",2.6);
+  drawCharacter(ctx,{cls:"knight",faction:0,x:c.x,y:c.y,s:1.06,flip:g.dir<0,
+    flash:false,bob:Math.sin(now*2+g.x)*.9,walk:now*2,moving:false,swing:0,guard:true});
+  ctx.font="900 14px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=3.8;
+  ctx.strokeText("村莊守衛",c.x,c.y-148);
+  ctx.fillStyle="#ffe9a8";ctx.fillText("村莊守衛",c.x,c.y-148);
+}
+function drawHouse(h){
+  var x=h.x-62,y=h.y-50,w=124,d=100,H=74;
+  groundEllipse(h.x,h.y+26,74,"rgba(0,0,0,.3)");
+  var b=isoRect(x,y,w,d,0),t=isoRect(x,y,w,d,H);
+  var wg=ctx.createLinearGradient(0,t[2].y,0,b[2].y);
+  wg.addColorStop(0,"#8a6f4d");wg.addColorStop(1,"#5d4630");
+  poly([b[3],b[2],t[2],t[3]],"#6b543a","rgba(0,0,0,.5)",1.6);
+  poly([b[1],b[2],t[2],t[1]],wg,"rgba(0,0,0,.5)",1.6);
+  /* 木樑 */
+  ctx.strokeStyle="rgba(44,30,16,.65)";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(t[3].x,t[3].y+6);ctx.lineTo(t[2].x,t[2].y+6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(t[1].x,t[1].y+6);ctx.lineTo(t[2].x,t[2].y+6);ctx.stroke();
+  var ridgeA=iso(x,y+d/2),ridgeB=iso(x+w,y+d/2);
+  ridgeA.y-=H+54;ridgeB.y-=H+54;
+  var rg=ctx.createLinearGradient(0,ridgeA.y,0,t[2].y);
+  rg.addColorStop(0,"#a8432f");rg.addColorStop(1,"#6e241a");
+  poly([t[3],t[2],ridgeB,ridgeA],rg,"rgba(0,0,0,.5)",1.6);
+  poly([t[1],t[2],ridgeB],"#5f2019","rgba(0,0,0,.5)",1.6);
+  poly([t[0],t[3],ridgeA],"#8a3a2a","rgba(0,0,0,.4)",1.4);
+  ctx.strokeStyle="rgba(255,210,160,.35)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(ridgeA.x,ridgeA.y);ctx.lineTo(ridgeB.x,ridgeB.y);ctx.stroke();
+  var door=iso(h.x-10,h.y+50);
+  ctx.fillStyle="#2c1e10";rrPath(ctx,door.x-11,door.y-46,22,46,9);ctx.fill();
+  ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(door.x+6,door.y-23,2.6,0,7);ctx.fill();
+  var win=iso(h.x+30,h.y+50);
+  ctx.fillStyle="#fbbf24";rrPath(ctx,win.x-9,win.y-56,18,18,3);ctx.fill();
+  ctx.strokeStyle="#2c1e10";ctx.lineWidth=2.4;rrPath(ctx,win.x-9,win.y-56,18,18,3);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(win.x,win.y-56);ctx.lineTo(win.x,win.y-38);ctx.stroke();
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createRadialGradient(win.x,win.y-47,2,win.x,win.y-47,48);
+  g.addColorStop(0,"rgba(251,191,36,.38)");g.addColorStop(1,"rgba(251,191,36,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(win.x,win.y-47,48,0,7);ctx.fill();ctx.restore();
+}
+function drawTree(t){
+  var c=iso(t.x,t.y),r=t.r*1.4;
+  groundEllipse(t.x,t.y,r*.85,"rgba(0,0,0,.32)");
+  ctx.strokeStyle="#3a2a18";ctx.lineWidth=9;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.quadraticCurveTo(c.x+3,c.y-26,c.x,c.y-46);ctx.stroke();
+  var cols=["#1d3a22","#26502c","#2f6336","#3a7a44"];
+  [[0,-82,r],[-r*.55,-60,r*.74],[r*.55,-62,r*.78],[0,-108,r*.68],[-r*.3,-92,r*.55]].forEach(function(p,i){
+    var g=ctx.createRadialGradient(c.x+p[0]-p[2]*.3,c.y+p[1]-p[2]*.35,3,c.x+p[0],c.y+p[1],p[2]);
+    g.addColorStop(0,cols[(i+2)%4]);g.addColorStop(1,cols[i%3]);
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.arc(c.x+p[0],c.y+p[1],p[2],0,7);ctx.fill();
+  });
+  ctx.fillStyle="rgba(190,240,180,.3)";
+  ctx.beginPath();ctx.arc(c.x-r*.34,c.y-104,r*.3,0,7);ctx.fill();
+}
+function drawFence(f){
+  var c=iso(f.x,f.y);
+  ctx.fillStyle="#4a3520";rrPath(ctx,c.x-4,c.y-40,8,42,3);ctx.fill();
+  ctx.beginPath();ctx.moveTo(c.x-6.5,c.y-40);ctx.lineTo(c.x,c.y-53);ctx.lineTo(c.x+6.5,c.y-40);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#5d4429";ctx.lineWidth=5;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(c.x-24,c.y-18);ctx.lineTo(c.x+24,c.y-58);ctx.stroke();
+}
+
+function drawTorch(t,now){
+  var c=iso(t.x,t.y);
+  groundEllipse(t.x,t.y,17,"rgba(0,0,0,.3)");
+  ctx.strokeStyle="#2c1e10";ctx.lineWidth=5.4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x,c.y-54);ctx.stroke();
+  ctx.fillStyle="#4a3520";rrPath(ctx,c.x-8,c.y-62,16,12,3);ctx.fill();
+  var fl=1+Math.sin(now*11+t.x*1.7)*.16;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createRadialGradient(c.x,c.y-68,2,c.x,c.y-68,74*fl);
+  g.addColorStop(0,"rgba(255,220,140,.75)");g.addColorStop(.35,"rgba(249,115,22,.38)");g.addColorStop(1,"rgba(249,115,22,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y-68,74*fl,0,7);ctx.fill();
+  ctx.fillStyle="#f97316";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-68,9*fl,17*fl,0,0,7);ctx.fill();
+  ctx.fillStyle="#fde68a";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-64,4.6*fl,9*fl,0,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawAltar(now){
+  /* 祭壇階梯平台 */
+  [[330,240,"#4c505c",0],[268,196,"#585d6a",16],[206,152,"#666c7a",32]].forEach(function(L){
+    var x=CROWN.x-L[0]/2,y=CROWN.y-L[1]/2+26;
+    var b=isoRect(x,y,L[0],L[1],L[3]),b0=isoRect(x,y,L[0],L[1],0);
+    poly([b0[3],b0[2],b[2],b[3]],"#3c404a");
+    poly([b0[1],b0[2],b[2],b[1]],"#454a55");
+    poly(b,L[2],"rgba(0,0,0,.45)",1.4);
+  });
+  /* 守護塔 */
+  var tx=CROWN.x,ty=CROWN.y-92,c=iso(tx,ty),H=246,r=54;
+  groundEllipse(tx,ty,r+10,"rgba(0,0,0,.35)");
+  ctx.fillStyle="#4a4f5c";
+  ctx.beginPath();
+  ctx.moveTo(c.x-r*.88,c.y);ctx.lineTo(c.x-r*.72,c.y-H);
+  ctx.lineTo(c.x+r*.72,c.y-H);ctx.lineTo(c.x+r*.88,c.y);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.1)";ctx.fillRect(c.x-r*.72,c.y-H,r*.46,H);
+  ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.6;
+  for(var i=1;i<6;i++){ctx.beginPath();ctx.moveTo(c.x-r*.85,c.y-H*i/6);ctx.lineTo(c.x+r*.85,c.y-H*i/6);ctx.stroke();}
+  ctx.fillStyle="#6d7280";
+  ctx.beginPath();ctx.ellipse(c.x,c.y-H,r*.86,r*.46,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.5)";ctx.stroke();
+  ctx.fillStyle="#7d828f";
+  for(var j=0;j<9;j++){var a=j/9*Math.PI*2;
+    ctx.fillRect(c.x+Math.cos(a)*r*.76-6,c.y-H+Math.sin(a)*r*.4-12,12,14);}
+  /* 水晶 */
+  var col=crownHolder>=0?FACTIONS[crownHolder].color:"#fbbf24";
+  var bob=Math.sin(now*2.2)*4;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createRadialGradient(c.x,c.y-H-44+bob,2,c.x,c.y-H-44+bob,66);
+  g.addColorStop(0,"rgba(255,244,200,.95)");g.addColorStop(.35,col);g.addColorStop(1,"rgba(255,190,40,0)");
+  ctx.globalAlpha=.75;ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(c.x,c.y-H-44+bob,66,0,7);ctx.fill();ctx.restore();
+  ctx.fillStyle=col;
+  ctx.beginPath();
+  ctx.moveTo(c.x,c.y-H-72+bob);ctx.lineTo(c.x+15,c.y-H-42+bob);
+  ctx.lineTo(c.x,c.y-H-16+bob);ctx.lineTo(c.x-15,c.y-H-42+bob);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.8;ctx.stroke();
+  ctx.font="900 16px 'Noto Serif TC',serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=4;
+  ctx.strokeText("守 護 塔",c.x,c.y-H+30);
+  ctx.fillStyle="#ffe9a8";ctx.fillText("守 護 塔",c.x,c.y-H+30);
+  /* 王冠祭壇 */
+  var k=iso(CROWN.x,CROWN.y);
+  groundEllipse(CROWN.x,CROWN.y,74,null,"rgba(255,215,94,.65)",3);
+  ctx.fillStyle="#3a2c18";ctx.fillRect(k.x-26,k.y-30,52,30);
+  ctx.fillStyle="#7c1d2d";ctx.fillRect(k.x-26,k.y-38,52,10);
+  ctx.strokeStyle="#d8b25a";ctx.lineWidth=2.4;ctx.strokeRect(k.x-26,k.y-38,52,38);
+  var cy=k.y-58+Math.sin(now*2.4)*4;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g2=ctx.createRadialGradient(k.x,cy,2,k.x,cy,58);
+  g2.addColorStop(0,"rgba(255,233,168,.9)");g2.addColorStop(1,"rgba(255,190,40,0)");
+  ctx.fillStyle=g2;ctx.beginPath();ctx.arc(k.x,cy,58,0,7);ctx.fill();ctx.restore();
+  ctx.fillStyle="#ffd75e";ctx.strokeStyle="#b8860b";ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(k.x-21,cy+11);ctx.lineTo(k.x-23,cy-9);ctx.lineTo(k.x-11,cy+2);
+  ctx.lineTo(k.x,cy-18);ctx.lineTo(k.x+11,cy+2);ctx.lineTo(k.x+23,cy-9);ctx.lineTo(k.x+21,cy+11);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(k.x,cy+4,4.2,0,7);ctx.fill();
+  ctx.fillStyle="#3b82f6";ctx.beginPath();ctx.arc(k.x-12,cy+5,3.2,0,7);ctx.fill();
+  ctx.fillStyle="#22c55e";ctx.beginPath();ctx.arc(k.x+12,cy+5,3.2,0,7);ctx.fill();
+  if(crownHolder>=0){
+    ctx.font="900 15px 'Noto Sans TC',sans-serif";
+    ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=4;
+    var label=FACTIONS[crownHolder].name+" 守城";
+    ctx.strokeText(label,k.x,k.y+34);
+    ctx.fillStyle=FACTIONS[crownHolder].color;ctx.fillText(label,k.x,k.y+34);
+  }
+}
+function drawUnit(u,now){
+  var f=FACTIONS[u.faction],c=iso(u.x,u.y);
+  var bob=u.moving?Math.abs(Math.sin(u.walk))*4.4:Math.sin(now*2.4+u.id)*1.1;
+  var swing=u.swing>0?Math.sin((.2-u.swing)/.2*Math.PI):0;
+  /* 柔和影子 + 陣營圈 */
+  groundEllipse(u.x,u.y,u.isPlayer?30:26,"rgba(0,0,0,.42)",f.color,u.isPlayer?4:2.6);
+  if(u.buffAtk>0)groundEllipse(u.x,u.y,38+Math.sin(now*7)*2.5,null,"rgba(255,215,94,.85)",3);
+  if(u.buffDef>0){ctx.strokeStyle="rgba(147,197,253,.9)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(c.x,c.y-58,42,0,7);ctx.stroke();}
+  if(u.isPlayer){ /* 玩家腳下光暈 */
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    var pg=ctx.createRadialGradient(c.x,c.y-8,4,c.x,c.y-8,64);
+    pg.addColorStop(0,"rgba(255,233,168,.34)");pg.addColorStop(1,"rgba(255,233,168,0)");
+    ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(c.x,c.y-8,64,34,0,0,7);ctx.fill();
+    ctx.restore();
+  }
+  drawCharacter(ctx,{cls:u.cls,faction:u.faction,x:c.x,y:c.y,s:1.04,
+    flip:u.dir<0,flash:u.flash>0,bob:bob,walk:u.walk,moving:u.moving,swing:swing});
+  /* 名牌：大血條 + 名字（人物放大後更清楚） */
+  var w=72,topY=c.y-140-bob;
+  ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
+  ctx.save();ctx.translate(c.x-w/2-10,topY+6);ctx.rotate(Math.PI/4);
+  ctx.fillRect(-5.4,-5.4,10.8,10.8);ctx.strokeRect(-5.4,-5.4,10.8,10.8);ctx.restore();
+  ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,16,4);ctx.fill();
+  ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8,3);ctx.fill();
+  ctx.fillStyle=u.hp/u.maxHp>.32?"#ef4444":"#f97316";
+  if(u.hp>0){rrPath(ctx,c.x-w/2,topY,Math.max(6,w*clamp(u.hp/u.maxHp,0,1)),8,3);ctx.fill();}
+  ctx.fillStyle="#172554";rrPath(ctx,c.x-w/2,topY+9.5,w,4.6,2);ctx.fill();
+  ctx.fillStyle="#38bdf8";
+  if(u.mp>0){rrPath(ctx,c.x-w/2,topY+9.5,Math.max(5,w*clamp(u.mp/u.maxMp,0,1)),4.6,2);ctx.fill();}
+  ctx.font=(u.cls==="prince"||u.isPlayer?"900 16px":"700 14px")+" 'Noto Sans TC',sans-serif";
+  ctx.textAlign="center";
+  var label=u.name+(u.isPlayer?"（真人）":"");
+  ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=4;
+  ctx.strokeText(label,c.x,topY-7);
+  ctx.fillStyle=u.isPlayer?"#ffe9a8":(player&&u.faction===player.faction)?"#bfdbfe":"#f3f4f6";
+  ctx.fillText(label,c.x,topY-7);
+  if(u.cls==="prince"){
+    ctx.font="19px sans-serif";
+    ctx.fillText("👑",c.x,topY-27);
+  }else if(player&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
+    ctx.fillStyle="#ef4444";
+    var my=topY-25+Math.sin(now*5+u.id)*2;
+    ctx.beginPath();ctx.moveTo(c.x-6.5,my);ctx.lineTo(c.x+6.5,my);ctx.lineTo(c.x,my+9);ctx.closePath();ctx.fill();
+  }
+  if(u.isPlayer){
+    ctx.fillStyle="#ffffff";
+    var py=topY-38+Math.sin(now*6)*3;
+    ctx.beginPath();ctx.moveTo(c.x-9,py);ctx.lineTo(c.x+9,py);ctx.lineTo(c.x,py+11);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.6;ctx.stroke();
+  }
+  if(u.stun>0){ctx.font="19px sans-serif";ctx.fillText("💫",c.x+24,topY-12);}
+}
+
+function drawMinimap(){
+  if(innerWidth<=760)return;
+  var mw=176,mh=124,sx=mw/WORLD.w,sy=mh/WORLD.h;
+  mmx.fillStyle="#2c2a1e";mmx.fillRect(0,0,mw,mh);
+  mmx.fillStyle="#565b68";mmx.fillRect(CASTLE.x*sx,CASTLE.y*sy,CASTLE.w*sx,CASTLE.h*sy);
+  mmx.fillStyle="#3c404a";mmx.fillRect((CASTLE.x+26)*sx,(CASTLE.y+26)*sy,(CASTLE.w-52)*sx,(CASTLE.h-52)*sy);
+  mmx.fillStyle="rgba(46,125,72,.9)";mmx.beginPath();
+  mmx.ellipse(VILLAGE.x*sx,VILLAGE.y*sy,VILLAGE.rx*sx,VILLAGE.ry*sy,0,0,7);mmx.fill();
+  mmx.strokeStyle="#4ade80";mmx.lineWidth=1.6;mmx.stroke();
+  mmx.fillStyle="#ffe9a8";mmx.font="900 9px 'Noto Sans TC',sans-serif";mmx.textAlign="center";
+  mmx.fillText("安全區村莊",VILLAGE.x*sx,VILLAGE.y*sy+12);
+  mmx.fillStyle="#fbbf24";mmx.fillRect((GATE.x-30)*sx,(GATE.y-7)*sy,60*sx,14*sy+3);
+  mmx.fillStyle="#ffd75e";mmx.beginPath();mmx.arc(CROWN.x*sx,CROWN.y*sy,4.4,0,7);mmx.fill();
+  FACTIONS.forEach(function(f){mmx.fillStyle=f.color;mmx.fillRect(f.spawn.x*sx-3,f.spawn.y*sy-3,6,6);});
+  units.forEach(function(u){
+    if(!u.alive)return;
+    mmx.fillStyle=FACTIONS[u.faction].color;
+    mmx.beginPath();mmx.arc(u.x*sx,u.y*sy,u.isPlayer?3.8:u.cls==="prince"?3.2:2.1,0,7);mmx.fill();
+    if(u.isPlayer){mmx.strokeStyle="#fff";mmx.lineWidth=1.5;mmx.stroke();}
+  });
+}
+
+/* ================= 迴圈 ================= */
+var lastT=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  var dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(running&&!paused)for(var i=0;i<speed;i++)step(dt);
+  draw();
+}
+requestAnimationFrame(loop);
+
+/* ================= 輸入 ================= */
+addEventListener("keydown",function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  var k=e.key.toLowerCase();keys[k]=true;
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0)e.preventDefault();
+  if(!running)return;
+  if(k==="q")castSkill(player,1);
+  if(k==="e")castSkill(player,2);
+  if(k==="r")usePotion();
+  if(k==="t")toggleAuto();
+  if(k===" ")manualAttack();
+  if(k==="p")togglePause();
+  if(k==="c")toggleChat();
+});
+addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
+function screenToWorld(sx,sy){
+  var z=zoomF();
+  return isoInv(cam.x+(sx-innerWidth/2)/z,cam.y+(sy-innerHeight/2)/z);
+}
+canvas.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="touch")document.body.classList.add("touch");
+  mouseMove=screenToWorld(e.clientX,e.clientY);
+});
+canvas.addEventListener("pointermove",function(e){
+  if(mouseMove)mouseMove=screenToWorld(e.clientX,e.clientY);
+});
+addEventListener("pointerup",function(){mouseMove=null;});
+var joy=$("joy"),knob=$("joyKnob"),joyId=null;
+joy.addEventListener("pointerdown",function(e){joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();});
+joy.addEventListener("pointermove",function(e){if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";}}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+function joyMove(e){
+  var r=joy.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  var d=Math.hypot(dx,dy),max=r.width/2-8;
+  if(d>max){dx*=max/d;dy*=max/d;}
+  knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+  joyVec={x:dx/max,y:dy/max};
+}
+if("ontouchstart" in window)document.body.classList.add("touch");
+$("skill1").addEventListener("click",function(){if(running)castSkill(player,1);});
+$("skill2").addEventListener("click",function(){if(running)castSkill(player,2);});
+$("potionBtn").addEventListener("click",function(){if(running)usePotion();});
+function manualAttack(){
+  if(!player||!player.alive||player.atkTimer>0||inSafe(player.x,player.y))return;
+  var c=CLASSES[player.cls],best=null,bd=c.range;
+  units.forEach(function(o){if(o.alive&&o.faction!==player.faction&&!inSafe(o.x,o.y)){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
+  if(best)basicAttack(player,best);
+}
+$("atkBtn").addEventListener("click",function(){if(running)manualAttack();});
+function syncAutoBtn(){
+  var b=$("autoBtn");if(!b)return;
+  b.className="slot "+(autoBattle?"autoOn":"autoOff");
+  $("autoState").textContent=autoBattle?"開啟中":"已關閉";
+}
+function toggleAuto(){
+  autoBattle=!autoBattle;syncAutoBtn();
+  feed(autoBattle?"🤖 自動戰鬥開啟：自動鎖定攻擊、自動施法、低血自動喝藥":"🖐️ 自動戰鬥關閉：手動移動與攻擊（空白鍵／攻擊鈕）");
+  beep(autoBattle?980:520,.16,"triangle",.06);
+}
+$("autoBtn").addEventListener("click",function(){if(running)toggleAuto();});
+function togglePause(){
+  if(!running)return;paused=!paused;
+  $("pauseBtn").textContent=paused?"繼續":"暫停";
+  if(paused)announce("暫停","按「繼續」回到戰場");
+}
+$("pauseBtn").addEventListener("click",togglePause);
+$("speedBtn").addEventListener("click",function(){
+  speed=speed===1?2:speed===2?4:1;
+  this.textContent="速度 ×"+speed;
+});
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;this.textContent=soundOn?"音效開":"音效關";
+});
+
+
+/* ================= 對話窗 ================= */
+var chatChannel="all",chatCollapsed=false,chatUnread=0,lastAiShout=0;
+function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
+var SHOUT_GATE=["城門口火力太猛，法師範圍魔法壓過去！","衝門！不要停在門口被箭雨洗！","騎士頂前面，妖精射手後排輸出！","唯一城門就是決戰點，全部壓上！"];
+var SHOUT_DEFEND=["守住城門！不要讓他們進內城！","箭塔啟動了，退到門內打！","王族在祭壇旁，保護王冠！"];
+var SHOUT_CHANNEL=["我在祭壇奪冠了，掩護我 4 秒！","王冠就在眼前，擋住敵人！","吟唱中，誰都別讓他們靠近祭壇！"];
+var SHOUT_CROWN_WIN=["王冠到手！全軍守城，守住唯一城門！","稱王了！敵人傳送回村莊了，門口佈防！"];
+var SHOUT_CROWN_LOSE=["可惡，被傳送回村莊了…重新集結衝城門！","還沒結束！從唯一城門再打進去！"];
+var SHOUT_RESPAWN=["我在安全區村莊復活了，馬上回城門！","復活了，這次跟緊王族衝門！","村莊重生完畢，往北支援！"];
+var SHOUT_HELP=["王族倒了！快掩護，別讓王冠被搶走！","求援！祭壇這邊快撐不住了！","治療跟上，前排快沒血了！"];
+var SHOUT_KILL=["倒下一個，繼續壓！","漂亮！城門口清出一條路了！","就是這樣，往內城推進！"];
+var SHOUT_REPLY=["收到！跟上大部隊衝城門！","好，我掩護你！","了解，王族優先！","衝！不要讓他們守住門口！"];
+var SHOUT_REPLY_FOE=["哼，城門口見真章！","王冠不會讓給你們的！","有本事就突破唯一城門！"];
+function chatVisible(ch){return chatChannel==="all"||ch==="clan"||ch==="system"||ch==="chain";}
+function addChat(ch,faction,name,text){
+  var box=$("chatMsgs");if(!box)return;
+  var d=document.createElement("div");
+  d.className="chatMsg"+(ch==="system"?" sys":ch==="chain"?" chain":"");
+  d.dataset.ch=ch;
+  var tag=document.createElement("span");tag.className="tag";
+  tag.textContent=ch==="clan"?"血盟":ch==="system"?"系統":ch==="chain"?"區塊鏈":"全部";
+  var who=document.createElement("span");who.className="who";
+  who.textContent=name+"：";
+  if(faction>=0)who.style.color=FACTIONS[faction].color;
+  d.appendChild(tag);d.appendChild(who);
+  d.appendChild(document.createTextNode(text));
+  d.style.display=chatVisible(ch)?"":"none";
+  box.appendChild(d);
+  while(box.children.length>80)box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
+  if(chatCollapsed){chatUnread++;var b=$("chatBadge");b.textContent=chatUnread>99?"99+":chatUnread;b.style.display="inline-block";}
+}
+function addSystemChat(text){addChat("system",-1,"系統公告",text);}
+function aiShout(u,text,ch){
+  if(!u||!u.name)return;
+  var now=Date.now();
+  if(now-lastAiShout<900)return;
+  lastAiShout=now;
+  addChat(ch||"all",u.faction,FACTIONS[u.faction].name+"·"+u.name,text);
+}
+function battleShout(){
+  if(!running||!player)return;
+  var cands=units.filter(function(o){return o.alive&&!o.isPlayer;});
+  if(!cands.length)return;
+  var low=cands.filter(function(o){return o.hp<o.maxHp*.32&&!inSafe(o.x,o.y);});
+  var atGate=cands.filter(function(o){return dist(o,GATE)<230&&!inSafe(o.x,o.y);});
+  var u,line,ch;
+  if(low.length&&Math.random()<.45){u=pickLine(low);line=pickLine(SHOUT_HELP);}
+  else if(crownHolder>=0&&Math.random()<.5){
+    var defs=cands.filter(function(o){return o.faction===crownHolder&&inCastle(o.x,o.y);});
+    if(defs.length){u=pickLine(defs);line=pickLine(SHOUT_DEFEND);}
+  }
+  if(!u&&atGate.length){u=pickLine(atGate);line=pickLine(SHOUT_GATE);}
+  if(!u){u=pickLine(cands);line=pickLine(SHOUT_GATE);}
+  ch=u.faction===player.faction?"clan":"all";
+  aiShout(u,line,ch);
+}
+function setChatChannel(ch){
+  chatChannel=ch;
+  $("tabAll").classList.toggle("sel",ch==="all");
+  $("tabClan").classList.toggle("sel",ch==="clan");
+  var box=$("chatMsgs");
+  for(var i=0;i<box.children.length;i++)
+    box.children[i].style.display=chatVisible(box.children[i].dataset.ch)?"":"none";
+  box.scrollTop=box.scrollHeight;
+  $("chatInput").placeholder=ch==="clan"?"血盟頻道訊息… Enter 送出":"輸入訊息… Enter 送出";
+}
+function setChatCollapsed(v){
+  chatCollapsed=v;
+  $("chatBox").classList.toggle("collapsed",v);
+  $("chatToggle").textContent=v?"▸":"▾";
+  if(!v){chatUnread=0;$("chatBadge").style.display="none";
+    var box=$("chatMsgs");box.scrollTop=box.scrollHeight;}
+}
+function toggleChat(){setChatCollapsed(!chatCollapsed);}
+$("tabAll").addEventListener("click",function(){setChatChannel("all");});
+$("tabClan").addEventListener("click",function(){setChatChannel("clan");});
+$("chatToggle").addEventListener("click",toggleChat);
+$("chatForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var inp=$("chatInput"),text=(inp.value||"").trim();
+  if(!text)return;
+  inp.value="";
+  var ch=chatChannel==="clan"?"clan":"all";
+  addChat(ch,player?player.faction:selectedFaction,
+    (player?FACTIONS[player.faction].name+"·":"")+getPlayerName(),text);
+  beep(1046,.08,"sine",.04);
+  if(running&&player){
+    setTimeout(function(){
+      if(ch==="clan"){
+        var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===player.faction;})[0];
+        if(mate)aiShout(mate,pickLine(SHOUT_REPLY),"clan");
+      }else if(Math.random()<.65){
+        var any=units.filter(function(o){return o.alive&&!o.isPlayer;});
+        var u=pickLine(any);
+        aiShout(u,u.faction===player.faction?pickLine(SHOUT_REPLY):pickLine(SHOUT_REPLY_FOE),"all");
+      }
+    },1100);
+  }
+});
+
+/* ================= 雲端區塊鏈：Base Sepolia 免費測試網公鏈 =================
+   不用錢的公鏈：測試 ETH 由水龍頭免費領取、無價值；不連主網、不收費。
+   錢包在瀏覽器本機自動產生（僅存記憶體），不要求私鑰／助記詞。
+   奪冠與結算雜湊透過公開 RPC 寫上測試網；無測試幣或 RPC 失敗時排入佇列。 */
+var CHAIN={name:"Base Sepolia 免費測試網",chainId:84532,
+  rpc:"https://sepolia.base.org",explorer:"https://sepolia.basescan.org",
+  faucet:"https://www.alchemy.com/faucets/base-sepolia",symbol:"測試 ETH"};
+var blocks=[],chainPromise=Promise.resolve(),chainWallet=null,chainProvider=null;
+var pubBlockHeight=null,chainOnline=false,walletBalance=null,chainSending=false;
+function shortHash(h){return h?h.slice(0,10)+"…"+h.slice(-6):"—";}
+function sha256Hex(str){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){
+        return ("0"+b.toString(16)).slice(-2);}).join("");
+    }).catch(function(){return fallbackHash(str);});
+  }
+  return Promise.resolve(fallbackHash(str));
+}
+function fallbackHash(str){
+  var out="";
+  for(var k=0;k<8;k++){
+    var h1=0xdeadbeef^k,h2=0x41c6ce57^k;
+    for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);
+      h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    out+=("0000000"+(h2>>>0).toString(16)).slice(-8);
+  }
+  return out.slice(0,64);
+}
+function addBlock(type,content,onchain){
+  chainPromise=chainPromise.then(function(){
+    var prev=blocks.length?blocks[blocks.length-1].hash:"0".repeat(64);
+    var height=blocks.length,time=new Date();
+    var payload=height+"|"+time.toISOString()+"|"+type+"|"+content+"|"+prev;
+    return sha256Hex(payload).then(function(hash){
+      var b={height:height,time:time,type:type,content:content,prevHash:prev,
+        hash:hash,onchain:!!onchain,txHash:null,
+        txStatus:onchain?"待上鏈":"遊戲鏈區塊"};
+      blocks.push(b);
+      renderChain();
+      if(onchain){
+        addChat("chain",-1,"區塊鏈","區塊 #"+height+"「"+type+"」雜湊 "+shortHash(hash)+" 已排入 "+CHAIN.name+" 上鏈佇列");
+        processChainQueue();
+      }
+      return b;
+    });
+  }).catch(function(){});
+  return chainPromise;
+}
+function ensureWallet(){
+  if(chainWallet)return chainWallet;
+  if(typeof ethers==="undefined")return null;
+  try{
+    chainProvider=new ethers.providers.JsonRpcProvider(CHAIN.rpc,CHAIN.chainId);
+    chainWallet=ethers.Wallet.createRandom().connect(chainProvider);
+  }catch(e){chainWallet=null;}
+  return chainWallet;
+}
+function rpcCall(method,params){
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):null;
+  return fetch(CHAIN.rpc,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:method,params:params||[]}),
+    signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(timer)clearTimeout(timer);return r.json();})
+    .then(function(j){if(j.error)throw new Error(j.error.message||"RPC error");return j.result;});
+}
+function syncChain(){
+  return Promise.all([rpcCall("eth_chainId"),rpcCall("eth_blockNumber")])
+    .then(function(res){
+      chainOnline=parseInt(res[0],16)===CHAIN.chainId;
+      pubBlockHeight=parseInt(res[1],16);
+      renderChain();
+      var w=ensureWallet();
+      if(w)return w.getBalance().then(function(bal){
+        walletBalance=ethers.utils.formatEther(bal);renderChain();
+      }).catch(function(){});
+    })
+    .catch(function(){chainOnline=false;renderChain();});
+}
+function processChainQueue(){
+  if(chainSending)return;
+  var next=blocks.filter(function(b){return b.onchain&&!b.txHash;})[0];
+  if(!next){renderChain();return;}
+  var w=ensureWallet();
+  if(!w){next.txStatus="待上鏈 · 錢包模組載入中";renderChain();return;}
+  chainSending=true;
+  next.txStatus="上鏈中…";renderChain();
+  w.getBalance().then(function(bal){
+    walletBalance=ethers.utils.formatEther(bal);
+    if(bal.isZero()){
+      next.txStatus="待上鏈 · 測試錢包無測試 ETH（免費水龍頭領取）";
+      chainSending=false;renderChain();return;
+    }
+    var data=ethers.utils.hexlify(ethers.utils.toUtf8Bytes(
+      "GONGCHENG-SIEGE|block#"+next.height+"|"+next.type+"|sha256:"+next.hash));
+    return w.sendTransaction({to:w.address,value:0,data:data}).then(function(tx){
+      next.txHash=tx.hash;next.txStatus="已送出 · 待公鏈確認";
+      chainSending=false;renderChain();
+      addChat("chain",-1,"區塊鏈","區塊 #"+next.height+" 已寫入 "+CHAIN.name+"，交易 "+shortHash(tx.hash));
+      tx.wait(1).then(function(){
+        next.txStatus="已確認上鏈 ✓";renderChain();syncChain();
+      }).catch(function(){});
+      processChainQueue();
+    });
+  }).catch(function(){
+    next.txStatus="待上鏈 · RPC 暫時失敗，稍後自動重試";
+    chainSending=false;renderChain();
+  });
+}
+function txStatusClass(b){
+  if(b.txHash)return "done";
+  return b.onchain?"wait":"local";
+}
+function renderChain(){
+  var h=blocks.length?blocks[blocks.length-1].height:0;
+  var queued=blocks.filter(function(b){return b.onchain&&!b.txHash;}).length;
+  var syncTxt=chainOnline?"● 已同步":"○ 同步中／離線排隊";
+  ["chainSync","chainSync2"].forEach(function(id){var el=$(id);
+    if(el){el.textContent=syncTxt;el.className=chainOnline?"ok":"bad";}});
+  ["pubHeight","pubHeight2"].forEach(function(id){var el=$(id);
+    if(el)el.textContent=pubBlockHeight===null?"—":pubBlockHeight.toLocaleString();});
+  ["gameHeight","gameHeight2"].forEach(function(id){var el=$(id);
+    if(el)el.textContent=h;});
+  var last=blocks[blocks.length-1];
+  var latest=$("chainLatest");
+  if(latest)latest.textContent=last?("最新 #"+last.height+" "+last.type+" · "+last.txStatus+"（點此查看）"):"尚無上鏈紀錄（點此查看）";
+  var lobby=$("lobbyChainState");
+  if(lobby)lobby.textContent=syncTxt+" · 公鏈高度 "+(pubBlockHeight===null?"—":pubBlockHeight.toLocaleString())+
+    " · 遊戲區塊 #"+h+(queued?" · 待上鏈 "+queued+" 筆":"");
+  var w=ensureWallet();
+  $("walletAddr").textContent=w?w.address:"自動產生中…（模組載入後顯示）";
+  $("walletBal").textContent=walletBalance===null?"—":Number(walletBalance).toFixed(5);
+  $("queueState").textContent="待上鏈佇列："+queued+" 筆"+(queued?"（領免費測試 ETH 後按「重新上鏈」）":"");
+  var list=$("blockList");
+  list.innerHTML="";
+  blocks.slice().reverse().forEach(function(b){
+    var d=document.createElement("div");d.className="blockItem";
+    var head=document.createElement("div");head.className="bh";
+    head.innerHTML='<span class="height">區塊 #'+b.height+'</span>'+
+      '<span class="btype"></span><span class="btime">'+
+      b.time.toLocaleString("zh-TW",{hour12:false})+'</span>'+
+      '<span class="txst '+txStatusClass(b)+'">'+b.txStatus+'</span>';
+    head.querySelector(".btype").textContent=b.type;
+    var body=document.createElement("div");body.textContent=b.content;
+    var hashes=document.createElement("div");hashes.className="hash";
+    hashes.innerHTML="<b>前一區塊雜湊</b> "+b.prevHash+"<br><b>本區塊雜湊</b> "+b.hash;
+    d.appendChild(head);d.appendChild(body);d.appendChild(hashes);
+    if(b.txHash){
+      var tx=document.createElement("div");tx.className="hash";
+      var a=document.createElement("a");
+      a.href=CHAIN.explorer+"/tx/"+b.txHash;a.target="_blank";a.rel="noopener";
+      a.textContent="公鏈交易 "+b.txHash+" ↗（區塊瀏覽器查證）";
+      tx.appendChild(a);d.appendChild(tx);
+    }
+    list.appendChild(d);
+  });
+  renderEndProof();
+}
+function renderEndProof(){
+  var el=$("endProof");if(!el)return;
+  var settle=null;
+  for(var i=blocks.length-1;i>=0;i--)if(blocks[i].type==="勝負結算"){settle=blocks[i];break;}
+  if(!settle)return;
+  el.innerHTML="";
+  var title=document.createElement("div");
+  title.innerHTML="⛓ <b>本場戰績上鏈證明</b> · "+CHAIN.name+"（免費測試網）";
+  var body=document.createElement("div");body.textContent=settle.content;
+  var hashes=document.createElement("div");hashes.className="hash";
+  hashes.textContent="區塊 #"+settle.height+" · "+settle.time.toLocaleString("zh-TW",{hour12:false})+
+    " · 前一雜湊 "+settle.prevHash+" · 本區塊雜湊 "+settle.hash;
+  var st=document.createElement("div");
+  st.innerHTML='狀態：<span class="txst '+txStatusClass(settle)+'">'+settle.txStatus+"</span> ";
+  if(settle.txHash){
+    var a=document.createElement("a");
+    a.href=CHAIN.explorer+"/tx/"+settle.txHash;a.target="_blank";a.rel="noopener";
+    a.textContent="在區塊瀏覽器查證 ↗";st.appendChild(a);
+  }else{
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="chainBtn";btn.textContent="查看／領測試幣上鏈";
+    btn.addEventListener("click",openChain);st.appendChild(btn);
+  }
+  el.appendChild(title);el.appendChild(body);el.appendChild(hashes);el.appendChild(st);
+}
+function openChain(){renderChain();$("chainOverlay").style.display="flex";syncChain();}
+function closeChain(){$("chainOverlay").style.display="none";}
+$("chainMini").addEventListener("click",openChain);
+$("lobbyChainBtn").addEventListener("click",openChain);
+$("closeChain").addEventListener("click",closeChain);
+$("chainOverlay").addEventListener("click",function(e){if(e.target===this)closeChain();});
+$("retryChain").addEventListener("click",function(){
+  syncChain().then(function(){processChainQueue();});
+  addChat("chain",-1,"區塊鏈","重新嘗試把待上鏈紀錄寫入 "+CHAIN.name+"…");
+});
+$("copyAddr").addEventListener("click",function(){
+  var w=ensureWallet();if(!w)return;
+  var done=function(){$("copyAddr").textContent="已複製 ✓";
+    setTimeout(function(){$("copyAddr").textContent="複製地址";},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(w.address).then(done).catch(function(){});
+  else{
+    var ta=document.createElement("textarea");ta.value=w.address;
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){}
+    ta.remove();
+  }
+});
+addBlock("創世區塊","天堂經典版攻城遊戲（非官方同人作品）雲端區塊鏈啟動 · "+CHAIN.name+"（Chain ID "+CHAIN.chainId+"，免費測試網，測試幣無價值）",false);
+syncChain();
+setInterval(function(){syncChain();processChainQueue();},30000);
+addSystemChat("歡迎來到攻城戰對話窗，可切換全部／血盟頻道。");
+addChat("chain",-1,"區塊鏈","雲端區塊鏈已啟用："+CHAIN.name+"（不用錢的公鏈，奪冠與結算將上鏈查證）");
+
+/* ================= 選單 ================= */
+var pick=$("classPick"),classCanvases={};
+Object.keys(CLASSES).forEach(function(key){
+  var c=CLASSES[key],b=document.createElement("button");
+  b.type="button";b.className="classCard"+(key===selectedClass?" sel":"");
+  b.innerHTML='<canvas width="104" height="124"></canvas><div class="cname">'+c.name+'</div>'+
+    '<div class="role">'+c.role+'</div><p>'+c.desc+'</p>'+
+    '<div class="stat">HP '+c.hp+' · 攻擊 '+c.dmg+' · 射程 '+(c.range>100?"遠程":"近戰")+'<br>'+
+    'Q '+c.s1.name+' / E '+c.s2.name+'</div>';
+  b.addEventListener("click",function(){
+    selectedClass=key;
+    pick.querySelectorAll(".classCard").forEach(function(el){el.classList.remove("sel");});
+    b.classList.add("sel");beep(700,.1,"triangle",.05);
+    renderLobby();
+  });
+  pick.appendChild(b);
+  classCanvases[key]=b.querySelector("canvas");
+});
+function redrawClassCards(){
+  Object.keys(classCanvases).forEach(function(key){
+    var cv=classCanvases[key],sc=cv.getContext("2d");
+    sc.clearRect(0,0,cv.width,cv.height);
+    sc.fillStyle="rgba(0,0,0,.4)";
+    sc.beginPath();sc.ellipse(52,116,30,8,0,0,7);sc.fill();
+    drawCharacter(sc,{cls:key,faction:selectedFaction,x:52,y:118,s:.9,
+      flip:false,flash:false,bob:0,walk:0,moving:false,swing:0});
+  });
+}
+redrawClassCards();
+/* ===== 連線大廳：建立/加入房間，空位由電腦補滿 ===== */
+var factionPick=$("factionPick");
+FACTIONS.forEach(function(f,i){
+  var b=document.createElement("button");
+  b.type="button";b.className="factionBtn"+(i===selectedFaction?" sel":"");
+  b.innerHTML='<i style="background:'+f.color+'"></i>'+f.name;
+  b.addEventListener("click",function(){
+    selectedFaction=i;
+    factionPick.querySelectorAll(".factionBtn").forEach(function(el){el.classList.remove("sel");});
+    b.classList.add("sel");beep(760,.1,"triangle",.05);
+    redrawClassCards();renderLobby();
+  });
+  factionPick.appendChild(b);
+});
+function playerSlotIndex(){
+  for(var i=0;i<COMP.length;i++)if(COMP[i]===selectedClass)return i;
+  return 0;
+}
+function renderLobby(){
+  var ps=playerSlotIndex(),pname=getPlayerName();
+  $("roster").innerHTML=FACTIONS.map(function(f,fi){
+    var rows=COMP.map(function(cls,i){
+      var isMe=fi===selectedFaction&&i===ps;
+      var name=isMe?pname:NAMES[fi*10+i];
+      return '<div class="slotRow'+(isMe?" me":"")+'">'+
+        '<span>'+CLASSES[cls].icon+'</span>'+
+        '<span class="who">'+name+'</span>'+
+        '<span class="clsName">'+CLASSES[cls].name+'</span>'+
+        (isMe?'<span class="badge human">真人</span><span class="connDot">● '+(roomCode?"已連線":"待連線")+'</span>'
+             :'<span class="badge ai">電腦</span><span class="connDot aiC">● 電腦補位</span>')+
+        '</div>';
+    }).join("");
+    return '<div class="rosterCol"><h4><i style="background:'+f.color+'"></i>'+f.name+
+      '<span style="color:#9aa3b8;font-size:11.5px">10 人</span></h4>'+rows+'</div>';
+  }).join("");
+  var st=$("connStatus"),btn=$("startBtn");
+  if(roomCode){
+    st.className="on";
+    st.textContent="● 已連線 · 房間 "+roomCode+" · 真人 1 人（你）· 電腦補位 39 人 · 四支血盟共 40 人到齊";
+    $("roomCode").innerHTML="房間代碼：<b>"+roomCode+"</b>";
+    btn.disabled=false;btn.textContent="開 戰";
+  }else{
+    st.className="";
+    btn.disabled=true;btn.textContent="請先建立或加入房間";
+  }
+}
+function enterRoom(code,mode){
+  roomCode=code;
+  addBlock("玩家資料","玩家「"+getPlayerName()+"」"+mode+"房間 "+code+"（真人 1 · 電腦補位 39 · 共 40 人）",false);
+  renderLobby();
+  beep(880,.18,"triangle",.07);
+  setTimeout(function(){beep(1174,.22,"triangle",.07);},130);
+  $("connStatus").textContent="● 已"+mode+"房間 "+code+" · 真人 1 人（你）· 人數不足，電腦自動補滿其餘 39 個名額 · 共 40 人";
+}
+$("createRoom").addEventListener("click",function(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
+  for(var i=0;i<5;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  enterRoom(code,"建立");
+});
+$("joinRoom").addEventListener("click",function(){
+  var code=($("joinCode").value||"").trim().toUpperCase();
+  if(code.length<4){
+    $("connStatus").className="";
+    $("connStatus").textContent="● 請輸入至少 4 碼的房間代碼，或按「建立房間」開新房間。";
+    beep(220,.2,"square",.05);
+    return;
+  }
+  enterRoom(code,"加入");
+});
+$("playerName").addEventListener("input",renderLobby);
+renderLobby();
+
+function startGame(){
+  if(!roomCode)return;
+  $("startOverlay").style.display="none";
+  $("endOverlay").style.display="none";
+  $("hud").style.display="block";
+  setupGame();running=true;paused=false;
+  if(innerWidth<=760)setChatCollapsed(true);
+  addBlock("開戰紀錄","攻城開始（10 分鐘）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜房間 "+roomCode+"｜真人 1＋電腦 39｜唯一城門 · 安全區村莊重生",false);
+  announce("攻城開始！","房間 "+roomCode+" · 真人 1＋電腦 39 · 從安全區村莊出發，匯集唯一城門！");
+  var ally0=units.filter(function(o){return !o.isPlayer&&o.faction===player.faction&&o.cls==="knight";})[0];
+  if(ally0)setTimeout(function(){aiShout(ally0,"全軍往北！匯集唯一城門，護送王族進內城！","clan");},700);
+  var foe0=units.filter(function(o){return o.faction!==player.faction&&o.cls==="prince";})[0];
+  if(foe0)setTimeout(function(){aiShout(foe0,"王冠是我們的，城門見！","all");},1600);
+  feed("⚔️ 攻城戰開始，持續 10 分鐘！陣亡後在安全區村莊重生。");
+  feed("🤖 自動戰鬥已開啟（T 或「自動」鈕可關閉，手動移動優先）");
+  beep(523,.25,"triangle",.07);
+}
+$("startBtn").addEventListener("click",startGame);
+$("startBtn2").addEventListener("click",startGame);
+/* 開場背景：安全區村莊 */
+setupGame();running=false;
+var vilIso=iso(VILLAGE.x,VILLAGE.y-30);cam.x=vilIso.x;cam.y=vilIso.y;
+</script>
+</body>
+</html>
