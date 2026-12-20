@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：二十分鐘兩階段，前十分鐘打怪升級，後十分鐘四支血盟各十人攻唯一城門，只有王族能奪王冠，奪冠後敵人傳送回安全區村莊。">
+<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：十五分鐘兩階段，前五分鐘野外打怪升級（野外同時是 PK 區），後十分鐘四支血盟各十人攻唯一城門，只有王族能奪王冠，奪冠後敵人傳送回安全區村莊。">
 <meta name="keywords" content="天堂經典版,攻城遊戲,王族,騎士,法師,妖精射手,血盟攻城,奪王冠">
 <meta property="og:title" content="天堂經典版攻城遊戲">
 <meta property="og:description" content="非官方同人作品：王族、騎士、法師、妖精射手四支血盟血盟攻城，奪王冠稱王。">
@@ -46,6 +46,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 #timer.low{color:#ff7b6b}
 #phaseLabel{font-size:10px;font-weight:900;letter-spacing:1px;color:#4ade80;white-space:nowrap;text-shadow:0 1px 2px #000}
 #phaseLabel.siege{color:#fca5a5}
+#phaseLabel.pk{color:#fbbf24}
 #crownState{font-size:10.5px;font-weight:700;margin-top:1px;white-space:nowrap;color:#e8dcc0}
 #crownState b{color:#ffd75e}
 #gateBox{margin-top:4px}
@@ -456,6 +457,86 @@ th,td{padding:3px 6px}
   .roomBar input{flex:1;min-width:84px}
   #blockList{max-height:38vh}
 }
+
+/* ===== 視窗再小點：更精簡半透明、不擋戰鬥（人物維持大而清楚） ===== */
+.panel{background:linear-gradient(180deg,rgba(28,24,20,.42),rgba(12,11,14,.48));border-color:rgba(138,109,53,.5)}
+#party{width:88px;top:4px;left:4px;padding:3px 4px}
+#party h3{font-size:8.5px;margin-bottom:2px}
+.prow{padding:.6px 1px;gap:2.5px}
+.prow .pic{width:10px;height:10px;font-size:7.5px}
+.prow .pname{font-size:8.5px}
+.pbar{height:3px}
+#timerBox{min-width:94px;padding:2px 7px 2px}
+#timer{font-size:13px;letter-spacing:1.5px}
+#phaseLabel{font-size:9px}
+#crownState{font-size:8.5px}
+#gateLabel{font-size:8.5px}
+#gateBar{height:5px;min-width:104px}
+#rightBox{width:104px;top:4px;right:4px;padding:3px 4px}
+.frow{font-size:8.5px}
+.cbtn{font-size:8.5px;min-height:19px}
+#chainMini{font-size:7.5px;line-height:1.4}
+#feed{top:168px;max-width:min(164px,40vw)}
+.feedItem{font-size:8.5px;padding:1.5px 4px}
+#announce .big{font-size:clamp(15px,2.6vw,23px)}
+#hint{bottom:52px;font-size:9.5px}
+#bottomBar{width:min(412px,97vw);height:42px;background:linear-gradient(180deg,rgba(43,33,24,.55) 0%,rgba(23,19,16,.58) 34%,rgba(13,11,14,.62) 100%)}
+.dragon{width:30px}.dragon svg{width:27px;height:23px}
+#statusMid{padding:6px 3px 3px 1px}
+#pName{font-size:9px}
+.bar{height:8px;margin-top:2px}.bar span{font-size:8px;line-height:8px}
+#mpBar{height:5px}
+#hotkeys{gap:2.5px;padding:6px 3px 3px 2px}
+.slot{width:27px;height:32px;font-size:7px}
+.slot .ic{font-size:10.5px}
+.slot small{font-size:6.5px}
+#joy{width:58px;height:58px;bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#joyKnob{width:26px;height:26px}
+#chatBox{width:218px;right:5px;bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatHead{padding:3px 5px}
+#chatHead .ct{font-size:10.5px}
+.chatTab{font-size:10px;min-height:19px;padding:1px 7px}
+#chatToggle{width:22px;height:19px}
+#chatMsgs{height:92px;padding:5px 7px}
+.chatMsg{font-size:11px;line-height:1.42}
+#chatInput{font-size:11px;min-height:25px;padding:3px 6px}
+#chatSend{font-size:10.5px;min-height:25px;padding:0 9px}
+.card{width:min(566px,100%);padding:10px 11px 9px}
+h1{font-size:clamp(18px,3.6vw,25px)}
+.classCard canvas{width:48px;height:58px}
+#chainCard{width:min(400px,100%)}
+@media (max-height:540px){#chatMsgs{height:60px}}
+@media (max-width:760px){
+  #party{width:64px;top:3px;left:3px;padding:2.5px 3px}
+  #party h3{font-size:7.5px}
+  .prow .pic{display:none}
+  .prow .pname{font-size:8px}
+  #rightBox{width:82px;top:3px;right:3px;padding:2.5px 3px}
+  .frow{font-size:8px;gap:2.5px}
+  #controls .cbtn{font-size:8px;min-height:21px}
+  #chainMini{font-size:7px}
+  #timerBox{min-width:76px;padding:1.5px 3px 2px}
+  #timer{font-size:12px}
+  #phaseLabel{font-size:8.5px}
+  #crownState{font-size:8px}
+  #gateLabel{font-size:8px}
+  #gateBar{min-width:80px;height:4.5px}
+  #bottomBar{height:41px}
+  #statusMid{padding:6px 2px 3px 6px}
+  #pName{font-size:8.5px}
+  .slot{width:28px;height:31px;font-size:6.5px;letter-spacing:-.5px}
+  .slot .ic{font-size:10px}
+  #joy{width:54px;height:54px;left:7px;bottom:calc(47px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #joyKnob{width:24px;height:24px}
+  #chatBox{width:min(198px,57vw);right:3px;bottom:calc(47px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #chatMsgs{height:70px;padding:4px 6px}
+  .chatMsg{font-size:10.5px}
+  #chatInput{font-size:10.5px;min-height:24px}
+  #chatSend{min-height:24px;padding:0 8px}
+  #hint{bottom:106px;font-size:9px}
+  .card{padding:8px 9px}
+  .classCard canvas{width:42px;height:50px}
+}
 </style>
 </head>
 <body>
@@ -470,8 +551,8 @@ th,td{padding:3px 6px}
     <div id="feed"></div>
     <div id="topbar">
       <div id="timerBox" class="panel">
-        <div id="phaseLabel">🐺 第一階段 · 打怪升級</div>
-        <div id="timer">10:00</div>
+        <div id="phaseLabel">🐺⚔️ 第一階段 · 野外打怪＋PK</div>
+        <div id="timer">5:00</div>
         <div id="crownState">王冠尚未被奪取</div>
         <div id="gateBox"><div id="gateLabel">🏰 城門 5500 / 5500</div><div id="gateBar"><i id="gateFill"></i></div></div>
       </div>
@@ -534,7 +615,7 @@ th,td{padding:3px 6px}
   <div class="overlay" id="startOverlay">
     <div class="card">
       <h1>天堂經典版攻城遊戲</h1>
-      <div class="subtitle">不用創房間 · 選好職業直接出征 · 二十分鐘：前十分鐘打怪升級，後十分鐘攻城奪王冠</div>
+      <div class="subtitle">不用創房間 · 選好職業直接出征 · 十五分鐘：前五分鐘野外打怪升級（野外 PK），後十分鐘攻城奪王冠</div>
       <div class="fanNotice">⚠️ <b>非官方同人作品</b>：本遊戲為玩家自製的同人創作，與《天堂》官方及相關權利人無關，並非官方遊戲。</div>
 
       <h2>直接出征</h2>
@@ -564,15 +645,15 @@ th,td{padding:3px 6px}
         <div>🏹 <b>城堡上有四名警衛弓箭手</b>站在城牆上，會自動射擊射程內的攻城敵人；警衛可被擊殺，過一段時間在城堡上重生。</div>
         <div>🎵 <b>三種音樂自動切換</b>：打怪升級是輕快冒險的練功音樂，攻城是戰鼓號角弦樂的史詩配樂，拿到王冠播放專屬凱旋樂段、播完回到攻城音樂；「音樂」按鈕同時控制三種。</div>
         <div>🌀 奪冠成功後，<b>所有敵人被傳送回安全區村莊</b>，必須重新從唯一城門進攻。</div>
-        <div>🛡️ <b>全部人都在安全區村莊重生</b>：村莊內不可攻擊、也不可被攻擊，有守衛與房屋駐守。</div>
-        <div>🐺 <b>第一階段（前 10 分鐘）打怪升級</b>：四支血盟在安全區村莊出生，出村到東西練功區打野怪（野狼、哥布林、骷髏兵、巨魔、暗影騎士）得經驗升級，提升血量、攻擊與防禦；此階段城門關閉、不能攻城奪冠，自動攻擊會自動打怪。</div>
-        <div>⏳ 整場 <b>20 分鐘</b>：10 分鐘到自動公告攻城開始，全員帶著等級轉入攻城；20 分鐘結束時持有王冠的血盟獲勝，陣亡後 8 秒在村莊復活。</div>
+        <div>🛡️ <b>全部人都在安全區村莊重生</b>：村莊內不可 PK、不可攻擊也不可被攻擊，有守衛與房屋駐守；一出村野外就是 PK 區。</div>
+        <div>🐺⚔️ <b>第一階段（前 5 分鐘）野外打怪＋PK</b>：四支血盟在安全區村莊出生，出村到東西練功區打野怪（野狼、哥布林、骷髏兵、巨魔、暗影騎士）快速得經驗升級（經驗加速，五分鐘明顯升級）；<b>野外練功區同時是 PK 區</b>，不同血盟可以互相攻擊、擊殺，被殺回安全區村莊重生，打怪與 PK 同時進行；<b>安全區村莊內仍不可 PK</b>。此階段城門關閉、不能攻城奪冠，自動攻擊優先打怪、敵對血盟靠近也會交戰。</div>
+        <div>⏳ 整場 <b>15 分鐘</b>：前 <b>5 分鐘</b>野外打怪升級＋PK，5 分鐘到自動公告攻城開始，後 <b>10 分鐘</b>攻城；15 分鐘結束時持有王冠的血盟獲勝，陣亡後 8 秒在村莊復活。</div>
         <div>💬 <b>對話窗</b>：可切換全部／血盟頻道輸入訊息，電腦隊友與敵人會依戰況自動喊話，系統公告也會進對話窗。</div>
         <div>⛓ <b>雲端區塊鏈（不用錢的公鏈）</b>：奪冠與結算雜湊寫上 <b>Base Sepolia 免費測試網</b>，可用區塊瀏覽器查證；錢包由瀏覽器自動產生，不需私鑰或助記詞。</div>
       </div>
 
       <button class="bigBtn" id="startBtn" type="button">出 征</button>
-      <div class="keys">移動：WASD / 方向鍵 / 滑鼠按住 &nbsp;·&nbsp; 攻擊：自動鎖定最近敵人 &nbsp;·&nbsp; 技能：Q / E &nbsp;·&nbsp; 藥水：R &nbsp;·&nbsp; <b style="color:#4ade80">自動戰鬥預設開啟（打怪階段自動打怪升級，攻城階段自動攻城；T 或「自動」鈕開關）</b><br>手機：左側虛擬搖桿移動，底部快捷鍵格施放技能 · C 收合／展開對話窗</div>
+      <div class="keys">移動：WASD / 方向鍵 / 滑鼠按住 &nbsp;·&nbsp; 攻擊：自動鎖定最近敵人 &nbsp;·&nbsp; 技能：Q / E &nbsp;·&nbsp; 藥水：R &nbsp;·&nbsp; <b style="color:#4ade80">自動戰鬥預設開啟（打怪階段自動打怪升級、野外遇敵自動 PK，攻城階段自動攻城；T 或「自動」鈕開關）</b><br>手機：左側虛擬搖桿移動，底部快捷鍵格施放技能 · C 收合／展開對話窗</div>
     </div>
   </div>
 
@@ -621,8 +702,9 @@ var CASTLE={x:700,y:200,w:1000,h:760};            // 城牆範圍（南牆 y=960
 var GATE={x:1200,y:960};                          // 唯一城門
 var GATE_OUT={x:1200,y:1095},GATE_IN={x:1200,y:830};
 var CROWN={x:1200,y:455};                         // 守護塔王冠祭壇
-var GAME_TIME=20*60;          /* 整場二十分鐘 */
-var PHASE1_TIME=10*60;        /* 前十分鐘打怪升級，後十分鐘攻城 */
+var GAME_TIME=15*60;          /* 整場十五分鐘 */
+var HUNT_TIME=5*60;           /* 第一階段：野外打怪升級＋PK 五分鐘 */
+var SIEGE_TIME=10*60;         /* 第二階段：攻城十分鐘（整場 GAME_TIME=HUNT+SIEGE=十五分鐘） */
 var VILLAGE={x:1200,y:1495,rx:378,ry:196};   /* 安全區村莊（全部人在此重生） */
 
 var FACTIONS=[
@@ -633,7 +715,7 @@ var FACTIONS=[
 ];
 var CLASSES={
  prince:{name:"王族",icon:"👑",role:"唯一能奪取王冠",hp:700,mp:130,dmg:32,range:76,speed:154,atkCd:.72,
-   desc:"披風加身、頭戴王冠的血盟領袖。領導光環提升隊友攻擊，唯有王族能登上祭壇奪冠稱王。",
+   desc:"紅髮君主：深紅大披風、華麗鎧甲、獅首肩甲與胸前盾形紋章，氣勢威嚴。領導光環提升隊友攻擊，唯有王族能登上祭壇奪冠稱王。",
    s1:{name:"領導光環",key:"Q",cd:14,mp:30,ic:"✨"},s2:{name:"王者治癒",key:"E",cd:16,mp:40,ic:"💚"}},
  knight:{name:"騎士",icon:"🛡️",role:"前排坦克 · 近戰",hp:1020,mp:85,dmg:38,range:74,speed:152,atkCd:.78,
    desc:"全身鎧甲、持劍盾的鋼鐵騎士，血量最高，衝鋒盾擊暈眩敵人，是城門口的壁壘。",
@@ -1006,6 +1088,7 @@ var MAX_LEVEL=15;
 function xpNext(lv){return 90+(lv-1)*80;}
 function gainXp(u,amount){
   if(!u||!u.alive||!u.cls||u.level>=MAX_LEVEL)return;
+  if(phase===1)amount=Math.round(amount*2.1); /* 五分鐘練功：經驗加速，明顯升級 */
   u.xp+=amount;
   while(u.xp>=xpNext(u.level)){
     u.xp-=xpNext(u.level);u.level++;
@@ -1106,7 +1189,7 @@ function damage(src,tgt,amount,kind){
   if(tgt&&tgt.isGuard){damageGuard(src,tgt,amount,kind);return;}
   if(tgt&&tgt.isMonster){damageMonster(src,tgt,amount,kind);return;}
   if(!tgt.alive)return;
-  if(phase===1&&src&&src.cls&&tgt.cls)return; /* 打怪階段不互相攻擊，專心升級 */
+  /* 野外打怪階段同時是 PK 狀態：不同血盟可互相攻擊（安全區村莊內仍不可 PK，見下方檢查） */
   if(inSafe(tgt.x,tgt.y))return;              /* 安全區內不可被攻擊 */
   if(src&&src.cls&&inSafe(src.x,src.y))return; /* 安全區內不可攻擊 */
   if(tgt.buffDef>0)amount*=.45;
@@ -1127,7 +1210,7 @@ function kill(src,tgt){
     if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
     if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
   }
-  feed("💀 "+FACTIONS[tgt.faction].name+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」被 "+(src&&src.name?src.name:"箭塔")+" 擊倒");
+  feed((phase===1&&src&&src.cls?"⚔️ 野外 PK：":"💀 ")+FACTIONS[tgt.faction].name+" "+CLASSES[tgt.cls].name+"「"+tgt.name+"」被 "+(src&&src.name?src.name:"箭塔")+" 擊倒"+(phase===1?" — 回安全區村莊重生":""));
   if(tgt.cls==="prince"&&crownHolder===tgt.faction){
     crownHolder=-1;
     announce("王冠成為無主之物！",FACTIONS[tgt.faction].name+" 王族陣亡 — 各血盟王族快登祭壇奪冠");
@@ -1137,7 +1220,7 @@ function kill(src,tgt){
     fx({type:"pillar",x:CROWN.x,y:CROWN.y,life:1.6,color:"#ffd75e"});
     beep(220,.5,"triangle",.09);updateHUD(true);
   }
-  if(tgt.isPlayer){announce("你陣亡了",phase===1?"8 秒後在安全區村莊復活，再出村打怪升級":"8 秒後在安全區村莊復活，再衝唯一城門");beep(110,.6,"sawtooth",.07);
+  if(tgt.isPlayer){announce("你陣亡了",phase===1?"野外 PK 陣亡 — 8 秒後在安全區村莊復活，再出村打怪升級":"8 秒後在安全區村莊復活，再衝唯一城門");beep(110,.6,"sawtooth",.07);
     var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===tgt.faction;})[0];
     if(mate)setTimeout(function(){aiShout(mate,"撐住！你在村莊復活後直接衝城門，我們掩護你！","clan");},900);}
 }
@@ -1217,8 +1300,8 @@ function castSkill(u,which){
   var damaging=(u.cls==="knight"||u.cls==="mage"||u.cls==="elf")&&which===1;
   if(damaging&&inSafe(u.x,u.y))return false;
   if((which===1?u.s1Cd:u.s2Cd)>0||u.mp<sk.mp)return false;
-  var foes=phase===1?monsters.filter(function(o){return o.alive;})
-    :units.filter(function(o){return o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y);});
+  var foes=units.filter(function(o){return o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y);});
+  if(phase===1)foes=monsters.filter(function(o){return o.alive;}).concat(foes); /* 野外 PK：技能可打怪也可打敵對血盟 */
   var allies=units.filter(function(o){return o.alive&&o.faction===u.faction;});
   function nearest(list,maxD){var best=null,bd=maxD;list.forEach(function(o){var d=dist(u,o);if(d<bd){bd=d;best=o;}});return best;}
   /* 先驗證目標，避免空放扣魔 */
@@ -1331,6 +1414,14 @@ function huntThink(u){
     var score=dist(u,m)-m.xp*.55; /* 偏好高經驗野怪 */
     if(score<bs){bs=score;best=m;}
   });
+  /* 野外 PK：自動優先打怪，但敵對血盟進入交戰距離就迎戰（村莊安全區內不 PK） */
+  var foe=null,fd=1e12;
+  if(!inSafe(u.x,u.y))units.forEach(function(o){
+    if(!o.alive||o.faction===u.faction||inSafe(o.x,o.y))return;
+    var d=dist(u,o);if(d<fd){fd=d;foe=o;}
+  });
+  var engageR=Math.max(CLASSES[u.cls].range+150,330);
+  if(foe&&fd<engageR&&(!best||fd<dist(u,best)*.9||fd<CLASSES[u.cls].range+40))best=foe;
   u.target=best;u.guardTarget=null;
   if(best){u.tx=best.x;u.ty=best.y;}
   else{
@@ -1340,7 +1431,7 @@ function huntThink(u){
     u.tx=z.x+Math.cos(u.slot*2.4)*90;u.ty=z.y+Math.sin(u.slot*2.4)*70;
   }
   var allyHurt=units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.55&&dist(u,o)<230;});
-  if(best&&dist(u,best)<330&&Math.random()<.75)castSkill(u,1);
+  if(best&&dist(u,best)<360&&Math.random()<.75)castSkill(u,1);
   if((allyHurt||u.hp<u.maxHp*.45)&&Math.random()<.82)castSkill(u,2);
   if(u.cls==="elf"&&u.hp<u.maxHp*.35)castSkill(u,2);
 }
@@ -1454,8 +1545,8 @@ function updateUnit(u,dt){
       u.x=f.spawn.x+rand(-48,48);u.y=f.spawn.y+rand(-30,30);
       burst(u.x,u.y,"#ffffff",16,130,{vz:130});
       fx({type:"ring",x:u.x,y:u.y,r:42,life:.6,color:FACTIONS[u.faction].color});
-      if(u.isPlayer){potions=3;feed(phase===1?"✨ 你在安全區村莊復活 — 出村到練功區打怪升級！":"✨ 你在安全區村莊復活 — 往北前往唯一城門！");
-        addSystemChat(phase===1?"你已在安全區村莊復活，出村到練功區打怪升級。":"你已在安全區村莊復活，往北前往唯一城門。");}
+      if(u.isPlayer){potions=3;feed(phase===1?"✨ 你在安全區村莊復活 — 出村打怪升級（野外 PK 區，小心敵人）！":"✨ 你在安全區村莊復活 — 往北前往唯一城門！");
+        addSystemChat(phase===1?"你已在安全區村莊復活（村內不可 PK），出村打怪升級、野外 PK。":"你已在安全區村莊復活，往北前往唯一城門。");}
       else if(running&&Math.random()<.3)aiShout(u,pickLine(SHOUT_RESPAWN),u.faction===(player?player.faction:-1)?"clan":"all");
     }
     return;
@@ -1550,7 +1641,10 @@ function updatePlayer(u,dt){
   }
   var best=null,bd=c.range;
   if(!inSafe(u.x,u.y)){
-    if(phase===1)monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+    if(phase===1){ /* 優先打怪，射程內沒有怪才 PK 敵對血盟 */
+      monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+      if(!best){bd=c.range;units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});}
+    }
     else units.forEach(function(o){if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(u.x,u.y))){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
   }
   if(autoBattle)u.target=best||u.target;
@@ -1558,20 +1652,20 @@ function updatePlayer(u,dt){
   var hint=$("hint");
   if(inSafe(u.x,u.y)){
     hint.style.display="block";
-    hint.textContent=phase===1?"🛡️ 安全區村莊 — 出村往東／西練功區打怪升級（自動攻擊會自動打怪）":"🛡️ 安全區村莊：不可攻擊／被攻擊 — 往北前往唯一城門";
+    hint.textContent=phase===1?"🛡️ 安全區村莊不可 PK — 出村打怪升級，野外是 PK 區！":"🛡️ 安全區村莊：不可攻擊／被攻擊 — 往北前往唯一城門";
   }else if(phase===1&&dist(u,GATE)<360){
     hint.style.display="block";
-    hint.textContent="🏰 城門關閉中 — 攻城階段（後十分鐘）才開放，先去練功區打怪升級";
+    hint.textContent="🏰 城門關閉中 — 攻城階段（後十分鐘）才開放，先在野外打怪升級＋PK";
   }else if(phase===1){
     hint.style.display="block";
-    hint.textContent="🐺 打怪升級中 Lv."+u.level+" · 經驗 "+Math.floor(u.xp)+"/"+xpNext(u.level)+" · 攻城倒數 "+fmtTime(Math.max(0,timeLeft-PHASE1_TIME));
+    hint.textContent="🐺⚔️ 野外 PK 區 · 打怪升級 Lv."+u.level+" · 經驗 "+Math.floor(u.xp)+"/"+xpNext(u.level)+" · 小心敵對血盟 · 攻城倒數 "+fmtTime(Math.max(0,timeLeft-SIEGE_TIME));
   }else if(dist(u,CROWN)<78&&crownHolder!==u.faction){
     hint.style.display="block";
     hint.textContent=u.cls==="prince"?"👑 摸到王冠立即奪冠，不用讀秒！":"👑 只有王族能拿王冠 — 護衛你的王族！";
   }else if(!gateBroken&&!inCastle(u.x,u.y)&&dist(u,GATE)<330){
     hint.style.display="block";
     hint.textContent="🏰 攻擊城門！城門血量 "+Math.ceil(gateHp)+" / "+GATE_MAX+"，打破才能進內城（小心城牆警衛弓箭手）";
-  }else if(!inCastle(u.x,u.y)&&crownHolder!==u.faction&&elapsed<PHASE1_TIME+26){
+  }else if(!inCastle(u.x,u.y)&&crownHolder!==u.faction&&elapsed<HUNT_TIME+26){
     hint.style.display="block";
     hint.textContent="🏰 攻城階段：全軍匯集唯一城門，先打破城門才能進內城！";
   }else hint.style.display="none";
@@ -1651,7 +1745,7 @@ function startSiegePhase(){
     var avg=us.reduce(function(a,u){return a+u.level;},0)/Math.max(1,us.length);
     return f.name+" 平均 Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i];
   }).join("；");
-  announce("⚔️ 攻城開始！","打怪升級結束，全員帶著等級攻城 — 打破唯一城門，王族摸王冠立即奪冠！");
+  announce("⚔️ 攻城開始！","野外打怪＋PK 結束，全員帶著等級攻城 — 打破唯一城門，王族摸王冠立即奪冠！");
   feed("⚔️ 第二階段攻城開始（10 分鐘）！你目前 Lv."+(player?player.level:1)+"，全軍匯集唯一城門！");
   feed("🏰 城門關閉（"+GATE_MAX+" 血）— 打破才能進內城，小心城牆上四名警衛弓箭手！");
   addSystemChat("⚔️ 攻城階段開始："+lvText);
@@ -1664,7 +1758,7 @@ function startSiegePhase(){
 }
 function step(dt){
   elapsed+=dt;timeLeft-=dt;
-  if(phase===1&&timeLeft<=PHASE1_TIME&&timeLeft>0)startSiegePhase();
+  if(phase===1&&timeLeft<=SIEGE_TIME&&timeLeft>0)startSiegePhase();
   chatAiTimer-=dt;
   if(chatAiTimer<=0){chatAiTimer=rand(8,15);battleShout();}
   if(timeLeft<=0){timeLeft=0;endGame();return;}
@@ -1745,16 +1839,16 @@ function step(dt){
 var hudTimer=0;
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
 function updateHUD(force){
-  var phaseLeft=phase===1?Math.max(0,timeLeft-PHASE1_TIME):timeLeft;
+  var phaseLeft=phase===1?Math.max(0,timeLeft-SIEGE_TIME):timeLeft;
   $("timer").textContent=fmtTime(phaseLeft);
   $("timer").className=phaseLeft<60?"low":"";
   var pl=$("phaseLabel");
-  if(pl){pl.textContent=phase===1?"🐺 第一階段 · 打怪升級":"⚔️ 第二階段 · 攻城奪冠";
-    pl.className=phase===1?"":"siege";}
+  if(pl){pl.textContent=phase===1?"🐺⚔️ 第一階段 · 野外打怪＋PK":"⚔️ 第二階段 · 攻城奪冠";
+    pl.className=phase===1?"pk":"siege";}
   hudTimer--;
   if(force||hudTimer<=0){
     hudTimer=14;
-    $("crownState").innerHTML=phase===1?"🐺 練功區打怪升級 · 城門關閉":
+    $("crownState").innerHTML=phase===1?"⚔️ 野外 PK 區 · 村莊不可 PK · 城門關閉":
       crownHolder<0?"👑 王冠在守護塔祭壇 — 無主":
       "👑 <b>"+FACTIONS[crownHolder].name+"</b> 守城中";
     var gl=$("gateLabel"),gf=$("gateFill");
@@ -1819,7 +1913,7 @@ function endGame(){
     for(var i=0;i<4;i++){var s=holdTime[i]*10+kills[i];if(s>best){best=s;winner=i;}}
   }
   $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"攻城結束";
-  $("endSub").textContent="二十分鐘結束（打怪升級＋攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺參與":"");
+  $("endSub").textContent="十五分鐘結束（五分鐘野外打怪＋PK＋十分鐘攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺參與":"");
   $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
     FACTIONS.map(function(f,i){
       var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/10;
@@ -1828,7 +1922,7 @@ function endGame(){
     }).join("")+"</table>";
   $("endOverlay").style.display="flex";
   addSystemChat("🏁 攻城結束："+FACTIONS[winner].name+" 獲勝，結算紀錄上鏈中…");
-  addBlock("勝負結算","二十分鐘結束｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
+  addBlock("勝負結算","十五分鐘結束（五分鐘打怪＋PK＋十分鐘攻城）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
       var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/10;
       return f.name+" 平均Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i]+"／守城 "+fmtTime(holdTime[i])+"／奪冠 "+captures[i]+"／擊殺 "+kills[i];
     }).join("；")+"｜玩家「"+getPlayerName()+"」（"+(player?FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" 打怪 "+player.mobKills:"")+"）"+(player&&winner===player.faction?" 勝利":""),true);
@@ -1863,11 +1957,11 @@ function drawCharacter(c,o){
   /* 披風（身後）：王族大披風、騎士短披風、妖精短斗篷 */
   if(o.cls!=="mage"){
     var royal=o.cls==="prince";
-    var cg=c.createLinearGradient(0,-86,0,-6);
-    if(royal){cg.addColorStop(0,main);cg.addColorStop(.55,dark);cg.addColorStop(1,"rgba(10,8,14,.95)");}
+    var cg=c.createLinearGradient(0,-88,0,-2);
+    if(royal){cg.addColorStop(0,"#a62638");cg.addColorStop(.45,"#7c1626");cg.addColorStop(.8,"#4d0d18");cg.addColorStop(1,"rgba(16,5,9,.97)");}
     else{cg.addColorStop(0,dark);cg.addColorStop(1,"rgba(10,8,14,.92)");}
     c.fillStyle=cg;
-    var cw=royal?38:30,cb=royal?-4:-12+Math.sin(o.walk*.7)*2;
+    var cw=royal?45:30,cb=royal?-1:-12+Math.sin(o.walk*.7)*2;
     c.beginPath();
     c.moveTo(-13,-84);
     c.bezierCurveTo(-cw,-68,-cw-2,-32,-cw+7,cb);
@@ -1875,11 +1969,14 @@ function drawCharacter(c,o){
     c.bezierCurveTo(5,-44,2,-70,-4,-86);
     c.closePath();c.fill();
     c.strokeStyle=royal?"#e8c877":outline;c.lineWidth=royal?2.6:1.6;c.stroke();
-    if(royal){ /* 披風金邊紋章 */
-      c.strokeStyle="rgba(255,215,94,.85)";c.lineWidth=2;
-      c.beginPath();c.moveTo(-30,-20);c.quadraticCurveTo(-18,-13,-6,-18);c.stroke();
-      c.fillStyle="#ffd75e";ellPath(c,-19,-38,4.4,5.6);c.fill();
-      c.fillStyle=dark;ellPath(c,-19,-38,2.2,3);c.fill();
+    if(royal){ /* 深紅大披風：金邊＋血盟色紋章＋褶皺 */
+      c.strokeStyle="rgba(255,215,94,.9)";c.lineWidth=2.2;
+      c.beginPath();c.moveTo(-37,-16);c.quadraticCurveTo(-20,-8,-5,-15);c.stroke();
+      c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=3;
+      c.beginPath();c.moveTo(-30,-74);c.quadraticCurveTo(-36,-42,-31,-12);c.stroke();
+      c.beginPath();c.moveTo(-17,-78);c.quadraticCurveTo(-20,-44,-14,-14);c.stroke();
+      c.fillStyle="#ffd75e";ellPath(c,-22,-40,5,6.2);c.fill();
+      c.fillStyle=main;ellPath(c,-22,-40,2.6,3.6);c.fill();
     }
   }
   /* 妖精長髮（身後） */
@@ -1908,7 +2005,7 @@ function drawCharacter(c,o){
   }
   /* 腿與靴（法師長袍遮住） */
   if(o.cls!=="mage"){
-    var legCol=o.cls==="knight"?"#93a1b8":o.cls==="prince"?"#3d3350":"#4a5a42";
+    var legCol=o.cls==="knight"?"#93a1b8":o.cls==="prince"?"#33303c":"#4a5a42";
     limb(c,-7,-42,-8-legSwing,-8,10.5,legCol);
     limb(c,7,-42,8+legSwing,-8,10.5,legCol);
     c.fillStyle=o.cls==="knight"?"#6d7a92":"#33241a"; /* 騎士鐵靴 */
@@ -1926,7 +2023,7 @@ function drawCharacter(c,o){
     }
   }
   /* 後手臂 */
-  var sleeve=o.cls==="mage"?"#4c3575":o.cls==="elf"?"#7a5a36":o.cls==="prince"?"#e8dfc8":"#aeb9cc";
+  var sleeve=o.cls==="mage"?"#4c3575":o.cls==="elf"?"#7a5a36":o.cls==="prince"?"#4c3a3a":"#aeb9cc";
   limb(c,-15,-76,-23,-52+armSwing,10,sleeve);
   c.fillStyle=skin;ellPath(c,-23,-50+armSwing,5,5);c.fill();
 
@@ -1960,7 +2057,7 @@ function drawCharacter(c,o){
     c.fillStyle="#ffd75e";ellPath(c,0,0,3,3.8);c.fill();c.restore();
   }else{
     bg=c.createLinearGradient(0,-86,0,-34);
-    if(o.cls==="prince"){bg.addColorStop(0,"#f4ecd8");bg.addColorStop(1,"#c9b992");}
+    if(o.cls==="prince"){bg.addColorStop(0,"#f2ead6");bg.addColorStop(.5,"#cfc0a0");bg.addColorStop(1,"#8f7f5e");}
     else if(o.cls==="knight"){bg.addColorStop(0,"#d5dcea");bg.addColorStop(.5,"#93a1b8");bg.addColorStop(1,"#5d6a82");}
     else{bg.addColorStop(0,"#4c8a58");bg.addColorStop(1,"#2c5535");}
     c.fillStyle=bg;
@@ -1980,18 +2077,46 @@ function drawCharacter(c,o){
       c.fillStyle="rgba(255,255,255,.92)";
       c.fillRect(-2,-76,4,30);c.fillRect(-7,-66,14,4.4);
     }else if(o.cls==="prince"){
-      /* 金邊胸甲 + 血盟斜肩帶 */
-      c.strokeStyle="#c9973f";c.lineWidth=2.6;
-      c.beginPath();c.moveTo(-13,-78);c.quadraticCurveTo(0,-70,13,-78);c.stroke();
-      c.save();c.beginPath();
-      c.moveTo(-17,-82);c.bezierCurveTo(-19,-62,-16,-46,-14,-34);
-      c.quadraticCurveTo(0,-29,14,-34);c.bezierCurveTo(16,-46,19,-62,17,-82);
-      c.quadraticCurveTo(0,-89,-17,-82);c.closePath();c.clip();
-      c.fillStyle=main;
-      c.save();c.translate(0,-60);c.rotate(.62);c.fillRect(-30,-6.5,60,13);c.restore();
+      /* 華麗鎧甲：金色雕紋胸甲 */
+      c.strokeStyle="#b8862e";c.lineWidth=2.4;
+      c.beginPath();c.moveTo(-14,-79);c.quadraticCurveTo(0,-71,14,-79);c.stroke();
+      c.strokeStyle="rgba(120,88,34,.75)";c.lineWidth=1.7;
+      [-11,-5.5,5.5,11].forEach(function(x){
+        c.beginPath();c.moveTo(x,-80);c.quadraticCurveTo(x*1.08,-58,x*.9,-37);c.stroke();});
+      c.beginPath();c.moveTo(-14,-42);c.quadraticCurveTo(0,-36,14,-42);c.stroke();
+      /* 深紅肩披（披風覆肩） */
+      var mg=c.createLinearGradient(0,-88,0,-58);
+      mg.addColorStop(0,"#b02a3e");mg.addColorStop(1,"#5c0f1d");
+      c.fillStyle=mg;
+      c.beginPath();
+      c.moveTo(-19,-84);c.quadraticCurveTo(0,-92,19,-84);
+      c.bezierCurveTo(17,-72,10,-66,0,-67);
+      c.bezierCurveTo(-10,-66,-17,-72,-19,-84);
+      c.closePath();c.fill();
+      c.strokeStyle="#e8c877";c.lineWidth=1.8;c.stroke();
+      /* 胸前盾形紋章：紅白四格＋金星 */
+      c.save();c.translate(0,-57);
+      c.beginPath();
+      c.moveTo(-8.5,-10);c.lineTo(8.5,-10);
+      c.bezierCurveTo(8.5,-1,5,7,0,11);
+      c.bezierCurveTo(-5,7,-8.5,-1,-8.5,-10);
+      c.closePath();
+      c.fillStyle="#f2ead6";c.fill();
+      c.save();c.clip();
+      c.fillStyle="#a62638";c.fillRect(-8.5,-10,8.5,10.5);c.fillRect(0,.5,8.5,11);
       c.restore();
-      c.fillStyle="#ffd75e";ellPath(c,0,-46,5,5);c.fill();
-      c.fillStyle="#ef4444";ellPath(c,0,-46,2.6,2.6);c.fill();
+      c.strokeStyle="#d9a83e";c.lineWidth=2;c.stroke();
+      c.fillStyle="#ffd75e";
+      c.beginPath();
+      for(var si=0;si<8;si++){var sa=si*Math.PI/4-Math.PI/2,sr=si%2?1.7:4.1;
+        var sx2=Math.cos(sa)*sr,sy2=-.5+Math.sin(sa)*sr;
+        if(si===0)c.moveTo(sx2,sy2);else c.lineTo(sx2,sy2);}
+      c.closePath();c.fill();
+      c.restore();
+      /* 血盟色寶石腰扣 */
+      c.fillStyle="#3a2c1c";rrPath(c,-14,-38,28,6,3);c.fill();
+      c.fillStyle=main;ellPath(c,0,-35,4,3);c.fill();
+      c.strokeStyle="#ffd75e";c.lineWidth=1.4;ellPath(c,0,-35,4,3);c.stroke();
     }else{
       c.fillStyle="#5d4429";rrPath(c,-14,-46,28,7,3);c.fill();
       c.fillStyle=main; /* 血盟圍巾 */
@@ -2003,21 +2128,48 @@ function drawCharacter(c,o){
       c.strokeStyle="rgba(35,41,54,.4)";c.lineWidth=1.8;
       [-14,-6,6,14].forEach(function(x){
         c.beginPath();c.moveTo(x,-80);c.quadraticCurveTo(x*1.06,-56,x*.92,-36);c.stroke();});
-    }else if(o.cls==="prince"){ /* 披風金扣鏈 */
-      c.strokeStyle="#e8c877";c.lineWidth=2.4;
-      c.beginPath();c.moveTo(-15,-81);c.quadraticCurveTo(0,-72,15,-81);c.stroke();
-      c.fillStyle="#ffd75e";ellPath(c,-15,-81,3.6,3.6);c.fill();
-      ellPath(c,15,-81,3.6,3.6);c.fill();
+    }else if(o.cls==="prince"){ /* 繩結金鏈（君主胸前垂鏈） */
+      c.strokeStyle="#d9c08a";c.lineWidth=2.6;
+      c.beginPath();c.moveTo(-13,-72);c.quadraticCurveTo(0,-61,13,-72);c.stroke();
+      c.strokeStyle="rgba(120,88,34,.8)";c.lineWidth=1.2;
+      c.beginPath();c.moveTo(-13,-70);c.quadraticCurveTo(0,-59,13,-70);c.stroke();
     }else{ /* 妖精輕甲交叉皮帶 */
       c.strokeStyle="#5d4429";c.lineWidth=4;
       c.beginPath();c.moveTo(-13,-80);c.lineTo(12,-44);c.stroke();
       c.beginPath();c.moveTo(13,-80);c.lineTo(-12,-44);c.stroke();
       c.fillStyle="#c9a45c";ellPath(c,0,-62,3.6,3.6);c.fill();
     }
-    /* 肩甲 */
-    if(o.cls==="knight"||o.cls==="prince"||o.guard){
+    /* 肩甲：君主為獅首肩甲，其餘為圓肩甲 */
+    if(o.cls==="prince"){
+      [-18,18].forEach(function(px){
+        /* 獅鬃 */
+        c.fillStyle="#a8742c";
+        c.beginPath();
+        for(var mi=0;mi<12;mi++){var ma=mi*Math.PI/6,mr=mi%2?10.5:13.5;
+          var mx=px+Math.cos(ma)*mr,my=-79+Math.sin(ma)*mr*.92;
+          if(mi===0)c.moveTo(mx,my);else c.lineTo(mx,my);}
+        c.closePath();c.fill();c.strokeStyle="rgba(80,50,10,.7)";c.lineWidth=1.3;c.stroke();
+        /* 獅臉 */
+        var lg=c.createRadialGradient(px-3,-83,2,px,-79,10);
+        lg.addColorStop(0,"#f0d49a");lg.addColorStop(1,"#c9973f");
+        c.fillStyle=lg;ellPath(c,px,-79,8.6,8);c.fill();
+        c.strokeStyle="rgba(80,50,10,.65)";c.lineWidth=1.2;c.stroke();
+        c.fillStyle="#8a5f1e"; /* 耳朵 */
+        ellPath(c,px-6.4,-85.5,2.6,2.6);c.fill();ellPath(c,px+6.4,-85.5,2.6,2.6);c.fill();
+        c.fillStyle="#3a2410"; /* 眼睛 */
+        ellPath(c,px-3.2,-81,1.5,1.9);c.fill();ellPath(c,px+3.2,-81,1.5,1.9);c.fill();
+        c.fillStyle="#e8d9b8"; /* 口鼻 */
+        ellPath(c,px,-74.6,4.4,3.4);c.fill();
+        c.fillStyle="#7c3a2a"; /* 鼻 */
+        c.beginPath();c.moveTo(px-2.2,-77);c.lineTo(px+2.2,-77);c.lineTo(px,-74.8);c.closePath();c.fill();
+        c.strokeStyle="#7c5a1e";c.lineWidth=1.3;
+        c.beginPath();c.moveTo(px,-74.8);c.lineTo(px,-72.6);c.stroke();
+        c.beginPath();c.arc(px-2,-72.4,2,.15,Math.PI*.75);c.stroke();
+        c.beginPath();c.arc(px+2,-72.4,2,Math.PI*.25,Math.PI*.85);c.stroke();
+      });
+    }else if(o.cls==="knight"||o.guard){
       var sg=c.createRadialGradient(-17,-82,2,-17,-80,12);
-      sg.addColorStop(0,"#eef2fa");sg.addColorStop(1,o.cls==="prince"?"#c9a45c":"#77839a");
+      sg.addColorStop(0,"#eef2fa");sg.addColorStop(1,"#77839a");
       c.fillStyle=sg;ellPath(c,-17,-79,9.5,8);c.fill();c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
       ellPath(c,17,-79,9.5,8);c.fill();c.stroke();
     }
@@ -2071,10 +2223,31 @@ function drawCharacter(c,o){
   ellPath(c,-8.6,-90.5,3,1.9);c.fill();ellPath(c,8.6,-90.5,3,1.9);c.fill();
 
   if(o.cls==="prince"){
-    /* 頭髮 + 王冠 */
-    c.fillStyle="#4a3220";
-    c.beginPath();c.arc(0,-100,13.4,Math.PI*1.02,Math.PI*1.98);
-    c.quadraticCurveTo(0,-108,-13,-100);c.closePath();c.fill();
+    /* 紅髮（側分瀏海＋兩側垂髮）+ 王冠 */
+    var rhg=c.createLinearGradient(0,-116,0,-84);
+    rhg.addColorStop(0,"#c1442f");rhg.addColorStop(.55,"#9c2b1e");rhg.addColorStop(1,"#641811");
+    c.fillStyle=rhg;
+    c.beginPath(); /* 兩側垂髮 */
+    c.moveTo(-13.5,-104);
+    c.bezierCurveTo(-16,-94,-15,-86,-12.5,-81);
+    c.bezierCurveTo(-10,-88,-10.5,-96,-9,-103);
+    c.closePath();c.fill();
+    c.beginPath();
+    c.moveTo(13.5,-104);
+    c.bezierCurveTo(16,-94,15,-86,12.5,-81);
+    c.bezierCurveTo(10,-88,10.5,-96,9,-103);
+    c.closePath();c.fill();
+    c.beginPath(); /* 頭頂＋側分瀏海 */
+    c.arc(0,-100,13.8,Math.PI*1.0,Math.PI*2.0);
+    c.bezierCurveTo(9,-104,2,-101,-3,-104.5);
+    c.bezierCurveTo(-8,-107,-12,-104,-13.8,-100);
+    c.closePath();c.fill();
+    c.strokeStyle="rgba(255,170,130,.55)";c.lineWidth=1.8; /* 紅髮光澤 */
+    c.beginPath();c.arc(-1,-101,11,Math.PI*1.18,Math.PI*1.62);c.stroke();
+    c.beginPath();c.moveTo(-12,-96);c.quadraticCurveTo(-13.5,-89,-12,-84);c.stroke();
+    c.strokeStyle="#5c1a10";c.lineWidth=2; /* 威嚴劍眉 */
+    c.beginPath();c.moveTo(-7.6,-100.4);c.lineTo(-2,-99.2);c.stroke();
+    c.beginPath();c.moveTo(7.6,-100.4);c.lineTo(2,-99.2);c.stroke();
     var kg=c.createLinearGradient(0,-126,0,-106);
     kg.addColorStop(0,"#ffe98a");kg.addColorStop(1,"#d99a26");
     c.fillStyle=kg;c.strokeStyle="#9a6a12";c.lineWidth=1.6;
@@ -3107,7 +3280,10 @@ $("potionBtn").addEventListener("click",function(){if(running)usePotion();});
 function manualAttack(){
   if(!player||!player.alive||player.atkTimer>0||inSafe(player.x,player.y))return;
   var c=CLASSES[player.cls],best=null,bd=c.range;
-  if(phase===1)monsters.forEach(function(o){if(o.alive){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
+  if(phase===1){ /* 手動攻擊：優先打怪，其次野外 PK 敵對血盟 */
+    monsters.forEach(function(o){if(o.alive){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
+    if(!best){bd=c.range;units.forEach(function(o){if(o.alive&&o.faction!==player.faction&&!inSafe(o.x,o.y)){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});}
+  }
   else units.forEach(function(o){if(o.alive&&o.faction!==player.faction&&!inSafe(o.x,o.y)&&(gateBroken||inCastle(o.x,o.y)===inCastle(player.x,player.y))){var d=dist(player,o);if(d<bd){bd=d;best=o;}}});
   if(gateInRange(player)&&(!best||dist(player,GATE)<bd+60)){attackGate(player);return;}
   if(phase===2&&crownHolder!==player.faction){
@@ -3154,7 +3330,7 @@ $("musicBtn").addEventListener("click",function(){
 /* ================= 對話窗 ================= */
 var chatChannel="all",chatCollapsed=false,chatUnread=0,lastAiShout=0;
 function pickLine(arr){return arr[Math.floor(Math.random()*arr.length)];}
-var SHOUT_HUNT=["出村打怪升級，攻城前把等級拉起來！","練功區野怪很多，自動攻擊跟上！","先打狼和哥布林，裝備等級夠了再去荒原！","巨魔經驗高，騎士頂前面！","升級了！血量攻擊都變強了！"];
+var SHOUT_HUNT=["出村打怪升級，攻城前把等級拉起來！","野外是 PK 區，看到敵對血盟就打！","練功區野怪很多，自動攻擊跟上，小心被偷襲！","先打狼和哥布林，裝備等級夠了再去荒原！","巨魔經驗高，騎士頂前面，法師注意敵人 PK！","升級了！血量攻擊都變強了！","被打就退回村莊，安全區裡不能 PK！"];
 var SHOUT_GATE=["集中火力打城門，打破才能進內城！","城牆上有警衛弓箭手，法師先壓制他們！","騎士頂前面打城門，妖精射手後排輸出！","城門血量在掉了，全部壓上破門！"];
 var SHOUT_DEFEND=["守住城門！城門修復了，他們要重新破門！","警衛弓箭手在城牆上射擊，退到門內打！","王族在祭壇旁，保護王冠！"];
 var SHOUT_CHANNEL=["摸到王冠就奪冠，掩護王族衝祭壇！","王冠就在眼前，擋住敵人！","王族快摸王冠，不用讀秒！"];
@@ -3537,16 +3713,16 @@ function startGame(){
   setupGame();running=true;paused=false;
   musicMode="hunt";startMusic(); /* 開戰自動播放打怪升級音樂 */
   if(innerWidth<=760)setChatCollapsed(true);
-  addBlock("開戰紀錄","二十分鐘開始（前 10 分鐘打怪升級＋後 10 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜直接出征（系統自動分配血盟）｜真人 1＋電腦 39｜唯一城門 · 安全區村莊重生",false);
-  announce("🐺 第一階段：打怪升級！",FACTIONS[player.faction].name+" · 前 10 分鐘出村打怪升級，後 10 分鐘攻城奪冠！");
+  addBlock("開戰紀錄","十五分鐘開始（前 5 分鐘野外打怪升級＋PK＋後 10 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜直接出征（系統自動分配血盟）｜真人 1＋電腦 39｜唯一城門 · 安全區村莊重生",false);
+  announce("🐺⚔️ 第一階段：野外打怪＋PK！",FACTIONS[player.faction].name+" · 前 5 分鐘出村打怪升級，野外是 PK 區（村莊不可 PK），後 10 分鐘攻城奪冠！");
   var ally0=units.filter(function(o){return !o.isPlayer&&o.faction===player.faction&&o.cls==="knight";})[0];
-  if(ally0)setTimeout(function(){aiShout(ally0,"出村打怪升級！攻城前把等級拉起來，自動攻擊跟上！","clan");},700);
+  if(ally0)setTimeout(function(){aiShout(ally0,"出村打怪升級！野外是 PK 區，遇到敵對血盟就打，村莊裡才安全！","clan");},700);
   var foe0=units.filter(function(o){return o.faction!==player.faction&&o.cls==="prince";})[0];
-  if(foe0)setTimeout(function(){aiShout(foe0,"先升級再攻城，王冠是我們的！","all");},1600);
-  feed("🐺 第一階段打怪升級（10 分鐘）：出村到東／西練功區打野怪升級！");
-  feed("🏰 城門關閉中 — 10 分鐘後攻城階段才開放，屆時打破城門才能進內城！");
+  if(foe0)setTimeout(function(){aiShout(foe0,"野外 PK 見真章！先升級再攻城，王冠是我們的！","all");},1600);
+  feed("🐺⚔️ 第一階段野外打怪＋PK（5 分鐘）：出村到東／西練功區打怪升級，野外可 PK 敵對血盟！");
+  feed("🏰 城門關閉中 — 5 分鐘後攻城階段才開放；🛡️ 安全區村莊內不可 PK，野外才是 PK 區！");
   feed("🎵 打怪音樂播放中（攻城、奪冠時自動切換不同音樂，「音樂」按鈕可靜音）");
-  feed("🤖 自動戰鬥已開啟：自動打怪升級、自動施法、低血自動喝藥（T 可關閉）");
+  feed("🤖 自動戰鬥已開啟：優先打怪升級、野外遇敵自動 PK、自動施法、低血自動喝藥（T 可關閉）");
   beep(523,.25,"triangle",.07);
 }
 $("startBtn").addEventListener("click",startGame);
