@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）：十五分鐘兩階段，前五分鐘野怪往安全區村莊走來、村外攔截打怪升級（野外同時是 PK 區，村莊內回血），後十分鐘四支血盟各十人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城牆八名警衛弓箭手守城。">
+<meta name="description" content="天堂經典版攻城遊戲（非官方同人作品）24小時不間斷：對局十五分鐘無限循環、隨時中途加入取代電腦，十五分鐘兩階段，前五分鐘野怪往安全區村莊走來、村外攔截打怪升級（野外同時是 PK 區，村莊內回血），後十分鐘五支血盟每組八人攻唯一城門、打倒守護塔掉王冠，只有王族摸到掉落王冠立即奪冠，城牆八名警衛弓箭手守城。">
 <meta name="keywords" content="天堂經典版,攻城遊戲,王族,騎士,法師,妖精射手,血盟攻城,奪王冠">
 <meta property="og:title" content="天堂經典版攻城遊戲">
-<meta property="og:description" content="非官方同人作品：王族、騎士、法師、妖精射手四支血盟血盟攻城，奪王冠稱王。">
+<meta property="og:description" content="非官方同人作品：24小時不間斷攻城，王族、騎士、法師、妖精射手五支血盟每組八人攻城奪王冠，隨時中途加入。">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:,">
 <title>天堂經典版攻城遊戲｜王族、騎士、法師、妖精射手血盟攻城奪王冠</title>
@@ -153,7 +153,7 @@ tr.winner td{background:rgba(185,28,28,.22)}
 .factionBtn{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.32);color:#f3ead2;border:1px solid rgba(216,178,90,.4);border-radius:6px;padding:6px 11px;font-size:13px;font-weight:900;min-height:34px}
 .factionBtn i{width:13px;height:13px;border-radius:3px;display:block}
 .factionBtn.sel{border-color:#ffd75e;background:rgba(185,28,28,.2);box-shadow:0 0 0 1px #ffd75e inset}
-.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.roster{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .rosterCol{border:1px solid rgba(216,178,90,.35);border-radius:8px;padding:6px 6px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.3))}
 .rosterCol h4{margin:0 0 5px;font-size:13px;font-family:"Noto Serif TC",serif;letter-spacing:1px;display:flex;align-items:center;gap:6px}
 .rosterCol h4 i{width:12px;height:12px;border-radius:3px;display:block;flex:none}
@@ -555,13 +555,19 @@ h1{font-size:clamp(18px,3.6vw,25px)}
 #announce .big{text-shadow:0 0 30px rgba(255,190,40,.8),0 0 8px rgba(255,120,40,.6),0 3px 8px #000}
 #nightTint{background:linear-gradient(180deg,rgba(64,40,110,.14),rgba(10,10,34,.10) 45%,rgba(60,24,10,.16))}
 #vignette{background:radial-gradient(ellipse at 50% 46%,transparent 54%,rgba(4,6,16,.42) 88%,rgba(0,0,8,.72) 100%)}
-.overlay{background:radial-gradient(ellipse at 50% 28%,rgba(146,64,24,.34),rgba(70,16,24,.30) 42%,rgba(4,5,10,.92) 80%)}
+.overlay{background:radial-gradient(ellipse at 50% 28%,rgba(146,64,24,.16),rgba(70,16,24,.12) 42%,rgba(4,5,10,.55) 80%)} /* 覆蓋在進行中的戰場上，背景電腦對局看得見 */
 h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.75))}
 .classCard{transition:border-color .15s,background .15s,transform .15s}
 .classCard:hover{transform:translateY(-2px)}
 #bottomBar{box-shadow:inset 0 1px 0 rgba(255,220,150,.4),inset 0 0 34px rgba(185,28,28,.3),0 10px 30px rgba(0,0,0,.75),0 0 26px rgba(185,28,28,.22)}
+#matchLabel{font-size:10px;font-weight:900;color:#ffd75e;white-space:nowrap;text-shadow:0 1px 2px #000;letter-spacing:1px}
+#careerLabel{font-size:8.5px;font-weight:900;color:#fde68a;margin-top:1px;white-space:nowrap;text-shadow:0 1px 2px #000}
+#nextMatch{margin:10px auto 2px;max-width:468px;text-align:center;font-size:14px;font-weight:900;color:#ffe9a8;background:rgba(185,28,28,.25);border:1px solid rgba(255,215,94,.75);border-radius:6px;padding:7px 10px}
+#endCareer{margin:8px auto 2px;max-width:468px}
+#worldStatus{flex-basis:100%;font-size:12px;font-weight:900;color:#7dd3fc;line-height:1.5}
+#repickHint{text-align:center;margin-top:6px;font-size:12px;font-weight:900;color:#ffe9a8;line-height:1.5}
 #announce{top:17%}
-@media(max-width:760px){#feed{display:flex;top:198px;max-width:62vw}.feedItem{font-size:9px;line-height:1.35;padding:2.5px 8px}#towerBar{min-width:92px}#announce{top:15%}#announce .big{font-size:17px;letter-spacing:1px}#announce .sub{font-size:10px}#rightBox{width:94px}.frow{font-size:7.5px}}
+@media(max-width:760px){#feed{display:flex;top:198px;max-width:62vw}.feedItem{font-size:9px;line-height:1.35;padding:2.5px 8px}#towerBar{min-width:92px}#announce{top:15%}#announce .big{font-size:17px;letter-spacing:1px}#announce .sub{font-size:10px}#rightBox{width:106px}.frow{font-size:7.5px;gap:3px}}
 </style>
 </head>
 <body>
@@ -575,6 +581,7 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
     <div id="feed"></div>
     <div id="topbar">
       <div id="timerBox" class="panel">
+        <div id="matchLabel">🌐 24H不間斷 · 第 1 場</div>
         <div id="phaseLabel">🐺⚔️ 第一階段 · 野外打怪＋PK</div>
         <div id="timer">5:00</div>
         <div id="crownState">王冠尚未被奪取</div>
@@ -582,6 +589,7 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
         <div id="towerBox"><div id="towerLabel">🗼 守護塔 6000 / 6000</div><div id="towerBar"><i id="towerFill"></i></div></div>
         <div id="musicLabel">🎵 打怪音樂 · 輕快冒險</div>
         <div id="netLabel">🌐 連線配對中… 電腦先補位</div>
+        <div id="careerLabel">🏆 累計戰績（你）勝場 0 · 奪冠 0 · 擊殺 0</div>
       </div>
     </div>
     <div id="rightBox" class="panel">
@@ -628,7 +636,7 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
   <div class="overlay" id="startOverlay">
     <div class="card">
       <h1>天堂經典版攻城遊戲</h1>
-      <div class="subtitle">不用創房間 · 點選職業立即進入 · 真人加入自動取代電腦 · 十五分鐘：前五分鐘野怪往村莊走來、村外打怪升級（野外 PK），後十分鐘破城門、打守護塔掉王冠</div>
+      <div class="subtitle">🌐 24 小時不間斷遊戲 · 對局無限循環自動開下一場 · 不用創房間 · 點選職業隨時中途加入取代電腦 · 十五分鐘：前五分鐘野怪往村莊走來、村外打怪升級（野外 PK），後十分鐘破城門、打守護塔掉王冠 · 每場結束可重新選職業</div>
       <div class="fanNotice">⚠️ <b>非官方同人作品</b>：本遊戲為玩家自製的同人創作，與《天堂》官方及相關權利人無關，並非官方遊戲。</div>
 
       <h2>直接進入遊戲</h2>
@@ -636,7 +644,8 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
         <label for="playerName">玩家名稱</label>
         <input id="playerName" type="text" value="荊浪子荊" maxlength="8" autocomplete="off">
         <span id="assignedFaction">系統自動分配血盟：<b>—</b></span>
-        <div id="connStatus" class="on">● 不用創房間：選好職業（預設王族）按「出征」直接進入攻城戰場，其餘 39 個名額由電腦自動補滿。</div>
+        <div id="connStatus" class="on">● 不用創房間：點選職業直接中途加入目前這一場，其餘名額由電腦自動補滿。</div>
+        <div id="worldStatus">🌐 背景四十名電腦自動對局中（24 小時不間斷）…</div>
       </div>
       <div class="chainBar">
         <span>⛓ <b>雲端區塊鏈 · Base Sepolia 免費測試網公鏈</b>（Chain ID 84532，測試幣無價值、不收費、不連主網）</span>
@@ -652,20 +661,21 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
 
       <h2>攻城規則</h2>
       <div class="rules">
-        <div>⚔️🌐 <b>點職業直接進場、真人取代電腦</b>：不用創房間、不用按出征，<b>點選任一職業立即進入戰場</b>；系統自動分配血盟，其餘名額由電腦補滿四支血盟共 40 人。<b>有真人玩家進來就自動取代一個電腦位置</b>（背景連線配對、不用房間代碼、不用註冊），真人離線電腦自動補回；沒人或連線失敗就照常單機打電腦。</div>
+        <div>🌐⏰ <b>24 小時不間斷、對局無限循環</b>：一場 15 分鐘（5 分鐘打怪升級＋10 分鐘攻城）結束後短暫顯示結算與下一場倒數，<b>自動開始下一場，不用重新選角色、不用按任何按鈕</b>，24 小時一直打下去；每場開始等級、城門、守護塔、王冠重置、全員回安全區村莊，<b>累計戰績（勝場、奪冠、擊殺）跨場保留顯示</b>。<b>玩家隨時可以中途加入</b>：不管目前在打怪或攻城階段，選角色直接進、換掉一個電腦位置加入目前這一場；玩家離開電腦自動補回。<b>沒有真人時電腦 40 人照常自己打完整場並自動開下一場，遊戲不停止</b>；畫面顯示目前第幾場、階段與下一場倒數。<b>每場結束顯示選角色畫面可重新選職業，選完直接進入下一場；倒數結束還沒選，自動沿用上一場角色進入，確保 24 小時不間斷不卡住。</b>電腦角色每場重新分配職業組成（五組血盟每組 8 人：王族 1、騎士 3、法師 2、妖精射手 2，五種血盟顏色與圖示）。中途加入時等級配合目前階段（至少血盟平均等級、攻城階段至少 Lv.5），不重開一場。</div>
+        <div>⚔️🌐 <b>點職業直接進場、真人取代電腦</b>：不用創房間、不用按出征，<b>點選任一職業立即進入戰場</b>；系統自動分配血盟，其餘名額由電腦補滿五支血盟（每組 8 人：王族 1、騎士 3、法師 2、妖精射手 2）共 40 人。<b>有真人玩家進來就自動取代一個電腦位置</b>（背景連線配對、不用房間代碼、不用註冊），真人離線電腦自動補回；沒人或連線失敗就照常單機打電腦。</div>
         <div>🏰 <b>第二階段攻城</b>：城堡<b>只有一座城門</b>，城門關閉並有血條，<b>必須打破城門才能進入內城</b>；奪冠易主後城門修復關閉、血量回滿，要重新破門。</div>
         <div>🗼👑 <b>打守護塔才掉王冠</b>：王冠一開始在守護塔上拿不到，進內城後必須<b>攻擊守護塔、把血量（6000）打到零</b>，守護塔倒下王冠才掉到地上；之後<b>只有王族摸到掉落的王冠立即奪冠、不用讀秒</b>，其他職業不能奪冠。奪冠易主後守護塔與城門修復、王冠回到塔上。</div>
         <div>🏹 <b>城堡上有八名警衛弓箭手</b>站在城牆上，會自動射擊射程內的攻城敵人；警衛可被擊殺，20 秒後在城堡上重生。</div>
         <div>🎵 <b>三種音樂自動切換</b>：打怪是輕快撥弦加長笛的冒險音樂，攻城是低沉戰鼓加號角弦樂的緊張配樂，拿到王冠播放號角齊鳴加歡呼鐘聲的專屬凱旋樂段、播完回到攻城音樂，三種明顯不同；「音樂」按鈕同時控制三種。</div>
         <div>🌀 奪冠成功後，<b>所有敵人被傳送回安全區村莊</b>，必須重新從唯一城門進攻。</div>
         <div>🛡️💚 <b>全部人都在安全區村莊重生，村莊會回血</b>：村莊內不可 PK、不可攻擊也不可被攻擊，<b>站在村莊裡會持續回復血量與魔力</b>（綠色回血光效），是補給休息點；一出村野外就是 PK 區。</div>
-        <div>🐺⚔️ <b>第一階段（前 5 分鐘）野外打怪＋PK</b>：四支血盟在安全區村莊出生，<b>野怪（野狼、哥布林、骷髏兵、巨魔、暗影騎士）會從野外持續生成並一直往安全區村莊走來</b>，在村莊邊緣攻擊附近玩家；出村在村外攔截打怪快速得經驗升級（經驗加速，五分鐘明顯升級），受傷退回村莊回血；<b>野外練功區同時是 PK 區</b>，不同血盟可以互相攻擊、擊殺，被殺回安全區村莊重生，打怪與 PK 同時進行；<b>安全區村莊內仍不可 PK</b>。此階段城門關閉、不能攻城奪冠，自動攻擊優先打怪、敵對血盟靠近也會交戰。</div>
+        <div>🐺⚔️ <b>第一階段（前 5 分鐘）野外打怪＋PK</b>：五支血盟在安全區村莊出生，<b>野怪（野狼、哥布林、骷髏兵、巨魔、暗影騎士）會從野外持續生成並一直往安全區村莊走來</b>，在村莊邊緣攻擊附近玩家；出村在村外攔截打怪快速得經驗升級（經驗加速，五分鐘明顯升級），受傷退回村莊回血；<b>野外練功區同時是 PK 區</b>，不同血盟可以互相攻擊、擊殺，被殺回安全區村莊重生，打怪與 PK 同時進行；<b>安全區村莊內仍不可 PK</b>。此階段城門關閉、不能攻城奪冠，自動攻擊優先打怪、敵對血盟靠近也會交戰。</div>
         <div>⏳ 整場 <b>15 分鐘</b>：前 <b>5 分鐘</b>野外打怪升級＋PK，5 分鐘到自動公告攻城開始，後 <b>10 分鐘</b>攻城；15 分鐘結束時持有王冠的血盟獲勝，陣亡後 8 秒在村莊復活。</div>
         <div>🔔 <b>畫面乾淨</b>：沒有組隊視窗、沒有對話視窗；重要公告用短暫提示文字顯示，電腦隊友與敵人的喊話會出現在角色頭上。</div>
         <div>⛓ <b>雲端區塊鏈（不用錢的公鏈）</b>：奪冠與結算雜湊寫上 <b>Base Sepolia 免費測試網</b>，可用區塊瀏覽器查證；錢包由瀏覽器自動產生，不需私鑰或助記詞。</div>
       </div>
 
-      <div class="pickHint">👆 點選任一職業角色，立即進入遊戲戰場</div>
+      <div class="pickHint">👆 點選任一職業角色，立即中途加入目前這一場（24 小時不間斷）</div>
       <div class="keys">移動：WASD / 方向鍵 / 滑鼠按住 &nbsp;·&nbsp; 攻擊：自動鎖定最近敵人 &nbsp;·&nbsp; 技能：Q / E &nbsp;·&nbsp; 藥水：R &nbsp;·&nbsp; <b style="color:#4ade80">自動戰鬥預設開啟（打怪階段自動打怪升級、野外遇敵自動 PK，攻城階段自動攻城；T 或「自動」鈕開關）</b><br>手機：左側虛擬搖桿移動，底部快捷鍵格施放技能 · 村莊站著回血 · 打倒守護塔才掉王冠</div>
     </div>
   </div>
@@ -675,8 +685,13 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
       <h1 id="endTitle">攻城結束</h1>
       <div class="subtitle" id="endSub"></div>
       <div id="endStats"></div>
+      <div id="endCareer"></div>
+      <h2>下一場重新選職業（點選立即進入下一場 · 不選倒數結束沿用上一場）</h2>
+      <div class="classes" id="repickPick"></div>
+      <div id="repickHint"></div>
+      <div id="nextMatch">🌐 24 小時不間斷 · 下一場即將自動開始…</div>
       <div id="endProof">⛓ 本場結算上鏈證明產生中…</div>
-      <button class="bigBtn" id="startBtn2" type="button">再戰一場</button>
+      <button class="bigBtn" id="startBtn2" type="button">立即開始下一場</button>
     </div>
   </div>
   <div class="overlay" id="chainOverlay">
@@ -721,12 +736,14 @@ var HUNT_TIME=5*60;           /* 第一階段：野外打怪升級＋PK 五分�
 var SIEGE_TIME=10*60;         /* 第二階段：攻城十分鐘（整場 GAME_TIME=HUNT+SIEGE=十五分鐘） */
 var VILLAGE={x:1200,y:1495,rx:378,ry:196};   /* 安全區村莊（全部人在此重生） */
 
-var FACTIONS=[
- {name:"蒼藍血盟",color:"#3b82f6",dark:"#1e3a8a",spawn:{x:1020,y:1420},side:"村莊西北區"},
- {name:"緋紅血盟",color:"#ef4444",dark:"#7f1d1d",spawn:{x:1050,y:1585},side:"村莊西南區"},
- {name:"翡翠血盟",color:"#22c55e",dark:"#14532d",spawn:{x:1380,y:1420},side:"村莊東北區"},
- {name:"紫曜血盟",color:"#a855f7",dark:"#581c87",spawn:{x:1350,y:1585},side:"村莊東南區"}
+var FACTIONS=[ /* 五組血盟，每組 8 人共 40 人 */
+ {name:"蒼藍血盟",icon:"🌊",color:"#3b82f6",dark:"#1e3a8a",spawn:{x:977,y:1457},side:"村莊西區"},
+ {name:"緋紅血盟",icon:"🔥",color:"#ef4444",dark:"#7f1d1d",spawn:{x:1062,y:1594},side:"村莊西南區"},
+ {name:"翡翠血盟",icon:"🌿",color:"#22c55e",dark:"#14532d",spawn:{x:1423,y:1457},side:"村莊東區"},
+ {name:"紫曜血盟",icon:"🌙",color:"#a855f7",dark:"#581c87",spawn:{x:1338,y:1594},side:"村莊東南區"},
+ {name:"琥珀血盟",icon:"⭐",color:"#f59e0b",dark:"#92400e",spawn:{x:1200,y:1373},side:"村莊北區"}
 ];
+var TEAM_SIZE=8;
 var CLASSES={
  prince:{name:"王族",icon:"👑",role:"唯一能奪取王冠",hp:700,mp:130,dmg:32,range:76,speed:154,atkCd:.72,
    desc:"紅髮君主：深紅大披風、華麗鎧甲、獅首肩甲與胸前盾形紋章，氣勢威嚴。領導光環提升隊友攻擊，打倒守護塔掉王冠後，唯有王族摸到掉落王冠能奪冠稱王。",
@@ -754,7 +771,7 @@ var HUNT_ZONES=[
  {name:"西北荒原",x:365,y:545,r:235,types:["skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]},
  {name:"東北荒原",x:2035,y:545,r:235,types:["skeleton","skeleton","skeleton","skeleton","skeleton","skeleton","troll","troll","troll","wraith"]}
 ];
-var COMP=["prince","knight","knight","knight","knight","mage","mage","elf","elf","elf"];
+var COMP=["prince","knight","knight","knight","mage","mage","elf","elf"]; /* 每組組成：王族1、騎士3、法師2、妖精射手2 */
 var NAMES=["亞瑟","蘭斯","梅林","希爾","凱恩","羅賓","艾莉","索爾","薇拉","雷歐","菲歐","格溫","達克","露娜","伊凡","賽琳","奧丁","芙蕾","凱爾","諾亞","米拉","傑洛","安雅","洛克","希雅","泰瑞","艾登","莉莉","梵恩","雪兒","萊恩","可可","迪恩","瑪雅","修恩","琳恩","札克","歐若","肯恩","蒂亞"];
 
 /* 城牆：四面圍牆，南牆只留一座城門 */
@@ -807,10 +824,16 @@ OBSTACLES.push({x:CROWN.x,y:CROWN.y-92,r:44}); // 守護塔
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
 var mm=document.getElementById("minimap"),mmx=mm.getContext("2d");
 var units=[],projectiles=[],particles=[],floaters=[],effects=[];
-var player=null,selectedClass="prince",selectedFaction=Math.floor(Math.random()*4); /* 系統自動分配血盟 */
+var player=null,selectedClass="prince",selectedFaction=Math.floor(Math.random()*FACTIONS.length); /* 系統自動分配血盟 */
 var running=false,paused=false,speed=1,timeLeft=GAME_TIME,elapsed=0;
-var phase=1,monsters=[],mobKills=[0,0,0,0]; /* phase 1=打怪升級 2=攻城 */
-var crownHolder=-1,holdTime=[0,0,0,0],kills=[0,0,0,0],captures=[0,0,0,0];
+var phase=1,monsters=[],mobKills=[0,0,0,0,0]; /* phase 1=打怪升級 2=攻城 */
+var crownHolder=-1,holdTime=[0,0,0,0,0],kills=[0,0,0,0,0],captures=[0,0,0,0,0];
+/* ===== 24 小時不間斷：對局無限循環 ===== */
+var SETTLE_TIME=15; /* 結算顯示與下一場倒數（秒），到時自動開始下一場 */
+var matchNo=1,matchState="playing",settleLeft=0,lastWinner=-1,joined=false,settleFanfareFor=0;
+var career={matches:0,wins:[0,0,0,0,0],captures:[0,0,0,0,0],kills:[0,0,0,0,0]}; /* 五支血盟累計戰績（跨場保留） */
+var myCareer={matches:0,wins:0,captures:0,kills:0}; /* 玩家個人累計戰績（跨場保留） */
+var pendingClass=null,repickDrawnFor=0; /* 結算時重選的下一場職業；沒選=null 沿用上一場 */
 var cam={x:0,y:0},shake=0,soundOn=true,potions=3,autoBattle=true;
 var GATE_MAX=5500,gateHp=GATE_MAX,gateBroken=false,gateWarn={};
 var GATE_OBJ={x:GATE.x,y:GATE.y,isGate:true,alive:true,faction:-99,name:"城門"};
@@ -870,12 +893,12 @@ function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function rand(a,b){return a+Math.random()*(b-a);}
 function inCastle(x,y){return x>CASTLE.x+18&&x<CASTLE.x+CASTLE.w-18&&y>CASTLE.y+18&&y<CASTLE.y+CASTLE.h-18;}
 function inSafe(x,y){var dx=(x-VILLAGE.x)/VILLAGE.rx,dy=(y-VILLAGE.y)/VILLAGE.ry;return dx*dx+dy*dy<=1;}
-function getPlayerName(){var v=($("playerName").value||"").trim();return v||"荊浪子荊";}
+function getPlayerName(){var v=($("playerName").value||"").replace(/[<>&"'`]/g,"").trim().slice(0,8);return v||"荊浪子荊";}
 /* 等角投影 */
 function iso(x,y){return{x:(x-y)*0.86,y:(x+y)*0.5};}
 function isoInv(ix,iy){var u=ix/0.86,v=iy*2;return{x:(u+v)/2,y:(v-u)/2};}
-/* 視窗小點：鏡頭拉近、涵蓋範圍縮小，人物相對放大 */
-function zoomF(){return clamp(Math.min(innerWidth/780,innerHeight/580),0.74,1.6);}
+/* 等角俯視：鏡頭拉遠涵蓋城門瓶頸與周邊混戰，人物仍清楚可辨 */
+function zoomF(){return clamp(Math.min(innerWidth/1020,innerHeight/760),0.56,1.22);} /* 鏡頭拉遠看混戰全貌，人物以繪製尺寸補償保持清楚 */
 
 /* ================= 音效 ================= */
 var AC=null;
@@ -1109,31 +1132,55 @@ function makeUnit(fIdx,cls,isPlayer,nameIdx){
     hp:c.hp,maxHp:c.hp,mp:c.mp,maxMp:c.mp,alive:true,respawn:0,
     atkTimer:rand(0,.4),s1Cd:0,s2Cd:0,dir:1,face:-Math.PI/2,walk:rand(0,6),moving:false,
     stun:0,slow:0,buffAtk:0,buffDef:0,speedBuff:0,channel:0,target:null,guardTarget:null,towerTarget:null,swing:0,bubble:"",bubbleT:0,retreat:false,healFx:0,human:false,netId:null,netIdle:0,
-    level:1,xp:0,atkMul:1,def:0,baseHp:c.hp,mobKills:0,
-    tx:f.spawn.x,ty:f.spawn.y,think:rand(0,.3),slot:nameIdx%10,flash:0};
+    level:1,xp:0,atkMul:1,def:0,baseHp:c.hp,mobKills:0,kills:0,
+    tx:f.spawn.x,ty:f.spawn.y,think:rand(0,.3),slot:nameIdx%TEAM_SIZE,flash:0};
 }
 function setupGame(){
+  var prevCls=units.map(function(u){return u.cls;});
+  var prevPlayerSlot=(player&&joined)?player.id:-1;
   units=[];projectiles=[];particles=[];floaters=[];effects=[];uid=0;
-  crownHolder=-1;holdTime=[0,0,0,0];kills=[0,0,0,0];captures=[0,0,0,0];
-  phase=1;mobKills=[0,0,0,0];spawnMonsters();
+  crownHolder=-1;holdTime=[0,0,0,0,0];kills=[0,0,0,0,0];captures=[0,0,0,0,0];
+  phase=1;mobKills=[0,0,0,0,0];spawnMonsters();
   resetGate();resetWallGuards();resetTower();
-  timeLeft=GAME_TIME;elapsed=0;speed=1;paused=false;potions=3;autoBattle=true;syncAutoBtn();
-  $("speedBtn").textContent="速度 ×1";$("pauseBtn").textContent="暫停";
-  var nameIdx=0,playerUsed=false;
-  for(var f=0;f<4;f++)for(var i=0;i<10;i++){
-    var cls=COMP[i],isP=false;
-    if(f===selectedFaction&&cls===selectedClass&&!playerUsed){isP=true;playerUsed=true;}
-    var u=makeUnit(f,cls,isP,nameIdx++);
-    var ang=(i/10)*Math.PI*2;
-    u.x=FACTIONS[f].spawn.x+Math.cos(ang)*58;
-    u.y=FACTIONS[f].spawn.y+Math.sin(ang)*40;
-    units.push(u);if(isP)player=u;
+  timeLeft=GAME_TIME;elapsed=0;potions=3;matchState="playing";settleLeft=0;syncAutoBtn();
+  $("speedBtn").textContent="速度 ×"+speed;$("pauseBtn").textContent=paused?"繼續":"暫停";
+  /* 電腦每場重新分配職業組成（每血盟王族1、騎士3、法師2、妖精射手2隨機分配）；
+     真人保留原位置與職業，結算時重選的職業在此生效 */
+  var desired={};
+  var playerSlot=(prevPlayerSlot>=0&&Math.floor(prevPlayerSlot/TEAM_SIZE)===selectedFaction)?prevPlayerSlot:selectedFaction*TEAM_SIZE+playerSlotIndex();
+  desired[playerSlot]=selectedClass;
+  if(netRole==="host")Object.keys(netPeers).forEach(function(pid){
+    var rec=netPeers[pid];
+    desired[rec.slot]=rec.pendingCls||prevCls[rec.slot]||COMP[rec.slot%TEAM_SIZE];
+  });
+  var nameIdx=0;
+  for(var f=0;f<FACTIONS.length;f++){
+    var counts={prince:1,knight:3,mage:2,elf:2},comp=[null,null,null,null,null,null,null,null];
+    var reserved=[];
+    for(var ri=0;ri<TEAM_SIZE;ri++)if(desired[f*TEAM_SIZE+ri])reserved.push(ri);
+    reserved.sort(function(a,b){return (f*TEAM_SIZE+b===playerSlot?1:0)-(f*TEAM_SIZE+a===playerSlot?1:0);});
+    reserved.forEach(function(i){
+      var want=desired[f*TEAM_SIZE+i];
+      if(counts[want]>0){comp[i]=want;counts[want]--;}
+      else if(prevCls[f*TEAM_SIZE+i]&&counts[prevCls[f*TEAM_SIZE+i]]>0){comp[i]=prevCls[f*TEAM_SIZE+i];counts[comp[i]]--;}
+    });
+    var rest=[];
+    Object.keys(counts).forEach(function(k){for(var n=0;n<counts[k];n++)rest.push(k);});
+    for(var si=rest.length-1;si>0;si--){var sj=Math.floor(Math.random()*(si+1));var tmp=rest[si];rest[si]=rest[sj];rest[sj]=tmp;}
+    for(var i=0;i<TEAM_SIZE;i++){
+      if(!comp[i])comp[i]=rest.pop();
+      var u=makeUnit(f,comp[i],f*TEAM_SIZE+i===playerSlot,nameIdx++);
+      var ang=(i/TEAM_SIZE)*Math.PI*2;
+      u.x=FACTIONS[f].spawn.x+Math.cos(ang)*58;
+      u.y=FACTIONS[f].spawn.y+Math.sin(ang)*40;
+      units.push(u);if(f*TEAM_SIZE+i===playerSlot)player=u;
+    }
   }
   player.name=getPlayerName();
-  if(netRole==="host"){ /* 房主再戰：真人玩家保留原位置，繼續取代電腦 */
+  if(netRole==="host"){ /* 下一場：真人保留原位置繼續取代電腦，重選職業已生效 */
     netMatchId++;
     Object.keys(netPeers).forEach(function(pid){
-      var rec=netPeers[pid],u=units[rec.slot];
+      var rec=netPeers[pid],u=units[rec.slot];rec.pendingCls=null;
       if(u&&!u.isPlayer){u.human=true;u.netId=pid;u.name=rec.name;}
     });
   }
@@ -1299,16 +1346,20 @@ function damage(src,tgt,amount,kind){
   amount*=rand(.85,1.15);
   tgt.hp-=amount;tgt.flash=.12;
   addFloater(tgt.x+rand(-9,9),tgt.y,Math.round(amount),tgt.isPlayer?"#ff8a7a":kind==="magic"?"#fdba74":"#ffffff",kind==="magic"?15:13);
-  burst(tgt.x,tgt.y,kind==="magic"?"#fb923c":kind==="bolt"?"#a5f3fc":kind==="arrow"?"#fde68a":"#fca5a5",4,95);
+  burst(tgt.x,tgt.y,kind==="magic"?"#fb923c":kind==="bolt"?"#a5f3fc":kind==="arrow"?"#fde68a":"#fca5a5",7,120);
+  if(Math.random()<.2)smoke(tgt.x,tgt.y,2); /* 白色煙霧 */
+  if(kind==="magic"&&Math.random()<.3)fx({type:"ring",x:tgt.x,y:tgt.y,r:56,life:.5,color:"#f97316"});
   if(tgt.isPlayer){shake=Math.max(shake,3);beep(140,.12,"sawtooth",.045);}
   if(tgt.hp<=0)kill(src,tgt);
 }
 function kill(src,tgt){
   tgt.hp=0;tgt.alive=false;tgt.respawn=8;tgt.channel=0;
   burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,24,190,{vz:120});
-  smoke(tgt.x,tgt.y,4);
+  burst(tgt.x,tgt.y,"#ffffff",22,210,{vz:170,r:5}); /* 白色光爆 */
+  smoke(tgt.x,tgt.y,9);
+  fx({type:"ring",x:tgt.x,y:tgt.y,r:74,life:.6,color:FACTIONS[tgt.faction].color});
   if(src&&src.faction!==undefined&&src.faction>=0&&src.faction!==tgt.faction){
-    kills[src.faction]++;
+    kills[src.faction]++;if(src.cls)src.kills=(src.kills||0)+1;
     if(kills[src.faction]%10===0)addBlock("戰績紀錄",FACTIONS[src.faction].name+" 累計擊殺達 "+kills[src.faction]+"（剩餘 "+fmtTime(timeLeft)+"）",false);
     if(Math.random()<.16&&src.name)aiShout(src,pickLine(SHOUT_KILL),src.faction===(player?player.faction:-1)?"clan":"all");
   }
@@ -1391,8 +1442,8 @@ function basicAttack(u,tgt){
   var c=CLASSES[u.cls];
   u.atkTimer=c.atkCd;u.face=Math.atan2(tgt.y-u.y,tgt.x-u.x);u.dir=tgt.x<u.x?-1:1;
   var dmg=c.dmg*(u.atkMul||1)*(u.buffAtk>0?1.35:1);
-  if(u.cls==="mage")fireProjectile(u,tgt,dmg,"bolt",0);
-  else if(u.cls==="elf")fireProjectile(u,tgt,dmg,"arrow",0);
+  if(u.cls==="mage"){fireProjectile(u,tgt,dmg,"bolt",0);if(Math.random()<.38)magicCircle(tgt.x,tgt.y,66,"#ef4444");}
+  else if(u.cls==="elf"){fireProjectile(u,tgt,dmg,"arrow",0);burst(u.x,u.y,"#fde68a",3,60,{vz:90});}
   else{damage(u,tgt,dmg,"melee");u.swing=.2;slashFx(u);if(u.isPlayer)beep(320,.07,"square",.03);}
 }
 function castSkill(u,which){
@@ -1430,7 +1481,7 @@ function castSkill(u,which){
   }else if(u.cls==="knight"&&which===2){
     u.buffDef=6;heal(u,125);addFloater(u.x,u.y,"鋼鐵意志","#93c5fd",16);beep(440,.3,"triangle",.06);
   }else if(u.cls==="mage"&&which===1){
-    magicCircle(t.x,t.y,98,"#ef4444");
+    magicCircle(t.x,t.y,132,"#ef4444");
     fireProjectile(u,t,98*(u.atkMul||1),"bigfire",98);
     addFloater(u.x,u.y,"烈焰火球！","#fb923c",15);beep(200,.35,"sawtooth",.05);
   }else if(u.cls==="mage"&&which===2){
@@ -1583,7 +1634,7 @@ function aiThink(u){
   u.towerTarget=null;
   if(!towerBroken&&crownHolder!==u.faction&&inCastle(u.x,u.y)&&
      dist(u,TOWER_OBJ)<=CLASSES[u.cls].range+170)u.towerTarget=TOWER_OBJ;
-  var ang=(u.slot/10)*Math.PI*2;
+  var ang=(u.slot/TEAM_SIZE)*Math.PI*2;
   if(u.cls==="prince"){
     if(defending){u.tx=CROWN.x+Math.cos(ang)*36;u.ty=CROWN.y+34;}
     else if(crownDropped){u.tx=CROWN_DROP.x;u.ty=CROWN_DROP.y;}
@@ -1838,6 +1889,7 @@ function updateCrown(dt){
 }
 function captureCrown(prince){
   crownHolder=prince.faction;captures[prince.faction]++;
+  if(prince.isPlayer&&joined)myCareer.captures++;
   playCrownMusic(); /* 每次奪冠易主播放專屬凱旋樂段 */
   resetGate();resetTower(); /* 奪冠易主：城門與守護塔修復、王冠回到塔上，敵人要重新破門打塔 */
   prince.channel=0;prince.hp=Math.min(prince.maxHp,prince.hp+260);
@@ -1913,11 +1965,12 @@ function startSiegePhase(){
   if(ally0)setTimeout(function(){aiShout(ally0,"升級完成！全軍匯集唯一城門，破門後打守護塔掉王冠！","clan");},800);
 }
 function step(dt){
+  if(matchState==="settlement"){settleTick(dt);return;} /* 結算倒數中：到時自動開始下一場 */
   elapsed+=dt;timeLeft-=dt;
   if(phase===1&&timeLeft<=SIEGE_TIME&&timeLeft>0)startSiegePhase();
   chatAiTimer-=dt;
   if(chatAiTimer<=0){chatAiTimer=rand(10,18);battleShout();}
-  if(timeLeft<=0){timeLeft=0;endGame();return;}
+  if(timeLeft<=0){timeLeft=0;if(netRole!=="client")enterSettlement();return;} /* 客戶端等房主結算同步 */
   units.forEach(function(u){updateUnit(u,dt);});
   for(var i=0;i<units.length;i++){var a=units[i];if(!a.alive)continue;
     for(var j=i+1;j<units.length;j++){var b=units[j];if(!b.alive)continue;
@@ -1929,11 +1982,12 @@ function step(dt){
   projectiles=projectiles.filter(function(p){
     p.life-=dt;if(p.life<=0)return false;
     /* 軌跡 */
-    if(p.kind==="arrow"||p.kind==="tower")
-      particles.push({x:p.x,y:p.y,z:56,vx:0,vy:0,vz:0,life:.28,t:0,color:"#fbbf24",r:2.6,smoke:false,glow:true});
-    else if(p.kind==="bolt")
-      particles.push({x:p.x,y:p.y,z:58,vx:rand(-20,20),vy:rand(-20,20),vz:rand(-10,30),life:.22,t:0,color:"#a5f3fc",r:2.8,smoke:false,glow:true});
-    else particles.push({x:p.x,y:p.y,z:58,vx:rand(-26,26),vy:rand(-26,26),vz:rand(0,44),life:.4,t:0,color:"#fb923c",r:4.4,smoke:false,glow:true});
+    if(p.kind==="arrow"||p.kind==="tower"){
+      particles.push({x:p.x,y:p.y,z:56,vx:0,vy:0,vz:0,life:.42,t:0,color:"#fbbf24",r:3.6,smoke:false,glow:true});
+      particles.push({x:p.x,y:p.y,z:52,vx:rand(-14,14),vy:rand(-14,14),vz:rand(0,26),life:.3,t:0,color:"#fff3c4",r:2.4,smoke:false,glow:true});
+    }else if(p.kind==="bolt")
+      particles.push({x:p.x,y:p.y,z:58,vx:rand(-24,24),vy:rand(-24,24),vz:rand(-10,36),life:.3,t:0,color:"#a5f3fc",r:3.9,smoke:false,glow:true});
+    else particles.push({x:p.x,y:p.y,z:58,vx:rand(-30,30),vy:rand(-30,30),vz:rand(0,52),life:.5,t:0,color:"#fb923c",r:5.8,smoke:false,glow:true});
     if(p.tgt&&p.tgt.alive){
       var dx=p.tgt.x-p.x,dy=p.tgt.y-p.y,d=Math.hypot(dx,dy)||1;
       var spd=Math.hypot(p.vx,p.vy);
@@ -1942,9 +1996,10 @@ function step(dt){
       if(d<24){
         if(p.aoe>0){
           fx({type:"ring",x:p.x,y:p.y,r:p.aoe,life:.55,color:"#f97316"});
-          burst(p.x,p.y,"#f97316",38,260,{vz:190,r:5.4});
-          burst(p.x,p.y,"#fff7cc",16,180,{vz:220});
-          smoke(p.x,p.y,9);shake=Math.max(shake,4.5);
+          burst(p.x,p.y,"#f97316",54,300,{vz:220,r:5.8});
+          burst(p.x,p.y,"#fff7cc",26,210,{vz:240});
+          burst(p.x,p.y,"#ffffff",16,240,{vz:200,r:5});
+          smoke(p.x,p.y,14);shake=Math.max(shake,4.5);
           units.forEach(function(o){
             if(o.alive&&o.faction!==p.faction&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe)
               damage(p.src,o,p.dmg,"magic");
@@ -1964,7 +2019,7 @@ function step(dt){
             /* 閃電鏈跳躍 */
             var chained=0,from=p.tgt;
             units.forEach(function(o){
-              if(chained>=2||!o.alive||o===p.tgt||o.faction===p.faction)return;
+              if(chained>=3||!o.alive||o===p.tgt||o.faction===p.faction)return;
               if(dist(from,o)<165){lightning(from.x,from.y,o.x,o.y);damage(p.src,o,p.dmg*.45,"bolt");chained++;}
             });
             monsters.forEach(function(o){
@@ -1981,6 +2036,13 @@ function step(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     return p.x>0&&p.x<WORLD.w&&p.y>0&&p.y<WORLD.h;
   });
+  if(phase===2&&particles.length<1050){ /* 攻城混戰氛圍：城門煙火與魔法陣 */
+    if(Math.random()<dt*22)particles.push({x:GATE.x+rand(-150,150),y:GATE.y+rand(-30,110),z:rand(4,40),
+      vx:rand(-16,16),vy:rand(-22,-4),vz:rand(26,64),life:rand(.8,1.8),t:0,
+      color:Math.random()<.45?"rgba(235,238,245,.8)":"#fb923c",r:rand(4,9),smoke:Math.random()<.5,glow:true});
+    if(Math.random()<dt*.55)magicCircle(GATE.x+rand(-170,170),GATE.y+rand(30,150),rand(80,130),"#ef4444");
+    if(Math.random()<dt*1.4)burst(GATE.x+rand(-160,160),GATE.y+rand(0,130),"#ffffff",10,170,{vz:150,r:4.6});
+  }
   if(particles.length<850&&Math.random()<dt*3){ /* 村莊房屋炊煙 */
     var hh2=HOUSES[Math.floor(Math.random()*HOUSES.length)];
     particles.push({x:hh2.x+34,y:hh2.y-18,z:118,vx:rand(-6,10),vy:rand(-14,-6),vz:rand(22,38),
@@ -2002,12 +2064,19 @@ function step(dt){
 var hudTimer=0;
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
 function updateHUD(force){
+  var settling=matchState==="settlement";
   var phaseLeft=phase===1?Math.max(0,timeLeft-SIEGE_TIME):timeLeft;
-  $("timer").textContent=fmtTime(phaseLeft);
-  $("timer").className=phaseLeft<60?"low":"";
+  $("timer").textContent=settling?fmtTime(settleLeft):fmtTime(phaseLeft);
+  $("timer").className=(settling?settleLeft:phaseLeft)<60?"low":"";
+  var ml=$("matchLabel");
+  if(ml)ml.textContent="🌐 24H不間斷 · 第 "+matchNo+" 場"+(settling?" · 結算中":"");
   var pl=$("phaseLabel");
-  if(pl){pl.textContent=phase===1?"🐺⚔️ 第一階段 · 野外打怪＋PK":"⚔️ 第二階段 · 攻城奪冠";
-    pl.className=phase===1?"pk":"siege";}
+  if(pl){pl.textContent=settling?"🏁 結算 · 下一場倒數":phase===1?"🐺⚔️ 第一階段 · 野外打怪＋PK":"⚔️ 第二階段 · 攻城奪冠";
+    pl.className=phase===1&&!settling?"pk":"siege";}
+  if(joined){var cl=$("careerLabel");
+    if(cl)cl.textContent="🏆 累計戰績（你）勝場 "+myCareer.wins+" · 奪冠 "+myCareer.captures+" · 擊殺 "+myCareer.kills+"（共 "+myCareer.matches+" 場）";}
+  else{var ws=$("worldStatus");
+    if(ws)ws.textContent="🌐 背景四十名電腦自動對局中（24 小時不間斷）：第 "+matchNo+" 場 · "+(settling?"結算中，下一場倒數 "+Math.ceil(settleLeft)+" 秒":(phase===1?"打怪＋PK 階段":"攻城階段")+"，本階段剩餘 "+fmtTime(phaseLeft))+" — 點職業立即中途加入這一場，換掉一個電腦位置";}
   hudTimer--;
   if(force||hudTimer<=0){
     hudTimer=14;
@@ -2031,9 +2100,9 @@ function updateHUD(force){
     }
     $("factions").innerHTML=FACTIONS.map(function(f,i){
       var alive=units.filter(function(u){return u.faction===i&&u.alive;}).length;
-      return '<div class="frow"><span class="dot" style="background:'+f.color+'"></span>'+
-        '<span class="fname">'+f.name+(player&&i===player.faction?"（你）":"")+(crownHolder===i?" 👑":"")+'</span>'+
-        '<span class="hold">'+(phase===1?"均Lv "+(units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/10).toFixed(1):"守 "+fmtTime(holdTime[i]))+'</span><span class="alive">'+alive+'/10</span></div>';
+      return '<div class="frow"><span style="flex:none;font-size:9px" title="'+f.name+'">'+f.icon+'</span>'+
+        '<span class="fname">'+f.name+(player&&i===player.faction?"（你）":"")+(crownHolder===i?" 👑":"")+' 🏆'+career.wins[i]+'</span>'+
+        '<span class="hold">'+(phase===1?"均Lv "+(units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/TEAM_SIZE).toFixed(1):"守 "+fmtTime(holdTime[i]))+'</span><span class="alive">'+alive+'/'+TEAM_SIZE+'</span></div>';
     }).join("");
     $("potionN").textContent="×"+potions;
   }
@@ -2066,28 +2135,90 @@ function announce(big,sub){
   a.style.opacity=1;clearTimeout(annTimer);
   annTimer=setTimeout(function(){a.style.opacity=0;},3500);
 }
-function endGame(){
-  running=false;stopMusic();
+/* ================= 24 小時不間斷：結算 → 倒數 → 自動下一場 ================= */
+function countMyCareer(winner){
+  if(!joined||!player)return;
+  myCareer.matches++;myCareer.kills+=player.kills||0;
+  if(winner===player.faction)myCareer.wins++;
+}
+function enterSettlement(){
+  if(matchState==="settlement")return;
+  matchState="settlement";settleLeft=SETTLE_TIME;
   var winner=crownHolder;
   if(winner<0){
     var best=-1;winner=0;
-    for(var i=0;i<4;i++){var s=holdTime[i]*10+kills[i];if(s>best){best=s;winner=i;}}
+    for(var i=0;i<FACTIONS.length;i++){var sc=holdTime[i]*10+kills[i];if(sc>best){best=sc;winner=i;}}
   }
-  $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"攻城結束";
-  $("endSub").textContent="十五分鐘結束（五分鐘野外打怪＋PK＋十分鐘攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺參與":"");
+  lastWinner=winner;
+  pendingClass=null; /* 每場結算重新選；沒選沿用上一場 */
+  career.matches++;career.wins[winner]++;
+  for(var j=0;j<FACTIONS.length;j++){career.captures[j]+=captures[j];career.kills[j]+=kills[j];}
+  countMyCareer(winner);
+  showSettlement(winner);
+  if(joined){
+    setMusicMode("crown"); /* 結算凱旋音樂，下一場自動切回打怪音樂 */
+    addSystemChat("🏁 第 "+matchNo+" 場結算："+FACTIONS[winner].name+" 獲勝，"+SETTLE_TIME+" 秒後自動開始下一場，結算紀錄上鏈中…");
+    addBlock("勝負結算","第 "+matchNo+" 場十五分鐘結束（五分鐘打怪＋PK＋十分鐘攻城）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
+        var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/TEAM_SIZE;
+        return f.name+" 平均Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i]+"／守城 "+fmtTime(holdTime[i])+"／奪冠 "+captures[i]+"／擊殺 "+kills[i]+"／累計勝場 "+career.wins[i];
+      }).join("；")+"｜玩家「"+getPlayerName()+"」（"+(player?FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" 打怪 "+player.mobKills:"")+"）"+(player&&winner===player.faction?" 勝利":"")+"｜24小時不間斷，下一場自動開始",true);
+  }
+  updateHUD(true);
+}
+function updateNextMatchLabel(){
+  var el=$("nextMatch");if(!el)return;
+  el.textContent="🌐 24 小時不間斷 · 下一場（第 "+(matchNo+1)+" 場）將在 "+Math.max(0,Math.ceil(settleLeft))+" 秒後自動開始，不用按任何按鈕";
+}
+function showSettlement(winner){
+  if(winner===undefined||winner<0)winner=lastWinner;
+  $("hint").style.display="none";
+  $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"第 "+matchNo+" 場攻城結束";
+  $("endSub").textContent="第 "+matchNo+" 場十五分鐘結束（五分鐘野外打怪＋PK＋十分鐘攻城）· "+FACTIONS[winner].name+" 贏得城堡"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 Lv."+player.level+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0):"");
   $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
     FACTIONS.map(function(f,i){
-      var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/10;
-      return '<tr class="'+(i===winner?"winner":"")+'"><td><span style="color:'+f.color+'">■</span> '+f.name+(i===winner?" 👑":"")+'</td>'+
+      var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/TEAM_SIZE;
+      return '<tr class="'+(i===winner?"winner":"")+'"><td><span style="color:'+f.color+'">■</span> '+f.icon+' '+f.name+(i===winner?" 👑":"")+'</td>'+
         "<td>Lv."+avg.toFixed(1)+"</td><td>"+mobKills[i]+"</td><td>"+fmtTime(holdTime[i])+"</td><td>"+captures[i]+"</td><td>"+kills[i]+"</td></tr>";
     }).join("")+"</table>";
-  $("endOverlay").style.display="flex";
-  addSystemChat("🏁 攻城結束："+FACTIONS[winner].name+" 獲勝，結算紀錄上鏈中…");
-  addBlock("勝負結算","十五分鐘結束（五分鐘打怪＋PK＋十分鐘攻城）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
-      var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/10;
-      return f.name+" 平均Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i]+"／守城 "+fmtTime(holdTime[i])+"／奪冠 "+captures[i]+"／擊殺 "+kills[i];
-    }).join("；")+"｜玩家「"+getPlayerName()+"」（"+(player?FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" 打怪 "+player.mobKills:"")+"）"+(player&&winner===player.faction?" 勝利":""),true);
-  fanfare();
+  $("endCareer").innerHTML="<table><tr><th>累計戰績（跨場保留）</th><th>勝場</th><th>奪冠</th><th>擊殺</th></tr>"+
+    FACTIONS.map(function(f,i){
+      return '<tr><td><span style="color:'+f.color+'">■</span> '+f.icon+' '+f.name+'</td><td>🏆 '+career.wins[i]+"</td><td>"+career.captures[i]+"</td><td>"+career.kills[i]+"</td></tr>";
+    }).join("")+"</table>"+
+    '<div style="text-align:center;margin-top:6px;font-size:12.5px;font-weight:900;color:#ffe9a8">🏆 你的累計戰績：勝場 '+myCareer.wins+' · 奪冠 '+myCareer.captures+' · 擊殺 '+myCareer.kills+'（共打 '+myCareer.matches+' 場）</div>';
+  updateNextMatchLabel();
+  if(joined)syncRepickUI(); /* 顯示選角色畫面重新選職業 */
+  if(joined){ /* 尚未加入時不蓋住選角畫面，電腦照常自己循環 */
+    $("endOverlay").style.display="flex";
+    if(settleFanfareFor!==matchNo){settleFanfareFor=matchNo;fanfare();}
+  }
+}
+function settleTick(dt){
+  settleLeft-=dt;
+  particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=(p.vz||0)*dt;p.vz-=190*dt;if(p.z<0)p.z=0;p.vx*=.93;p.vy*=.93;return p.t<p.life;});
+  floaters=floaters.filter(function(f){f.t+=dt;return f.t<.95;});
+  effects=effects.filter(function(e){e.t+=dt;return e.t<e.life;});
+  if(player){var fp=iso(player.x,player.y);
+    cam.x+=(fp.x-cam.x)*Math.min(1,dt*5);cam.y+=(fp.y-cam.y)*Math.min(1,dt*5);}
+  shake=Math.max(0,shake-dt*15);
+  updateNextMatchLabel();
+  updateHUD();
+  if(settleLeft<=0&&netRole!=="client")startNextMatch(); /* 倒數結束自動下一場，不用按按鈕 */
+}
+function startNextMatch(){
+  matchNo++;matchState="playing";settleLeft=0;lastWinner=-1;
+  if(pendingClass){selectedClass=pendingClass;pendingClass=null;} /* 重選職業生效；沒選沿用上一場，不卡住 */
+  $("endOverlay").style.display="none";
+  setupGame();running=true; /* 等級/城門/守護塔/王冠重置，全員回安全區村莊；真人保留原位置 */
+  if(joined){setMusicMode("hunt");startMusic();}
+  announce("🌐 第 "+matchNo+" 場開始！","24 小時不間斷 — 全員回安全區村莊、等級重置，前 5 分鐘野外打怪＋PK，後 10 分鐘破城門、打守護塔奪冠！");
+  feed("🌐 第 "+matchNo+" 場自動開始（24 小時不間斷循環）— 野怪往村莊走來，出村打怪升級！");
+  if(joined)addBlock("開戰紀錄","第 "+matchNo+" 場自動開始（24小時不間斷循環，前 5 分鐘野外打怪升級＋PK＋後 10 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills,false);
+  updateHUD(true);
+}
+function skipSettlement(){
+  if(matchState!=="settlement")return;
+  if(netRole==="client"){netSend({t:"restart"});feed("🌐 已請房主立即開始下一場…");}
+  else startNextMatch();
 }
 
 /* ================= 平滑手繪角色（非像素） ================= */
@@ -2585,10 +2716,18 @@ function draw(){
     if(!visible(gx+T/2,gy+T/2,160))continue;
     var inC=gx>CASTLE.x-60&&gx<CASTLE.x+CASTLE.w&&gy>CASTLE.y-60&&gy<CASTLE.y+CASTLE.h;
     var alt=((gx+gy)/T)%2===0;
-    poly(isoRect(gx,gy,T,T),inC?(alt?"#51555f":"#474b55"):(alt?"#41361f":"#382d1c"));
+    poly(isoRect(gx,gy,T,T),inC?(alt?"#5b5f6a":"#4f535e"):(alt?"#4b3a23":"#41311d"));
+    if(inC){ /* 城內石板接縫 */
+      ctx.strokeStyle="rgba(20,22,28,.35)";ctx.lineWidth=2;
+      var sp=isoRect(gx,gy,T,T);
+      ctx.beginPath();ctx.moveTo(sp[0].x,sp[0].y);ctx.lineTo(sp[1].x,sp[1].y);
+      ctx.lineTo(sp[2].x,sp[2].y);ctx.stroke();
+    }
     if(!inC){
       var hh=((gx*73856093)^(gy*19349663))>>>0;
-      if(hh%3===0)groundEllipse(gx+30+(hh%60),gy+34+((hh>>3)%52),20+(hh%14),"rgba(62,98,46,.32)");
+      if(hh%3===0)groundEllipse(gx+30+(hh%60),gy+34+((hh>>3)%52),20+(hh%14),"rgba(62,98,46,.20)");
+      if(hh%2===0)groundEllipse(gx+26+((hh>>4)%68),gy+30+((hh>>6)%60),15+(hh%18),"rgba(126,96,58,.34)"); /* 泥土斑塊 */
+      if(hh%7===0)groundEllipse(gx+52+((hh>>8)%40),gy+52+((hh>>9)%40),10+(hh%10),"rgba(52,40,26,.5)"); /* 踩踏泥濘 */
       if(hh%5===0)groundEllipse(gx+60,gy+60,26,"rgba(90,70,44,.25)");
       if(hh%4===0){var fp=iso(gx+24+((hh>>5)%72),gy+24+((hh>>7)%72));
         ctx.fillStyle=hh%8?"rgba(253,224,171,.8)":"rgba(244,164,196,.85)";
@@ -2639,12 +2778,23 @@ function draw(){
     ctx.strokeStyle="rgba(220,196,150,.2)";ctx.lineWidth=44;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(b.x,b.y,c2.x,c2.y);ctx.stroke();
   })();
+  groundEllipse(GATE.x,GATE.y+96,205,"rgba(32,24,17,.48)"); /* 城門前焦土 */
+  groundEllipse(GATE.x,GATE.y+40,130,"rgba(20,15,11,.42)");
+  for(var rb=0;rb<26;rb++){var rh=(rb*2654435761)>>>0;
+    groundEllipse(GATE.x-190+(rh%380),GATE.y+18+((rh>>5)%170),5+(rh%9),"rgba(140,132,120,.5)");}
   /* 城內廣場與紅毯階梯 */
   poly(isoRect(CASTLE.x+30,CASTLE.y+30,CASTLE.w-60,CASTLE.h-60),"rgba(90,95,108,.35)");
-  poly(isoRect(1158,470,84,490),"#7c1d2d");
-  poly(isoRect(1172,470,56,490),"#991b2f");
+  poly(isoRect(1146,470,108,490),"#7c1d2d");
+  poly(isoRect(1162,470,76,490),"#a11c30");
+  for(var stp=492;stp<668;stp+=27){ /* 紅毯階梯踏面 */
+    var sa=iso(1146,stp),sb=iso(1254,stp);
+    ctx.strokeStyle="rgba(40,6,12,.55)";ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(sa.x,sa.y);ctx.lineTo(sb.x,sb.y);ctx.stroke();
+    ctx.strokeStyle="rgba(255,215,94,.35)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sa.x,sa.y-4);ctx.lineTo(sb.x,sb.y-4);ctx.stroke();
+  }
   ctx.strokeStyle="rgba(255,215,94,.55)";ctx.lineWidth=3;
-  [1158,1242].forEach(function(x){
+  [1146,1254].forEach(function(x){
     var a=iso(x,470),b=iso(x,960);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   });
@@ -2765,7 +2915,7 @@ function draw(){
     if(e.type==="bolt"){
       ctx.save();ctx.globalAlpha=1-pr;ctx.globalCompositeOperation="lighter";
       ctx.lineJoin="round";
-      [["rgba(34,211,238,.55)",7],["#a5f3fc",3.4],["#ffffff",1.6]].forEach(function(st){
+      [["rgba(34,211,238,.55)",9.5],["#a5f3fc",4.6],["#ffffff",2.2]].forEach(function(st){
         ctx.strokeStyle=st[0];ctx.lineWidth=st[1];ctx.beginPath();
         e.pts.forEach(function(pt,i){var c=iso(pt.x,pt.y);
           if(i)ctx.lineTo(c.x,c.y-pt.z);else ctx.moveTo(c.x,c.y-pt.z);});
@@ -2777,10 +2927,10 @@ function draw(){
       var d=iso(Math.cos(e.face),Math.sin(e.face));
       var ang=Math.atan2(d.y,d.x);
       ctx.save();ctx.globalAlpha=(1-pr)*.95;ctx.globalCompositeOperation="lighter";
-      ctx.strokeStyle=e.color;ctx.lineWidth=6*(1-pr)+2;ctx.lineCap="round";
-      ctx.beginPath();ctx.arc(c.x,c.y-60,50,ang-1.15+pr*1.5,ang+.25+pr*1.5);ctx.stroke();
+      ctx.strokeStyle=e.color;ctx.lineWidth=8*(1-pr)+2.5;ctx.lineCap="round";
+      ctx.beginPath();ctx.arc(c.x,c.y-62,66,ang-1.2+pr*1.5,ang+.3+pr*1.5);ctx.stroke();
       ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(c.x,c.y-60,55,ang-1.0+pr*1.5,ang+.1+pr*1.5);ctx.stroke();
+      ctx.beginPath();ctx.arc(c.x,c.y-62,73,ang-1.05+pr*1.5,ang+.15+pr*1.5);ctx.stroke();
       ctx.restore();
     }else if(e.type==="pillar"){
       var c2=iso(e.x,e.y),alpha=Math.sin(Math.min(1,pr)*Math.PI);
@@ -2826,10 +2976,10 @@ function drawWallChunk(x,y,w,h,side){
   ctx.save();ctx.globalAlpha=alpha;
   var b=isoRect(x,y,w,h,0),t=isoRect(x,y,w,h,H);
   /* 南面 + 東面 */
-  poly([b[3],b[2],t[2],t[3]],"#3f434e","rgba(0,0,0,.45)",1.2);
-  poly([b[1],b[2],t[2],t[1]],"#4d525e","rgba(0,0,0,.45)",1.2);
+  poly([b[3],b[2],t[2],t[3]],"#565b66","rgba(0,0,0,.45)",1.2);
+  poly([b[1],b[2],t[2],t[1]],"#666c78","rgba(0,0,0,.45)",1.2);
   /* 石磚線 */
-  ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=1.4;
+  ctx.strokeStyle="rgba(18,20,26,.42)";ctx.lineWidth=1.6;
   [0.34,0.67].forEach(function(f){
     ctx.beginPath();
     ctx.moveTo(b[3].x+(t[3].x-b[3].x)*f,b[3].y+(t[3].y-b[3].y)*f);
@@ -2837,7 +2987,7 @@ function drawWallChunk(x,y,w,h,side){
     ctx.stroke();
   });
   /* 頂面 + 城垛 */
-  poly(t,"#6d7280","rgba(0,0,0,.5)",1.4);
+  poly(t,"#828896","rgba(0,0,0,.5)",1.4);
   ctx.fillStyle="#7d828f";
   var horiz=w>h;
   var n=Math.max(1,Math.floor((horiz?w:h)/26));
@@ -2864,7 +3014,7 @@ function drawWallChunk(x,y,w,h,side){
 function drawTower(t,now){
   var c=iso(t.x,t.y),H=t.gate?172:150,r=t.gate?48:56;
   groundEllipse(t.x,t.y,r+8,"rgba(0,0,0,.35)");
-  ctx.fillStyle="#454a56";
+  ctx.fillStyle="#5c616d";
   ctx.beginPath();
   ctx.moveTo(c.x-r*.86,c.y);ctx.lineTo(c.x-r*.78,c.y-H);
   ctx.lineTo(c.x+r*.78,c.y-H);ctx.lineTo(c.x+r*.86,c.y);
@@ -2972,6 +3122,19 @@ function drawGate(now){
     ctx.strokeText("城門已破 — 衝進內城！",gc.x,gc.y+72);
     ctx.fillStyle="#4ade80";ctx.fillText("城門已破 — 衝進內城！",gc.x,gc.y+72);
   }
+  [-108,108].forEach(function(off){ /* 城門垂幡 */
+    ctx.fillStyle="#991b1b";ctx.strokeStyle="#d8b25a";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(gc.x+off-15,topY+6);ctx.lineTo(gc.x+off+15,topY+6);
+    ctx.lineTo(gc.x+off+15,topY+64);ctx.lineTo(gc.x+off,topY+78);ctx.lineTo(gc.x+off-15,topY+64);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(gc.x+off,topY+36,5.4,0,7);ctx.fill();
+  });
+  if(phase===2){ctx.save();ctx.globalCompositeOperation="lighter";
+    [-96,96].forEach(function(off){
+      var bg2=ctx.createRadialGradient(gc.x+off,gc.y+16,3,gc.x+off,gc.y+16,58);
+      bg2.addColorStop(0,"rgba(251,146,60,.55)");bg2.addColorStop(1,"rgba(251,146,60,0)");
+      ctx.fillStyle=bg2;ctx.beginPath();ctx.arc(gc.x+off,gc.y+16,58,0,7);ctx.fill();
+    });ctx.restore();}
   /* 城門血條 */
   if(!gateBroken){
     var bw=196,bx=gc.x-bw/2,by=topY-46;
@@ -3447,13 +3610,14 @@ function drawUnit(u,now){
     ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(c.x,c.y-8,64,34,0,0,7);ctx.fill();
     ctx.restore();
   }
-  drawCharacter(ctx,{cls:u.cls,faction:u.faction,x:c.x,y:c.y,s:1.04,
+  drawCharacter(ctx,{cls:u.cls,faction:u.faction,x:c.x,y:c.y,s:1.13,
     flip:u.dir<0,flash:u.flash>0,bob:bob,walk:u.walk,moving:u.moving,swing:swing});
   /* 名牌：大血條 + 名字（人物放大後更清楚） */
-  var w=72,topY=c.y-140-bob;
+  var w=78,topY=c.y-150-bob;
   ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
-  ctx.save();ctx.translate(c.x-w/2-10,topY+6);ctx.rotate(Math.PI/4);
-  ctx.fillRect(-5.4,-5.4,10.8,10.8);ctx.strokeRect(-5.4,-5.4,10.8,10.8);ctx.restore();
+  ctx.beginPath();ctx.arc(c.x-w/2-11,topY+7,9,0,7);ctx.fill();ctx.stroke();
+  ctx.font="11px sans-serif";ctx.textAlign="center";
+  ctx.fillText(f.icon,c.x-w/2-11,topY+11);
   ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,16,4);ctx.fill();
   ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8,3);ctx.fill();
   ctx.fillStyle=u.hp/u.maxHp>.32?"#ef4444":"#f97316";
@@ -3461,16 +3625,17 @@ function drawUnit(u,now){
   ctx.fillStyle="#172554";rrPath(ctx,c.x-w/2,topY+9.5,w,4.6,2);ctx.fill();
   ctx.fillStyle="#38bdf8";
   if(u.mp>0){rrPath(ctx,c.x-w/2,topY+9.5,Math.max(5,w*clamp(u.mp/u.maxMp,0,1)),4.6,2);ctx.fill();}
-  ctx.font=(u.cls==="prince"||u.isPlayer?"900 16px":"700 14px")+" 'Noto Sans TC',sans-serif";
+  ctx.font=(u.cls==="prince"||u.isPlayer?"900 17px":"700 15px")+" 'Noto Sans TC',sans-serif";
   ctx.textAlign="center";
   var label="Lv."+u.level+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");
   ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=4;
   ctx.strokeText(label,c.x,topY-7);
-  ctx.fillStyle=(u.isPlayer||u.human)?"#ffe9a8":(player&&u.faction===player.faction)?"#bfdbfe":"#f3f4f6";
+  ctx.fillStyle=(u.isPlayer||u.human)?"#ffe9a8":(player&&u.faction===player.faction)?"#bfdbfe":"#fca5a5"; /* 敵方紅名 */
   ctx.fillText(label,c.x,topY-7);
   if(u.cls==="prince"){
-    ctx.font="19px sans-serif";
-    ctx.fillText("👑",c.x,topY-27);
+    ctx.save();ctx.shadowColor="rgba(255,190,40,.95)";ctx.shadowBlur=12;
+    ctx.font="23px sans-serif";
+    ctx.fillText("👑",c.x,topY-28);ctx.restore();
   }else if(player&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
     ctx.fillStyle="#ef4444";
     var my=topY-25+Math.sin(now*5+u.id)*2;
@@ -3541,7 +3706,10 @@ var lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  if(running&&!paused)for(var i=0;i<speed;i++)step(dt);
+  if(running){
+    if(matchState==="settlement")step(dt); /* 結算倒數即時進行，下一場自動開始，24 小時不間斷 */
+    else if(!paused)for(var i=0;i<speed;i++)step(dt);
+  }
   draw();
 }
 requestAnimationFrame(loop);
@@ -3715,6 +3883,7 @@ function fallbackHash(str){
   return out.slice(0,64);
 }
 function addBlock(type,content,onchain){
+  if(!joined&&netRole==="solo"&&type!=="創世區塊")return chainPromise; /* 尚未加入、電腦自己打時不寫鏈，避免洗版 */
   chainPromise=chainPromise.then(function(){
     var prev=blocks.length?blocks[blocks.length-1].hash:"0".repeat(64);
     var height=blocks.length,time=new Date();
@@ -3904,7 +4073,7 @@ setInterval(function(){syncChain();processChainQueue();},30000);
    真人離線電腦自動補回；連線失敗或沒人時照常單機由電腦補滿，不卡住遊戲。 */
 var NET_HOST_ID="ataiko-lineage-classic-siege-host-v2";
 var netRole="solo"; /* solo=單機/配對中 host=房主 client=連入房主 */
-var netPeer=null,netConn=null,netPeers={},netSlot=-1,netMatchId=0,netHumans=1,netTries=0;
+var netPeer=null,netConn=null,netPeers={},netSlot=-1,netMatchId=0,netHumans=1,netTries=0,netJustJoined=false;
 function updateNetLabel(text){
   var el=$("netLabel");if(!el)return;
   if(text){el.textContent=text;return;}
@@ -3985,8 +4154,9 @@ function netHostAccept(conn){
       var u=netAssignSlot(msg);
       if(!u){try{conn.send({t:"full"});}catch(e){}return;}
       u.human=true;u.netId=conn.peer;
-      u.name=String(msg.name||"真人玩家").slice(0,8);
+      u.name=String(msg.name||"真人玩家").replace(/[<>&"'`]/g,"").slice(0,8)||"真人玩家";
       netPeers[conn.peer]={conn:conn,slot:u.id,name:u.name};
+      boostJoinLevel(u); /* 中途加入目前階段，等級配合階段 */
       netHumans=1+Object.keys(netPeers).length;
       updateNetLabel();
       feed("🌐 真人玩家「"+u.name+"」加入"+FACTIONS[u.faction].name+"，取代電腦位置（真人 "+netHumans+"/40）");
@@ -4012,8 +4182,10 @@ function netHostAccept(conn){
         if(unit.alive)castSkill(unit,msg.which===2?2:1);
       }else if(msg.t==="potion"){
         if(unit.alive&&unit.hp<unit.maxHp)heal(unit,320);
+      }else if(msg.t==="repick"){
+        if(CLASSES[msg.cls])rec.pendingCls=msg.cls; /* 下一場以新職業出戰 */
       }else if(msg.t==="restart"){
-        if(!running)startGame();
+        if(matchState==="settlement")startNextMatch(); /* 真人要求立即開始下一場 */
       }
     }
   });
@@ -4053,14 +4225,14 @@ function netAutoAttack(u){
   if(best)basicAttack(u,best);
 }
 function netSnapshot(){
-  return{t:"state",mid:netMatchId,phase:phase,
+  return{t:"state",mid:netMatchId,match:matchNo,state:matchState,settle:Math.round(settleLeft*10)/10,winner:lastWinner,career:career,phase:phase,
     timeLeft:Math.round(timeLeft*10)/10,elapsed:Math.round(elapsed*10)/10,
     gate:[Math.round(gateHp),gateBroken?1:0],
     tower:[Math.round(towerHp),towerBroken?1:0,crownDropped?1:0],
     holder:crownHolder,hold:holdTime,cap:captures,kills:kills,mob:mobKills,
     humans:netHumans,
     u:units.map(function(u){return[Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mp),
-      u.alive?1:0,u.level,Math.round(u.xp),(u.human||u.isPlayer)?1:0,u.name,u.dir,u.moving?1:0];}),
+      u.alive?1:0,u.level,Math.round(u.xp),(u.human||u.isPlayer)?1:0,u.name,u.dir,u.moving?1:0,u.cls];}),
     m:monsters.map(function(m){return[Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.alive?1:0];}),
     g:WALL_GUARDS.map(function(g){return[Math.round(g.hp),g.alive?1:0];})};
 }
@@ -4089,44 +4261,73 @@ function netAdoptSlot(slot){
   var p=iso(player.x,player.y);cam.x=p.x;cam.y=p.y;
   refreshPlayerUI();updateHUD(true);
 }
+function numArr(a,n){var out=[];for(var i=0;i<n;i++)out.push(Math.max(0,Math.floor(Number(a&&a[i])||0)));return out;}
+function sanitizeCareer(c){c=c||{};return{matches:Math.max(0,Math.floor(Number(c.matches)||0)),
+  wins:numArr(c.wins,FACTIONS.length),captures:numArr(c.captures,FACTIONS.length),kills:numArr(c.kills,FACTIONS.length)};}
 function netApplyState(st,force){
   if(!st)return;
+  if(st.match)matchNo=Math.max(1,Math.floor(Number(st.match)||1));
+  if(st.career)career=sanitizeCareer(st.career);
   if(!force&&st.mid!==netMatchId&&netMatchId!==0){
-    /* 房主再戰新一場：重置本地戰場並接回自己的真人位置 */
+    /* 房主自動開始下一場：重置本地戰場並接回自己的真人位置，不用重新選角色 */
     netMatchId=st.mid;
-    setupGame();netAdoptSlot(netSlot);
+    setupGame();netAdoptSlot(netSlot);pendingClass=null;
     $("endOverlay").style.display="none";
     $("startOverlay").style.display="none";
     $("hud").style.display="block";
-    running=true;paused=false;
-    feed("🌐 房主開始新一場，已同步進入戰場");
+    running=true;
+    if(joined){setMusicMode("hunt");startMusic();}
+    announce("🌐 第 "+matchNo+" 場開始！","24 小時不間斷 — 全員回安全區村莊、等級重置，前 5 分鐘野外打怪＋PK，後 10 分鐘攻城奪冠！");
+    feed("🌐 第 "+matchNo+" 場自動開始，已同步進入戰場（累計戰績保留）");
   }
   netMatchId=st.mid;
   var prevPhase=phase,prevHolder=crownHolder,prevGate=gateBroken,prevTower=towerBroken;
-  phase=st.phase;timeLeft=st.timeLeft;elapsed=st.elapsed;
-  gateHp=st.gate[0];gateBroken=!!st.gate[1];
-  towerHp=st.tower[0];towerBroken=!!st.tower[1];crownDropped=!!st.tower[2];
-  crownHolder=st.holder;holdTime=st.hold;captures=st.cap;kills=st.kills;mobKills=st.mob;
-  netHumans=st.humans||netHumans;
+  phase=st.phase===2?2:1;
+  timeLeft=clamp(Number(st.timeLeft)||0,0,GAME_TIME);
+  elapsed=clamp(Number(st.elapsed)||0,0,GAME_TIME);
+  gateHp=clamp(Number(st.gate&&st.gate[0])||0,0,GATE_MAX);gateBroken=!!(st.gate&&st.gate[1]);
+  towerHp=clamp(Number(st.tower&&st.tower[0])||0,0,TOWER_MAX);
+  towerBroken=!!(st.tower&&st.tower[1]);crownDropped=!!(st.tower&&st.tower[2]);
+  crownHolder=(st.holder>=0&&st.holder<FACTIONS.length)?Math.floor(st.holder):-1;
+  holdTime=[0,1,2,3,4].map(function(i){return Math.max(0,Number(st.hold&&st.hold[i])||0);});
+  captures=numArr(st.cap,FACTIONS.length);kills=numArr(st.kills,FACTIONS.length);mobKills=numArr(st.mob,FACTIONS.length);
+  netHumans=clamp(Math.floor(Number(st.humans)||1),1,40);
+  if(st.state==="settlement"){ /* 同步房主結算與下一場倒數 */
+    if(matchState!=="settlement"){
+      matchState="settlement";lastWinner=st.winner;pendingClass=null;
+      if(netJustJoined)netJustJoined=false;else countMyCareer(st.winner);
+      if(joined)setMusicMode("crown");
+    }
+    settleLeft=clamp(Number(st.settle)||0,0,SETTLE_TIME);
+    showSettlement((st.winner>=0&&st.winner<FACTIONS.length)?Math.floor(st.winner):lastWinner);
+  }else{
+    netJustJoined=false;
+    if(matchState==="settlement"){matchState="playing";$("endOverlay").style.display="none";}
+  }
   st.u.forEach(function(a,i){
     var u=units[i];if(!u)return;
-    if(i!==netSlot){u.x=a[0];u.y=a[1];}
-    u.hp=a[2];u.mp=a[3];u.alive=!!a[4];u.level=a[5];u.xp=a[6];
-    u.human=!!a[7];if(i!==netSlot)u.name=a[8];
-    u.dir=a[9];u.moving=!!a[10];
+    if(i!==netSlot){u.x=clamp(Number(a[0])||u.x,0,WORLD.w);u.y=clamp(Number(a[1])||u.y,0,WORLD.h);}
+    u.hp=Number(a[2])||0;u.mp=Number(a[3])||0;u.alive=!!a[4];
+    u.level=clamp(Math.floor(Number(a[5])||1),1,MAX_LEVEL);u.xp=Math.max(0,Number(a[6])||0);
+    u.human=!!a[7];
+    if(i!==netSlot)u.name=String(a[8]||"").replace(/[<>&"'`]/g,"").slice(0,8)||u.name;
+    u.dir=a[9]<0?-1:1;u.moving=!!a[10];
+    if(a[11]&&CLASSES[a[11]])u.cls=a[11];
     u.maxHp=CLASSES[u.cls].hp+Math.round(CLASSES[u.cls].hp*.08)*(u.level-1);
     u.atkMul=1+(u.level-1)*.065;
     u.def=Math.min(.42,(u.level-1)*.024);
   });
+  if(player&&selectedClass!==player.cls){selectedClass=player.cls;selectedFaction=player.faction;refreshPlayerUI();}
   if(phase===1&&st.m.length&&monsters.length!==st.m.length)spawnMonsters();
   if(phase===2)monsters=[];
   st.m.forEach(function(a,i){
     var m=monsters[i];if(!m)return;
-    m.x=a[0];m.y=a[1];m.hp=a[2];m.alive=!!a[3];
+    m.x=clamp(Number(a[0])||m.x,0,WORLD.w);m.y=clamp(Number(a[1])||m.y,0,WORLD.h);
+    m.hp=Number(a[2])||0;m.alive=!!a[3];
   });
   st.g.forEach(function(a,i){
     var g=WALL_GUARDS[i];if(!g)return;
-    g.hp=a[0];g.alive=!!a[1];
+    g.hp=Number(a[0])||0;g.alive=!!a[1];
   });
   if(prevPhase===1&&phase===2){
     setMusicMode("siege");
@@ -4146,6 +4347,7 @@ function netApplyState(st,force){
 function netClientOnData(msg){
   if(!msg||!msg.t)return;
   if(msg.t==="welcome"){
+    netJustJoined=true; /* 中途加入目前這一場（打怪/攻城/結算皆可） */
     netMatchId=msg.state?msg.state.mid:0;
     setupGame();
     netAdoptSlot(msg.slot);
@@ -4153,7 +4355,7 @@ function netClientOnData(msg){
     running=true;paused=false;
     $("startOverlay").style.display="none";
     $("hud").style.display="block";
-    feed("🌐 已加入真人戰場："+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"（取代電腦位置）");
+    feed("🌐 已中途加入第 "+matchNo+" 場："+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"（取代電腦位置，"+(matchState==="settlement"?"結算中，下一場即將自動開始":phase===1?"打怪＋PK 階段":"攻城階段")+"）");
     updateNetLabel();
   }else if(msg.t==="state"){
     netApplyState(msg,false);
@@ -4167,7 +4369,7 @@ function netClientOnClose(){
   netRole="solo";netConn=null;netHumans=1;netTries=0;
   try{if(netPeer)netPeer.destroy();}catch(e){}
   netPeer=null;
-  feed("🌐 房主離線 — 改由電腦補滿繼續戰鬥，並重新配對");
+  feed("🌐 房主離線 — 改由電腦補滿繼續 24 小時不間斷循環，並重新配對");
   updateNetLabel();
   setTimeout(netStart,2500);
 }
@@ -4198,7 +4400,7 @@ Object.keys(CLASSES).forEach(function(key){
     pick.querySelectorAll(".classCard").forEach(function(el){el.classList.remove("sel");});
     b.classList.add("sel");beep(700,.1,"triangle",.05);
     renderLobby();
-    startGame(); /* 點選職業立即進入遊戲，不用再按出征；連線配對在背景進行 */
+    joinGame(); /* 點選職業立即中途加入目前這一場，不用再按出征；連線配對在背景進行 */
   });
   pick.appendChild(b);
   classCanvases[key]=b.querySelector("canvas");
@@ -4214,6 +4416,41 @@ function redrawClassCards(){
   });
 }
 redrawClassCards();
+/* ===== 結算時重新選職業：選完直接進入下一場，倒數結束沒選沿用上一場 ===== */
+var repickCanvases={},repickCards={};
+Object.keys(CLASSES).forEach(function(key){
+  var c=CLASSES[key],b=document.createElement("button");
+  b.type="button";b.className="classCard";
+  b.innerHTML='<canvas width="104" height="124"></canvas><div class="cname">'+c.icon+" "+c.name+'</div><div class="role">'+c.role+'</div>';
+  b.addEventListener("click",function(){repickClass(key);});
+  $("repickPick").appendChild(b);
+  repickCanvases[key]=b.querySelector("canvas");repickCards[key]=b;
+});
+function repickClass(key){
+  if(matchState!=="settlement")return;
+  pendingClass=key;
+  beep(700,.1,"triangle",.05);
+  feed("🎭 已選「"+CLASSES[key].name+"」，立即進入下一場");
+  if(netRole==="client"){ /* 請房主以新職業立即開始下一場 */
+    netSend({t:"repick",cls:key});
+    netSend({t:"restart"});
+  }else startNextMatch(); /* 選完直接進入下一場，不等倒數 */
+}
+function syncRepickUI(){
+  var cur=pendingClass||selectedClass;
+  Object.keys(repickCards).forEach(function(k){repickCards[k].classList.toggle("sel",k===cur);});
+  var hint=$("repickHint");
+  if(hint)hint.textContent=
+    "點上方任一職業，立即以該職業進入下一場；不選則倒數結束自動沿用上一場角色「"+CLASSES[selectedClass].name+"」進入";
+  if(repickDrawnFor!==matchNo){repickDrawnFor=matchNo;
+    Object.keys(repickCanvases).forEach(function(key){
+      var cv=repickCanvases[key],sc=cv.getContext("2d");
+      sc.clearRect(0,0,cv.width,cv.height);
+      sc.fillStyle="rgba(0,0,0,.4)";sc.beginPath();sc.ellipse(52,116,30,8,0,0,7);sc.fill();
+      drawCharacter(sc,{cls:key,faction:player?player.faction:selectedFaction,x:52,y:121,s:.82,flip:false,flash:false,bob:0,walk:0,moving:false,swing:0});
+    });
+  }
+}
 /* ===== 直接出征：不用創房間，系統自動分配血盟，空位由電腦補滿 ===== */
 function playerSlotIndex(){
   for(var i=0;i<COMP.length;i++)if(COMP[i]===selectedClass)return i;
@@ -4221,12 +4458,14 @@ function playerSlotIndex(){
 }
 function renderLobby(){
   var ps=playerSlotIndex(),pname=getPlayerName();
+  var rt=$("rosterTitle");
+  if(rt)rt.textContent=joined?"攻城陣容（真人 1 · 電腦補位 39 · 共 40 人）":"攻城陣容（背景四十名電腦自動對局中 · 共 40 人，選職業後換掉一個電腦位置）";
   var af=$("assignedFaction");
   if(af)af.innerHTML='系統自動分配血盟：<b style="color:'+FACTIONS[selectedFaction].color+'">'+FACTIONS[selectedFaction].name+'</b>';
   $("roster").innerHTML=FACTIONS.map(function(f,fi){
     var rows=COMP.map(function(cls,i){
-      var isMe=fi===selectedFaction&&i===ps;
-      var name=isMe?pname:NAMES[fi*10+i];
+      var isMe=joined&&fi===selectedFaction&&i===ps;
+      var name=isMe?pname:NAMES[fi*TEAM_SIZE+i];
       return '<div class="slotRow'+(isMe?" me":"")+'">'+
         '<span>'+CLASSES[cls].icon+'</span>'+
         '<span class="who">'+name+'</span>'+
@@ -4235,44 +4474,64 @@ function renderLobby(){
              :'<span class="badge ai">電腦</span><span class="connDot aiC">● 電腦補位</span>')+
         '</div>';
     }).join("");
-    return '<div class="rosterCol"><h4><i style="background:'+f.color+'"></i>'+f.name+
-      '<span style="color:#9aa3b8;font-size:9.5px">10 人</span></h4>'+rows+'</div>';
+    return '<div class="rosterCol"><h4><i style="background:'+f.color+'"></i>'+f.icon+' '+f.name+
+      '<span style="color:#9aa3b8;font-size:9.5px">8 人</span></h4>'+rows+'</div>';
   }).join("");
   var st=$("connStatus");
   st.className="on";
-  st.textContent="● 你已自動分配到"+FACTIONS[selectedFaction].name+"，點選任一職業立即進入戰場 · 真人玩家加入會自動取代電腦 · 總人數維持 40 人";
+  st.textContent="● 背景四十名電腦自動對局中，你將自動分配到"+FACTIONS[selectedFaction].name+"，點選任一職業立即中途加入目前這一場、換掉一個電腦位置 · 真人離開電腦補回 · 總人數維持 40 人 · 24 小時不間斷循環";
 }
 $("playerName").addEventListener("input",renderLobby);
 renderLobby();
 
-function startGame(){
-  if(netRole==="client"&&running===false&&netConn&&netConn.open){
-    netSend({t:"restart"});
-    feed("🌐 已請房主再戰一場，等待同步…");
-    return;
+function boostJoinLevel(u){
+  /* 中途加入：等級配合目前階段（至少血盟平均等級，攻城階段至少 Lv.5），不重開一場 */
+  var mates=units.filter(function(o){return o.faction===u.faction;});
+  var avg=mates.reduce(function(a,o){return a+o.level;},0)/Math.max(1,mates.length);
+  var target=Math.max(u.level,Math.round(avg));
+  if(phase===2)target=Math.max(target,5);
+  target=Math.min(target,MAX_LEVEL);
+  if(target>u.level){
+    u.level=target;u.xp=0;
+    u.maxHp=u.baseHp+Math.round(u.baseHp*.08)*(u.level-1);
+    u.maxMp=CLASSES[u.cls].mp+8*(u.level-1);
+    u.atkMul=1+(u.level-1)*.065;
+    u.def=Math.min(.42,(u.level-1)*.024);
   }
+  if(!u.alive){var f=FACTIONS[u.faction];u.x=f.spawn.x+rand(-48,48);u.y=f.spawn.y+rand(-30,30);}
+  u.alive=true;u.respawn=0;u.hp=u.maxHp;u.mp=u.maxMp;
+}
+function joinGame(){
+  if(joined)return;
+  joined=true;
+  /* 隨時中途加入目前這一場：換掉一個電腦位置（打怪/攻城/結算階段皆可），不重置對局 */
+  if(player){player.isPlayer=false;player.name=NAMES[player.id%NAMES.length];}
+  var u=netAssignSlot({faction:selectedFaction,cls:selectedClass});
+  if(u){
+    player=u;u.isPlayer=true;u.human=false;u.name=getPlayerName();
+    selectedFaction=u.faction;selectedClass=u.cls;
+  }else if(player){player.isPlayer=true;player.name=getPlayerName();}
+  boostJoinLevel(player);
+  potions=3;
   $("startOverlay").style.display="none";
-  $("endOverlay").style.display="none";
   $("hud").style.display="block";
-  setupGame();running=true;paused=false;
-  netStart(); /* 背景自動連線配對：真人加入取代電腦，不擋進入遊戲 */
-  musicMode="hunt";updateMusicLabel();startMusic(); /* 開戰自動播放打怪音樂（輕快冒險） */
-  addBlock("開戰紀錄","十五分鐘開始（前 5 分鐘野外打怪升級＋PK＋後 10 分鐘攻城）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜直接出征（系統自動分配血盟）｜真人 1＋電腦 39｜唯一城門 · 安全區村莊重生",false);
-  announce("🐺⚔️ 第一階段：野怪來襲＋PK！",FACTIONS[player.faction].name+" · 野怪正往村莊走來，出村攔截打怪升級（村莊回血、不可 PK），後 10 分鐘攻城打守護塔奪冠！");
-  var ally0=units.filter(function(o){return !o.isPlayer&&o.faction===player.faction&&o.cls==="knight";})[0];
-  if(ally0)setTimeout(function(){aiShout(ally0,"野怪往村莊走來了，出村攔截！沒血退回村莊回血！","clan");},700);
-  var foe0=units.filter(function(o){return o.faction!==player.faction&&o.cls==="prince";})[0];
-  if(foe0)setTimeout(function(){aiShout(foe0,"野外 PK 見真章！先升級再攻城，王冠是我們的！","all");},1600);
-  feed("🐺 野怪往村莊走來 — 出村攔截打怪，野外可 PK！");
-  feed("💚 受傷退回村莊站著回血回魔");
-  feed("🎵 打怪音樂·輕快冒險（攻城/奪冠自動換曲）");
+  running=true;
+  refreshPlayerUI();
+  var p=iso(player.x,player.y);cam.x=p.x;cam.y=p.y;
+  netStart(); /* 背景自動連線配對：有真人世界就中途加入取代電腦，否則自己當房主讓別人加入 */
+  musicMode=matchState==="settlement"?"crown":phase===1?"hunt":"siege";updateMusicLabel();startMusic();
+  announce("🌐 中途加入第 "+matchNo+" 場！",
+    FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" Lv."+player.level+" — "+(matchState==="settlement"?"結算中，下一場即將自動開始":phase===1?"打怪＋PK 階段，野怪正往村莊走來，出村攔截升級（村莊回血）":"攻城階段，打破唯一城門、打倒守護塔掉王冠，王族摸冠立即奪冠")+"；24 小時不間斷，對局自動循環");
+  feed("🌐 你已中途加入第 "+matchNo+" 場，取代電腦位置（真人離開電腦自動補回）");
+  feed("🏆 累計戰績跨場保留：勝場 "+myCareer.wins+" · 奪冠 "+myCareer.captures+" · 擊殺 "+myCareer.kills);
   feed("🤖 自動戰鬥已開啟：優先打怪升級、野外遇敵自動 PK、自動施法、低血自動喝藥（T 可關閉）");
+  if(matchState==="settlement")showSettlement(lastWinner);
+  updateHUD(true);
   beep(523,.25,"triangle",.07);
 }
-if($("startBtn"))$("startBtn").addEventListener("click",startGame);
-$("startBtn2").addEventListener("click",startGame);
-/* 開場背景：安全區村莊 */
-setupGame();running=false;
+$("startBtn2").addEventListener("click",skipSettlement); /* 不按也會在倒數結束自動開始下一場 */
+/* 24 小時不間斷：開頁即由電腦 40 人自己打完整場並自動開下一場，玩家隨時中途加入取代電腦 */
+setupGame();running=true;
 var vilIso=iso(VILLAGE.x,VILLAGE.y-30);cam.x=vilIso.x;cam.y=vilIso.y;
 </script>
 </body>
