@@ -921,7 +921,7 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
 
 /* ===== MMORPG（天堂W模型）：暗黑奇幻哥德金邊、左上頭像血條、任務追蹤、右上圓形小地圖、圓形技能鈕 ===== */
 #playerBars{left:8px;right:auto;transform:none;top:calc(42px + env(safe-area-inset-top,0px));bottom:auto;width:min(252px,58vw);text-align:left;
- background:linear-gradient(180deg,rgba(26,20,28,.72),rgba(10,9,16,.72));border:1px solid rgba(216,178,90,.65);border-radius:10px;padding:6px 8px 7px 64px;
+ background:linear-gradient(180deg,rgba(26,20,28,.72),rgba(10,9,16,.72));border:1px solid rgba(216,178,90,.65);border-radius:10px;padding:6px 34px 7px 64px;
  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 22px rgba(120,20,40,.28),0 6px 18px rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #portrait{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;
  background:radial-gradient(circle at 38% 30%,#57406e,#1c1428 72%);border:2px solid #d8b25a;box-shadow:0 0 0 2px #0a0810,0 0 16px rgba(216,178,90,.55),inset 0 0 14px rgba(0,0,0,.7);text-shadow:0 2px 5px #000}
@@ -929,11 +929,30 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
 .pbar2{height:11px;border-radius:6px;border-color:rgba(255,233,168,.65)}
 .pbar2.mp{height:7px}
 #questTrack{position:absolute;left:8px;top:calc(118px + env(safe-area-inset-top,0px));z-index:6;width:min(228px,52vw);pointer-events:none;
- background:linear-gradient(180deg,rgba(20,16,24,.66),rgba(8,8,14,.62));border:1px solid rgba(216,178,90,.5);border-radius:8px;padding:6px 9px 7px;
+ background:linear-gradient(180deg,rgba(20,16,24,.66),rgba(8,8,14,.62));border:1px solid rgba(216,178,90,.5);border-radius:8px;padding:6px 34px 7px 9px;
  box-shadow:inset 0 0 18px rgba(0,0,0,.55),0 5px 16px rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #questTrack .qTitle{font-family:"Noto Serif TC",serif;font-size:10px;font-weight:900;letter-spacing:3px;color:#ffd75e;text-shadow:0 1px 3px #000}
 #questText{font-size:12px;font-weight:900;color:#fff7dd;line-height:1.45;text-shadow:0 1px 3px #000;margin-top:2px}
 #questSub{font-size:10.5px;font-weight:700;color:#d8c49a;line-height:1.5;text-shadow:0 1px 3px #000}
+/* 左邊兩個視窗可關閉：右上角 ✕ 隱藏，關掉後原位置留小按鈕重新打開，畫面更乾淨 */
+.hudHidden{display:none!important}
+.hudClose{position:absolute;top:4px;right:4px;z-index:2;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;
+ background:rgba(8,7,12,.55);border:1px solid rgba(216,178,90,.55);border-radius:7px;color:#ffe9a8;
+ font-family:inherit;font-size:13px;font-weight:900;line-height:1;cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px #000;opacity:.85}
+.hudClose:hover,.hudClose:focus-visible{opacity:1;filter:brightness(1.5);outline:2px solid rgba(255,215,94,.8);outline-offset:1px}
+.hudShowBtn{position:absolute;left:8px;z-index:6;padding:6px 11px;background:linear-gradient(180deg,rgba(26,20,28,.66),rgba(10,9,16,.66));
+ border:1px solid rgba(216,178,90,.6);border-radius:999px;color:#ffe9a8;font-family:inherit;font-size:11px;font-weight:900;letter-spacing:1px;
+ cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px #000;box-shadow:0 4px 14px rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:.88}
+.hudShowBtn:hover,.hudShowBtn:focus-visible{opacity:1;filter:brightness(1.4);outline:2px solid rgba(255,215,94,.8);outline-offset:1px}
+.hudShowBtn[hidden]{display:none}
+#playerBarsShow{top:calc(42px + env(safe-area-inset-top,0px))}
+#questShow{top:calc(118px + env(safe-area-inset-top,0px))}
+@media (max-width:760px){
+ #playerBarsShow{top:calc(92px + env(safe-area-inset-top,0px))}
+ #questShow{top:calc(160px + env(safe-area-inset-top,0px))}
+ .hudClose{width:24px;height:24px;font-size:12px}
+ .hudShowBtn{padding:5px 9px;font-size:10.5px}
+}
 #miniWrap{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:7;width:132px;pointer-events:auto;cursor:pointer;text-align:center}
 #miniMap{display:block;width:132px;height:132px;border-radius:50%;border:2px solid rgba(216,178,90,.9);
  box-shadow:0 0 0 3px rgba(8,6,12,.85),0 0 22px rgba(0,0,0,.65),inset 0 0 30px rgba(0,0,0,.6);background:#10161f}
@@ -983,7 +1002,7 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
 @media (max-width:760px){
  #playerBars{top:calc(92px + env(safe-area-inset-top,0px));width:min(208px,56vw);padding-left:54px}
  #portrait{width:40px;height:40px;font-size:21px}
- #questTrack{top:calc(160px + env(safe-area-inset-top,0px));width:min(172px,46vw);padding:5px 7px}
+ #questTrack{top:calc(160px + env(safe-area-inset-top,0px));width:min(172px,46vw);padding:5px 32px 5px 7px}
  #questText{font-size:11px}#questSub{font-size:9.5px}
  #miniWrap{width:92px}#miniMap{width:92px;height:92px}
  #miniZone{font-size:9.5px;padding:1px 7px}
@@ -1027,7 +1046,8 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
     <button id="shopBtn" type="button" title="商店：村莊與城堡主村莊都有商店 NPC，也可點這裡用金幣買道具、裝備、學技能、買盟屋（快捷鍵 B）">🛒 商店</button>
     <button id="recallBtn" type="button" title="回捲（快捷鍵 H，不讀秒）：沒奪城時傳送回自己血盟村莊瞬間滿血滿魔；你的血盟奪城持有王冠後，按回捲改為直接回城堡王座大廳（回城）並瞬間滿血滿魔">📜 回捲 · 回村</button>
     <button id="castleBtn" type="button" title="回城：你的血盟持有王冠，按下直接傳送回城堡王座大廳守城並瞬間滿血滿魔（不讀秒，快捷鍵 C）；沒奪城時不顯示，回捲照常回自己村莊">👑 回城 · 王座大廳</button>
-    <div id="questTrack" title="主線任務追蹤：開放世界探索、野外練功與血盟攻城目標"><div class="qTitle">◆ 主線任務</div><div id="questText">進入開放世界…</div><div id="questSub"></div></div>
+    <div id="questTrack" title="主線任務追蹤：開放世界探索、野外練功與血盟攻城目標；右上角 ✕ 可關掉隱藏，關掉後點「◆ 任務」小按鈕重新打開"><button id="questClose" class="hudClose" type="button" aria-label="關閉任務追蹤視窗" aria-expanded="true" title="關掉任務追蹤視窗，畫面更乾淨；關掉後點左邊「◆ 任務」小按鈕可重新打開">✕</button><div class="qTitle">◆ 主線任務</div><div id="questText">進入開放世界…</div><div id="questSub"></div></div>
+    <button id="questShow" class="hudShowBtn" type="button" hidden aria-label="重新打開任務追蹤視窗" aria-expanded="false" title="重新打開左側任務追蹤視窗">◆ 任務</button>
     <div id="miniWrap" title="小地圖：點開世界地圖（M 鍵）看五村莊、主城、獵場、BOSS 與血盟位置"><canvas id="miniMap" width="264" height="264"></canvas><div id="miniZone">開放世界</div></div>
     <div id="mmoMenu"><button id="mapBtn" type="button" title="世界地圖（M）：開放世界探索與傳送">🗺 地圖</button><button id="clanBtn" type="button" title="血盟：五支血盟戰況、盟屋與成員">🛡 血盟</button><button id="dollBtn" type="button" title="變身娃娃（T）：切換變身造型，翅膀展開、攻擊防禦加速再生提升 45 秒">🧸 變身</button></div>
     <div id="zoneBanner"><div id="zoneName"></div><div id="zoneSub"></div></div>
@@ -1058,11 +1078,13 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
       </div>
     </div>
     <div id="playerBars">
+      <button id="playerBarsClose" class="hudClose" type="button" aria-label="關閉頭像血條狀態視窗" aria-expanded="true" title="關掉左上頭像血條狀態視窗，畫面更乾淨；關掉後點左邊「❤ 狀態」小按鈕可重新打開">✕</button>
       <div id="portrait" title="角色頭像">👑</div>
       <div id="pNameLine">—</div>
       <div class="pbar2"><i id="hpFill"></i><span id="hpText"></span></div>
       <div class="pbar2 mp"><i id="mpFill"></i></div>
     </div>
+    <button id="playerBarsShow" class="hudShowBtn" type="button" hidden aria-label="重新打開頭像血條狀態視窗" aria-expanded="false" title="重新打開左上頭像血條狀態視窗">❤ 狀態</button>
   </div>
 
   <!-- 全遊戲只留中間這一個視窗：觀戰選角（對局不停）／結算重選／戰況選單／上鏈紀錄都在裡面切換 -->
@@ -8929,6 +8951,17 @@ function toggleAuto(){ /* 無開關：點了只提示全自動規則 */
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
 $("recallBtn").addEventListener("click",function(){recallPlayer();}); /* 回捲（不讀秒）：奪城後回城，沒奪城回村 */
 $("castleBtn").addEventListener("click",function(){flyPlayerToCastle();}); /* 回城（奪城後持冠血盟才顯示，瞬間滿血滿魔） */
+/* 左邊兩個視窗可關閉：✕ 隱藏視窗、原位置留小按鈕重新打開（各自獨立，遊戲進行不受影響） */
+function setLeftPanel(panelId,closeId,showId,open){
+  var panel=$(panelId),closeBtn=$(closeId),showBtn=$(showId);
+  if(panel)panel.classList.toggle("hudHidden",!open);
+  if(showBtn){showBtn.hidden=!!open;showBtn.setAttribute("aria-expanded",open?"true":"false");}
+  if(closeBtn)closeBtn.setAttribute("aria-expanded",open?"true":"false");
+}
+$("playerBarsClose").addEventListener("click",function(){setLeftPanel("playerBars","playerBarsClose","playerBarsShow",false);});
+$("playerBarsShow").addEventListener("click",function(){setLeftPanel("playerBars","playerBarsClose","playerBarsShow",true);});
+$("questClose").addEventListener("click",function(){setLeftPanel("questTrack","questClose","questShow",false);});
+$("questShow").addEventListener("click",function(){setLeftPanel("questTrack","questClose","questShow",true);});
 syncAutoBtn();
 
 /* ================= 短暫提示與頭上喊話（無組隊視窗、無對話視窗） ================= */
