@@ -5,156 +5,259 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>信長：天下再臨 MOBA</title>
+<title>信長：天下再臨｜魔獸爭霸三重製版風格 MOBA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0d1017;color:#f3ead2;font-family:"Noto Sans TC",system-ui,sans-serif}
-button{font-family:inherit;cursor:pointer}
-#wrap{position:fixed;inset:0;overflow:hidden;background:#0d1017}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d12;color:#efe6cc;font-family:"Noto Sans TC",system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#0a0d12}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .serif{font-family:"Noto Serif TC","Songti TC",serif}
-/* ---------- HUD ---------- */
+/* ===== 魔獸爭霸三重製版風格：石雕＋黃銅鑲邊 ===== */
+.stone{background:
+ radial-gradient(circle at 8px 8px,#d8b96a 2.2px,#6e5a26 3px,transparent 3.6px),
+ radial-gradient(circle at calc(100% - 8px) 8px,#d8b96a 2.2px,#6e5a26 3px,transparent 3.6px),
+ radial-gradient(circle at 8px calc(100% - 8px),#d8b96a 2.2px,#6e5a26 3px,transparent 3.6px),
+ radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#d8b96a 2.2px,#6e5a26 3px,transparent 3.6px),
+ linear-gradient(180deg,#39404e 0%,#232833 46%,#171b24 100%);
+ border:2px solid #8a6d2f;outline:1px solid #0c0e13;box-shadow:inset 0 1px 0 rgba(255,235,180,.28),inset 0 0 0 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.55)}
 #hud{position:absolute;inset:0;pointer-events:none;display:none}
 #hud.on{display:block}
-#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(13,16,23,.82);border:1px solid rgba(201,162,39,.55);border-radius:12px;padding:6px 14px;backdrop-filter:blur(4px);white-space:nowrap}
-#topbar .tk{font-family:"Noto Serif TC",serif;font-weight:900;font-size:20px}
-#topbar .blue{color:#7db4ff}#topbar .red{color:#ff8a76}
-#topbar .mid{text-align:center;line-height:1.1}
-#timer{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
-#towerscore{font-size:11px;color:#cbbd8f}
-#sysbtns{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:46vw}
-.sysbtn{pointer-events:auto;min-height:38px;min-width:44px;padding:6px 10px;border-radius:10px;border:1px solid rgba(201,162,39,.5);background:rgba(13,16,23,.85);color:#f3ead2;font-weight:700;font-size:13px}
-.sysbtn:active{background:#3a2f14}
+/* 頂部：選單 / 戰況＋晝夜 / 資源 */
+#sysbtns{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:8px;display:flex;gap:5px;flex-wrap:wrap;max-width:44vw;pointer-events:auto}
+.sysbtn{min-height:36px;padding:5px 11px;border-radius:4px;border:1.5px solid #8a6d2f;background:linear-gradient(180deg,#454e60,#222834 55%,#171c26);color:#f3ead2;font-weight:800;font-size:13px;box-shadow:inset 0 1px 0 rgba(255,235,180,.35),0 3px 8px rgba(0,0,0,.5);text-shadow:0 1px 2px #000}
+.sysbtn small{display:block;font-size:9px;color:#c9b578;font-weight:600;letter-spacing:.08em}
+.sysbtn:active{background:linear-gradient(180deg,#6e5a26,#3a2f14)}
 .sysbtn.off{opacity:.45}
-#minimap{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:132px;height:132px;border:1px solid rgba(201,162,39,.6);border-radius:10px;background:#141a14}
-#feed{position:absolute;top:56px;left:8px;display:flex;flex-direction:column;gap:4px;max-width:62vw}
-.feeditem{background:rgba(13,16,23,.78);border-left:3px solid #c9a227;border-radius:6px;padding:4px 9px;font-size:12.5px;animation:feedin .25s ease}
+#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;border-radius:6px;padding:5px 14px;white-space:nowrap}
+#topbar .tk{font-family:"Noto Serif TC",serif;font-weight:900;font-size:20px;text-shadow:0 2px 3px #000}
+#topbar .blue{color:#8fc0ff}#topbar .red{color:#ff9a86}
+#topbar .mid{text-align:center;line-height:1.08}
+#timer{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}
+#towerscore{font-size:10.5px;color:#cbbd8f}
+#daydial{width:40px;height:40px;border-radius:50%;border:2px solid #c8a24a;background:radial-gradient(circle at 50% 38%,#3d5a8c 0 42%,#141a2c 72%);position:relative;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),0 2px 7px rgba(0,0,0,.6)}
+#daydial .sunmoon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;color:#ffd968;text-shadow:0 0 8px rgba(255,200,60,.9)}
+#daydial .needle{position:absolute;left:50%;top:50%;width:2px;height:16px;background:#ffe9b0;transform-origin:50% 0;border-radius:2px}
+#daylabel{font-size:10.5px;color:#e8dcb8;text-align:center;line-height:1.15;min-width:44px}
+#resourcebar{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;display:flex;gap:0;border-radius:6px;padding:6px 4px;pointer-events:auto}
+.res{display:flex;align-items:center;gap:6px;padding:0 11px;font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.res+.res{border-left:1px solid rgba(200,162,74,.45)}
+.res small{font-size:10px;color:#cbbd8f;font-weight:700}
+.res .dot{width:15px;height:15px;flex:none;border:1.5px solid rgba(0,0,0,.6);box-shadow:inset 0 1px 2px rgba(255,255,255,.6)}
+.res .gold{background:radial-gradient(circle at 35% 30%,#ffe98a,#d8a41e 70%);border-radius:50%}
+.res .lumber{background:linear-gradient(180deg,#a9743c,#6e4520);border-radius:3px}
+.res .food{background:linear-gradient(180deg,#c98d5a,#8a5a34);border-radius:50% 50% 46% 46%}
+/* 播報 */
+#feed{position:absolute;top:64px;left:10px;display:flex;flex-direction:column;gap:3px;max-width:58vw}
+.feeditem{background:rgba(10,13,20,.78);border-left:3px solid #c8a24a;padding:3px 9px;font-size:12.5px;text-shadow:0 1px 2px #000;animation:feedin .25s ease}
 @keyframes feedin{from{opacity:0;transform:translateX(-8px)}to{opacity:1}}
-#announce{position:absolute;top:17%;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .3s;width:94vw}
-#announce .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(30px,7vw,56px);letter-spacing:.12em;color:#ffd968;text-shadow:0 3px 0 #7a1f14,0 6px 22px rgba(0,0,0,.8)}
+#announce{position:absolute;top:19%;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .3s;width:94vw;pointer-events:none}
+#announce .big{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(30px,7vw,58px);letter-spacing:.14em;color:#ffd968;text-shadow:0 3px 0 #5c3d08,0 6px 22px rgba(0,0,0,.85)}
 #announce .sub{font-size:clamp(13px,2.6vw,17px);color:#fff;text-shadow:0 2px 8px #000;margin-top:2px}
-#objective{position:absolute;top:calc(150px + env(safe-area-inset-top,0px));right:8px;width:132px;text-align:center;font-size:11px;color:#e8dcb8;background:rgba(13,16,23,.7);border-radius:8px;padding:4px 6px;line-height:1.45}
-/* player panel */
-#ppanel{position:absolute;left:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(300px,52vw);background:rgba(13,16,23,.85);border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:9px 11px}
-#ppanel .row{display:flex;align-items:center;gap:9px}
-#pface{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:21px;color:#fff;border:2px solid #c9a227;text-shadow:0 1px 3px #000}
-#pname{font-weight:900;font-size:15px;line-height:1.15}
-#pmeta{font-size:11.5px;color:#cbbd8f}
-#pgold{margin-left:auto;text-align:right;font-weight:900;color:#ffd968;font-size:16px}
-#pgold small{display:block;font-size:10px;color:#cbbd8f;font-weight:500}
-.bar{height:13px;border-radius:7px;background:#262b38;overflow:hidden;margin-top:6px;position:relative;border:1px solid rgba(255,255,255,.14)}
+#toast{position:absolute;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);border-radius:6px;padding:8px 16px;font-size:13.5px;text-align:center;max-width:92vw;display:none;line-height:1.55;z-index:6}
+#selinfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(184px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:6px;padding:5px 14px;font-size:12.5px;display:none;align-items:center;gap:9px;white-space:nowrap;max-width:94vw;overflow:hidden}
+#selinfo.on{display:flex}
+#selinfo .sface{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;border:1.5px solid #c8a24a;color:#fff;text-shadow:0 1px 2px #000}
+#selinfo b{color:#ffd968}
+/* ===== 底部控制台：小地圖｜英雄肖像與屬性｜物品欄｜指令卡 ===== */
+#console{justify-content:space-between;position:absolute;left:0;right:0;bottom:0;height:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;gap:12px;align-items:stretch;pointer-events:auto;
+ background:
+ radial-gradient(circle at 14px 14px,#d8b96a 2.4px,#6e5a26 3.2px,transparent 4px),
+ radial-gradient(circle at calc(100% - 14px) 14px,#d8b96a 2.4px,#6e5a26 3.2px,transparent 4px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 46px,rgba(0,0,0,.14) 46px 48px),
+ linear-gradient(180deg,#3b4252 0%,#252b38 34%,#161a23 100%);
+ border-top:3px solid #c8a24a;box-shadow:0 -3px 0 #0c0e13,inset 0 2px 0 rgba(255,235,180,.3),0 -12px 30px rgba(0,0,0,.55)}
+#miniwrap{position:relative;width:152px;flex:none;border:2px solid #8a6d2f;outline:1px solid #000;background:#10160f;box-shadow:inset 0 0 0 2px rgba(0,0,0,.6)}
+#minimap{width:100%;height:100%;display:block}
+#objective{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;color:#ffe9b0;background:rgba(8,10,14,.78);padding:3px 5px;text-align:center;line-height:1.35;text-shadow:0 1px 2px #000}
+#ppanel{flex:0 1 520px;min-width:230px;display:flex;gap:11px;align-items:stretch;padding:2px 0}
+#pface{width:96px;flex:none;border:2.5px solid #c8a24a;outline:1px solid #000;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:46px;color:#fff;text-shadow:0 3px 6px rgba(0,0,0,.75);box-shadow:inset 0 0 0 3px rgba(0,0,0,.4),inset 0 -26px 30px rgba(0,0,0,.45);cursor:pointer}
+#pinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#pname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:19px;line-height:1.1;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden}
+#pmeta{font-size:12px;color:#d8c892}
+.bar{height:15px;background:#10131a;overflow:hidden;position:relative;border:1.5px solid rgba(0,0,0,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .bar>i{display:block;height:100%;transition:width .15s}
-#hpfill{background:linear-gradient(90deg,#3fae5a,#7ed957)}
-#mpbar{height:9px}#mpfill{background:linear-gradient(90deg,#2e6fd8,#63b3ff)}
-#xpbar{height:6px}#xpfill{background:#c9a227}
-.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
-#pitems{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
-.pitem{width:30px;height:30px;border-radius:8px;background:#232838;border:1px dashed rgba(201,162,39,.4);display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:14px;color:#ffd968}
-.pitem.full{border-style:solid;background:#3a2f14}
-#buffs{font-size:11px;color:#ffd968;margin-top:4px;min-height:14px}
-/* skills */
-#skills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:196px;height:196px;pointer-events:none}
-.skbtn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(201,162,39,.8);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px #000;overflow:hidden;padding:0}
-.skbtn .k{font-size:10px;opacity:.9;line-height:1}
-.skbtn .n{font-family:"Noto Serif TC",serif;font-size:15px;line-height:1.15;padding:0 3px}
-.skbtn .cd{position:absolute;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900}
+#hpfill{background:linear-gradient(180deg,#8ee06a,#3f9e3a 55%,#2c7528)}
+#mpbar{height:12px}#mpfill{background:linear-gradient(180deg,#7ab8ff,#2e6fd8 55%,#1d4c9c)}
+#xpbar{height:7px}#xpfill{background:linear-gradient(180deg,#ffe98a,#c8a24a)}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+#pattrs{font-size:12px;color:#e8dcb8;line-height:1.5}
+#pattrs b{color:#ffd968}
+#invwrap{width:156px;flex:none;display:flex;flex-direction:column;gap:5px;justify-content:center}
+#invwrap .invlabel{font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:.3em;color:#ffd968;font-size:13px;text-align:center;text-shadow:0 1px 2px #000}
+#pitems{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.pitem{height:44px;border:2px solid #6e5a26;background:linear-gradient(180deg,#2c3342,#141922);box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,180,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:19px;color:#ffd968;text-shadow:0 2px 3px #000}
+.pitem small{font-size:8.5px;font-family:"Noto Sans TC",sans-serif;color:#cbbd8f;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap}
+.pitem.full{border-color:#c8a24a;background:linear-gradient(180deg,#57431c,#2c2110)}
+#pgold{font-weight:900;color:#ffd968;font-size:14px;text-align:center}
+#pgold small{color:#cbbd8f;font-weight:600;font-size:11px}
+#buffs{font-size:11px;color:#ffd968;text-align:center;min-height:14px}
+/* 指令卡 4x3 */
+#commandwrap{width:252px;flex:none;display:flex;flex-direction:column;gap:5px;justify-content:center}
+#commandwrap .cmdlabel{font-family:"Noto Serif TC",serif;font-weight:900;letter-spacing:.3em;color:#ffd968;font-size:13px;text-align:center;text-shadow:0 1px 2px #000}
+#cmdgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.cmdbtn,.skbtn{position:relative;height:44px;border:2px solid #8a6d2f;background:linear-gradient(180deg,#454e60,#232a38 55%,#161b26);color:#f3ead2;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:inset 0 1px 0 rgba(255,235,180,.35),inset 0 0 0 2px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.5);text-shadow:0 1px 2px #000;padding:1px;overflow:hidden}
+.cmdbtn:active,.skbtn:active{transform:translateY(1px)}
+.cmdbtn.mode{background:linear-gradient(180deg,#8a6d2f,#57431c);border-color:#ffd968;color:#ffe9b0}
+.cmdbtn.on{background:linear-gradient(180deg,#9c2b1b,#5c160d);border-color:#ffd968;color:#ffd968}
+.cmdbtn .k,.skbtn .k{position:absolute;top:1px;left:4px;font-size:9.5px;font-weight:900;color:#ffd968;letter-spacing:.04em}
+.skbtn .n{font-family:"Noto Serif TC",serif;font-size:12.5px;white-space:nowrap;line-height:1.15;padding:0 2px;text-align:center}
+.skbtn .cost{font-size:9px;color:#9fd0ff;font-weight:800;line-height:1}
+.skbtn .cd{position:absolute;inset:0;background:rgba(4,6,10,.72);display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#ffe9b0}
 .skbtn.locked{filter:grayscale(.9);opacity:.55}
 .skbtn.nomana{filter:saturate(.3) brightness(.75)}
-#skQ{width:64px;height:64px;left:0;bottom:56px}
-#skW{width:64px;height:64px;left:56px;bottom:104px}
-#skE{width:64px;height:64px;left:118px;bottom:118px}
-#skR{width:84px;height:84px;right:0;bottom:0;border-color:#ffd968;box-shadow:0 0 16px rgba(255,180,40,.45)}
-#skR .n{font-size:17px}
-#utilbtns{position:absolute;right:14px;bottom:calc(218px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;gap:7px}
-.utilbtn{pointer-events:auto;min-height:42px;padding:7px 12px;border-radius:21px;border:1px solid rgba(201,162,39,.65);background:rgba(13,16,23,.88);color:#f3ead2;font-weight:800;font-size:13px}
-.utilbtn.on{background:#7a1f14;border-color:#ffd968;color:#ffd968}
-/* joystick */
-#joy{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%)}
-#joyknob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(243,234,210,.85);left:50%;top:50%;transform:translate(-50%,-50%)}
-#deathveil{position:absolute;inset:0;background:rgba(40,4,4,.45);display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center}
+#skR{border-color:#ffd968;box-shadow:inset 0 1px 0 rgba(255,235,180,.5),0 0 12px rgba(255,180,40,.5)}
+/* 搖桿 / 陣亡 */
+#joy{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,233,176,.55);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%);z-index:5}
+#joyknob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(243,234,210,.88);left:50%;top:50%;transform:translate(-50%,-50%)}
+#deathveil{position:absolute;inset:0 0 172px;background:rgba(40,4,4,.45);display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center;z-index:4}
 #deathveil .big{font-family:"Noto Serif TC",serif;font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:.2em;color:#ff8a76;text-shadow:0 4px 18px #000}
 #deathveil .sub{font-size:17px;font-weight:700}
-#toast{position:absolute;bottom:calc(228px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);background:rgba(13,16,23,.9);border:1px solid rgba(201,162,39,.6);border-radius:12px;padding:9px 16px;font-size:13.5px;text-align:center;max-width:92vw;display:none;line-height:1.55}
-/* panels */
-.panel{position:absolute;inset:0;background:rgba(8,10,15,.72);display:none;align-items:center;justify-content:center;pointer-events:auto;padding:14px}
+/* 面板 */
+.panel{position:absolute;inset:0;background:rgba(5,7,11,.72);display:none;align-items:center;justify-content:center;pointer-events:auto;padding:14px;z-index:8}
 .panel.on{display:flex}
-.sheet{background:linear-gradient(180deg,#1b1f2b,#12151f);border:1px solid rgba(201,162,39,.65);border-radius:18px;width:min(680px,96vw);max-height:92%;overflow:auto;padding:18px}
-.sheet h2{margin:0 0 4px;font-family:"Noto Serif TC",serif;letter-spacing:.14em;font-size:24px;color:#ffd968}
-.sheet .hint{font-size:13px;color:#cbbd8f;margin-bottom:12px;line-height:1.6}
-.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.shopitem{border:1px solid rgba(201,162,39,.4);border-radius:13px;padding:11px;background:#171b27;text-align:left;color:#f3ead2;width:100%}
+.sheet{border-radius:6px;width:min(700px,96vw);max-height:92%;overflow:auto;padding:20px}
+.sheet h2{margin:0 0 4px;font-family:"Noto Serif TC",serif;letter-spacing:.16em;font-size:25px;color:#ffd968;text-shadow:0 2px 3px #000}
+.sheet .hint{font-size:13px;color:#d8c892;margin-bottom:12px;line-height:1.65}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:9px}
+.shopitem{border:2px solid #6e5a26;border-radius:4px;padding:11px;background:linear-gradient(180deg,#2c3342,#161b26);text-align:left;color:#f3ead2;width:100%;box-shadow:inset 0 1px 0 rgba(255,235,180,.2)}
 .shopitem:disabled{opacity:.45;cursor:default}
 .shopitem .t{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
-.shopitem .ic{width:34px;height:34px;border-radius:9px;background:#3a2f14;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;color:#ffd968;font-size:17px;flex:none}
+.shopitem .ic{width:36px;height:36px;border:1.5px solid #c8a24a;background:linear-gradient(180deg,#57431c,#2c2110);display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;color:#ffd968;font-size:18px;flex:none}
 .shopitem .d{font-size:12.5px;color:#cbbd8f;margin:6px 0;line-height:1.5}
 .shopitem .p{font-weight:900;color:#ffd968}
-.closebtn{margin-top:14px;width:100%;min-height:48px;border-radius:12px;border:0;background:#c73e2e;color:#fff;font-weight:900;font-size:16px}
+.closebtn{margin-top:14px;width:100%;min-height:48px;border-radius:4px;border:2px solid #c8a24a;background:linear-gradient(180deg,#a83a28,#6e1d10);color:#fff;font-weight:900;font-size:16px;letter-spacing:.14em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 table.score{width:100%;border-collapse:collapse;font-size:13px}
-table.score th,table.score td{padding:6px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.09)}
+table.score th,table.score td{padding:6px 5px;text-align:center;border-bottom:1px solid rgba(200,162,74,.25)}
 table.score td:first-child,table.score th:first-child{text-align:left}
 .teamhead{font-family:"Noto Serif TC",serif;font-weight:900;margin:12px 0 4px;font-size:16px}
-/* ---------- menu ---------- */
+/* ===== 自訂地圖大廳（選將） ===== */
 #menu{position:absolute;inset:0;overflow-y:auto;background:
- radial-gradient(1100px 520px at 50% -8%,rgba(199,62,46,.4),transparent 62%),
- radial-gradient(800px 500px at 88% 108%,rgba(46,74,140,.5),transparent 60%),
- linear-gradient(180deg,#171b28 0%,#0d1017 70%)}
-#menu .inner{max-width:1060px;margin:0 auto;padding:26px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ radial-gradient(900px 420px at 50% -6%,rgba(200,162,74,.28),transparent 62%),
+ radial-gradient(760px 520px at 92% 110%,rgba(46,74,140,.42),transparent 60%),
+ radial-gradient(620px 420px at 4% 104%,rgba(140,40,28,.34),transparent 60%),
+ linear-gradient(180deg,#1a2030 0%,#0b0e15 72%)}
+#menu .inner{max-width:1180px;margin:0 auto;padding:24px 16px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .crest{text-align:center}
-.crest .seal{display:inline-flex;width:64px;height:64px;border-radius:50%;border:3px solid #c9a227;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;color:#ffd968;background:rgba(122,31,20,.55);box-shadow:0 0 0 6px rgba(201,162,39,.14)}
-h1.title{margin:12px 0 2px;text-align:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(38px,8.5vw,68px);letter-spacing:.1em;color:#f6ecd0;text-shadow:0 4px 0 rgba(122,31,20,.85),0 10px 30px rgba(0,0,0,.7)}
+.crest .seal{display:inline-flex;width:62px;height:62px;border-radius:50%;border:3px solid #c8a24a;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;color:#ffd968;background:radial-gradient(circle at 38% 30%,#8c2e2e,#4a140d);box-shadow:0 0 0 5px rgba(200,162,74,.16),0 8px 22px rgba(0,0,0,.6)}
+h1.title{margin:11px 0 2px;text-align:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(36px,7.6vw,64px);letter-spacing:.1em;color:#f6ecd0;text-shadow:0 3px 0 #5c3d08,0 8px 28px rgba(0,0,0,.8)}
 h1.title em{font-style:normal;color:#ffd968}
-.subtitle{text-align:center;color:#d8c892;font-size:clamp(13px,3vw,16px);letter-spacing:.34em;margin-bottom:6px}
-.tagline{text-align:center;color:#a99f7d;font-size:13.5px;line-height:1.7;max-width:680px;margin:8px auto 18px}
-h3.sec{font-family:"Noto Serif TC",serif;letter-spacing:.2em;color:#ffd968;font-size:18px;margin:22px 0 10px;display:flex;align-items:center;gap:12px}
-h3.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(201,162,39,.7),transparent)}
-#herogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.herocard{border:1.5px solid rgba(201,162,39,.35);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-radius:15px;padding:13px 11px 11px;color:#f3ead2;text-align:center;transition:border-color .15s,background .15s;min-height:44px}
-.herocard.sel{border-color:#ffd968;background:linear-gradient(180deg,rgba(199,62,46,.32),rgba(201,162,39,.13));box-shadow:0 0 0 1px #ffd968,0 8px 24px rgba(0,0,0,.45)}
-.herocard .face{width:58px;height:58px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:26px;color:#fff;border:2.5px solid rgba(255,255,255,.75);text-shadow:0 2px 4px rgba(0,0,0,.6);position:relative}
-.herocard .face::after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:26px;height:12px;border:3px solid #ffd968;border-bottom:0;border-radius:26px 26px 0 0}
-.herocard .nm{font-family:"Noto Serif TC",serif;font-weight:900;font-size:17px}
-.herocard .rl{font-size:11.5px;color:#ffd968;font-weight:700;margin:1px 0 6px}
-.herocard .st{font-size:11px;color:#bdb193;line-height:1.55}
-#herodetail{margin-top:12px;border:1px solid rgba(201,162,39,.5);border-radius:15px;padding:14px 16px;background:rgba(13,16,23,.66);line-height:1.75;font-size:14px}
-#herodetail b{color:#ffd968}
-#herodetail .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px;margin-top:6px;font-size:13px}
-.optrow{display:flex;gap:9px;flex-wrap:wrap}
-.optbtn{flex:1;min-width:130px;min-height:50px;border-radius:13px;border:1.5px solid rgba(201,162,39,.45);background:rgba(13,16,23,.7);color:#f3ead2;font-weight:800;font-size:15px;padding:9px}
-.optbtn small{display:block;font-weight:500;font-size:11.5px;color:#bdb193;margin-top:2px}
-.optbtn.sel{border-color:#ffd968;background:rgba(122,31,20,.6);color:#ffd968}
-#startbtns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
-.bigbtn{flex:1;min-width:200px;min-height:64px;border-radius:16px;border:0;font-family:"Noto Serif TC",serif;font-weight:900;font-size:21px;letter-spacing:.14em;color:#fff;background:linear-gradient(180deg,#d84a35,#9c2415);box-shadow:0 10px 26px rgba(199,62,46,.4),inset 0 1px 0 rgba(255,255,255,.35)}
-.bigbtn.alt{background:linear-gradient(180deg,#33549c,#1d3263);box-shadow:0 10px 26px rgba(46,74,140,.45),inset 0 1px 0 rgba(255,255,255,.3)}
-.bigbtn small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:500;letter-spacing:.04em;opacity:.9;margin-top:2px}
+.subtitle{text-align:center;color:#d8c892;font-size:clamp(12.5px,2.8vw,15.5px);letter-spacing:.3em;margin-bottom:6px}
+.tagline{text-align:center;color:#b3a888;font-size:13.5px;line-height:1.75;max-width:720px;margin:8px auto 20px}
+#lobby{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+.lobbybox{border-radius:6px;padding:15px}
+.lobbybox h3,.maincol h3{font-family:"Noto Serif TC",serif;letter-spacing:.22em;color:#ffd968;font-size:17px;margin:2px 0 11px;display:flex;align-items:center;gap:11px;text-shadow:0 1px 2px #000}
+.lobbybox h3::after,.maincol h3::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(200,162,74,.85),transparent)}
+#mapPreview{width:100%;aspect-ratio:1;display:block;border:2px solid #8a6d2f;outline:1px solid #000;background:#1c281c}
+.mapmeta{display:flex;justify-content:space-between;font-size:12px;color:#d8c892;margin:9px 1px 13px;line-height:1.6}
+.mapmeta b{color:#ffe9b0}
+.slot{display:flex;align-items:center;gap:8px;padding:5.5px 9px;margin-bottom:4px;border:1.5px solid rgba(200,162,74,.35);background:rgba(8,10,15,.55);font-size:13px}
+.slot .teamdot{width:13px;height:13px;flex:none;border:1.5px solid rgba(0,0,0,.7)}
+.slot.blue .teamdot{background:#2e6fd8}.slot.red .teamdot{background:#c73e2e}
+.slot .who{margin-left:auto;color:#a99f7d;font-size:11.5px}
+.slot.you{border-color:#ffd968;background:rgba(110,90,38,.34);font-weight:900}
+.slothead{font-family:"Noto Serif TC",serif;font-weight:900;margin:11px 0 5px;font-size:14.5px;letter-spacing:.14em}
+.optrow{display:flex;gap:7px;flex-wrap:wrap}
+.optbtn{flex:1;min-width:82px;min-height:48px;border-radius:4px;border:2px solid #6e5a26;background:linear-gradient(180deg,#333b4c,#171c28);color:#f3ead2;font-weight:800;font-size:14.5px;padding:7px 5px;box-shadow:inset 0 1px 0 rgba(255,235,180,.25)}
+.optbtn small{display:block;font-weight:500;font-size:10.5px;color:#bdb193;margin-top:2px;line-height:1.4}
+.optbtn.sel{border-color:#ffd968;background:linear-gradient(180deg,#6e4a16,#3a2a0e);color:#ffe9b0}
+#startbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.bigbtn{min-height:60px;border-radius:5px;border:2.5px solid #e8c96a;font-family:"Noto Serif TC",serif;font-weight:900;font-size:21px;letter-spacing:.16em;color:#fff8e2;background:linear-gradient(180deg,#b8432f,#7a1f10 58%,#571407);box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.bigbtn.alt{background:linear-gradient(180deg,#3f63a8,#233f73 58%,#16294f)}
+.bigbtn small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.03em;opacity:.92;margin-top:2px}
 .bigbtn:active{transform:translateY(1px)}
-.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;font-size:13.5px;line-height:1.75;color:#ddd2ae}
-.howto div{border:1px solid rgba(201,162,39,.3);border-radius:13px;padding:12px 14px;background:rgba(13,16,23,.55)}
+#herogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+.herocard{border:2px solid rgba(200,162,74,.4);background:linear-gradient(180deg,#2c3342,#141922);border-radius:5px;padding:11px 9px 9px;color:#f3ead2;text-align:center;min-height:44px;box-shadow:inset 0 1px 0 rgba(255,235,180,.18)}
+.herocard.sel{border-color:#ffd968;background:linear-gradient(180deg,#5c3a14,#2c1f0c);box-shadow:0 0 0 1.5px #ffd968,0 8px 22px rgba(0,0,0,.5)}
+.herocard .face{width:56px;height:56px;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:26px;color:#fff;border:2.5px solid #c8a24a;text-shadow:0 2px 4px rgba(0,0,0,.65);box-shadow:inset 0 -16px 20px rgba(0,0,0,.45)}
+.herocard .nm{font-family:"Noto Serif TC",serif;font-weight:900;font-size:16.5px}
+.herocard .rl{font-size:11px;color:#ffd968;font-weight:700;margin:1px 0 5px}
+.herocard .st{font-size:10.5px;color:#bdb193;line-height:1.55}
+#herodetail{margin-top:11px;border-radius:6px;padding:14px 16px;line-height:1.75;font-size:14px}
+#herodetail b{color:#ffd968}
+#herodetail .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:6px 18px;margin-top:6px;font-size:13px}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:9px;font-size:13.5px;line-height:1.75;color:#ddd2ae;margin-top:4px}
+.howto div{border:1.5px solid rgba(200,162,74,.35);border-radius:5px;padding:11px 13px;background:rgba(10,13,20,.6)}
 .howto b{color:#ffd968}
-.foot{text-align:center;color:#8d8468;font-size:12px;margin-top:22px;line-height:1.8}
-/* game over */
-#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,10,15,.66);padding:16px}
+.foot{text-align:center;color:#8d8468;font-size:12px;margin-top:22px;line-height:1.85}
+#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,11,.68);padding:16px;z-index:9}
 #over.on{display:flex}
 #over .sheet{text-align:center}
-#overTitle{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(44px,11vw,76px);letter-spacing:.18em;margin:4px 0}
+#overTitle{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(44px,11vw,76px);letter-spacing:.18em;margin:4px 0;text-shadow:0 4px 0 rgba(0,0,0,.55)}
 #overStats{font-size:15px;line-height:1.9;color:#e8dcb8}
+#over #startbtns{flex-direction:row;flex-wrap:wrap}
+#over .bigbtn{flex:1;min-width:180px}
+#lobby aside{position:sticky;top:14px}
+@media (max-width:900px){
+ #lobby{display:flex;flex-direction:column;align-items:stretch}
+ #lobby aside>*,.maincol>*{width:100%}
+ #herogrid{grid-template-columns:repeat(3,1fr)}
+ .howto{grid-template-columns:1fr 1fr}
+ #lobby aside{position:static}
+ #lobby aside,.maincol{display:contents}
+ .maincol>h3:first-child{order:1}
+ #herogrid{order:2}
+ #herodetail{order:3}
+ #lobby #diffRow{order:4}
+ #lobby #startbtns{order:5}
+ #lobby aside>*{order:6}
+ .maincol>*{order:7}
+ #mapPreview{width:min(100%,340px);margin:0 auto}
+ .lobbybox h3,.maincol h3{margin-top:16px}
+ #miniwrap{height:118px;align-self:center}
+ #console{gap:8px;padding-left:8px;padding-right:8px}
+ #miniwrap{width:118px}
+ #pface{width:70px;font-size:34px}
+ #invwrap{width:118px}.pitem{height:38px;font-size:16px}
+ #commandwrap{width:208px}.cmdbtn,.skbtn{height:40px}
+ #pattrs{font-size:11px}
+}
 @media (max-width:640px){
- #minimap{width:96px;height:96px}
+ #console{height:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:6px;padding:7px 6px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #miniwrap{width:82px;height:82px}
+ #pgold{display:none}
  #objective{display:none}
- #ppanel{width:46vw;padding:7px 9px}
- #pface{width:36px;height:36px;font-size:17px}
- #pname{font-size:13px}
- .pitem{width:24px;height:24px;font-size:12px}
- #skills{width:172px;height:172px}
- #skQ,#skW,#skE{width:58px;height:58px}
- #skQ{left:0;bottom:50px}#skW{left:48px;bottom:94px}#skE{left:104px;bottom:106px}
- #skR{width:76px;height:76px}
- #utilbtns{bottom:calc(194px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- #topbar{padding:5px 10px;gap:7px}
- #topbar .tk{font-size:17px}
+ #ppanel{min-width:0;gap:6px;padding-bottom:26px;position:relative}
+ #pface{width:44px;font-size:22px;border-width:2px}
+ #pname{font-size:13.5px}
+ #pmeta{font-size:10px}
+ .bar{height:12px}.bar span{font-size:9px}
+ #mpbar{height:10px}#xpbar{height:5px}
+ #pattrs{display:none}
+ #invwrap{position:absolute;left:94px;bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:132px;flex-direction:row;align-items:center;gap:5px}
+ #invwrap .invlabel,#buffs{display:none}
+ #pitems{grid-template-columns:repeat(6,1fr);gap:3px;flex:1}
+ .pitem{height:23px;font-size:12px;border-width:1.5px}
+ .pitem small{display:none}
+ #pgold{font-size:11px;white-space:nowrap}
+ #commandwrap{width:154px;gap:3px}
+ #commandwrap .cmdlabel{display:none}
+ #cmdgrid{gap:3.5px}
+ .cmdbtn,.skbtn{height:41px;font-size:11px;border-width:1.5px}
+ .skbtn .n{font-size:10px}
+ .skbtn .cost{font-size:8px}
+ .cmdbtn .k,.skbtn .k{font-size:8px;left:2.5px}
+ #selinfo{bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:11px;padding:4px 9px}
+ #toast{bottom:calc(190px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #deathveil{inset:0 0 146px}
+ #topbar{padding:4px 8px;gap:6px;top:calc(52px + env(safe-area-inset-top,0px))}
+ #topbar .tk{font-size:16px}#daydial{width:32px;height:32px}#daydial .sunmoon{font-size:15px}
+ #daylabel{display:none}
+ #sysbtns{max-width:58vw}
+ .sysbtn{min-height:32px;padding:4px 7px;font-size:11.5px}
+ .sysbtn small{display:none}
+ #resourcebar{padding:4px 2px}
+ .res{padding:0 6px;font-size:12.5px;gap:4px}
+ .res small{display:none}.res .dot{width:12px;height:12px}
  #feed{top:104px}
- .sysbtn{font-size:12px;padding:5px 8px;min-width:40px}
+ #herogrid{grid-template-columns:repeat(3,1fr);gap:7px}
+ .herocard{padding:9px 4px 8px}
+ .herocard .face{width:46px;height:46px;font-size:21px}
+ .herocard .nm{font-size:14.5px}
+ .herocard .st{font-size:10px}
+ .howto{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -164,65 +267,90 @@ h3.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba
 
 <div id="hud">
   <div id="sysbtns">
-    <button class="sysbtn" id="btnShop">商店</button>
-    <button class="sysbtn" id="btnScore">戰績</button>
-    <button class="sysbtn" id="btnMusic">音樂</button>
-    <button class="sysbtn" id="btnSfx">音效</button>
-    <button class="sysbtn" id="btnPause">暫停</button>
+    <button class="sysbtn" id="btnShop">地精商店<small>SHOP</small></button>
+    <button class="sysbtn" id="btnScore">戰績<small>SCORE</small></button>
+    <button class="sysbtn" id="btnMusic">音樂<small>MUSIC</small></button>
+    <button class="sysbtn" id="btnSfx">音效<small>SFX</small></button>
+    <button class="sysbtn" id="btnPause">選單<small>F10</small></button>
   </div>
-  <div id="topbar">
+  <div id="topbar" class="stone">
     <span class="tk blue" id="killBlue">0</span>
-    <span class="mid"><span id="timer">00:00</span><br><span id="towerscore">塔 0 : 0</span></span>
+    <span class="mid"><span id="timer">00:00</span><br><span id="towerscore">推塔 0 : 0</span></span>
+    <span id="daydial"><span class="needle" id="dayNeedle"></span><span class="sunmoon" id="dayIcon">☀</span></span>
+    <span id="daylabel">白天</span>
     <span class="tk red" id="killRed">0</span>
   </div>
-  <canvas id="minimap" width="264" height="264"></canvas>
-  <div id="objective">目標：推倒敵方天守<br>天守需先破一條路的雙塔</div>
+  <div id="resourcebar" class="stone">
+    <span class="res"><span class="dot gold"></span><span id="resGold">0</span><small>金幣</small></span>
+    <span class="res"><span class="dot lumber"></span><span id="resLumber">0</span><small>木材</small></span>
+    <span class="res"><span class="dot food"></span><span id="resFood">0/60</span><small>人口</small></span>
+  </div>
   <div id="feed"></div>
   <div id="announce"><div class="big"></div><div class="sub"></div></div>
-  <div id="toast"></div>
-  <div id="ppanel">
-    <div class="row">
-      <div id="pface">信</div>
-      <div><div id="pname">織田信長</div><div id="pmeta">Lv.1 ・ 0/0/0</div></div>
-      <div id="pgold">0<small>金幣</small></div>
-    </div>
-    <div class="bar"><i id="hpfill"></i><span id="hptext"></span></div>
-    <div class="bar" id="mpbar"><i id="mpfill"></i><span id="mptext"></span></div>
-    <div class="bar" id="xpbar"><i id="xpfill"></i></div>
-    <div id="pitems"></div>
-    <div id="buffs"></div>
-  </div>
-  <div id="utilbtns">
-    <button class="utilbtn" id="btnAuto">自動戰鬥</button>
-    <button class="utilbtn" id="btnRecall">回城</button>
-  </div>
-  <div id="skills">
-    <button class="skbtn" id="skQ"><span class="k">Q</span><span class="n"></span><span class="cd"></span></button>
-    <button class="skbtn" id="skW"><span class="k">W</span><span class="n"></span><span class="cd"></span></button>
-    <button class="skbtn" id="skE"><span class="k">E</span><span class="n"></span><span class="cd"></span></button>
-    <button class="skbtn" id="skR"><span class="k">R 大招</span><span class="n"></span><span class="cd"></span></button>
-  </div>
+  <div id="toast" class="stone"></div>
+  <div id="selinfo" class="stone"></div>
   <div id="joy"><div id="joyknob"></div></div>
   <div id="deathveil"><div class="big">戰 死</div><div class="sub" id="respawnText"></div></div>
 
-  <div class="panel" id="shopPanel"><div class="sheet">
-    <h2>軍需商店</h2><div class="hint" id="shopHint"></div>
+  <div id="console">
+    <div id="miniwrap">
+      <canvas id="minimap" width="304" height="304"></canvas>
+      <div id="objective">破雙塔・攻天守</div>
+    </div>
+    <div id="ppanel">
+      <div id="pface" title="點選自己的武將（空白鍵置中）">信</div>
+      <div id="pinfo">
+        <div id="pname">織田信長</div>
+        <div id="pmeta">Lv.1 ・ 0/0/0</div>
+        <div class="bar"><i id="hpfill"></i><span id="hptext"></span></div>
+        <div class="bar" id="mpbar"><i id="mpfill"></i><span id="mptext"></span></div>
+        <div class="bar" id="xpbar"><i id="xpfill"></i></div>
+        <div id="pattrs"></div>
+      </div>
+    </div>
+    <div id="invwrap">
+      <div class="invlabel">物品欄</div>
+      <div id="pitems"></div>
+      <div id="pgold">0 <small>金幣</small></div>
+      <div id="buffs"></div>
+    </div>
+    <div id="commandwrap">
+      <div class="cmdlabel">指令卡</div>
+      <div id="cmdgrid">
+        <button class="cmdbtn" id="cmdMove"><span class="k">M</span>移動</button>
+        <button class="cmdbtn" id="cmdStop"><span class="k">S</span>停止</button>
+        <button class="cmdbtn" id="cmdHold"><span class="k">H</span>駐守</button>
+        <button class="cmdbtn" id="cmdAttack"><span class="k">A</span>攻擊</button>
+        <button class="skbtn" id="skQ"><span class="k">Q</span><span class="n"></span><span class="cost"></span><span class="cd"></span></button>
+        <button class="skbtn" id="skW"><span class="k">W</span><span class="n"></span><span class="cost"></span><span class="cd"></span></button>
+        <button class="skbtn" id="skE"><span class="k">E</span><span class="n"></span><span class="cost"></span><span class="cd"></span></button>
+        <button class="skbtn" id="skR"><span class="k">R</span><span class="n"></span><span class="cost"></span><span class="cd"></span></button>
+        <button class="cmdbtn" id="cmdPatrol"><span class="k">P</span>巡邏</button>
+        <button class="cmdbtn" id="btnAuto">自動戰鬥</button>
+        <button class="cmdbtn" id="btnRecall">回城</button>
+        <button class="cmdbtn" id="cmdShop">買裝備</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="shopPanel"><div class="sheet stone">
+    <h2>地精商人商店</h2><div class="hint" id="shopHint"></div>
     <div class="shopgrid" id="shopGrid"></div>
     <button class="closebtn" data-close="shopPanel">關閉（繼續戰鬥）</button>
   </div></div>
-  <div class="panel" id="scorePanel"><div class="sheet">
+  <div class="panel" id="scorePanel"><div class="sheet stone">
     <h2>戰績</h2><div class="hint">擊殺 / 死亡 / 助攻・金幣・等級。電腦隊友與敵軍皆由 AI 操作，隨時可中途加入戰局。</div>
     <div id="scoreBody"></div>
     <button class="closebtn" data-close="scorePanel">關閉</button>
   </div></div>
-  <div class="panel" id="pausePanel"><div class="sheet" style="text-align:center">
-    <h2>暫停</h2><div class="hint">戰局暫停中。</div>
+  <div class="panel" id="pausePanel"><div class="sheet stone" style="text-align:center">
+    <h2>遊戲選單</h2><div class="hint">戰局暫停中。右鍵移動／攻擊敵人，左鍵選取單位，A 攻擊移動、S 停止、H 駐守、P 巡邏、空白鍵回到武將、滾輪縮放鏡頭。</div>
     <button class="closebtn" id="btnResume">繼續戰鬥</button>
-    <button class="closebtn" id="btnQuit" style="background:#33549c">離開戰局（回選將）</button>
+    <button class="closebtn" id="btnQuit" style="background:linear-gradient(180deg,#3f63a8,#16294f)">離開戰局（回大廳）</button>
   </div></div>
 </div>
 
-<div id="over"><div class="sheet">
+<div id="over"><div class="sheet stone">
   <div class="serif" style="letter-spacing:.4em;color:#cbbd8f">天下布武</div>
   <div id="overTitle">勝 利</div>
   <div id="overStats"></div>
@@ -235,35 +363,56 @@ h3.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba
 <div id="menu"><div class="inner">
   <div class="crest"><span class="seal">織</span></div>
   <h1 class="title">信長：<em>天下再臨</em></h1>
-  <div class="subtitle">戰 國 MOBA ・ 五 對 五</div>
-  <p class="tagline">三路兵線、推塔攻城、野區奪寶。率領織田軍擊潰反織田聯軍，攻陷敵方天守，成就天下布武。電腦補滿十位武將，你隨時可以中途加入戰局。</p>
+  <div class="subtitle">魔獸爭霸三重製版風格 ・ 信長 MOBA 自訂地圖</div>
+  <p class="tagline">經典信長 MOBA 遇上重製版戰場：石雕控制台、指令卡、戰爭迷霧、晝夜循環與地精商店。三路兵線、推塔攻城、野區奪寶，率領織田軍攻陷敵方天守，成就天下布武。電腦補滿十位武將，隨時可中途加入。</p>
 
-  <h3 class="sec">選擇武將</h3>
-  <div id="herogrid"></div>
-  <div id="herodetail"></div>
+  <div id="lobby">
+    <aside class="lobbybox stone">
+      <h3>地圖資訊</h3>
+      <canvas id="mapPreview" width="480" height="480"></canvas>
+      <div class="mapmeta"><span>地圖 <b>三路戰場</b></span><span>模式 <b>5 對 5</b></span><span>迷霧 <b>開啟</b></span></div>
+      <div class="slothead" style="color:#8fc0ff">織田軍（藍方）</div>
+      <div class="slot blue you"><span class="teamdot"></span><span id="slotPlayer">織田信長</span><span class="who">玩家</span></div>
+      <div class="slot blue"><span class="teamdot"></span>武將二<span class="who">電腦</span></div>
+      <div class="slot blue"><span class="teamdot"></span>武將三<span class="who">電腦</span></div>
+      <div class="slot blue"><span class="teamdot"></span>武將四<span class="who">電腦</span></div>
+      <div class="slot blue"><span class="teamdot"></span>武將五<span class="who">電腦・打野</span></div>
+      <div class="slothead" style="color:#ff9a86">反織田聯軍（紅方）</div>
+      <div class="slot red"><span class="teamdot"></span>武將一<span class="who">電腦</span></div>
+      <div class="slot red"><span class="teamdot"></span>武將二<span class="who">電腦</span></div>
+      <div class="slot red"><span class="teamdot"></span>武將三<span class="who">電腦</span></div>
+      <div class="slot red"><span class="teamdot"></span>武將四<span class="who">電腦</span></div>
+      <div class="slot red"><span class="teamdot"></span>武將五<span class="who">電腦・打野</span></div>
 
-  <h3 class="sec">戰局設定</h3>
-  <div class="optrow" id="diffRow">
-    <button class="optbtn" data-diff="0">輕鬆<small>電腦較溫和，適合熟悉操作</small></button>
-    <button class="optbtn sel" data-diff="1">普通<small>標準 MOBA 節奏</small></button>
-    <button class="optbtn" data-diff="2">激戰<small>電腦更兇、反應更快</small></button>
+      <h3 style="margin-top:18px">地圖選項</h3>
+      <div class="optrow" id="diffRow">
+        <button class="optbtn" data-diff="0">輕鬆<small>電腦較溫和</small></button>
+        <button class="optbtn sel" data-diff="1">普通<small>標準節奏</small></button>
+        <button class="optbtn" data-diff="2">激戰<small>電腦更兇</small></button>
+      </div>
+      <div id="startbtns">
+        <button class="bigbtn" id="btnStart">開始遊戲<small>從開局打起 ・ 5v5 電腦補滿</small></button>
+        <button class="bigbtn alt" id="btnMidJoin">中途加入<small>戰局已打到 6 分鐘，直接參戰</small></button>
+      </div>
+    </aside>
+
+    <div class="maincol">
+      <h3>選擇武將</h3>
+      <div id="herogrid"></div>
+      <div id="herodetail" class="stone"></div>
+
+      <h3 style="margin-top:22px">玩法</h3>
+      <div class="howto">
+        <div><b>魔獸式指令</b><br>右鍵移動、右鍵點敵人集中攻擊；左鍵選取單位查看資訊。A 攻擊移動、S 停止、H 駐守、P 巡邏、M 移動，空白鍵回到武將，滾輪縮放。手機用左半邊搖桿＋指令卡。</div>
+        <div><b>指令卡與技能</b><br>右下指令卡：上排移動指令、中排 Q／W／E／R 技能（6 級解鎖大招）、下排巡邏／自動／回城／買裝備。攻擊自動鎖定射程內敵人。</div>
+        <div><b>資源：金幣・木材・人口</b><br>補刀、擊殺、推塔賺金幣；採木與打野累積木材，高階裝備需要木材。右上資源列即時顯示，物品欄共 6 格。</div>
+        <div><b>戰爭迷霧與晝夜</b><br>沒探索過的區域一片漆黑，離開視野後只剩記憶。入夜後視野縮小、野怪沉睡回血，抓住夜色偷襲或打神獸。</div>
+        <div><b>推塔與兵線</b><br>三路小兵定時出擊，跟著兵線推塔才安全——塔會優先打小兵。破掉任一條路的兩座塔，敵方天守結界才會解除。</div>
+        <div><b>野區、地精商店與勝利</b><br>野區有野武士、紅炎鬼，河道盤據白虎、青龍。基地旁有地精商人與生命之泉；攻陷敵方天守即獲勝，陣亡後在天守復活。</div>
+      </div>
+      <p class="foot">原創同人作品：以魔獸爭霸三重製版的介面與系統風格重新製作信長 MOBA；武將造型、音樂與音效皆為原創／程式合成，無官方素材。</p>
+    </div>
   </div>
-
-  <div id="startbtns">
-    <button class="bigbtn" id="btnStart">出 陣<small>從開局打起 ・ 5v5 電腦補滿</small></button>
-    <button class="bigbtn alt" id="btnMidJoin">中途加入<small>戰局已打到 6 分鐘，直接參戰</small></button>
-  </div>
-
-  <h3 class="sec">玩法</h3>
-  <div class="howto">
-    <div><b>移動與攻擊</b><br>手機：左半邊拖曳虛擬搖桿；電腦：WASD／方向鍵或點地移動。攻擊全自動鎖定射程內敵人，邊走邊打、走位拉打都很流暢。也可開「自動戰鬥」掛機。</div>
-    <div><b>技能與大招</b><br>Q／W／E 三招 + R 大招（6 級解鎖），點右下按鈕或按鍵施放，自動瞄準最近敵人。升級強化技能，擊退、擊倒、浮空樣樣有。</div>
-    <div><b>推塔與兵線</b><br>三路小兵定時出擊，跟著兵線推塔才安全——塔會優先打小兵。破掉任一條路的兩座塔後，敵方天守才會解除結界。</div>
-    <div><b>野區與神獸</b><br>野區有野武士與紅炎增益；河道兩端盤據白虎、青龍，擊殺後全隊獲得攻擊增益。打野隊友會幫忙控野與支援。</div>
-    <div><b>金幣與裝備</b><br>補刀、擊殺、推塔賺金幣，點「商店」買裝備（最多 6 件）。血量低就按「回城」回天守療傷。</div>
-    <div><b>勝利條件</b><br>攻陷敵方天守即獲勝；自家天守被攻陷則落敗。陣亡後會在天守復活，等待時間隨等級增加。</div>
-  </div>
-  <p class="foot">原創同人作品：武將造型、音樂與音效皆為原創／程式合成，無官方素材。音樂為原創和風旋律（太鼓＋三味線風合成），可在遊戲中開關。</p>
 </div></div>
 </div>
 <script>
@@ -291,15 +440,29 @@ var HEROES=[
 {id:"keiji",name:"前田慶次",face:"慶",role:"刺客・傾奇者",color:"#8a5a2b",color2:"#c98d45",hp:690,atk:66,range:125,spd:230,aspd:1.06,desc:"天下御免的傾奇者。朱槍亂舞，出其不意取敵首級。",
  q:{n:"朱槍亂舞",t:"burst"},w:{n:"傾奇疾走",t:"buff"},e:{n:"松風突進",t:"dash"},r:{n:"天下御免",t:"bigaoe"}}
 ];
+/* 武將屬性：主屬性與力量/敏捷/智力成長（魔獸英雄面板） */
+var ATTRS={
+nobunaga:{p:"敏捷",str:17,agi:26,int:21,gs:1.7,ga:2.7,gi:2.1},
+hideyoshi:{p:"智力",str:19,agi:18,int:27,gs:1.9,ga:1.8,gi:2.8},
+ieyasu:{p:"力量",str:29,agi:15,int:19,gs:3.0,ga:1.5,gi:1.9},
+shingen:{p:"力量",str:27,agi:18,int:17,gs:2.8,ga:1.9,gi:1.7},
+kenshin:{p:"敏捷",str:19,agi:29,int:18,gs:1.9,ga:3.0,gi:1.8},
+masamune:{p:"敏捷",str:17,agi:27,int:20,gs:1.7,ga:2.8,gi:2.0},
+yukimura:{p:"力量",str:25,agi:22,int:16,gs:2.6,ga:2.3,gi:1.6},
+tadakatsu:{p:"力量",str:31,agi:14,int:16,gs:3.2,ga:1.4,gi:1.6},
+mitsuhide:{p:"智力",str:16,agi:19,int:29,gs:1.6,ga:1.9,gi:3.0},
+keiji:{p:"敏捷",str:21,agi:27,int:17,gs:2.1,ga:2.8,gi:1.7}};
+function heroAttrs(h){var a=ATTRS[h.def.id],lv=h.level-1;
+ return{p:a.p,str:Math.round(a.str+a.gs*lv),agi:Math.round(a.agi+a.ga*lv),int:Math.round(a.int+a.gi*lv)}}
 var ITEMS=[
 {id:"katana",n:"名刀・村正",ic:"刀",p:500,d:"攻擊 +20",atk:20},
 {id:"boots",n:"疾風足袋",ic:"足",p:450,d:"移速 +12%、生命 +120",spdPct:.12,hp:120},
-{id:"armor",n:"具足鎧",ic:"鎧",p:800,d:"生命 +350、防禦 +12",hp:350,def:12},
-{id:"gun",n:"鐵砲・三眼銃",ic:"砲",p:1000,d:"攻擊 +34、暴擊 +10%",atk:34,crit:.10},
-{id:"banner",n:"風林火山旗",ic:"旗",p:900,d:"生命 +200、攻擊 +12、移速 +8%",hp:200,atk:12,spdPct:.08},
-{id:"orb",n:"陰陽法珠",ic:"珠",p:850,d:"技能傷害 +35%、法力回復加快",skill:.35,mpRegen:6},
-{id:"mask",n:"吸血鬼面",ic:"鬼",p:950,d:"攻擊 +16、吸血 +15%",atk:16,lifesteal:.15},
-{id:"seal",n:"天下布武印",ic:"印",p:1600,d:"攻擊 +25、生命 +300、防禦 +10、移速 +6%",atk:25,hp:300,def:10,spdPct:.06}
+{id:"armor",n:"具足鎧",ic:"鎧",p:800,lum:60,d:"生命 +350、防禦 +12",hp:350,def:12},
+{id:"gun",n:"鐵砲・三眼銃",ic:"砲",p:1000,lum:80,d:"攻擊 +34、暴擊 +10%",atk:34,crit:.10},
+{id:"banner",n:"風林火山旗",ic:"旗",p:900,lum:120,d:"生命 +200、攻擊 +12、移速 +8%",hp:200,atk:12,spdPct:.08},
+{id:"orb",n:"陰陽法珠",ic:"珠",p:850,lum:100,d:"技能傷害 +35%、法力回復加快",skill:.35,mpRegen:6},
+{id:"mask",n:"吸血鬼面",ic:"鬼",p:950,lum:90,d:"攻擊 +16、吸血 +15%",atk:16,lifesteal:.15},
+{id:"seal",n:"天下布武印",ic:"印",p:1600,lum:220,d:"攻擊 +25、生命 +300、防禦 +10、移速 +6%",atk:25,hp:300,def:10,spdPct:.06}
 ];
 var WORLD=2400, BLUE_BASE={x:270,y:2130}, RED_BASE={x:2130,y:270};
 var LANES=[
@@ -308,6 +471,8 @@ var LANES=[
 [{x:360,y:2070},{x:2070,y:2070},{x:2070,y:360}]
 ];
 var LANE_NAMES=["上路","中路","下路"];
+var SHOP_POS=[{x:545,y:1865,team:0},{x:1855,y:535,team:1}];
+var MINE_POS=[{x:112,y:1846,team:0},{x:2288,y:554,team:1}];
 function pathLen(p){var s=0;for(var i=1;i<p.length;i++)s+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return s}
 function pointAt(p,t){var total=pathLen(p),d=t*total;for(var i=1;i<p.length;i++){var seg=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);if(d<=seg){var f=seg?d/seg:0;return{x:p[i-1].x+(p[i].x-p[i-1].x)*f,y:p[i-1].y+(p[i].y-p[i-1].y)*f}}d-=seg}return{x:p[p.length-1].x,y:p[p.length-1].y}}
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -350,6 +515,10 @@ var AudioSys={ctx:null,musicOn:true,sfxOn:true,step:0,nextT:0,timer:null,
   else if(kind==="level"){tone("triangle",523,523,.12,.12);setTimeout(function(){tone("triangle",784,784,.16,.12)},100)}
   else if(kind==="hurt")tone("sine",220,120,.1,.08);
   else if(kind==="buy")tone("square",880,1320,.12,.08);
+  else if(kind==="click")tone("square",1150,900,.05,.05);
+  else if(kind==="ack"){tone("triangle",520,520,.09,.09);setTimeout(function(){tone("triangle",780,780,.11,.09)},85)}
+  else if(kind==="horn"){tone("sawtooth",196,196,.55,.1);tone("sawtooth",294,294,.55,.07);setTimeout(function(){tone("sawtooth",392,392,.7,.1)},180)}
+  else if(kind==="night"){tone("sine",880,660,.4,.07);setTimeout(function(){tone("sine",660,520,.5,.06)},260)}
  }
 };
 /* ================= 狀態 ================= */
@@ -361,7 +530,8 @@ window.addEventListener("resize",resize);resize();
 var G=null,selectedHero=0,difficulty=1,menuTime=0;
 var cam={x:BLUE_BASE.x,y:BLUE_BASE.y,shake:0};
 var keys={},joyVec={x:0,y:0,active:false},moveTarget=null,autoFight=false,paused=false;
-function newGameState(){return{time:0,heroes:[],minions:[],towers:[],crystals:[],monsters:[],projs:[],parts:[],texts:[],zones:[],wave:0,waveTimer:8,kills:[0,0],towerKills:[0,0],firstBlood:false,over:false,annQueue:[],annTimer:0,epicBuff:[0,0],player:null,started:false}}
+var selectedUnit=null,commandMode=null,zoom=1;
+function newGameState(){return{time:0,heroes:[],minions:[],towers:[],crystals:[],monsters:[],projs:[],parts:[],texts:[],zones:[],wave:0,waveTimer:8,kills:[0,0],towerKills:[0,0],firstBlood:false,over:false,annQueue:[],annTimer:0,epicBuff:[0,0],player:null,started:false,isNight:false,wasNight:false,fogExp:new Uint8Array(48*48),fogVis:new Uint8Array(48*48),fogTimer:0}}
 /* ================= 地圖預繪 ================= */
 var mapCanvas=null;
 function buildMap(){mapCanvas=document.createElement("canvas");mapCanvas.width=WORLD;mapCanvas.height=WORLD;var c=mapCanvas.getContext("2d");
@@ -397,7 +567,79 @@ function buildMap(){mapCanvas=document.createElement("canvas");mapCanvas.width=W
   for(var k=0;k<12;k++){var a=k/12*Math.PI*2;c.fillStyle="rgba(201,162,39,.65)";c.beginPath();c.arc(p.x+Math.cos(a)*179,p.y+Math.sin(a)*179,7,0,7);c.fill()}});
  /* 櫻花瓣 */
  for(i=0;i<420;i++){c.fillStyle="rgba(240,190,205,"+(.12+rnd()*.3)+")";c.beginPath();c.ellipse(rnd()*WORLD,rnd()*WORLD,4+rnd()*4,2.5+rnd()*2,rnd()*3,0,7);c.fill()}
- c.strokeStyle="#141a12";c.lineWidth=26;c.strokeRect(0,0,WORLD,WORLD);
+ /* 石板路 */
+ LANES.forEach(function(pth){for(var j=0;j<=46;j++){var pt=pointAt(pth,j/46);
+   var off=((j%2)?-26:26);c.fillStyle="rgba(112,102,84,.55)";
+   c.beginPath();c.ellipse(pt.x+off*.6,pt.y+off*.45,17,11,(j*1.7)%3,0,7);c.fill();
+   c.strokeStyle="rgba(60,52,38,.5)";c.lineWidth=2;c.stroke()}});
+ /* 河道木橋（中路跨河） */
+ c.save();c.translate(1200,1200);c.rotate(-Math.PI/4);
+ c.fillStyle="rgba(0,0,0,.3)";c.fillRect(-170,-66,340,140);
+ for(var bi=-8;bi<=8;bi++){c.fillStyle=bi%2?"#7d5c36":"#8f6b40";c.fillRect(bi*19-9,-72,17,144);
+  c.strokeStyle="rgba(40,26,12,.6)";c.lineWidth=2;c.strokeRect(bi*19-9,-72,17,144)}
+ c.fillStyle="#5c4022";c.fillRect(-172,-84,344,13);c.fillRect(-172,71,344,13);
+ for(bi=-4;bi<=4;bi++){c.fillStyle="#4a3319";c.beginPath();c.arc(bi*40,-78,6,0,7);c.arc(bi*40,78,6,0,7);c.fill()}
+ c.restore();
+ /* 城下町建築＋兵營＋祭壇 */
+ function house(x,y,team,sc){var tc=team===0?"#2e4a8c":"#8c2e2e";
+  c.fillStyle="rgba(0,0,0,.32)";c.beginPath();c.ellipse(x+6,y+22*sc,40*sc,13*sc,0,0,7);c.fill();
+  c.fillStyle="#cfc4a8";c.fillRect(x-30*sc,y-14*sc,60*sc,38*sc);
+  c.strokeStyle="rgba(60,48,30,.7)";c.lineWidth=2;c.strokeRect(x-30*sc,y-14*sc,60*sc,38*sc);
+  c.fillStyle=tc;c.beginPath();c.moveTo(x-42*sc,y-12*sc);c.quadraticCurveTo(x,y-46*sc,x+42*sc,y-12*sc);
+  c.lineTo(x+32*sc,y-4*sc);c.lineTo(x-32*sc,y-4*sc);c.closePath();c.fill();c.stroke();
+  c.fillStyle="#3a2a18";c.fillRect(x-8*sc,y+2*sc,16*sc,22*sc);
+  c.fillStyle="#ffd968";c.globalAlpha=.85;c.fillRect(x-22*sc,y-4*sc,10*sc,10*sc);c.fillRect(x+13*sc,y-4*sc,10*sc,10*sc);c.globalAlpha=1}
+ [[BLUE_BASE,0],[RED_BASE,1]].forEach(function(bb){var b=bb[0],tm=bb[1],sgn=tm===0?1:-1;
+  house(b.x-158*sgn,b.y+96*sgn,tm,1);house(b.x-52*sgn,b.y+168*sgn,tm,.85);
+  house(b.x+128*sgn,b.y+132*sgn,tm,.92);house(b.x+178*sgn,b.y+22*sgn,tm,.8);
+  /* 生命之泉 */
+  var fx=b.x-132*sgn,fy=b.y-118*sgn;
+  c.fillStyle="#5c5548";c.beginPath();c.arc(fx,fy,52,0,7);c.fill();
+  var fg=c.createRadialGradient(fx,fy,4,fx,fy,44);fg.addColorStop(0,"#cfeeff");fg.addColorStop(.6,"#4a9fd8");fg.addColorStop(1,"#2e6b9c");
+  c.fillStyle=fg;c.beginPath();c.arc(fx,fy,43,0,7);c.fill();
+  c.strokeStyle="rgba(255,255,255,.65)";c.lineWidth=3;c.beginPath();c.arc(fx,fy,30,0,7);c.stroke();
+  c.fillStyle="#8a8271";c.fillRect(fx-9,fy-46,18,34);c.fillStyle="#ffd968";c.beginPath();c.arc(fx,fy-52,8,0,7);c.fill()});
+ /* 金礦 */
+ MINE_POS.forEach(function(m){c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.ellipse(m.x+8,m.y+34,72,22,0,0,7);c.fill();
+  c.fillStyle="#6e6656";c.beginPath();c.moveTo(m.x-70,m.y+36);c.quadraticCurveTo(m.x-46,m.y-58,m.x,m.y-72);
+  c.quadraticCurveTo(m.x+52,m.y-56,m.x+70,m.y+36);c.closePath();c.fill();
+  c.fillStyle="#857d6a";c.beginPath();c.moveTo(m.x-46,m.y+36);c.quadraticCurveTo(m.x-28,m.y-44,m.x+6,m.y-56);
+  c.quadraticCurveTo(m.x+34,m.y-40,m.x+44,m.y+36);c.closePath();c.fill();
+  c.fillStyle="#171310";c.beginPath();c.ellipse(m.x,m.y+16,25,31,0,0,7);c.fill();
+  c.strokeStyle="#4a3319";c.lineWidth=7;c.beginPath();c.moveTo(m.x-27,m.y+42);c.lineTo(m.x-24,m.y-8);
+  c.moveTo(m.x+27,m.y+42);c.lineTo(m.x+24,m.y-8);c.moveTo(m.x-30,m.y-10);c.lineTo(m.x+30,m.y-10);c.stroke();
+  c.fillStyle="#ffd968";[[-48,18],[-38,-16],[44,8],[36,-30],[54,28]].forEach(function(o){
+   c.beginPath();c.moveTo(m.x+o[0],m.y+o[1]-11);c.lineTo(m.x+o[0]+8,m.y+o[1]+6);c.lineTo(m.x+o[0]-8,m.y+o[1]+6);c.closePath();c.fill()})});
+ /* 地精商人帳篷 */
+ SHOP_POS.forEach(function(m){var tc=m.team===0?"#2e4a8c":"#8c2e2e";
+  c.fillStyle="rgba(0,0,0,.32)";c.beginPath();c.ellipse(m.x+6,m.y+30,58,17,0,0,7);c.fill();
+  c.fillStyle="#8a6a42";c.fillRect(m.x-44,m.y-6,88,38);
+  c.strokeStyle="rgba(50,34,16,.7)";c.lineWidth=2;c.strokeRect(m.x-44,m.y-6,88,38);
+  for(var ti=0;ti<6;ti++){c.fillStyle=ti%2?tc:"#e8dcb8";c.beginPath();
+   c.moveTo(m.x-54+ti*18,m.y-6);c.lineTo(m.x-45+ti*18,m.y-48);c.lineTo(m.x-36+ti*18,m.y-6);c.closePath();c.fill()}
+  c.fillStyle="#3a2a18";c.fillRect(m.x-13,m.y+2,26,30);
+  c.fillStyle="#ffd968";c.beginPath();c.arc(m.x-32,m.y+12,7,0,7);c.arc(m.x+32,m.y+12,7,0,7);c.fill();
+  c.strokeStyle="#26221c";c.lineWidth=3;c.beginPath();c.moveTo(m.x+52,m.y+32);c.lineTo(m.x+52,m.y-34);c.stroke();
+  c.fillStyle="#e8dcb8";c.fillRect(m.x+52,m.y-34,34,24);c.strokeRect(m.x+52,m.y-34,34,24);
+  c.fillStyle="#7a1f14";c.font="900 17px 'Noto Serif TC',serif";c.textAlign="center";c.fillText("商",m.x+69,m.y-16)});
+ /* 路邊旗幟與石燈籠 */
+ LANES.forEach(function(pth,li){[0.24,0.5,0.76].forEach(function(t){var pt=pointAt(pth,t);
+   var tc=t<0.5?"#2e4a8c":"#8c2e2e";
+   c.strokeStyle="#26221c";c.lineWidth=4;c.beginPath();c.moveTo(pt.x+66,pt.y+30);c.lineTo(pt.x+66,pt.y-58);c.stroke();
+   c.fillStyle=tc;c.fillRect(pt.x+66,pt.y-58,30,52);
+   c.fillStyle="#fff";c.font="900 19px 'Noto Serif TC',serif";c.textAlign="center";
+   c.fillText(t<0.5?"織":"聯",pt.x+81,pt.y-26);
+   c.fillStyle="#7d7666";c.fillRect(pt.x-78,pt.y+6,15,30);c.fillRect(pt.x-84,pt.y-6,27,11);
+   c.fillStyle="#ffd968";c.globalAlpha=.9;c.fillRect(pt.x-76,pt.y+13,11,12);c.globalAlpha=1})});
+ /* 懸崖邊界 */
+ c.strokeStyle="#3d382e";c.lineWidth=54;c.strokeRect(0,0,WORLD,WORLD);
+ c.strokeStyle="#57503f";c.lineWidth=30;c.strokeRect(8,8,WORLD-16,WORLD-16);
+ for(var ci=0;ci<150;ci++){var side=ci%4,tt=rnd()*WORLD;
+  var cx=side===0?tt:side===1?tt:side===2?14:WORLD-14;
+  var cy=side===0?14:side===1?WORLD-14:tt;
+  c.fillStyle=ci%2?"#6b6350":"#4c4638";c.beginPath();
+  c.ellipse(cx,cy,13+rnd()*17,9+rnd()*11,rnd()*3,0,7);c.fill()}
+ c.strokeStyle="#141a12";c.lineWidth=10;c.strokeRect(0,0,WORLD,WORLD);
 }
 function campDefs(){return[
  {x:560,y:1040,name:"野武士",kind:"normal"},
@@ -414,7 +656,7 @@ var uid=1;
 function makeHero(def,team,isPlayer,role,lane){var base=team===0?BLUE_BASE:RED_BASE;
  var h={id:uid++,kind:"hero",def:def,name:def.name,team:team,isPlayer:!!isPlayer,role:role,lane:lane,
  x:base.x+(Math.random()*90-45),y:base.y+(Math.random()*90-45),vx:0,vy:0,face:team===0?-Math.PI/4:Math.PI*0.75,
- level:1,xp:0,gold:isPlayer?550:550,kills:0,deaths:0,assists:0,streak:0,
+ level:1,xp:0,gold:isPlayer?550:550,lumber:140,kills:0,deaths:0,assists:0,streak:0,hold:false,attackMove:null,patrol:null,focusTarget:null,
  hp:def.hp,maxhp:def.hp,mp:320,maxmp:320,atk:def.atk,defense:8,range:def.range,spd:def.spd,aspd:def.aspd,
  crit:.05,lifesteal:0,skillPow:1,mpRegen:3,items:[],cds:{q:0,w:0,e:0,r:0},atkCd:0,swing:0,castAnim:0,
  stun:0,slow:0,slowPct:0,knockX:0,knockY:0,air:0,shield:0,buffAtk:0,buffSpd:0,redBuff:0,blueBuff:0,
@@ -438,7 +680,7 @@ function spawnMonster(cp){var epic=cp.kind==="epic",buff=cp.kind==="redbuff";
  hp:hp,maxhp:hp,atk:epic?95:buff?52:38,range:105,aspd:.8,atkCd:0,radius:epic?46:buff?34:28,dead:false,respawn:0,
  target:null,face:Math.random()*7,hurtFlash:0,defense:epic?25:10,stun:0,slow:0,slowPct:0,knockX:0,knockY:0,air:0,swing:0,walkPhase:0,epic:epic,buffKind:cp.kind,level:epic?10:buff?5:3}}
 function initMatch(midJoin){
- G=newGameState();paused=false;autoFight=false;moveTarget=null;
+ G=newGameState();paused=false;autoFight=false;moveTarget=null;commandMode=null;zoom=1;
  document.getElementById("btnAuto").classList.remove("on");
  var pool=HEROES.map(function(_,i){return i}).filter(function(i){return i!==selectedHero});shuffle(pool);
  var roles=[{role:"上路",lane:0},{role:"中路",lane:1},{role:"下路",lane:2},{role:"下路",lane:2},{role:"打野",lane:-1}];
@@ -456,20 +698,22 @@ function initMatch(midJoin){
  }
  G.crystals=[makeCrystal(0),makeCrystal(1)];
  campDefs().forEach(function(cp){G.monsters.push(spawnMonster(cp))});
- cam.x=player.x;cam.y=player.y;
+ cam.x=player.x;cam.y=player.y;selectedUnit=player;
  if(midJoin)setupMidJoin();
+ updateFog();
  G.started=true;
  setupSkillButtons();updateHUD(true);buildShop();
  document.getElementById("menu").style.display="none";
  document.getElementById("over").classList.remove("on");
  document.getElementById("hud").classList.add("on");
  AudioSys.resume();AudioSys.startMusic();
+ AudioSys.sfx("horn");
  announce(midJoin?"中途參戰":"出 陣",midJoin?"戰局已進行 6 分鐘，武將就位！":"推倒敵方天守，成就天下布武！");
- toast(midJoin?"你已中途加入戰局：等級與裝備已跟上進度。跟著兵線推塔！":"左半邊拖曳移動（電腦 WASD／點地），攻擊全自動。Q/W/E 技能，6 級解鎖大招 R。",5200);
+ toast(midJoin?"你已中途加入戰局：等級與裝備已跟上進度。右鍵移動、右鍵點敵人集中攻擊！":"右鍵移動／攻擊，左鍵選取單位；A 攻擊移動、S 停止、H 駐守，Q/W/E 技能、6 級大招 R。手機：左半邊搖桿＋指令卡。",6000);
 }
 function setupMidJoin(){G.time=360;G.wave=13;G.waveTimer=6;G.kills=[7,6];G.firstBlood=true;
  G.heroes.forEach(function(h,i){var lv=h.isPlayer?8:7+(i%3);h.level=lv;h.xp=0;
-  h.gold=h.isPlayer?1900:900+((i*137)%700);h.kills=h.isPlayer?2:(i*3)%5;h.deaths=h.isPlayer?1:(i*2)%4;h.assists=h.isPlayer?3:(i*4)%7;
+  h.gold=h.isPlayer?1900:900+((i*137)%700);h.lumber=h.isPlayer?420:300;h.kills=h.isPlayer?2:(i*3)%5;h.deaths=h.isPlayer?1:(i*2)%4;h.assists=h.isPlayer?3:(i*4)%7;
   var order=["boots","katana","armor","gun","banner","mask","orb","seal"];
   var n=h.isPlayer?2:2+(i%2);for(var j=0;j<n;j++)h.items.push(order[(i+j*2)%order.length]);
   heroStats(h);h.hp=h.maxhp;h.mp=h.maxmp;
@@ -497,6 +741,28 @@ function spawnWave(){G.wave++;
  }
 }
 
+/* ================= 戰爭迷霧與晝夜 ================= */
+var FOG_N=48,FOG_CELL=WORLD/48;
+function fogIndex(x,y){var cx=clamp(Math.floor(x/FOG_CELL),0,FOG_N-1),cy=clamp(Math.floor(y/FOG_CELL),0,FOG_N-1);return cy*FOG_N+cx}
+function isVisibleAt(x,y){if(!G)return true;return G.fogVis[fogIndex(x,y)]===1}
+function updateFog(){if(!G)return;G.fogVis.fill(0);
+ var heroR=G.isNight?405:545;
+ function reveal(x,y,r){var x0=clamp(Math.floor((x-r)/FOG_CELL),0,FOG_N-1),x1=clamp(Math.floor((x+r)/FOG_CELL),0,FOG_N-1);
+  var y0=clamp(Math.floor((y-r)/FOG_CELL),0,FOG_N-1),y1=clamp(Math.floor((y+r)/FOG_CELL),0,FOG_N-1);
+  for(var cy=y0;cy<=y1;cy++)for(var cx=x0;cx<=x1;cx++){
+   var px=(cx+.5)*FOG_CELL,py=(cy+.5)*FOG_CELL;
+   if(Math.hypot(px-x,py-y)<r){var i=cy*FOG_N+cx;G.fogVis[i]=1;G.fogExp[i]=1}}}
+ G.heroes.forEach(function(h){if(h.team===0&&!h.dead)reveal(h.x,h.y,heroR)});
+ G.minions.forEach(function(m){if(m.team===0&&!m.dead)reveal(m.x,m.y,G.isNight?235:305)});
+ G.towers.forEach(function(t){if(t.team===0&&!t.dead)reveal(t.x,t.y,G.isNight?380:475)});
+ reveal(G.crystals[0].x,G.crystals[0].y,570);
+}
+function dayPhase(){return (G.time+40)%300} /* 300 秒一循環：170 白天 + 130 夜晚 */
+function updateDayNight(){var night=dayPhase()>=170;G.isNight=night;
+ if(night!==G.wasNight){G.wasNight=night;
+  if(night){announce("夜幕降臨","視野縮小、野怪沉睡——小心偷襲！");AudioSys.sfx("night")}
+  else{announce("黎明到來","視野恢復，野怪甦醒！");AudioSys.sfx("ack")}}
+}
 /* ================= 戰鬥核心 ================= */
 function allUnits(){return G.heroes.concat(G.minions,G.towers,G.crystals,G.monsters)}
 function isEnemy(a,b){return b&&!b.dead&&a.team!==b.team&&b.team!==2||(b&&b.team===2&&a.kind==="hero")}
@@ -543,10 +809,10 @@ function dealDamage(src,dst,raw,opts){opts=opts||{};if(!canDamage(src,dst)||raw<
  return dmg}
 function killUnit(src,dst){if(dst.dead)return;dst.dead=true;dst.hp=0;
  burst(dst.x,dst.y,dst.team===0?"#7db4ff":dst.team===1?"#ff8a76":"#ffd968",dst.kind==="hero"?34:18,240,4.5,.8);
- if(dst.kind==="minion"){if(src&&src.kind==="hero"){gainGold(src,dst.mtype==="siege"?70:dst.mtype==="melee"?24:18,true);gainXP(src,42)}
+ if(dst.kind==="minion"){if(src&&src.kind==="hero"){gainGold(src,dst.mtype==="siege"?70:dst.mtype==="melee"?24:18,true);src.lumber+=dst.mtype==="siege"?22:6;gainXP(src,42)}
   shareXP(dst,30);return}
  if(dst.kind==="monster"){
-  if(src&&src.kind==="hero"){gainGold(src,dst.epic?320:dst.buffKind==="redbuff"?110:75,true);gainXP(src,dst.epic?260:dst.buffKind==="redbuff"?150:105);
+  if(src&&src.kind==="hero"){gainGold(src,dst.epic?320:dst.buffKind==="redbuff"?110:75,true);src.lumber+=dst.epic?90:dst.buffKind==="redbuff"?40:26;gainXP(src,dst.epic?260:dst.buffKind==="redbuff"?150:105);
    if(dst.buffKind==="redbuff"){src.redBuff=75;addText(src.x,src.y,"紅炎增益：攻擊提升","#ff8a5c",16)}
    if(dst.epic){G.epicBuff[src.team]=90;announce((src.team===0?"織田軍":"聯軍")+"擊殺"+dst.name,"全隊攻擊提升 90 秒！");feed(src.name+" 擊殺了神獸"+dst.name+"，全隊增益！")}}
   dst.respawn=dst.epic?150:dst.buffKind==="redbuff"?90:65;return}
@@ -555,13 +821,13 @@ function killUnit(src,dst){if(dst.dead)return;dst.dead=true;dst.hp=0;
   var teamName=src&&src.team===0?"織田軍":"聯軍";
   announce("防禦塔倒塌",teamName+"攻破"+dst.name+"！");
   feed(teamName+" 攻破了 "+dst.name);
-  G.heroes.forEach(function(h){if(src&&h.team===src.team){gainGold(h,180,false);gainXP(h,90)}});
+  G.heroes.forEach(function(h){if(src&&h.team===src.team){gainGold(h,180,false);h.lumber+=70;gainXP(h,90)}});
   if(crystalVulnerable(dst.team))setTimeout(function(){if(G&&!G.over)announce("天守結界解除",(dst.team===0?"織田":"聯軍")+"天守可以被攻擊了！")},1600);
   return}
  if(dst.kind==="crystal"){endMatch(src?src.team:1);return}
  if(dst.kind==="hero"){dst.deaths++;dst.streak=0;dst.respawn=4+dst.level*.65;dst.target=null;
   var killer=src&&src.kind==="hero"?src:null;
-  if(killer){killer.kills++;killer.streak++;gainGold(killer,300+Math.min(200,killer.streak*40),true);gainXP(killer,190+dst.level*22);
+  if(killer){killer.kills++;killer.streak++;gainGold(killer,300+Math.min(200,killer.streak*40),true);killer.lumber+=45;gainXP(killer,190+dst.level*22);
    /* 助攻 */
    G.heroes.forEach(function(h){if(h!==killer&&h.team===killer.team&&dst.recentDmg[h.id]&&G.time-dst.recentDmg[h.id]<8){h.assists++;gainGold(h,120,false);gainXP(h,80)}});
    feed(killer.name+" 擊殺了 "+dst.name);
@@ -680,7 +946,7 @@ function botThink(h){var react=difficulty===2?.85:difficulty===0?.55:.7;
  /* 自動買裝 */
  if(h.gold>520&&h.items.length<6){var order=h.range>200?["boots","katana","gun","mask","banner","seal"]:h.def.role.indexOf("坦")>=0?["boots","armor","banner","katana","seal","mask"]:["boots","katana","armor","mask","banner","seal"];
   for(var i=0;i<order.length;i++){if(h.items.indexOf(order[i])<0){var it=ITEMS.filter(function(x){return x.id===order[i]})[0];
-   if(h.gold>=it.p){h.gold-=it.p;h.items.push(it.id);heroStats(h);break}}}}
+   if(h.gold>=it.p&&h.lumber>=(it.lum||0)){h.gold-=it.p;h.lumber-=(it.lum||0);h.items.push(it.id);heroStats(h);break}}}}
  /* 殘血回城/回基地 */
  var danger=G.heroes.some(function(e){return e.team!==h.team&&!e.dead&&dist(e,h)<430});
  if(hpPct<.34||(hpPct<.48&&danger)){h.tx=base.x;h.ty=base.y;h.target=null;
@@ -758,6 +1024,8 @@ function separation(u,dt){var pushX=0,pushY=0;
  u.x+=pushX*dt*3.2;u.y+=pushY*dt*3.2;
  u.x=clamp(u.x,46,WORLD-46);u.y=clamp(u.y,46,WORLD-46)}
 function update(dt){if(!G||G.over)return;G.time+=dt;
+ updateDayNight();
+ G.fogTimer-=dt;if(G.fogTimer<=0){G.fogTimer=.22;updateFog()}
  /* 兵線 */
  G.waveTimer-=dt;if(G.waveTimer<=0){spawnWave();G.waveTimer=26;
   if(G.wave===1)toast("小兵出擊！跟著兵線推塔，補刀賺金幣。",3600)}
@@ -778,6 +1046,7 @@ function update(dt){if(!G||G.over)return;G.time+=dt;
   if(dist(h,base)<250){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.085*dt);h.mp=Math.min(h.maxmp,h.mp+h.maxmp*.12*dt)}
   else{h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.004*dt);h.mp=Math.min(h.maxmp,h.mp+(h.mpRegen+(h.blueBuff>0?7:0))*dt)}
   if(G.time>25)h.gold+=2.1*dt;
+  h.lumber+=1.15*dt; /* 農民採木 */
   gainXP(h,dt*4.2);
   if(h.recall>0){h.recall-=dt;if(Math.random()<dt*8)burst(h.x,h.y,"#9fd0ff",2,60,3,.6);
    if(h.recall<=0){h.x=base.x;h.y=base.y;if(h.isPlayer){cam.x=h.x;cam.y=h.y;toast("已回城，在天守範圍快速回復。",2200)}}return}
@@ -787,7 +1056,8 @@ function update(dt){if(!G||G.over)return;G.time+=dt;
    else moveUnit(h,h.tx,h.ty,dt);
    separation(h,dt)}
   /* 自動攻擊 */
-  if(!h.target||h.target.dead||!canDamage(h,h.target)||dist(h,h.target)>h.range+h.target.radius+130)
+  if(h.isPlayer&&h.focusTarget&&!h.focusTarget.dead&&canDamage(h,h.focusTarget))h.target=h.focusTarget;
+  else if(!h.target||h.target.dead||!canDamage(h,h.target)||dist(h,h.target)>h.range+h.target.radius+130)
    h.target=acquireTarget(h,h.range+70);
   tryAttack(h,dt);
  });
@@ -831,7 +1101,7 @@ function update(dt){if(!G||G.over)return;G.time+=dt;
   if(m.target){if(dist(m,m.target)>m.range+m.target.radius)moveUnit(m,m.target.x,m.target.y,dt);
    else m.face=Math.atan2(m.target.y-m.y,m.target.x-m.x);tryAttack(m,dt)}
   else if(Math.hypot(m.x-m.homeX,m.y-m.homeY)>24){moveUnit(m,m.homeX,m.homeY,dt);m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.06*dt)}
-  else m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.01*dt);
+  else m.hp=Math.min(m.maxhp,m.hp+m.maxhp*(G.isNight?.045:.01)*dt); /* 夜晚沉睡回血 */
  });
  /* 投射物 */
  G.projs=G.projs.filter(function(p){p.life-=dt;if(p.life<=0)return false;
@@ -865,12 +1135,35 @@ function update(dt){if(!G||G.over)return;G.time+=dt;
  if(G.annTimer>0){G.annTimer-=dt;if(G.annTimer<=0)document.getElementById("announce").style.opacity=0}
 }
 function playerControl(h,dt){var mx=0,my=0;
- if(keys["w"]||keys["arrowup"])my-=1;if(keys["s"]||keys["arrowdown"])my+=1;
- if(keys["a"]||keys["arrowleft"])mx-=1;if(keys["d"]||keys["arrowright"])mx+=1;
+ if(keys["arrowup"])my-=1;if(keys["arrowdown"])my+=1;
+ if(keys["arrowleft"])mx-=1;if(keys["arrowright"])mx+=1;
  if(joyVec.active&&(Math.abs(joyVec.x)>.12||Math.abs(joyVec.y)>.12)){mx=joyVec.x;my=joyVec.y}
- if(mx||my){moveTarget=null;var d=Math.hypot(mx,my);moveUnit(h,h.x+mx/d*120,h.y+my/d*120,dt)}
+ if(mx||my){moveTarget=null;h.attackMove=null;h.patrol=null;h.focusTarget=null;h.hold=false;
+  var d=Math.hypot(mx,my);moveUnit(h,h.x+mx/d*120,h.y+my/d*120,dt)}
+ else if(h.focusTarget&&!h.focusTarget.dead&&canDamage(h,h.focusTarget)){
+  h.target=h.focusTarget;
+  if(dist(h,h.focusTarget)>h.range+h.focusTarget.radius-6)moveUnit(h,h.focusTarget.x,h.focusTarget.y,dt)}
+ else if(h.hold){/* 駐守：不追擊，只打射程內 */}
+ else if(h.attackMove){
+  var foe=nearestEnemy(h,h.range+150,false);
+  if(foe&&dist(h,foe)<=h.range+foe.radius+10){h.target=foe}
+  else if(moveUnit(h,h.attackMove.x,h.attackMove.y,dt))h.attackMove=null}
+ else if(h.patrol){
+  var pt=h.patrol.toB?{x:h.patrol.bx,y:h.patrol.by}:{x:h.patrol.ax,y:h.patrol.ay};
+  var foe2=nearestEnemy(h,h.range+120,false);
+  if(foe2&&dist(h,foe2)<=h.range+foe2.radius+10)h.target=foe2;
+  else if(moveUnit(h,pt.x,pt.y,dt))h.patrol.toB=!h.patrol.toB}
  else if(moveTarget){if(moveUnit(h,moveTarget.x,moveTarget.y,dt))moveTarget=null}
  separation(h,dt)}
+function issueMove(w,mode){var h=G.player;if(!h||h.dead)return;
+ h.hold=false;h.focusTarget=null;autoFight=false;document.getElementById("btnAuto").classList.remove("on");
+ if(mode==="attack"){h.attackMove={x:w.x,y:w.y};h.patrol=null;moveTarget=null}
+ else if(mode==="patrol"){h.patrol={ax:h.x,ay:h.y,bx:w.x,by:w.y,toB:true};h.attackMove=null;moveTarget=null}
+ else{moveTarget={x:w.x,y:w.y};h.attackMove=null;h.patrol=null}
+ burst(w.x,w.y,mode==="attack"?"#ff5c3a":"#7ed957",10,90,3.4,.45);
+ ringFx(w.x,w.y,34,mode==="attack"?"#ff5c3a":"#7ed957");
+ AudioSys.sfx("ack")}
+function selectUnit(u){selectedUnit=u;AudioSys.sfx("click");updateSelInfo()}
 function endMatch(winnerTeam){if(G.over)return;G.over=true;
  var win=winnerTeam===0,p=G.player;
  announce(win?"勝 利":"敗 北",win?"天下布武，織田軍攻陷天守！":"天守陷落…再整旗鼓！");
@@ -887,7 +1180,7 @@ function endMatch(winnerTeam){if(G.over)return;G.over=true;
  },2100)}
 
 /* ================= 繪製 ================= */
-function viewScale(){return clamp(Math.min(VW,VH)/820,.52,1.12)}
+function viewScale(){return clamp(Math.min(VW,VH)/820,.52,1.12)*zoom}
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.fillStyle="#141a12";ctx.fillRect(0,0,VW,VH);
  if(!G||!G.started){renderMenuBg();return}
@@ -902,10 +1195,16 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();ctx.globalAlpha=.75;ctx.strokeStyle=z.color;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.stroke();ctx.globalAlpha=1});
  /* 移動目標標記 */
- if(moveTarget&&!autoFight){ctx.strokeStyle="#ffd968";ctx.lineWidth=3;var pr=14+Math.sin(G.time*8)*4;
-  ctx.beginPath();ctx.arc(moveTarget.x,moveTarget.y,pr,0,7);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(moveTarget.x-8,moveTarget.y);ctx.lineTo(moveTarget.x+8,moveTarget.y);
-  ctx.moveTo(moveTarget.x,moveTarget.y-8);ctx.lineTo(moveTarget.x,moveTarget.y+8);ctx.stroke()}
+ var cmdPt=G.player.attackMove||moveTarget;
+ if(cmdPt&&!autoFight){ctx.strokeStyle=G.player.attackMove?"#ff5c3a":"#7ed957";ctx.lineWidth=3;var pr=15+Math.sin(G.time*8)*4;
+  ctx.beginPath();ctx.arc(cmdPt.x,cmdPt.y,pr,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cmdPt.x-9,cmdPt.y);ctx.lineTo(cmdPt.x+9,cmdPt.y);
+  ctx.moveTo(cmdPt.x,cmdPt.y-9);ctx.lineTo(cmdPt.x,cmdPt.y+9);ctx.stroke()}
+ if(commandMode){ctx.fillStyle="rgba(255,217,104,.92)";ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+  var mp=screenToWorld(VW/2,86);
+  ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=4;
+  var cmt=commandMode==="attack"?"選擇攻擊移動目標":commandMode==="patrol"?"選擇巡邏終點":"選擇移動目標";
+  ctx.strokeText(cmt,mp.x,mp.y);ctx.fillText(cmt,mp.x,mp.y)}
  /* 單位依 y 排序 */
  var units=allUnits().filter(function(u){return !u.dead&&u.x>vx0-90&&u.x<vx1+90&&u.y>vy0-110&&u.y<vy1+110});
  units.sort(function(a,b){return a.y-b.y});
@@ -921,12 +1220,41 @@ function render(){ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.textAlign="center";
  G.texts.forEach(function(t){ctx.globalAlpha=clamp(t.life,0,1);ctx.font="900 "+t.size+"px 'Noto Sans TC',sans-serif";
   ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=3.5;ctx.strokeText(t.txt,t.x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.txt,t.x,t.y);ctx.globalAlpha=1});
+ /* 地點標籤 */
+ ctx.textAlign="center";ctx.font="900 14px 'Noto Serif TC',serif";
+ function mapLabel(x,y,txt,col){if(x<vx0||x>vx1||y<vy0||y>vy1||!isVisibleAt(x,y))return;
+  ctx.strokeStyle="rgba(0,0,0,.82)";ctx.lineWidth=3.6;ctx.strokeText(txt,x,y);ctx.fillStyle=col;ctx.fillText(txt,x,y)}
+ SHOP_POS.forEach(function(m){mapLabel(m.x,m.y+62,"地精商人","#ffd968")});
+ MINE_POS.forEach(function(m){mapLabel(m.x,m.y+66,"金礦","#ffe98a")});
+ mapLabel(BLUE_BASE.x-132,BLUE_BASE.y-52,"生命之泉","#9fd0ff");
+ mapLabel(RED_BASE.x+132,RED_BASE.y+84,"生命之泉","#9fd0ff");
+ /* 夜晚燈火 */
+ if(G.isNight){ctx.globalCompositeOperation="lighter";
+  G.towers.forEach(function(t){if(t.dead||t.x<vx0||t.x>vx1||t.y<vy0||t.y>vy1)return;
+   var lg=ctx.createRadialGradient(t.x,t.y-70,4,t.x,t.y-70,120);
+   lg.addColorStop(0,"rgba(255,190,80,.34)");lg.addColorStop(1,"rgba(255,190,80,0)");
+   ctx.fillStyle=lg;ctx.beginPath();ctx.arc(t.x,t.y-70,120,0,7);ctx.fill()});
+  ctx.globalCompositeOperation="source-over"}
+ /* 戰爭迷霧（合併同列色塊） */
+ for(var fy=0;fy<FOG_N;fy++){var runStart=-1,runState=-1;
+  for(var fx=0;fx<=FOG_N;fx++){
+   var st=fx<FOG_N?(G.fogVis[fy*FOG_N+fx]?2:G.fogExp[fy*FOG_N+fx]?1:0):-1;
+   if(st!==runState){
+    if(runState===0||runState===1){
+     ctx.fillStyle=runState===0?"rgba(4,6,12,.84)":"rgba(6,9,18,.38)";
+     ctx.fillRect(runStart*FOG_CELL,fy*FOG_CELL,(fx-runStart)*FOG_CELL,FOG_CELL+1)}
+    runStart=fx;runState=st}}}
  ctx.restore();
+ /* 夜色 */
+ if(G.isNight){var ph=dayPhase();var na=ph<185?(ph-170)/15*.24:ph>282?(300-ph)/18*.24:.24;
+  ctx.fillStyle="rgba(10,16,44,"+clamp(na,0,.24)+")";ctx.fillRect(0,0,VW,VH)}
  drawMinimap();
 }
-function hpBar(x,y,w,pct,color){ctx.fillStyle="rgba(8,10,14,.78)";ctx.fillRect(x-w/2-1,y-1,w+2,8);
- ctx.fillStyle="#3a2020";ctx.fillRect(x-w/2,y,w,6);
- ctx.fillStyle=color;ctx.fillRect(x-w/2,y,w*clamp(pct,0,1),6)}
+function hpBar(x,y,w,pct,color){ctx.fillStyle="rgba(8,10,14,.85)";ctx.fillRect(x-w/2-1,y-1,w+2,8);
+ ctx.fillStyle="#2c1414";ctx.fillRect(x-w/2,y,w,6);
+ ctx.fillStyle=pct>.55?"#57c96b":pct>.28?"#e8c93a":"#e05244";
+ ctx.fillRect(x-w/2,y,w*clamp(pct,0,1),6);
+ ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(x-w/2,y,w*clamp(pct,0,1),2)}
 function drawUnit(u){
  var airY=u.air>0?-Math.sin(clamp(u.air/.75,0,1)*Math.PI)*46:0;
  var bob=(u.kind==="hero"||u.kind==="minion"||u.kind==="monster")?Math.abs(Math.sin(u.walkPhase))*3.2:0;
@@ -936,6 +1264,15 @@ function drawUnit(u){
  if(u.kind==="tower"){drawTower(u);return}
  if(u.kind==="crystal"){drawCrystal(u);return}
  var teamCol=u.team===0?"#4a74b8":u.team===1?"#c73e2e":"#8a7a4a";
+ /* 選取圈（綠＝我方 紅＝敵方 黃＝中立） */
+ if(u===selectedUnit){ctx.strokeStyle=u.team===0?"#57e06b":u.team===1?"#ff5c3a":"#ffd968";
+  ctx.lineWidth=3;ctx.setLineDash([11,7]);ctx.lineDashOffset=-G.time*34;
+  ctx.beginPath();ctx.ellipse(u.x,u.y+u.radius*.72,u.radius+13,(u.radius+13)*.48,0,0,7);ctx.stroke();ctx.setLineDash([])}
+ if(G.player&&u===G.player.focusTarget&&!u.dead){ctx.strokeStyle="#ff5c3a";ctx.lineWidth=2.6;
+  var fr=u.radius+17+Math.sin(G.time*7)*3;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(cn){ctx.beginPath();
+   ctx.moveTo(u.x+cn[0]*fr,u.y+cn[1]*fr*.62-cn[1]*9);ctx.lineTo(u.x+cn[0]*fr,u.y+cn[1]*fr*.62);
+   ctx.lineTo(u.x+cn[0]*fr-cn[0]*9,u.y+cn[1]*fr*.62);ctx.stroke()})}
  /* 隊伍光圈 */
  ctx.strokeStyle=u.isPlayer?"#ffd968":teamCol;ctx.lineWidth=u.isPlayer?3.4:2.2;ctx.globalAlpha=.9;
  ctx.beginPath();ctx.ellipse(u.x,u.y+u.radius*.72,u.radius+5,(u.radius+5)*.46,0,0,7);ctx.stroke();ctx.globalAlpha=1;
@@ -946,17 +1283,27 @@ function drawUnit(u){
  var w=u.kind==="hero"?62:u.kind==="monster"&&u.epic?96:44;
  var topY=y-u.radius-(u.kind==="hero"?44:30);
  if(u.kind==="hero"||u.hp<u.maxhp||u.epic){
-  hpBar(u.x,topY,w,u.hp/u.maxhp,u.team===0?"#57c96b":u.team===1?"#e05244":"#e0aa3e");
+  hpBar(u.x,topY,w,u.hp/u.maxhp);
+  if(u.kind==="hero"){ctx.fillStyle="rgba(8,10,14,.85)";ctx.fillRect(u.x-w/2-1,topY+7,w+2,6);
+   ctx.fillStyle="#2e6fd8";ctx.fillRect(u.x-w/2,topY+8,w*clamp(u.mp/u.maxmp,0,1),4);
+   ctx.fillStyle="#171c28";ctx.beginPath();ctx.arc(u.x-w/2-9,topY+3,9,0,7);ctx.fill();
+   ctx.strokeStyle="#c8a24a";ctx.lineWidth=1.8;ctx.stroke();
+   ctx.fillStyle="#ffd968";ctx.font="900 10.5px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
+   ctx.fillText(u.level,u.x-w/2-9,topY+7)}
   if(u.shield>0){ctx.fillStyle="rgba(190,225,255,.9)";ctx.fillRect(u.x-w/2,topY-4,w*clamp(u.shield/u.maxhp,0,1),3)}}
  ctx.textAlign="center";
  if(u.kind==="hero"){
   ctx.font="800 13px 'Noto Sans TC',sans-serif";ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=3.4;
-  var label=(u.isPlayer?"▶ ":"")+u.name+" Lv."+u.level;
+  var label=(u.isPlayer?"▶ ":"")+u.name;
   ctx.strokeText(label,u.x,topY-7);ctx.fillStyle=u.isPlayer?"#ffd968":"#fff";ctx.fillText(label,u.x,topY-7);
   if(u.stun>0){ctx.font="900 15px sans-serif";ctx.fillStyle="#ffe27a";ctx.fillText("✦ ✦",u.x,topY-24)}
  }else if(u.epic||u.buffKind==="redbuff"){
   ctx.font="900 14px 'Noto Serif TC',serif";ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=3.4;
   ctx.strokeText(u.name,u.x,topY-7);ctx.fillStyle="#ffd968";ctx.fillText(u.name,u.x,topY-7)}
+ if(u.kind==="monster"&&G.isNight&&!u.target){ctx.font="900 16px 'Noto Serif TC',serif";
+  ctx.fillStyle="#cfe8ff";ctx.strokeStyle="rgba(0,0,0,.8)";ctx.lineWidth=3.4;
+  var zz="Z z";ctx.strokeText(zz,u.x+u.radius*.8,topY-16+Math.sin(G.time*2.2+u.x)*3);
+  ctx.fillText(zz,u.x+u.radius*.8,topY-16+Math.sin(G.time*2.2+u.x)*3)}
 }
 function drawHero(u,y,teamCol){var d=u.def,r=u.radius;
  var flash=u.hurtFlash>0;
@@ -1091,7 +1438,7 @@ function drawCrystal(u){var teamCol=u.team===0?"#2e4a8c":"#8c2e2e",flash=u.hurtF
  if(!crystalVulnerable(u.team)){ctx.strokeStyle="rgba(159,208,255,.85)";ctx.lineWidth=3.4;
   ctx.beginPath();ctx.arc(u.x,u.y-44,118+Math.sin(G.time*3)*5,0,7);ctx.stroke();
   ctx.fillStyle="#cfe8ff";ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
-  ctx.fillText("結界：需破一條路雙塔",u.x,u.y-196)}
+  ctx.fillText("結界：需破一條路雙塔",u.x,u.y-242)}
  hpBar(u.x,u.y-208,130,u.hp/u.maxhp,u.team===0?"#57c96b":"#e05244");
  ctx.font="900 16px 'Noto Serif TC',serif";ctx.textAlign="center";
  ctx.strokeStyle="rgba(0,0,0,.85)";ctx.lineWidth=3.6;ctx.strokeText(u.name,u.x,u.y-216);
@@ -1103,18 +1450,25 @@ function drawMinimap(){var w=mini.width,sc=w/WORLD;mctx.clearRect(0,0,w,w);
  mctx.strokeStyle="#8a7a58";mctx.lineWidth=8;mctx.lineJoin="round";
  LANES.forEach(function(p){mctx.beginPath();mctx.moveTo(p[0].x*sc,p[0].y*sc);
   for(var i=1;i<p.length;i++)mctx.lineTo(p[i].x*sc,p[i].y*sc);mctx.stroke()});
- G.monsters.forEach(function(m){if(m.dead)return;mctx.fillStyle=m.epic?"#ffd968":"#c9b458";
+ G.monsters.forEach(function(m){if(m.dead||!isVisibleAt(m.x,m.y))return;
+  mctx.fillStyle=m.epic?"#ffd968":m.buffKind==="redbuff"?"#ff8a5c":"#c9b458";
   mctx.beginPath();mctx.arc(m.x*sc,m.y*sc,m.epic?6:3.6,0,7);mctx.fill()});
- G.minions.forEach(function(m){mctx.fillStyle=m.team===0?"#7db4ff":"#ff8a76";
+ G.minions.forEach(function(m){if(m.team===1&&!isVisibleAt(m.x,m.y))return;
+  mctx.fillStyle=m.team===0?"#7db4ff":"#ff8a76";
   mctx.fillRect(m.x*sc-2,m.y*sc-2,4,4)});
  G.towers.forEach(function(t){if(t.dead)return;mctx.fillStyle=t.team===0?"#4a74b8":"#c73e2e";
   mctx.fillRect(t.x*sc-5,t.y*sc-5,10,10);mctx.strokeStyle="#fff";mctx.lineWidth=1.4;mctx.strokeRect(t.x*sc-5,t.y*sc-5,10,10)});
  G.crystals.forEach(function(c){mctx.fillStyle=c.team===0?"#63b3ff":"#ff5c3a";
   mctx.beginPath();mctx.arc(c.x*sc,c.y*sc,8,0,7);mctx.fill();mctx.strokeStyle="#ffd968";mctx.lineWidth=2;mctx.stroke()});
- G.heroes.forEach(function(h){if(h.dead)return;
+ G.heroes.forEach(function(h){if(h.dead)return;if(h.team===1&&!isVisibleAt(h.x,h.y))return;
   mctx.fillStyle=h.isPlayer?"#ffd968":h.team===0?"#2e6fd8":"#e05244";
   mctx.beginPath();mctx.arc(h.x*sc,h.y*sc,h.isPlayer?7.5:6,0,7);mctx.fill();
   mctx.strokeStyle="#fff";mctx.lineWidth=1.8;mctx.stroke()});
+ /* 小地圖迷霧 */
+ for(var fy=0;fy<FOG_N;fy++)for(var fx=0;fx<FOG_N;fx++){
+  var fi=fy*FOG_N+fx;if(G.fogVis[fi])continue;
+  mctx.fillStyle=G.fogExp[fi]?"rgba(6,9,18,.45)":"rgba(4,6,12,.9)";
+  mctx.fillRect(fx*FOG_CELL*sc,fy*FOG_CELL*sc,FOG_CELL*sc+1,FOG_CELL*sc+1)}
  /* 視野框 */
  var s=viewScale();mctx.strokeStyle="rgba(255,255,255,.55)";mctx.lineWidth=1.6;
  mctx.strokeRect((cam.x-VW/2/s)*sc,(cam.y-VH/2/s)*sc,VW/s*sc,VH/s*sc);
@@ -1144,15 +1498,30 @@ function toast(txt,ms){var el=$("toast");el.textContent=txt;el.style.display="bl
 function setupSkillButtons(){var p=G.player;
  [["skQ","q"],["skW","w"],["skE","e"],["skR","r"]].forEach(function(pair){
   var btn=$(pair[0]);btn.querySelector(".n").textContent=p.def[pair[1]].n;
-  btn.style.background="radial-gradient(circle at 35% 30%,"+p.def.color2+","+p.def.color+" 72%)"});
+  btn.querySelector(".cost").textContent=skillCost(pair[1])+" 魔力";
+  btn.style.background="linear-gradient(180deg,"+p.def.color2+","+p.def.color+" 72%)"});
  $("pface").textContent=p.def.face;$("pface").style.background=p.def.color;
  $("pname").textContent=p.name}
 function updateHUD(force){if(!G||!G.player)return;var p=G.player;
  $("killBlue").textContent=G.kills[0];$("killRed").textContent=G.kills[1];
  $("timer").textContent=fmtTime(G.time);
  $("towerscore").textContent="推塔 "+G.towerKills[0]+" : "+G.towerKills[1];
+ $("resGold").textContent=Math.floor(p.gold);
+ $("resLumber").textContent=Math.floor(p.lumber);
+ var food=G.heroes.filter(function(h){return h.team===0&&!h.dead}).length+
+  G.minions.filter(function(m){return m.team===0&&!m.dead}).length;
+ $("resFood").textContent=food+"/60";
+ var ph=dayPhase();
+ $("dayIcon").textContent=G.isNight?"☾":"☀";
+ $("dayIcon").style.color=G.isNight?"#cfe8ff":"#ffd968";
+ $("dayNeedle").style.transform="rotate("+(ph/300*360+180)+"deg)";
+ $("daylabel").textContent=G.isNight?"夜晚":"白天";
+ var at=heroAttrs(p);
+ $("pattrs").innerHTML="主屬性 <b>"+at.p+"</b> ・ 力量 <b>"+at.str+"</b> 敏捷 <b>"+at.agi+"</b> 智力 <b>"+at.int+"</b><br>"+
+  "攻擊 <b>"+Math.round(p.atk*.9)+"–"+Math.round(p.atk*1.1)+"</b> ・ 護甲 <b>"+Math.round(p.defense)+"</b> ・ 移速 <b>"+Math.round(p.spd)+"</b>";
+ updateSelInfo();
  $("pmeta").textContent="Lv."+p.level+" ・ "+p.kills+"/"+p.deaths+"/"+p.assists+(autoFight?" ・ 自動中":"");
- $("pgold").firstChild.textContent=Math.floor(p.gold);
+ $("pgold").firstChild.textContent=Math.floor(p.gold)+" ";
  $("hpfill").style.width=clamp(p.hp/p.maxhp*100,0,100)+"%";
  $("hptext").textContent=Math.max(0,Math.ceil(p.hp))+" / "+Math.round(p.maxhp);
  $("mpfill").style.width=clamp(p.mp/p.maxmp*100,0,100)+"%";
@@ -1160,8 +1529,9 @@ function updateHUD(force){if(!G||!G.player)return;var p=G.player;
  var need=170+p.level*95;
  $("xpfill").style.width=(p.level>=15?100:clamp(p.xp/need*100,0,100))+"%";
  var itemsHtml="";for(var i=0;i<6;i++){var id=p.items[i];
-  itemsHtml+='<div class="pitem'+(id?" full":"")+'" title="'+(id?ITEMS.filter(function(x){return x.id===id})[0].n:"空欄")+'">'+
-  (id?ITEMS.filter(function(x){return x.id===id})[0].ic:"")+"</div>"}
+  var itObj=id?ITEMS.filter(function(x){return x.id===id})[0]:null;
+  itemsHtml+='<div class="pitem'+(id?" full":"")+'" title="'+(itObj?itObj.n+"："+itObj.d:"空欄")+'">'+
+  (itObj?itObj.ic+"<small>"+itObj.n.split("・").pop()+"</small>":"")+"</div>"}
  if(force||$("pitems").innerHTML!==itemsHtml)$("pitems").innerHTML=itemsHtml;
  var buffs=[];
  if(p.redBuff>0)buffs.push("紅炎增益 "+Math.ceil(p.redBuff)+"s");
@@ -1179,24 +1549,40 @@ function updateHUD(force){if(!G||!G.player)return;var p=G.player;
  var dv=$("deathveil");
  if(p.dead){dv.style.display="flex";$("respawnText").textContent="復活倒數 "+Math.ceil(Math.max(0,p.respawn))+" 秒（觀看隊友作戰中）"}
  else dv.style.display="none";
- if($("shopPanel").classList.contains("on"))buildShop();
- if($("scorePanel").classList.contains("on"))buildScore();
+ var nowMs=performance.now();
+ if(nowMs-(updateHUD._panelAt||0)>1000){updateHUD._panelAt=nowMs;
+  if($("shopPanel").classList.contains("on"))buildShop();
+  if($("scorePanel").classList.contains("on"))buildScore()}
 }
+function updateSelInfo(){var el=$("selinfo");if(!G||!selectedUnit){el.classList.remove("on");return}
+ var u=selectedUnit;
+ if(u===G.player){el.classList.remove("on");return}
+ if(u.dead&&u.kind!=="hero"){selectedUnit=G.player;el.classList.remove("on");return}
+ var teamTxt=u.team===0?"織田軍":u.team===1?"聯軍":"中立野怪";
+ var face=u.kind==="hero"?u.def.face:u.kind==="tower"?"塔":u.kind==="crystal"?"守":u.kind==="monster"?u.name[0]:"兵";
+ var bg=u.kind==="hero"?u.def.color:u.team===0?"#2e4a8c":u.team===1?"#8c2e2e":"#5a4a38";
+ var extra="";
+ if(u.kind==="hero"){var at=heroAttrs(u);extra="Lv."+u.level+" "+at.p+" ・ 攻 "+Math.round(u.atk)+" 甲 "+Math.round(u.defense)+" ・ 力"+at.str+" 敏"+at.agi+" 智"+at.int}
+ else if(u.kind==="monster")extra="攻 "+Math.round(u.atk)+" 甲 "+Math.round(u.defense)+(G.isNight&&!u.target?" ・ 沉睡中":"");
+ else extra="攻 "+Math.round(u.atk||0)+" 甲 "+Math.round(u.defense||0);
+ el.innerHTML='<span class="sface" style="background:'+bg+'">'+face+"</span><span><b>"+u.name+"</b>（"+teamTxt+"）"+
+  (u.dead?" 已陣亡":"")+"<br>生命 "+Math.max(0,Math.ceil(u.hp))+"/"+Math.round(u.maxhp)+" ・ "+extra+"</span>";
+ el.classList.add("on")}
 function buildShop(){if(!G)return;var p=G.player;
- $("shopHint").textContent="持有金幣 "+Math.floor(p.gold)+" ・ 已裝備 "+p.items.length+"/6 件（每件限購一次，購買立即生效）";
+ $("shopHint").textContent="地精商人：「好貨不等人！」持有金幣 "+Math.floor(p.gold)+" ・ 木材 "+Math.floor(p.lumber)+" ・ 已裝備 "+p.items.length+"/6 件（每件限購一次，購買立即生效）";
  $("shopGrid").innerHTML=ITEMS.map(function(it){
   var owned=p.items.indexOf(it.id)>=0;
-  var dis=owned||p.gold<it.p||p.items.length>=6;
+  var dis=owned||p.gold<it.p||p.lumber<(it.lum||0)||p.items.length>=6;
   return '<button class="shopitem" data-item="'+it.id+'" '+(dis?"disabled":"")+'>'+
    '<span class="t"><span class="ic">'+it.ic+'</span>'+it.n+'</span>'+
    '<span class="d" style="display:block">'+it.d+'</span>'+
-   '<span class="p">'+(owned?"已裝備":it.p+" 金幣")+"</span></button>"}).join("");
+   '<span class="p">'+(owned?"已裝備":it.p+" 金幣"+(it.lum?" ＋ "+it.lum+" 木材":""))+"</span></button>"}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("[data-item]"),function(btn){
   btn.addEventListener("click",function(){buyItem(btn.getAttribute("data-item"))})})}
 function buyItem(id){var p=G.player,it=ITEMS.filter(function(x){return x.id===id})[0];
- if(!it||p.items.indexOf(id)>=0||p.gold<it.p||p.items.length>=6)return;
- p.gold-=it.p;p.items.push(id);heroStats(p);p.hp=Math.min(p.maxhp,p.hp+(it.hp||0));
- AudioSys.sfx("buy");toast("裝備「"+it.n+"」完成！",1800);updateHUD(true)}
+ if(!it||p.items.indexOf(id)>=0||p.gold<it.p||p.lumber<(it.lum||0)||p.items.length>=6)return;
+ p.gold-=it.p;p.lumber-=(it.lum||0);p.items.push(id);heroStats(p);p.hp=Math.min(p.maxhp,p.hp+(it.hp||0));
+ AudioSys.sfx("buy");toast("裝備「"+it.n+"」完成！",1800);buildShop();updateHUD(true)}
 function buildScore(){function rows(team){return G.heroes.filter(function(h){return h.team===team}).map(function(h){
   return "<tr"+(h.isPlayer?' style="color:#ffd968;font-weight:900"':"")+"><td>"+h.name+(h.dead?"（陣亡）":"")+"</td><td>"+h.role+"</td><td>Lv."+h.level+"</td><td>"+h.kills+"/"+h.deaths+"/"+h.assists+"</td><td>"+Math.floor(h.gold)+"</td><td>"+h.items.length+" 件</td></tr>"}).join("")}
  $("scoreBody").innerHTML=
@@ -1206,25 +1592,63 @@ function buildScore(){function rows(team){return G.heroes.filter(function(h){ret
  '<table class="score"><tr><th>武將</th><th>位置</th><th>等級</th><th>K/D/A</th><th>金幣</th><th>裝備</th></tr>'+rows(1)+"</table>"}
 /* ================= 輸入 ================= */
 window.addEventListener("keydown",function(e){var k=e.key.toLowerCase();keys[k]=true;
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0)e.preventDefault();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," ","f1","tab"].indexOf(k)>=0)e.preventDefault();
  if(!G||!G.started||G.over)return;
  if(k==="q")castSkill(G.player,"q");else if(k==="w")castSkill(G.player,"w");
  else if(k==="e")castSkill(G.player,"e");else if(k==="r")castSkill(G.player,"r");
+ else if(k==="a")setCommandMode("attack");
+ else if(k==="m")setCommandMode("move");
+ else if(k==="p")setCommandMode("patrol");
+ else if(k==="s")cmdStop();
+ else if(k==="h")cmdHold();
+ else if(k===" "||k==="f1"||k==="1"){selectUnit(G.player);cam.x=G.player.x;cam.y=G.player.y}
  else if(k==="b")togglePanel("shopPanel");
- else if(k==="tab"){e.preventDefault();togglePanel("scorePanel")}
- else if(k==="escape"){closePanels();if(paused)togglePause()}
+ else if(k==="tab")togglePanel("scorePanel");
+ else if(k==="f10")togglePause();
+ else if(k==="escape"){if(commandMode)setCommandMode(null);else{closePanels();if(paused)togglePause()}}
 });
+function setCommandMode(m){commandMode=commandMode===m?null:m;
+ ["cmdMove","cmdAttack","cmdPatrol"].forEach(function(id){$(id).classList.remove("mode")});
+ if(commandMode==="move")$("cmdMove").classList.add("mode");
+ if(commandMode==="attack")$("cmdAttack").classList.add("mode");
+ if(commandMode==="patrol")$("cmdPatrol").classList.add("mode");
+ if(commandMode)toast(commandMode==="attack"?"攻擊移動：點選目標地點，沿途自動迎敵。":commandMode==="patrol"?"巡邏：點選巡邏終點。":"移動：點選目標地點。",2200)}
+function cmdStop(){if(!G)return;var h=G.player;moveTarget=null;h.attackMove=null;h.patrol=null;h.focusTarget=null;h.hold=false;setCommandMode(null);AudioSys.sfx("ack");toast("停止。",900)}
+function cmdHold(){if(!G)return;var h=G.player;moveTarget=null;h.attackMove=null;h.patrol=null;h.focusTarget=null;h.hold=true;setCommandMode(null);AudioSys.sfx("ack");toast("駐守：原地迎敵，不追擊。",1400)}
 window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false});
 function screenToWorld(cx,cy){var s=viewScale();return{x:cam.x+(cx-VW/2)/s,y:cam.y+(cy-VH/2)/s}}
 var joyId=null,joyCx=0,joyCy=0;
+function unitAt(w){var best=null,bd=1e9;
+ allUnits().forEach(function(u){if(u.dead)return;
+  if(u.team===1&&!isVisibleAt(u.x,u.y))return;
+  var d=Math.hypot(u.x-w.x,u.y-w.y)-u.radius;
+  if(d<46&&d<bd){bd=d;best=u}});
+ return best}
+function shopAt(w){for(var i=0;i<SHOP_POS.length;i++)
+ if(Math.hypot(SHOP_POS[i].x-w.x,SHOP_POS[i].y-w.y)<86)return SHOP_POS[i];return null}
+function handleWorldClick(w,rightClick){w={x:clamp(w.x,50,WORLD-50),y:clamp(w.y,50,WORLD-50)};
+ if(commandMode&&!rightClick){issueMove(w,commandMode);setCommandMode(null);return}
+ var shop=shopAt(w);
+ if(shop&&shop.team===0){selectUnit(G.player);togglePanel("shopPanel");toast("地精商人：「歡迎光臨，看看新到的裝備武器！」",2200);return}
+ var u=unitAt(w);
+ if(rightClick){
+  if(u&&u.team!==0&&canDamage(G.player,u)){selectUnit(u);G.player.focusTarget=u;G.player.hold=false;
+   G.player.attackMove=null;G.player.patrol=null;moveTarget=null;AudioSys.sfx("ack");
+   toast("集中攻擊 "+u.name+"！",1200)}
+  else issueMove(w,"move");
+  return}
+ /* 左鍵：選取單位；點空地移動（便利操作） */
+ if(u)selectUnit(u);
+ else issueMove(w,"move")}
 canvas.addEventListener("pointerdown",function(e){AudioSys.resume();
  if(!G||!G.started||G.over||paused)return;
- if(e.pointerType==="mouse"){var w=screenToWorld(e.clientX,e.clientY);
-  moveTarget={x:clamp(w.x,50,WORLD-50),y:clamp(w.y,50,WORLD-50)};return}
+ if(e.pointerType==="mouse"){handleWorldClick(screenToWorld(e.clientX,e.clientY),e.button===2);return}
  if(e.clientX<VW*.55&&joyId===null){joyId=e.pointerId;joyCx=e.clientX;joyCy=e.clientY;
   var joy=$("joy");joy.style.display="block";joy.style.left=joyCx+"px";joy.style.top=joyCy+"px";
   $("joyknob").style.transform="translate(-50%,-50%)";joyVec.active=true;joyVec.x=0;joyVec.y=0}
- else{var w2=screenToWorld(e.clientX,e.clientY);moveTarget={x:clamp(w2.x,50,WORLD-50),y:clamp(w2.y,50,WORLD-50)}}});
+ else handleWorldClick(screenToWorld(e.clientX,e.clientY),false)});
+canvas.addEventListener("wheel",function(e){if(!G||!G.started)return;e.preventDefault();
+ zoom=clamp(zoom*(e.deltaY<0?1.1:.91),.72,1.5)},{passive:false});
 canvas.addEventListener("pointermove",function(e){
  if(e.pointerId!==joyId)return;var dx=e.clientX-joyCx,dy=e.clientY-joyCy,d=Math.hypot(dx,dy),max=52;
  if(d>max){dx=dx/d*max;dy=dy/d*max}
@@ -1242,6 +1666,13 @@ function togglePause(){if(!G||G.over)return;paused=!paused;$("pausePanel").class
  $(pair[0]).addEventListener("pointerdown",function(e){e.preventDefault();AudioSys.resume();
   if(G&&G.started&&!paused)castSkill(G.player,pair[1])})});
 $("btnShop").addEventListener("click",function(){togglePanel("shopPanel")});
+$("cmdShop").addEventListener("click",function(){togglePanel("shopPanel")});
+$("cmdMove").addEventListener("click",function(){setCommandMode("move")});
+$("cmdAttack").addEventListener("click",function(){setCommandMode("attack")});
+$("cmdPatrol").addEventListener("click",function(){setCommandMode("patrol")});
+$("cmdStop").addEventListener("click",cmdStop);
+$("cmdHold").addEventListener("click",cmdHold);
+$("pface").addEventListener("click",function(){if(G&&G.player){selectUnit(G.player);cam.x=G.player.x;cam.y=G.player.y}});
 $("btnScore").addEventListener("click",function(){togglePanel("scorePanel")});
 $("btnPause").addEventListener("click",togglePause);
 $("btnResume").addEventListener("click",togglePause);
@@ -1253,7 +1684,7 @@ $("btnMusic").addEventListener("click",function(){AudioSys.resume();AudioSys.mus
 $("btnSfx").addEventListener("click",function(){AudioSys.resume();AudioSys.sfxOn=!AudioSys.sfxOn;
  this.classList.toggle("off",!AudioSys.sfxOn);toast(AudioSys.sfxOn?"音效開啟":"音效關閉",1200)});
 $("btnAuto").addEventListener("click",function(){autoFight=!autoFight;this.classList.toggle("on",autoFight);
- toast(autoFight?"自動戰鬥開啟：AI 代打，可隨時關閉接手。":"自動戰鬥關閉：手動移動，攻擊仍自動。",2400)});
+ toast(autoFight?"自動戰鬥開啟：AI 代打，可隨時關閉接手。":"自動戰鬥關閉：右鍵移動／攻擊，攻擊自動鎖定。",2400)});
 $("btnRecall").addEventListener("click",function(){var p=G&&G.player;if(!p||p.dead)return;
  if(dist(p,BLUE_BASE)<260){toast("已在天守範圍，正在快速回復。",1800);return}
  p.recall=3.6;toast("回城吟唱中…受擊會被打斷。",2200)});
@@ -1264,12 +1695,15 @@ function renderHeroGrid(){$("herogrid").innerHTML=HEROES.map(function(h,i){
  return '<button class="herocard'+(i===selectedHero?" sel":"")+'" data-hero="'+i+'">'+
   '<span class="face" style="background:radial-gradient(circle at 35% 30%,'+h.color2+","+h.color+')">'+h.face+"</span>"+
   '<span class="nm" style="display:block">'+h.name+'</span><span class="rl" style="display:block">'+h.role+"</span>"+
-  '<span class="st" style="display:block">生命 '+h.hp+" ・ 攻擊 "+h.atk+"<br>"+(h.range>200?"遠程":"近戰")+" ・ 移速 "+h.spd+"</span></button>"}).join("");
+  '<span class="st" style="display:block">主屬性 '+ATTRS[h.id].p+"<br>生命 "+h.hp+" ・ 攻擊 "+h.atk+"<br>"+(h.range>200?"遠程":"近戰")+" ・ 移速 "+h.spd+"</span></button>"}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("[data-hero]"),function(b){
   b.addEventListener("click",function(){selectedHero=+b.getAttribute("data-hero");AudioSys.resume();renderHeroGrid()})});
  var h=HEROES[selectedHero];
+ var slot=$("slotPlayer");if(slot)slot.textContent=h.name+"（"+h.role+"）";
  function sk(key,label){return "<div><b>"+label+"「"+h[key].n+"」</b> "+({proj:"三向投射，緩速敵人",burst:"範圍爆發並擊退",dash:"突進斬擊並獲得護盾",heal:"治療並護盾周圍隊友",shield:"護盾＋加速",buff:"攻速移速提升",zone:"地面持續傷害區域",bigaoe:"大範圍爆發，擊飛敵人",charge:"長距離衝鋒貫穿敵陣",barrage:"箭雨／法術雨覆蓋區域",rally:"全隊治療、護盾與奮起"})[h[key].t]+"</div>"}
- $("herodetail").innerHTML="<b style='font-size:17px'>"+h.name+"</b>（"+h.role+"）"+h.desc+
+ var ha=ATTRS[h.id];
+ $("herodetail").innerHTML="<b style='font-size:17px'>"+h.name+"</b>（"+h.role+"・主屬性 "+ha.p+"）"+h.desc+
+  "<div style='color:#d8c892;font-size:12.5px'>力量 "+ha.str+"（+"+ha.gs+"/級）・ 敏捷 "+ha.agi+"（+"+ha.ga+"/級）・ 智力 "+ha.int+"（+"+ha.gi+"/級）</div>"+
   '<div class="sk">'+sk("q","Q")+sk("w","W")+sk("e","E")+sk("r","R 大招")+"</div>"+
   "<div style='color:#bdb193;font-size:12.5px'>你將走中路；隊友：上路 ×1、下路 ×2、打野 ×1，敵軍同樣 5 人電腦補滿。</div>"}
 Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),function(b){
@@ -1281,7 +1715,31 @@ $("btnAgain").addEventListener("click",function(){initMatch(false)});
 $("btnMenu").addEventListener("click",function(){$("over").classList.remove("on");
  $("hud").classList.remove("on");$("menu").style.display="block";G=null});
 /* ================= 主迴圈 ================= */
-buildMap();renderHeroGrid();
+function drawMapPreview(){var cv=$("mapPreview");if(!cv)return;var c=cv.getContext("2d");
+ var W=cv.width,sc=W/WORLD;
+ var g=c.createLinearGradient(0,0,W,W);g.addColorStop(0,"#33452f");g.addColorStop(1,"#27351f");
+ c.fillStyle=g;c.fillRect(0,0,W,W);
+ c.strokeStyle="#2e5a74";c.lineWidth=34;c.lineCap="round";
+ c.beginPath();c.moveTo(-10,-10);c.lineTo(W+10,W+10);c.stroke();
+ c.strokeStyle="#a08c64";c.lineWidth=17;c.lineJoin="round";
+ LANES.forEach(function(p){c.beginPath();c.moveTo(p[0].x*sc,p[0].y*sc);
+  for(var i=1;i<p.length;i++)c.lineTo(p[i].x*sc,p[i].y*sc);c.stroke()});
+ campDefs().forEach(function(cp){c.fillStyle=cp.epic?"#ffd968":cp.kind==="redbuff"?"#ff8a5c":"#c9b458";
+  c.beginPath();c.arc(cp.x*sc,cp.y*sc,cp.epic?8:5,0,7);c.fill();
+  c.strokeStyle="rgba(0,0,0,.6)";c.lineWidth=1.6;c.stroke()});
+ for(var lane=0;lane<3;lane++)[.15,.35,.65,.85].forEach(function(t){var pt=pointAt(LANES[lane],t);
+  c.fillStyle=t<.5?"#2e6fd8":"#e05244";c.fillRect(pt.x*sc-6,pt.y*sc-6,12,12);
+  c.strokeStyle="#fff";c.lineWidth=1.6;c.strokeRect(pt.x*sc-6,pt.y*sc-6,12,12)});
+ [[BLUE_BASE,"#63b3ff","織"],[RED_BASE,"#ff5c3a","聯"]].forEach(function(b){
+  c.fillStyle=b[1];c.beginPath();c.arc(b[0].x*sc,b[0].y*sc,17,0,7);c.fill();
+  c.strokeStyle="#ffd968";c.lineWidth=3;c.stroke();
+  c.fillStyle="#fff";c.font="900 17px 'Noto Serif TC',serif";c.textAlign="center";
+  c.fillText(b[2],b[0].x*sc,b[0].y*sc+6)});
+ SHOP_POS.forEach(function(m){c.fillStyle="#e8dcb8";c.fillRect(m.x*sc-7,m.y*sc-7,14,14);
+  c.fillStyle="#7a1f14";c.font="900 12px 'Noto Serif TC',serif";c.textAlign="center";
+  c.fillText("商",m.x*sc,m.y*sc+4)});
+ c.strokeStyle="#3d382e";c.lineWidth=14;c.strokeRect(0,0,W,W)}
+buildMap();renderHeroGrid();drawMapPreview();
 var lastT=performance.now(),hudTimer=0;
 function frame(now){requestAnimationFrame(frame);
  var dt=Math.min(.033,(now-lastT)/1000);lastT=now;
