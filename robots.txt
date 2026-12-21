@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ataiko123-oss.github.io/lineage-classic-siege/sitemap.xml
