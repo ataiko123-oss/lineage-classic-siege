@@ -12,9 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a0d12;color:#efe6cc;font-family:"Noto Sans TC",system-ui,sans-serif}
+html,body{margin:0;width:100%;height:100%;width:100dvw;height:100dvh;overflow:hidden;background:#0a0d12;color:#efe6cc;font-family:"Noto Sans TC",system-ui,sans-serif}
 button{font-family:inherit;cursor:pointer;color:inherit}
-#wrap{position:fixed;inset:0;overflow:hidden;background:#0a0d12}
+#wrap{position:fixed;inset:0;width:100%;height:100%;width:100dvw;height:100dvh;overflow:hidden;background:#0a0d12}
+#wrap:fullscreen,#wrap:-webkit-full-screen{width:100%;height:100%;background:#0a0d12}
+#btnFull{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));right:8px;z-index:7;pointer-events:auto}
+#btnFullMenu{min-height:40px;padding:6px 14px;border-radius:4px;border:2px solid #c8a24a;background:linear-gradient(180deg,#6e4a16,#3a2a0e);color:#ffe9b0;font-weight:900;font-size:13.5px;letter-spacing:.06em;box-shadow:inset 0 1px 0 rgba(255,235,180,.35)}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .serif{font-family:"Noto Serif TC","Songti TC",serif}
 /* ===== 魔獸爭霸三重製版風格：石雕＋黃銅鑲邊 ===== */
@@ -279,6 +282,67 @@ h1.title em{font-style:normal;color:#ffd968}
  .herocard .st{font-size:10px}
  .howto{grid-template-columns:1fr}
 }
+/* ===== 直向／橫向都全螢幕：不鎖方向，兩種方向各自撐滿畫面 ===== */
+.sheet{max-height:94dvh}
+@media (orientation:portrait) and (min-width:641px) and (max-width:900px){
+ #topbar{top:calc(58px + env(safe-area-inset-top,0px))}
+ #feed{top:116px}
+ #btnFull{top:calc(58px + env(safe-area-inset-top,0px))}
+}
+@media (orientation:portrait) and (max-width:640px){
+ #topbar{max-width:96vw}
+ #feed{max-width:72vw}
+ #btnFull{top:calc(48px + env(safe-area-inset-top,0px));min-height:32px;padding:4px 9px;font-size:11.5px}
+ #announce{top:24%}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #console{height:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:8px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #miniwrap{width:96px;height:96px;align-self:center}
+ #objective{display:none}
+ #ppanel{min-width:0;gap:8px}
+ #pface{width:58px}
+ #pname{font-size:15px}
+ #pmeta{font-size:10.5px}
+ .bar{height:12px}.bar span{font-size:9px}
+ #mpbar{height:10px}#xpbar{height:5px}
+ #pattrs{display:none}
+ #invwrap{width:122px;gap:3px}
+ #invwrap .invlabel,#buffs{display:none}
+ .pitem{height:32px;font-size:15px}
+ .pitem img{width:18px;height:18px}
+ #pgold{font-size:12px}
+ #commandwrap{width:224px;gap:3px}
+ #commandwrap .cmdlabel{display:none}
+ #cmdgrid{gap:3px}
+ .cmdbtn,.skbtn{height:31px;font-size:11.5px;border-width:1.5px}
+ .skbtn .skicon{width:14px;height:14px}
+ .skbtn .n{font-size:10.5px}
+ .skbtn .cost{display:none}
+ .cmdbtn .k,.skbtn .k{font-size:8px;left:2.5px}
+ #sysbtns{max-width:46vw}
+ .sysbtn{min-height:30px;padding:3px 8px;font-size:11.5px}
+ .sysbtn small{display:none}
+ #topbar{padding:3px 10px;gap:7px}
+ #topbar .tk{font-size:16px}
+ #timer{font-size:13px}
+ #daydial{width:30px;height:30px}#daydial .sunmoon{font-size:14px}
+ #daylabel{display:none}
+ #resourcebar{padding:4px 2px}
+ .res{padding:0 7px;font-size:12.5px;gap:4px}
+ .res small{display:none}.res .resicon{width:15px;height:15px}
+ #btnFull{top:calc(46px + env(safe-area-inset-top,0px));min-height:30px;padding:3px 9px;font-size:11.5px}
+ #feed{top:50px;max-width:44vw}
+ #announce{top:17%}
+ #selinfo{bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:11.5px;padding:4px 10px}
+ #toast{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #deathveil{inset:0 0 124px}
+ #menu .inner{padding-top:12px}
+ .crest .seal{width:44px;height:44px}
+ h1.title{font-size:36px;margin-top:6px}
+ .tagline{margin-bottom:12px}
+ #lobby{grid-template-columns:284px 1fr;gap:12px}
+ .herocard .face{height:72px}
+}
 </style>
 </head>
 <body>
@@ -305,6 +369,7 @@ h1.title em{font-style:normal;color:#ffd968}
     <span class="res"><img class="resicon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iI2M5OGQ1YSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHBhdGggZmlsbD0iI2M5OGQ1YSIgZD0iTTI0OS4yOCAxOS4xODh2LjI1Yy0xOC4xMTQgMzguNjM0LTQ1LjA2NSA3Mi4zNi03Ny42ODYgMTAyLjkzN2wzNy43Mi0zLjkzOC01MS4zNDUgNjUuMDMyIDI0LjgxLTcuOTA3LTMzLjYyNCA1NC44NzUgMTYuNTMgOS44NDMtNjUuMjUgOTIuMTU3IDM2LjA5NS4xODgtNTEuNjg2IDgzLjU5NCA2My41NjItOC4xMjYgMTIgMzIuMDk0IDY2LjQzOC0yNS4yODJMMjE1LjUgNDkzLjI4aDUyLjkzOGwtNi41MzItNjguMjE3IDM4LjE4OCAxNi40MDYgMTAuMTg3LTI0Ljc4MyA0NC4yODMgMjAuOTcgNTYuNDA2LTIwLjc1LTM3LjA2NC02NC4wOTQtMTIuNDM3LTIuMjgyIDYuNzggMTcuMTkgNy44NDQgMTkuOTA1LTE5LjkzOC03Ljc4LTUwLjkwNi0xOS45MDh2MzUuNzUxbC0xNC4xNTYtOC41OTQtNjkuMzc1LTQyLTIxLjU5NSAyMS4yNS0xOC4wMyAxNy43NSAyLjE1NS0yNS4yMiAyLjEyNS0yNC42NTUgMTguMTg4IDEuNTYgOS4yMTgtOS4wOTIgNS4xOS01LjA5NCA2LjIxOCAzLjc1IDYxLjM3NSAzNy4xNTZ2LTI5LjkwNmwxMi43NSA0Ljk3IDQzLjcxOCAxNy4wOTItNS4wOTItMTIuOTA2LTYuMTU3LTE1LjY1NiAxNi41MzMgMy4wMyA0NS40NjggOC4zNDUtMzQuNTMtMzguOTQtMjMuNjI1IDE0LjAzMy02LjY4OCAzLjk2OC01LjEyNS01Ljg3NC0xNC4yOC0xNi40MzcuMjE4IDEuMjE3LTE4LjQwNiAzLjIyLTUuOTctMzQuMzEzLTUuNzUtMzMuMDYzIDIyIDI1LjM0NSAzMS4xODggMzUuODc1IDQzLjkwNy0yNi4wM2MtMjQuNjctMTkuNTQzLTM5LjUwNy0zMy44Ny00OS42NTgtNDguODE0bC44MTMgMTIuNjU2IDEuOTcgMzEtMTguNzUtMjQuNzUtMzQuNDctNDUuNDM3LTIyLjI1IDQ2LjgxMy0xMy44NDQgMjkuMTI1LTMuODQzLTMyLjAzMi0zLjUtMjguODQzIDE2LjUzMi0xLjk2OCAxNi42MjQtMzQuOTcgNi41OTQtMTMuODc1IDkuMjggMTIuMjIgMjUgMzIuOTM2LS43NS0xMS41My0uOTA2LTE0LjI4IDEzLjQ3IDQuOTM2TDM0MS44MSAxODhsLTI2LjEyNS0zNS4xNTYtNTUuODQzLTI4Ljg3NS04LjkzOCAyMC4yMTgtOS42NTYgMjEuOTM3LTcuNzItMjIuNjg4LTcuNDY4LTIxLjg3NSAxNi45Ny01Ljc4IDMuNzE4LTguNDM4IDQtOS4xMjUgOC44NDQgNC41OTMgNDkuMzc1IDI1LjUzIDE2LjQ2Ny01LjU2MmMtNDMuNDItMzQuMzEtNjQuNjMtNjguODg2LTc2LjE1Ni0xMDMuNTkzeiIvPjwvc3ZnPg==" alt=""><span id="resLumber">0</span><small>木材</small></span>
     <span class="res"><img class="resicon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iI2ZmYjA4YSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PHBhdGggZmlsbD0iI2ZmYjA4YSIgZD0iTTI1NiAzMmMtNjQgNDgtMTI4IDY0LTIyNCA5NiAwIDEyOCAxNjAgMzIwIDIyNCAzNjggNjQtNDggMjI0LTI0MCAyMjQtMzY4LTk2LTMyLTE2MC00OC0yMjQtOTZ6bTAgMzQuNzUgNS40IDQuMDVjNDkuNyAzNy4zIDk5LjYgNDkuOSAxNzYuNyA3NS42bDYuMiAydjYuNWMwIDU1LTMzLjEgMTE5LjctNzIgMTc2LjQtMzguOSA1Ni44LTgzLjYgMTA1LTExMC45IDEyNS41bC01LjQgNC4xLTUuNC00LjFjLTI3LjMtMjAuNS03Mi02OC43LTExMC45LTEyNS41LTM4LjktNTYuNy03Mi0xMjEuNC03Mi0xNzYuNHYtNi41bDYuMTUtMkMxNTAuOSAxMjAuNyAyMDAuOSAxMDggMjUwLjYgNzAuOGw1LjQtNC4wNXptMCAyMi4xOGMtNDkuNCAzNS4zNy05OS44IDQ5LjE3LTE3MC4wNSA3Mi4zNyAyLjU4IDQ2LjcgMzIuMzUgMTA3IDY4LjY1IDE1OS45IDM1LjMgNTEuNSA3Ni42IDk2LjMgMTAxLjQgMTE2LjggMjQuOC0yMC41IDY2LjEtNjUuMyAxMDEuNC0xMTYuOCAzNi4zLTUyLjkgNjYuMS0xMTMuMiA2OC42LTE1OS45LTcwLjMtMjMuMi0xMjAuNi0zNy0xNzAtNzIuMzd6bS00NS41IDU0Ljk3YzE5LjcuNSAzOC4xIDE0LjQgNDUuNSA0OC4xIDE4LTg2LjMgMTEwLTQyLjUgMTEwIDIyLjUtMSA2My45LTkyIDEwNy43LTExMCAxNjIuMS0xOS01NC40LTEwOC05OC4yLTExMC0xNjIuMSAwLTM5LjYgMzMuOC03MS4zIDY0LjUtNzAuNnoiLz48L3N2Zz4=" alt=""><span id="resFood">0/60</span><small>人口</small></span>
   </div>
+  <button class="sysbtn" id="btnFull" title="全螢幕（直向／橫向皆可）">⛶ 全螢幕</button>
   <div id="feed"></div>
   <div id="announce"><div class="big"></div><div class="sub"></div></div>
   <div id="toast" class="stone"></div>
@@ -393,6 +458,7 @@ h1.title em{font-style:normal;color:#ffd968}
     <span id="syncStatus">選將、難度、音樂設定、戰績與戰局進度都自動保存，不用同步碼；同一台裝置重新打開這個網站就會自動載入。</span>
     <span class="spacer"></span>
     <button id="btnResumeMatch" style="display:none">繼續上次戰局<small id="resumeInfo"></small></button>
+    <button id="btnFullMenu" title="全螢幕（直向／橫向皆可）">⛶ 全螢幕</button>
     <button id="btnClearSave">清除紀錄</button>
   </div>
 
@@ -585,8 +651,33 @@ var SKILL_ICONS={proj:"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
 var mini=document.getElementById("minimap"),mctx=mini.getContext("2d");
 var VW=0,VH=0,DPR=1;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,1.6);VW=window.innerWidth;VH=window.innerHeight;canvas.width=VW*DPR;canvas.height=VH*DPR}
-window.addEventListener("resize",resize);resize();
+function resize(){DPR=Math.min(window.devicePixelRatio||1,1.6);
+ var vv=window.visualViewport;
+ VW=Math.round(vv?vv.width:window.innerWidth);VH=Math.round(vv?vv.height:window.innerHeight);
+ canvas.width=VW*DPR;canvas.height=VH*DPR;canvas.style.width=VW+"px";canvas.style.height=VH+"px"}
+window.addEventListener("resize",resize);
+window.addEventListener("orientationchange",function(){resize();setTimeout(resize,80);setTimeout(resize,320)});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resize);
+resize();
+/* 全螢幕：直向／橫向都可，不鎖方向；開始遊戲時自動進入，也可按鈕切換。
+   不支援全螢幕 API 的瀏覽器（如 iPhone Safari）就維持撐滿整個視窗的版面。 */
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFullscreen(){if(isFullscreen())return;
+ var el=document.getElementById("wrap")||document.documentElement;
+ var req=el.requestFullscreen||el.webkitRequestFullscreen;if(!req)return;
+ try{var p=req.call(el,{navigationUI:"hide"});
+  if(p&&p.catch)p.catch(function(){try{req.call(el)}catch(e){}})}
+ catch(e){try{req.call(el)}catch(e2){}}}
+function toggleFullscreen(){
+ if(isFullscreen()){var ex=document.exitFullscreen||document.webkitExitFullscreen;
+  if(ex){try{var p=ex.call(document);if(p&&p.catch)p.catch(function(){})}catch(e){}}}
+ else goFullscreen();
+ setTimeout(resize,80);setTimeout(resize,350)}
+function syncFullBtns(){var label=isFullscreen()?"⛶ 退出全螢幕":"⛶ 全螢幕";
+ ["btnFull","btnFullMenu"].forEach(function(id){var b=document.getElementById(id);if(b)b.textContent=label});
+ resize();setTimeout(resize,120)}
+document.addEventListener("fullscreenchange",syncFullBtns);
+document.addEventListener("webkitfullscreenchange",syncFullBtns);
 var G=null,selectedHero=0,difficulty=1,menuTime=0;
 var cam={x:BLUE_BASE.x,y:BLUE_BASE.y,shake:0};
 var keys={},joyVec={x:0,y:0,active:false},moveTarget=null,autoFight=false,paused=false;
@@ -1399,7 +1490,7 @@ function endMatch(winnerTeam){if(G.over)return;G.over=true;
  },2100)}
 
 /* ================= 繪製 ================= */
-function viewScale(){return clamp(Math.min(VW,VH)/820,.52,1.12)*zoom}
+function viewScale(){var base=VW<VH?clamp(VW/880,.42,1.05):clamp(Math.min(VW,VH)/820,.52,1.12);return base*zoom}
 function render(){ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.fillStyle="#141a12";ctx.fillRect(0,0,VW,VH);
  if(!G||!G.started){renderMenuBg();return}
@@ -1932,7 +2023,9 @@ function renderHeroGrid(){$("herogrid").innerHTML=HEROES.map(function(h,i){
 Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),function(b){
  b.addEventListener("click",function(){difficulty=+b.getAttribute("data-diff");
   Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),function(x){x.classList.toggle("sel",x===b)});saveSettings()})});
-$("btnResumeMatch").addEventListener("click",function(){AudioSys.resume();restoreMatch()});
+$("btnFull").addEventListener("click",toggleFullscreen);
+$("btnFullMenu").addEventListener("click",toggleFullscreen);
+$("btnResumeMatch").addEventListener("click",function(){AudioSys.resume();goFullscreen();restoreMatch()});
 var clearArm=false,clearTimer=null;
 $("btnClearSave").addEventListener("click",function(){var btn=this;
  if(!clearArm){clearArm=true;btn.textContent="確定清除？再按一次";
@@ -1940,9 +2033,9 @@ $("btnClearSave").addEventListener("click",function(){var btn=this;
  clearArm=false;btn.textContent="清除紀錄";
  var keep=SaveData.settings;SaveData=defaultSave();SaveData.settings=keep;
  saveNow();renderSyncBar()});
-$("btnStart").addEventListener("click",function(){AudioSys.resume();initMatch(false)});
-$("btnMidJoin").addEventListener("click",function(){AudioSys.resume();initMatch(true)});
-$("btnAgain").addEventListener("click",function(){initMatch(false)});
+$("btnStart").addEventListener("click",function(){AudioSys.resume();goFullscreen();initMatch(false)});
+$("btnMidJoin").addEventListener("click",function(){AudioSys.resume();goFullscreen();initMatch(true)});
+$("btnAgain").addEventListener("click",function(){goFullscreen();initMatch(false)});
 $("btnMenu").addEventListener("click",function(){$("over").classList.remove("on");
  $("hud").classList.remove("on");$("menu").style.display="block";G=null;renderSyncBar()});
 /* ================= 主迴圈 ================= */
