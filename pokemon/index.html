@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>寶可夢GO</title>
-<meta name="description" content="寶可夢GO：選夥伴探索、捕捉寶可夢、回合對戰、進化圖鑑、挑戰道館，進度自動存檔。">
+<meta name="description" content="寶可夢GO：選夥伴探索、捕捉寶可夢、回合對戰、進化圖鑑、挑戰道館，進度自動同步。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -175,8 +175,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
   padding:9px 16px;font-size:14.5px;box-shadow:0 3px 0 #c47f02;white-space:nowrap}
 .gymCard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px}
 .gymCard canvas{width:84px;height:84px}
-textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px;
-  font-family:ui-monospace,monospace;font-size:12px;background:var(--panel2);color:var(--ink)}
 .rowBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .bigBtn{background:var(--blue);color:#fff;font-weight:900;border-radius:12px;padding:10px 20px;font-size:15px}
 .bigBtn.red{background:var(--red)}
@@ -314,7 +312,7 @@ body{background:
         <button type="button" class="tabBtn" data-tab="dex">寶可夢圖鑑</button>
         <button type="button" class="tabBtn" data-tab="shop">商店</button>
         <button type="button" class="tabBtn" data-tab="gym">道館挑戰</button>
-        <button type="button" class="tabBtn" data-tab="save">存檔</button>
+        <button type="button" class="tabBtn" data-tab="save">自動同步</button>
       </div>
       <div class="panel show" id="panel-party"></div>
       <div class="panel" id="panel-dex"></div>
@@ -322,14 +320,12 @@ body{background:
       <div class="panel" id="panel-gym"></div>
       <div class="panel" id="panel-save">
         <div class="card">
-          <h2><span class="ballIco"></span>自動存檔與存檔碼</h2>
-          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">進度會自動存檔在這台裝置的瀏覽器裡，關掉頁面再打開就能接著玩，不用手動存。換手機或電腦時，把存檔碼複製過去貼上，就能還原隊伍、金幣、徽章與圖鑑。</p>
-          <p id="autoSaveStatus" style="font-weight:900;margin:0 0 10px;color:#2e7d32">自動存檔：開啟</p>
-          <textarea id="saveText" placeholder="存檔碼會出現在這裡，也可以把舊存檔碼貼進來"></textarea>
+          <h2><span class="ballIco"></span>自動同步</h2>
+          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">所有遊戲進度與紀錄都會自動同步保存在這個網站，不需要同步碼，也不用手動存檔。關掉頁面再打開，就會自動接續上次的隊伍、金幣、徽章、圖鑑、任務與冒險紀錄；同一個瀏覽器開多個分頁玩，也會自動同步成最新進度。</p>
+          <p id="autoSaveStatus" style="font-weight:900;margin:0 0 10px;color:#2e7d32">自動同步：開啟</p>
+          <p id="syncSummary" style="font-weight:700;margin:0 0 10px;color:var(--muted);line-height:1.7"></p>
           <div class="rowBtns">
-            <button type="button" class="bigBtn" id="exportBtn">產生存檔碼並複製</button>
-            <button type="button" class="bigBtn red" id="importBtn">讀取存檔碼</button>
-            <button type="button" class="bigBtn ghost" id="newGameBtn">重新開始</button>
+            <button type="button" class="bigBtn ghost" id="newGameBtn">重新開始（清除同步紀錄）</button>
           </div>
         </div>
       </div>
@@ -341,13 +337,13 @@ body{background:
       <div class="card"><h2><span class="ballIco"></span>冒險紀錄</h2><div class="log" id="log"></div></div>
     </aside>
   </div>
-  <footer>寶可夢GO · 同人致敬小遊戲 · 所有寶可夢皆為程式手繪、音樂音效即時合成 · 進度自動存檔<br>在草叢、森林、湖邊與山區探索，捕捉、練等、進化，挑戰三位道館館主集滿徽章！</footer>
+  <footer>寶可夢GO · 同人致敬小遊戲 · 所有寶可夢皆為程式手繪、音樂音效即時合成 · 進度自動同步<br>在草叢、森林、湖邊與山區探索，捕捉、練等、進化，挑戰三位道館館主集滿徽章！</footer>
 </div>
 
 <div class="overlay" id="starterOverlay">
   <div class="sheet">
     <h2>寶可夢GO</h2>
-    <p>選擇你的第一位夥伴！進度會自動存檔，隨時回來接著玩。<br>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>選一隻寶可夢，和牠一起探索草叢、捕捉新夥伴、挑戰道館吧！」</p>
+    <p>選擇你的第一位夥伴！進度會自動同步，隨時回來接著玩。<br>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>選一隻寶可夢，和牠一起探索草叢、捕捉新夥伴、挑戰道館吧！」</p>
     <div class="starterGrid" id="starterGrid"></div>
   </div>
 </div>
@@ -493,7 +489,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let uidC=1;
 function newState(){return{started:false,coins:600,balls:{poke:10,great:3,ultra:1},items:{potion:3,superPotion:0,revive:1,candy:0},
 party:[],box:[],seen:{},caughtDex:{},badges:[],beaten:{},questDone:{},
-stats:{caught:0,wins:0},px:22.5,py:27.5,selBall:"poke",music:true,autoExplore:false,autoBattle:false};}
+stats:{caught:0,wins:0},records:[],px:22.5,py:27.5,selBall:"poke",music:true,autoExplore:false,autoBattle:false};}
 let S=newState();
 function makeMon(sid,lv){const sp=DEX[sid];const mv=sp.moves.filter(m=>m[0]<=lv).map(m=>m[1]);
 const uniq=[...new Set(mv)].slice(-4);const mon={uid:uidC++,sid,lv,xp:0,hp:1,moves:uniq.length?uniq:["tackle"],status:null};
@@ -505,8 +501,13 @@ function avgLv(){return S.party.length?S.party.reduce((a,m)=>a+m.lv,0)/S.party.l
 function leadMon(){return S.party.find(m=>m.hp>0)||S.party[0];}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
 clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
-function logMsg(msg){const l=$("log");const d=document.createElement("div");d.textContent=msg;
-l.prepend(d);while(l.children.length>40)l.lastChild.remove();}
+function renderLog(){const l=$("log");if(!l)return;l.innerHTML="";
+ (S.records||[]).forEach(msg=>{const d=document.createElement("div");
+  d.textContent=msg;l.appendChild(d);});}
+function logMsg(msg){if(!Array.isArray(S.records))S.records=[];
+ S.records.unshift(msg);S.records=S.records.slice(0,40);
+ renderLog();
+ if(typeof scheduleAutoSave==="function")scheduleAutoSave();}
 
 /* ================= 音樂音效（多聲部即時合成） ================= */
 /* 探索／戰鬥／道館三首原創曲：旋律＋和弦鋪底＋琶音＋貝斯＋鼓組，
@@ -1516,7 +1517,9 @@ async function checkBattleEnd(){
 function endBattle(result){if(!B)return;B.over=true;inBattle=false;
  $("battle").classList.remove("show");$("stage").classList.remove("battleOn");$("switchList").classList.remove("show");
  $("enemyFig").style.opacity="";B=null;encCooldown=5;
- AudioSys.setMode("explore");renderAll();updateInteract();
+ AudioSys.setMode("explore");
+ if(typeof pendingSync!=="undefined"&&pendingSync){applySyncPack(pendingSync);return;}
+ renderAll();updateInteract();
  if(result==="won"&&S.badges.length>=3&&!S._championShown){S._championShown=true;
    setTimeout(()=>toast("集滿三枚徽章，你就是寶可夢冠軍！"),600);}}
 function openSwitch(forced){const grid=$("switchGrid");grid.innerHTML="";
@@ -1539,7 +1542,7 @@ $("catchBtn").addEventListener("click",()=>playerTurn({type:"catch"}));
 $("potionBtn").addEventListener("click",()=>playerTurn({type:"potion"}));
 $("fleeBtn").addEventListener("click",()=>playerTurn({type:"flee"}));
 $("autoBtn").addEventListener("click",()=>{S.autoBattle=!S.autoBattle;
- renderBattle();renderHud();if(S.autoBattle)setTimeout(autoBattleStep,400);});
+ renderBattle();renderHud();scheduleAutoSave();if(S.autoBattle)setTimeout(autoBattleStep,400);});
 function autoBattleStep(){
  if(!inBattle||!B||B.busy||B.over||!S.autoBattle)return;
  if(B.forcedSwitch)return;
@@ -1573,18 +1576,18 @@ function renderHud(){const h=$("hud");
   '<span class="chip">'+ballDot("#e3350d")+'精靈球 ×'+totalBalls+'</span>'+
   '<span class="chip"><span class="dot" style="background:#f5a623"></span>徽章 '+S.badges.length+' / 3</span>'+
   '<span class="chip"><span class="dot" style="background:#35b558"></span>圖鑑 '+Object.keys(S.caughtDex).length+' / '+SP.length+'</span>'+
-  '<span class="chip" id="saveChip" title="進度會自動存檔在這台裝置"><span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel()+'</span>'+
+  '<span class="chip" id="saveChip" title="進度與紀錄會自動同步在這個網站"><span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel()+'</span>'+
   '<span class="spacer"></span>'+
   '<button type="button" class="tgl'+(S.autoExplore?" on":"")+'" id="autoExploreBtn">自動探索'+(S.autoExplore?"：開":"")+'</button>'+
   '<button type="button" class="tgl'+(S.autoBattle?" on":"")+'" id="autoBattleBtn">自動戰鬥'+(S.autoBattle?"：開":"")+'</button>'+
   '<button type="button" class="tgl'+(S.music?" on":"")+'" id="musicBtn">音樂'+(S.music?"：開":"：關")+'</button>';
  $("musicBtn").onclick=()=>{S.music=!S.music;AudioSys.init();AudioSys.resume();
-   if(S.music)AudioSys.loop();renderHud();};
+   if(S.music)AudioSys.loop();renderHud();scheduleAutoSave();};
  $("autoExploreBtn").onclick=()=>{S.autoExplore=!S.autoExplore;autoTarget=null;
-   AudioSys.init();AudioSys.resume();toast(S.autoExplore?"自動探索開啟，會自己去草叢找寶可夢":"自動探索關閉");renderHud();};
+   AudioSys.init();AudioSys.resume();toast(S.autoExplore?"自動探索開啟，會自己去草叢找寶可夢":"自動探索關閉");renderHud();scheduleAutoSave();};
  $("autoBattleBtn").onclick=()=>{S.autoBattle=!S.autoBattle;
    AudioSys.init();AudioSys.resume();toast(S.autoBattle?"自動戰鬥開啟（會自動捕捉新夥伴）":"自動戰鬥關閉");
-   renderHud();if(S.autoBattle&&inBattle)setTimeout(autoBattleStep,500);};
+   renderHud();scheduleAutoSave();if(S.autoBattle&&inBattle)setTimeout(autoBattleStep,500);};
 }
 function drawCardCanvases(root){root.querySelectorAll("canvas[data-sid]").forEach(cv=>{
  monCanvas(cv,+cv.dataset.sid,1.3,cv.dataset.sil==="1");});}
@@ -1738,34 +1741,41 @@ function renderGym(){const el=$("panel-gym");
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
    window.scrollTo({top:0,behavior:"auto"});
    startTrainerBattle(TRAINERS.find(t=>t.id===b.dataset.trainer));});}
-function renderAll(){renderHud();renderSideParty();renderQuests();
+function renderAll(){renderHud();renderSideParty();renderQuests();renderLog();
  renderParty();renderDex();renderShop();renderGym();scheduleAutoSave();}
 function switchTab(name){
  document.querySelectorAll(".tabBtn").forEach(b=>b.classList.toggle("sel",b.dataset.tab===name));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("show",p.id==="panel-"+name));}
 document.querySelectorAll(".tabBtn").forEach(b=>b.onclick=()=>{switchTab(b.dataset.tab);AudioSys.sfx("click");});
 
-/* ================= 自動存檔＋存檔碼 ================= */
+/* ================= 自動同步（不需同步碼） ================= */
 const AUTO_SAVE_KEY="pokemon-go-autosave-v1";
-let lastSavedAt=null,autoSaveTimer=null;
+let lastSavedAt=null,autoSaveTimer=null,lastSavedPayload=null;
 function cleanState(){const data=JSON.parse(JSON.stringify(S));
  [...(data.party||[]),...(data.box||[])].forEach(m=>delete m._sleep);
  return data;}
-function autoSaveLabel(){if(!lastSavedAt)return "自動存檔：開啟";
+function autoSaveLabel(){if(!lastSavedAt)return "自動同步：開啟";
  const d=new Date(lastSavedAt),p=n=>String(n).padStart(2,"0");
- return "自動存檔 ✓ "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+ return "自動同步 ✓ "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
 function refreshSaveIndicator(){const chip=$("saveChip");
  if(chip)chip.innerHTML='<span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel();
  const st=$("autoSaveStatus");if(st)st.textContent=lastSavedAt?
-  "自動存檔：已存檔（"+new Date(lastSavedAt).toLocaleString("zh-TW",{hour12:false})+"），重新打開頁面會自動接續進度。":
-  "自動存檔：開啟，開始冒險後會自動保存進度。";}
-function autoSaveNow(){if(!S.started||!S.party.length)return false;
- try{lastSavedAt=Date.now();
-  localStorage.setItem(AUTO_SAVE_KEY,JSON.stringify({v:1,savedAt:lastSavedAt,state:cleanState()}));
+  "自動同步 ✓ 已同步（"+new Date(lastSavedAt).toLocaleString("zh-TW",{hour12:false})+"），重新打開頁面會自動接續進度。":
+  "自動同步：開啟，開始冒險後所有進度與紀錄會自動同步。";
+ const sum=$("syncSummary");if(sum)sum.textContent=S.started&&S.party.length?
+  "已同步紀錄：隊伍 "+S.party.length+" 隻 · 保管箱 "+S.box.length+" 隻 · 金幣 "+S.coins.toLocaleString()+" 元 · 徽章 "+S.badges.length+" / 3 · 圖鑑 "+Object.keys(S.caughtDex).length+" / "+SP.length+" · 捕捉 "+S.stats.caught+" 隻 · 勝場 "+S.stats.wins+" 場 · 冒險紀錄 "+(S.records?S.records.length:0)+" 筆":"";}
+let pendingSync=null;
+function autoSaveNow(){if(pendingSync&&!inBattle){applySyncPack(pendingSync);return true;}
+ if(pendingSync)return false;
+ if(!S.started||!S.party.length)return false;
+ const payload=JSON.stringify(cleanState());
+ if(payload===lastSavedPayload)return true; /* 沒變化就不重寫，避免分頁間互相觸發同步 */
+ try{lastSavedAt=Date.now();lastSavedPayload=payload;
+  localStorage.setItem(AUTO_SAVE_KEY,JSON.stringify({v:1,savedAt:lastSavedAt,state:JSON.parse(payload)}));
   refreshSaveIndicator();return true;
  }catch(e){return false;}}
 function scheduleAutoSave(){if(!S.started||!S.party.length)return;
- clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(autoSaveNow,350);}
+ clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(autoSaveNow,120);}
 function sanitizeMon(m){if(!m||!DEX[m.sid])return null;
  const mon={uid:m.uid||uidC++,sid:m.sid,lv:clamp(Math.floor(m.lv)||5,1,100),
   xp:Math.max(0,Math.floor(m.xp)||0),hp:0,
@@ -1788,6 +1798,7 @@ function restoreState(data){if(!data||!Array.isArray(data.party))return false;
  S.seen=data.seen||{};S.caughtDex=data.caughtDex||{};
  S.badges=Array.isArray(data.badges)?data.badges:[];
  S.beaten=data.beaten||{};S.questDone=data.questDone||{};
+ S.records=(Array.isArray(data.records)?data.records:[]).filter(x=>typeof x==="string").slice(0,40);
  S.started=true;
  S.px=clamp(+S.px||22.5,1,43);S.py=clamp(+S.py||27.5,1,31);
  uidC=Math.max(0,...[...S.party,...S.box].map(m=>m.uid||0))+1;
@@ -1796,40 +1807,51 @@ function loadAutoSave(){try{
   const raw=localStorage.getItem(AUTO_SAVE_KEY);if(!raw)return false;
   const pack=JSON.parse(raw);
   if(!pack||!restoreState(pack.state))throw new Error("bad autosave");
-  lastSavedAt=pack.savedAt||null;
+  lastSavedAt=pack.savedAt||null;lastSavedPayload=JSON.stringify(cleanState());
   return true;
  }catch(e){try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(_){}
   S=newState();lastSavedAt=null;return false;}}
-function clearAutoSave(){lastSavedAt=null;clearTimeout(autoSaveTimer);
+function clearAutoSave(){lastSavedAt=null;lastSavedPayload=null;clearTimeout(autoSaveTimer);
  try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(e){}
  refreshSaveIndicator();}
 setInterval(()=>{if(S.started&&S.party.length)autoSaveNow();},4000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)autoSaveNow();});
 window.addEventListener("pagehide",autoSaveNow);
 window.addEventListener("beforeunload",autoSaveNow);
-function encodeSave(){return btoa(unescape(encodeURIComponent(JSON.stringify(cleanState()))));}
-$("exportBtn").onclick=async()=>{const code=encodeSave();$("saveText").value=code;
- $("saveText").select();
- try{await navigator.clipboard.writeText(code);toast("存檔碼已複製，保存好就能接著玩！");}
- catch(e){toast("存檔碼已產生，請手動複製保存");}
- logMsg("已產生存檔碼。");};
-$("importBtn").onclick=()=>{try{
-  const data=JSON.parse(decodeURIComponent(escape(atob($("saveText").value.trim()))));
-  if(!restoreState(data))throw new Error("bad");
-  ambient=[];overlayOpen=false;$("starterOverlay").classList.remove("show");
-  if(inBattle)endBattle("fled");
-  renderAll();updateInteract();autoSaveNow();
-  toast("讀取成功，歡迎回來，訓練家！之後會自動存檔。");
-  logMsg("已讀取存檔碼並開啟自動存檔，隊伍 "+S.party.length+" 隻、徽章 "+S.badges.length+" 枚。");
- }catch(e){toast("存檔碼不正確，請確認有完整貼上");}};
+function applySyncPack(pack){pendingSync=null;
+ if(!pack||!restoreState(pack.state))return false;
+ lastSavedAt=pack.savedAt||Date.now();lastSavedPayload=JSON.stringify(cleanState());
+ ambient=[];overlayOpen=false;$("starterOverlay").classList.remove("show");
+ renderAll();updateInteract();refreshSaveIndicator();
+ toast("已自動同步最新進度與紀錄");
+ return true;}
+function syncFromStorage(){try{
+  const raw=localStorage.getItem(AUTO_SAVE_KEY);
+  if(!raw)return;
+  const pack=JSON.parse(raw);
+  if(!pack||!pack.savedAt||(lastSavedAt&&pack.savedAt<=lastSavedAt))return;
+  if(inBattle){pendingSync=pack;return;}
+  applySyncPack(pack);
+ }catch(e){}}
+window.addEventListener("storage",e=>{
+ if(e.key!==AUTO_SAVE_KEY)return;
+ if(!e.newValue){ /* 另一分頁重新開始：同步清除 */
+   if(S.started){pendingSync=null;S=newState();uidC=1;ambient=[];lastSavedAt=null;lastSavedPayload=null;
+     if(inBattle)endBattle("fled");
+     $("log").innerHTML="";showStarter();renderAll();refreshSaveIndicator();
+     toast("紀錄已在另一分頁重新開始");}
+   return;}
+ syncFromStorage();});
+window.addEventListener("focus",syncFromStorage);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncFromStorage();});
 let newArm=false;
 $("newGameBtn").onclick=e=>{if(!newArm){newArm=true;e.target.textContent="確定重新開始？";
-   setTimeout(()=>{newArm=false;e.target.textContent="重新開始";},2800);return;}
- S=newState();uidC=1;ambient=[];newArm=false;e.target.textContent="重新開始";
+   setTimeout(()=>{newArm=false;e.target.textContent="重新開始（清除同步紀錄）";},2800);return;}
+ S=newState();uidC=1;ambient=[];newArm=false;e.target.textContent="重新開始（清除同步紀錄）";
  if(inBattle)endBattle("fled");
  clearAutoSave();
  $("log").innerHTML="";showStarter();renderAll();refreshSaveIndicator();
- toast("新的冒險開始了！舊的自動存檔已清除。");};
+ toast("新的冒險開始了！舊的同步紀錄已清除。");};
 
 /* ================= 開場 ================= */
 function showStarter(){overlayOpen=true;
@@ -1847,7 +1869,7 @@ function showStarter(){overlayOpen=true;
      $("starterOverlay").classList.remove("show");overlayOpen=false;
      toast(sp.name+" 成為你的夥伴了！");
      logMsg("選擇了"+sp.name+"作為第一位夥伴，寶可夢GO冒險開始！");
-     logMsg("走進草叢或碰到野生寶可夢就能對戰捕捉。進度會自動存檔。");
+     logMsg("走進草叢或碰到野生寶可夢就能對戰捕捉。進度會自動同步。");
      renderAll();updateInteract();autoSaveNow();};
    grid.appendChild(b);});
  drawCardCanvases(grid);
@@ -1858,11 +1880,9 @@ const resumed=loadAutoSave();
 if(!resumed)showStarter();
 renderAll();updateInteract();refreshSaveIndicator();
 if(resumed){
- logMsg("歡迎回來！已自動讀取上次的進度：隊伍 "+S.party.length+" 隻、徽章 "+S.badges.length+" 枚、金幣 "+S.coins.toLocaleString()+" 元。");
- logMsg("進度會持續自動存檔，關掉頁面再打開就能接著玩。");
- setTimeout(()=>toast("歡迎回來！已自動讀取存檔"),350);
+ setTimeout(()=>toast("歡迎回來！已自動同步進度與紀錄"),350);
 }else{
- logMsg("歡迎來到寶可夢GO！選擇夥伴後開始冒險，進度會自動存檔。");
+ logMsg("歡迎來到寶可夢GO！選擇夥伴後開始冒險，進度會自動同步。");
 }
 requestAnimationFrame(loop);
 </script>
