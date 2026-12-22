@@ -18,6 +18,10 @@ button:active{transform:scale(.96)}
 body.pretty .glass{backdrop-filter:blur(8px)}
 #serverLine{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11.5px;font-weight:800;color:#a7f3d0;white-space:nowrap}
 #serverLine .dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;flex:none}
+#serverLine .dot.off{background:#f87171;box-shadow:0 0 8px #f87171}
+#serverLine .dot.reconnecting{background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:gmpulse .7s infinite alternate}
+@keyframes gmpulse{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#serverLine .dot.reconnecting{animation:none}}
 #syncLine{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:800;color:#bae6fd;white-space:nowrap}
 #fpsBadge{margin-left:auto;background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:2px 9px;color:#bae6fd;white-space:nowrap}
 #party{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(234px + env(safe-area-inset-top,0px));width:min(196px,44vw);border-radius:14px;padding:8px 10px;pointer-events:none}
@@ -209,7 +213,7 @@ body.playing #hud{display:block}
     <div class="bar"><i id="mpfill" style="width:100%"></i><span id="mptext">MP</span></div>
     <div class="bar" id="expbar"><i id="expfill" style="width:0%"></i></div>
     <div id="wallet"><div>🪙 <span id="gold">0</span></div><div>💎 <span id="gems">0</span></div><div>🧪 <span id="pots">0</span></div></div>
-    <div id="serverLine"><span class="dot"></span><span><span id="serverName">🌐 雲海之旅 1線 · 電腦旅人同場</span> <span id="onlineCount">1</span> 位</span><span id="fpsBadge">⚡ 流暢</span></div>
+    <div id="serverLine"><span class="dot" id="connDot"></span><span><span id="serverName">🌐 雲海之旅 1線 · 電腦旅人同場</span> <span id="onlineCount">1</span> 位</span><span id="fpsBadge">⚡ 流暢</span></div>
     <div id="syncLine">☁️ 網站自動同步中 · 不用同步碼</div>
   </div>
 
@@ -263,7 +267,7 @@ body.playing #hud{display:block}
     <div id="saveInfo" style="display:none;margin-top:11px;font-weight:900;color:#a7f3d0;font-size:14px"></div>
     <div class="feats">
       <span>👥 組隊打怪</span><span>💬 世界頻道</span><span>🌐 三條分線</span><span>🏆 排行榜</span><span>⚡ 流暢不卡頓</span><span>🤖 自動戰鬥可掛機</span>
-      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>☁️ 網站自動同步 · 不用同步碼</span><span>⛶ 直向橫向都全螢幕</span>
+      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>☁️ 網站自動同步 · 不用同步碼</span><span>⛶ 直向橫向都全螢幕</span><span>🛡️ 線上GM 斷線重連 · 解卡頓</span>
     </div>
   </div>
 </div>
@@ -424,6 +428,8 @@ const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
 const CHORDS=[0,9,5,7]; // I vi IV V 根音級數
 function scheduleMusic(){
   if(!AC||!musicOn)return;
+  /* 切分頁/斷線回來時 nextNote 可能落後很久：直接跳到現在，避免一次排入上千個音符造成卡頓爆音 */
+  if(nextNote<AC.currentTime-.4)nextNote=AC.currentTime+.05;
   const R=REGIONS[regionIdx],spb=60/R.tempo/2; // 八分音符
   while(nextNote<AC.currentTime+.45){
     const bar=Math.floor(mStep/8)%4,beat=mStep%8,root=R.root*Math.pow(2,CHORDS[bar]/12);
@@ -470,7 +476,7 @@ function burst(x,y,color,n,spd,size,life,grav){
     const a=rand(0,TAU),s=rand(spd*.3,spd);
     particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rand(life*.5,life),max:life,color,size:rand(size*.5,size),grav:grav||0});}
 }
-function floatText(x,y,txt,color,size){floats.push({x:x+rand(-8,8),y,txt,color:color||"#fff",size:size||17,life:1});}
+function floatText(x,y,txt,color,size){if(floats.length>=42)floats.shift();floats.push({x:x+rand(-8,8),y,txt,color:color||"#fff",size:size||17,life:1});}
 function damageEnemy(m,mult,kb,silent){
   const d=derived(),crit=!silent&&Math.random()<d.crit;
   let dmg=Math.max(1,Math.round((d.atk*mult-m.def*.5)*rand(.88,1.14)*(crit?1.85:1)));
@@ -700,7 +706,7 @@ function sayWorld(msg){
 /* ---------- 更新 ---------- */
 function update(dt){
   timeNow+=dt;
-  if(playing&&!demo){saveTimer+=dt;if(saveTimer>=2){saveTimer=0;saveLocal();}}
+  if(playing&&!demo){saveTimer+=dt;if(saveTimer>=4){saveTimer=0;saveLocal();}}
   if(panelOpen)return;
   const d=derived(),c=CLASSES[P.cls];
   P.atkCd-=dt;P.swing-=dt;P.hurt-=dt;P.buffSpeed-=dt;P.buffAtk-=dt;
@@ -813,6 +819,9 @@ function update(dt){
         updateHUD();requestSave();
       }}
   }
+  /* 實體上限守護：投射物/掉落物爆量時先清最舊的，避免越打越卡 */
+  if(projectiles.length>140)projectiles.splice(0,projectiles.length-140);
+  if(drops.length>70)drops.splice(0,drops.length-70);
   for(let i=particles.length-1;i>=0;i--){const pt=particles[i];pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=(pt.grav||0)*dt;
     if(pt.life<=0){particles[i]=particles[particles.length-1];particles.pop();}}
   for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life-=dt*.85;f.y-=46*dt;if(f.life<=0){floats[i]=floats[floats.length-1];floats.pop();}}
@@ -822,7 +831,7 @@ function update(dt){
 }
 
 /* ---------- 繪圖 ---------- */
-const cv=$("game"),mainCtx=cv.getContext("2d",{alpha:false});
+const cv=$("game"),mainCtx=cv.getContext("2d",{alpha:false,desynchronized:true});
 let ctx=mainCtx;
 let VW=0,VH=0,ZOOM=1,skyCache=null,skyKey="",mmTimer=0;
 const ents=[];
@@ -1477,7 +1486,13 @@ function openPanel(type){
     "<p style='margin:6px 0 0;font-size:13px;color:#dbeafe;line-height:1.6'>"+esc(P.name)+" · Lv."+P.level+" · "+REGIONS[regionIdx].icon+" "+REGIONS[regionIdx].name+
     " · 📘 印章 "+stamps.filter(Boolean).length+"/8 · ⚔️ 擊敗 "+stats.kills+" 隻 · 👑 BOSS "+stats.bosses+" 隻<br>"+
     (lastSaveAt?"上次同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW")+"，":"")+"等級、經驗、金幣寶石、裝備、護照印章、任務獎勵、掉落紀錄、隊友、好友、分線、位置血魔與所有設定全部自動同步；關掉再打開、換分頁都會自動接續，不用輸入任何同步碼。</p></div>"+
-    "<div style='margin-top:12px;display:flex;gap:9px;flex-wrap:wrap'><button class='act green' data-act='syncnow'>☁️ 立即同步</button>"+
+    "<div style='background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:13px 15px;margin-top:12px'>"+
+    "<b style='font-size:16px;color:#fde68a'>🛡️ 線上GM 守護中</b>"+
+    "<p style='margin:6px 0 0;font-size:13px;color:#dbeafe;line-height:1.6'>連線狀態："+(connOnline?"🟢 連線中":"📴 已斷線（進度已保存本機，連上自動重連）")+
+    " · 本次已自動重連 "+gmReconnects+" 次 · 目前 "+Math.round(fpsEMA)+" FPS"+(liteMode?"（極速流暢中）":"")+
+    "<br>斷線、切分頁、裝置喚醒都會自動重連接續進度；掉幀自動降特效解卡頓。覺得卡就按下面，GM 立即處理。</p></div>"+
+    "<div style='margin-top:12px;display:flex;gap:9px;flex-wrap:wrap'><button class='act gold' data-act='gmfix'>🛡️ GM 立即重連＋解卡頓</button>"+
+    "<button class='act green' data-act='syncnow'>☁️ 立即同步</button>"+
     "<button class='act' style='background:linear-gradient(180deg,#f87171,#dc2626)' data-act='deletesave'>🗑️ 刪除網站記錄</button></div>";
   }
 }
@@ -1521,6 +1536,8 @@ $("panelBody").addEventListener("click",e=>{
     if(q&&!claimed[q.id]){claimed[q.id]=true;
       if(q.reward[0]==="gold")P.gold+=q.reward[1];else P.gems+=q.reward[1];
       sfx("win");log("🎁 任務獎勵領取成功");}}
+  else if(act==="gmfix"){gmReconnect("GM 手動處理",false);gmFixLag(true);
+    toast("🛡️ GM 已處理","已重新連線、清理特效並接續進度");sfx("win");}
   else if(act==="syncnow"){if(saveLocal()){toast("☁️ 已同步到網站","所有記錄已自動同步，不用同步碼");sfx("win");}else toast("⚠️ 同步失敗","瀏覽器儲存空間不足");}
   else if(act==="deletesave"){try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     pendingSave=null;continueMode=false;lastSaveAt=0;partyData=null;playing=false;demo=true;
@@ -1553,7 +1570,7 @@ function saveLocal(force){
     if(existing&&existing.savedAt&&existing.savedAt>lastSaveAt+2000){syncFromWebsite();return true;}
   }
   try{const data=collectSave();localStorage.setItem(SAVE_KEY,JSON.stringify(data));lastSaveAt=data.savedAt;
-    const sl=$("syncLine");if(sl)sl.textContent="☁️ 已自動同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW",{hour12:false})+" · 不用同步碼";
+    gmSyncLineText();
     return true;}
   catch(e){return false;}
 }
@@ -1619,10 +1636,90 @@ function refreshContinueUI(){
 }
 addEventListener("beforeunload",()=>saveLocal());
 addEventListener("pagehide",()=>saveLocal());
-document.addEventListener("visibilitychange",()=>{
-  if(document.hidden)saveLocal();else syncFromWebsite();
+
+/* ---------- 線上GM：斷線重連 + 解卡頓守護 ---------- */
+let connOnline=navigator.onLine!==false,offlineSince=0,hiddenAt=0,gmReconnects=0,gmGreeted=false,lastFrameAt=performance.now(),gmReturnAt=0;
+function gmSyncLineText(){
+  const sl=$("syncLine");if(!sl)return;
+  if(!connOnline)sl.textContent="📴 已斷線 · GM守護中，進度已保存本機，連上自動重連";
+  else if(lastSaveAt)sl.textContent="☁️ 已自動同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW",{hour12:false})+" · 不用同步碼";
+  else sl.textContent="☁️ 網站自動同步中 · 不用同步碼";
+}
+function gmSetConn(state){ /* online | offline | reconnecting */
+  const dot=$("connDot");
+  if(dot)dot.className="dot"+(state==="offline"?" off":state==="reconnecting"?" reconnecting":"");
+  gmSyncLineText();
+}
+/* 解卡頓：清爆量特效、重置輸入與計時、恢復音訊與畫布尺寸，FPS 太低直接進極速流暢 */
+function gmFixLag(manual){
+  if(particles.length>90)particles.splice(0,particles.length-90);
+  if(projectiles.length>80)projectiles.splice(0,projectiles.length-80);
+  if(floats.length>24)floats.splice(0,floats.length-24);
+  if(drops.length>50)drops.splice(0,drops.length-50);
+  keys={};joyVec={x:0,y:0};
+  const knob=$("joyKnob");if(knob)knob.style.transform="translate(-50%,-50%)";
+  lastT=performance.now();lastFrameAt=lastT;liteLow=0;slowFrames=0;
+  if(fpsEMA<34&&!liteMode&&qualityMode!=="pretty"){liteMode=true;log("⚡ 線上GM 已切換極速流暢模式，解卡頓");}
+  if(AC){if(AC.state==="suspended")AC.resume();if(nextNote<AC.currentTime+.05)nextNote=AC.currentTime+.05;}
+  resize();
+  if(manual)log("🛡️ 線上GM 已清理特效並重置輸入，畫面恢復流暢");
+}
+/* 斷線重連：接續最新記錄、恢復音訊/畫面/輸入，不用重開遊戲 */
+function gmReconnect(reason,announce){
+  const wasOffline=offlineSince>0;
+  const offSec=wasOffline?Math.round((Date.now()-offlineSince)/1000):0;
+  offlineSince=0;connOnline=navigator.onLine!==false;
+  gmSetConn("reconnecting");
+  gmFixLag(false);
+  if(fpsEMA<50)fpsEMA=55; /* 切回來的大 frame gap 不算卡頓，避免誤觸極速模式 */
+  if(playing&&!demo){
+    const before=lastSaveAt;
+    syncFromWebsite(); /* 別的分頁/裝置有更新記錄就接續過來 */
+    if(lastSaveAt===before)saveLocal(true); /* 沒有更新的就把目前進度存好 */
+  }else refreshContinueUI();
+  gmReconnects++;
+  gmSetConn(connOnline?"online":"offline");
+  if(announce&&playing&&!demo){
+    logSystem("🛡️ 線上GM："+reason+"，已重新連線"+(offSec>2?"（斷線 "+offSec+" 秒）":"")+"，進度已接續，繼續旅程！");
+    toast("🛡️ 已重新連線","線上GM 已接續你的進度，繼續打怪旅行！");
+    sfx("win");
+  }
+  updateHUD();
+}
+function gmOnReturn(reason){
+  const now=Date.now();
+  if(now-gmReturnAt<1200)return; /* focus+visibility+pageshow 常一起觸發，只重連一次 */
+  gmReturnAt=now;
+  const gap=hiddenAt?now-hiddenAt:0;hiddenAt=0;
+  if(!connOnline||offlineSince||gap>2500)gmReconnect(reason,true);
+  else{gmFixLag(false);syncFromWebsite();}
+}
+addEventListener("offline",()=>{
+  connOnline=false;offlineSince=Date.now();
+  saveLocal(true); /* 斷線當下先把進度存好 */
+  gmSetConn("offline");
+  if(playing&&!demo){
+    logSystem("📴 線上GM：偵測到斷線，進度已保存，遊戲可繼續，連上自動重連");
+    toast("📴 已斷線","GM守護中：進度已保存，連上自動重連");
+  }
 });
-addEventListener("focus",syncFromWebsite);
+addEventListener("online",()=>{connOnline=true;gmReconnect("網路已恢復",true);});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){hiddenAt=Date.now();saveLocal();}
+  else gmOnReturn("回到遊戲");
+});
+addEventListener("focus",()=>gmOnReturn("回到遊戲"));
+addEventListener("pageshow",e=>{if(e.persisted)gmOnReturn("頁面已恢復");});
+/* 心跳守護：主迴圈停滯（裝置喚醒、瀏覽器凍結）自動解卡，不用重整 */
+setInterval(()=>{
+  if(document.hidden||!playing||demo)return;
+  if(performance.now()-lastFrameAt>3500){
+    gmFixLag(false);if(fpsEMA<50)fpsEMA=55;gmReconnects++;
+    saveLocal(true);
+    logSystem("🛡️ 線上GM：偵測到畫面停滯，已自動解卡頓並接續進度");
+  }
+},1000);
+if(!connOnline){offlineSince=Date.now();gmSetConn("offline");}
 /* 另一個分頁／視窗有新記錄時即時同步過來，完全不用同步碼 */
 addEventListener("storage",e=>{
   if(e.key!==SAVE_KEY)return;
@@ -1698,6 +1795,9 @@ function startGame(fromLoad){
   playing=true;demo=false;document.body.classList.add("playing");
   $("start").style.display="none";
   setupSkillButtons();updateHUD();
+  if(!gmGreeted){gmGreeted=true;
+    logSystem("🛡️ 線上GM 守護中：斷線自動重連、卡頓自動解卡，進度自動保存");
+    if(!connOnline)logSystem("📴 目前離線，GM 已保存進度，連上自動重連");}
   if(!fromLoad){seedDecos();buildBackground();monsters=[];fillMonsters();spawnOthers();
     toast("✈️ 旅程開始！","阿里山雲海 · 打怪升級，集滿八枚護照印章");
     log("🤖 自動戰鬥已開啟，可以掛機看它打怪");
@@ -1726,18 +1826,26 @@ $("newBtn").addEventListener("click",()=>{autoFullscreen();startNewGame();});
 /* ---------- 主迴圈 ---------- */
 refreshContinueUI();renderClasses();seedDecos();buildBackground();buildLandmark();fillMonsters();spawnOthers();updateHUD();
 if(pendingSave){P=newPlayer(pendingSave.cls,pendingSave.name||"冒險者");P.level=pendingSave.level||1;P.x=800;P.y=640;regionIdx=clamp(pendingSave.regionIdx||0,0,7);seedDecos();buildBackground();buildLandmark();monsters=[];fillMonsters();spawnOthers();}
-let lastT=performance.now(),frameCount=0;
+let lastT=performance.now(),frameCount=0,slowFrames=0;
 function frame(t){
-  frameCount++;
-  const rawDt=(t-lastT)/1000,dt=Math.min(.05,rawDt);lastT=t;
-  if(rawDt>0&&rawDt<.5)fpsEMA=fpsEMA*.95+(1/rawDt)*.05;
+  frameCount++;lastFrameAt=t;
+  const rawDt=(t-lastT)/1000,dt=Math.min(.05,Math.max(0,rawDt));lastT=t;
+  /* 切分頁/喚醒的大間隔不算卡頓：不污染 FPS、不誤觸極速模式 */
+  if(rawDt>1){fpsEMA=Math.max(fpsEMA,55);liteLow=0;slowFrames=0;}
+  else if(rawDt>0&&rawDt<.1)fpsEMA=fpsEMA*.95+(1/rawDt)*.05;
+  /* 連續慢幀立即解卡：不用等 FPS 平均掉下來 */
+  if(rawDt>.05&&rawDt<1){slowFrames++;
+    if(slowFrames>=4&&!liteMode&&qualityMode!=="pretty"&&playing&&!demo){
+      liteMode=true;slowFrames=0;resize();
+      log("⚡ 線上GM 偵測到卡頓，已切換極速流暢模式");}}
+  else if(rawDt<=.05)slowFrames=0;
   fpsTimer+=dt;
   if(fpsTimer>=.5){fpsTimer=0;
     const fb=$("fpsBadge");
     if(fb)fb.textContent="⚡ "+Math.round(fpsEMA)+" FPS"+(liteMode?" 極速":quality===0?" 流暢":quality===1?" 平衡":" 精緻");
     // FPS 守護：掉幀自動進極速流暢（降解析度、關天氣、減粒子），回穩自動恢復
     if(fpsEMA<40){liteLow+=.5;liteRecover=0;
-      if(liteLow>=1.5&&!liteMode&&qualityMode!=="pretty"){
+      if(liteLow>=1&&!liteMode&&qualityMode!=="pretty"){
         liteMode=true;liteLow=0;resize();log("⚡ 已自動切換極速流暢模式，不卡頓");}}
     else if(fpsEMA>57){liteLow=0;
       if(liteMode){liteRecover+=.5;
@@ -1749,7 +1857,12 @@ function frame(t){
     }
   }
   requestAnimationFrame(frame);
-  try{update(dt);if((!panelOpen&&(!liteMode||frameCount%2===0))||frameCount%2===0)draw();}catch(e){}
+  try{update(dt);
+    /* 面板開著時背景降到約 10 FPS，極速模式且真的掉幀才隔幀畫，其餘每幀畫保持流暢 */
+    if(panelOpen){if(frameCount%6===0)draw();}
+    else if(liteMode&&fpsEMA<45){if(frameCount%2===0)draw();}
+    else draw();
+  }catch(e){}
 }
 requestAnimationFrame(frame);
 </script>
