@@ -1165,5 +1165,24 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 </script>
+<style>html,body{width:100dvw;height:100dvh}#game{width:100dvw;height:100dvh}#wcFsBtn{position:fixed;right:8px;bottom:8px;z-index:99;background:rgba(20,16,8,.85);color:#ffe9b0;border:1px solid #a07c3a;border-radius:9px;padding:6px 10px;font-weight:900}#wcSync{position:fixed;left:8px;bottom:8px;z-index:99;color:#ffe9b0;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:8px;font-size:12px}
+@media (orientation:landscape) and (max-height:540px){#topbar{transform:translateX(-50%) scale(.82);transform-origin:top center}#bottombar{transform:scale(.85);transform-origin:bottom center}}</style>
+<button id="wcFsBtn">⛶ 全螢幕</button><div id="wcSync">☁️ 記錄自動同步 · 不用同步碼</div>
+<script>
+(function(){var K='warcraft-autosync-v1',rec={wins:0,losses:0,games:0};
+try{var d=JSON.parse(localStorage.getItem(K)||'null');if(d){rec=d.rec||rec;if(typeof d.selRace==='number')selRace=d.selRace;if(typeof d.selHero==='number')selHero=d.selHero;if(typeof d.selDiff==='number')selDiff=d.selDiff;if(typeof d.soundOn==='boolean'){soundOn=d.soundOn;var sb=document.getElementById('soundBtn');if(sb)sb.textContent=soundOn?'🔊':'🔇';}if(typeof buildMenu==='function')buildMenu();}}catch(e){}
+var counted=false;
+function save(){try{if(window.G&&G.over&&!counted){counted=true;rec.games++;if(G.win)rec.wins++;else rec.losses++;}
+if(window.G&&!G.over)counted=false;
+localStorage.setItem(K,JSON.stringify({selRace:selRace,selHero:selHero,selDiff:selDiff,soundOn:soundOn,rec:rec,last:G?{time:Math.round(G.time),kills:G.kills,deaths:G.deaths,gold:Math.round(G.gold)}:null,at:Date.now()}));
+document.getElementById('wcSync').textContent='☁️ 已自動同步 '+new Date().toLocaleTimeString()+' · '+rec.wins+'勝 '+rec.losses+'敗';}catch(e){}}
+setInterval(save,2500);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
+window.addEventListener('storage',function(e){if(e.key===K)location.reload();});
+function fs(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}}
+document.getElementById('wcFsBtn').addEventListener('click',fs);
+var st=document.getElementById('startBtn');if(st)st.addEventListener('click',function(){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}catch(e){}save();});
+try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}
+save();})();
+</script>
 </body>
 </html>
