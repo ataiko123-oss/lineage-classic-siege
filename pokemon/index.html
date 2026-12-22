@@ -32,6 +32,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tgl{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:999px;
   padding:6px 14px;font-weight:900;font-size:14px}
 .tgl.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button.chip{font-family:inherit;color:var(--ink)}
+.gmLine{font-weight:900;margin:0 0 8px;line-height:1.65}
+.gmSub{color:var(--muted);font-weight:700;margin:0 0 12px;line-height:1.65;font-size:14px}
 /* ---------- layout ---------- */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
 @media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -304,7 +307,7 @@ body.drawer-open #closePanel{display:block}
  .chip,.tgl{padding:4px 9px;font-size:12.5px}
  .zoneTag{top:calc(94px + env(safe-area-inset-top,0px))}
  #closePanel{top:calc(94px + env(safe-area-inset-top,0px))}
- .tabBtn{padding:8px 10px;font-size:13.5px}
+ .tabBtn{padding:8px 8px;font-size:13px}
  .tabs{gap:4px;padding:5px}
  .fighter{width:min(210px,44vw);width:min(210px,44vw,34dvh)}
  .bactions{grid-template-columns:1fr}
@@ -398,7 +401,7 @@ body.drawer-open #closePanel{display:block}
         <button type="button" class="tabBtn" data-tab="shop">商店</button>
         <button type="button" class="tabBtn" data-tab="gym">道館</button>
         <button type="button" class="tabBtn" id="sideBtn">任務</button>
-        <button type="button" class="tabBtn" data-tab="save">同步</button>
+        <button type="button" class="tabBtn" data-tab="save">線上GM</button>
         <button type="button" class="tabBtn fsBtn" id="fsBtn">⛶ 全螢幕</button>
       </div>
       <button type="button" id="closePanel" aria-label="關閉面板">✕</button>
@@ -407,9 +410,20 @@ body.drawer-open #closePanel{display:block}
       <div class="panel" id="panel-shop"></div>
       <div class="panel" id="panel-gym"></div>
       <div class="panel" id="panel-save">
+        <div class="card" style="margin-bottom:12px">
+          <h2><span class="ballIco"></span>線上GM · 斷線重連與解卡頓</h2>
+          <p class="gmLine" id="gmStatus">線上GM 監控中…</p>
+          <p class="gmSub" id="gmPerf">流暢度監控中…</p>
+          <p class="gmSub">網路中斷時會自動切換離線模式，遊戲可繼續玩、進度先保存在這個瀏覽器；網路恢復後自動重連並同步。畫面卡頓時會自動降低畫質保流暢，停滯太久會自動恢復；角色卡住時可用解卡回真新鎮。</p>
+          <div class="rowBtns">
+            <button type="button" class="bigBtn" id="gmReconnectBtn">立即重連／同步</button>
+            <button type="button" class="bigBtn ghost" id="gmUnstuckBtn">解卡回真新鎮</button>
+            <button type="button" class="bigBtn ghost" id="gmPerfBtn">流暢模式：自動</button>
+          </div>
+        </div>
         <div class="card">
           <h2><span class="ballIco"></span>自動同步</h2>
-          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">所有遊戲進度與紀錄都會自動同步保存在這個網站，不需要同步碼，也不用手動存檔。關掉頁面再打開，就會自動接續上次的隊伍、金幣、徽章、圖鑑、任務與冒險紀錄；同一個瀏覽器開多個分頁玩，也會自動同步成最新進度。</p>
+          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">進度與紀錄會自動保存在這個瀏覽器，不需要同步碼，也不用手動存檔。關掉頁面再打開，就會自動接續上次的隊伍、金幣、徽章、圖鑑、任務與冒險紀錄；同一個瀏覽器開多個分頁玩，也會自動同步成最新進度。換裝置或清除瀏覽器網站資料則不會接續。</p>
           <p id="autoSaveStatus" style="font-weight:900;margin:0 0 10px;color:#2e7d32">自動同步：開啟</p>
           <p id="syncSummary" style="font-weight:700;margin:0 0 10px;color:var(--muted);line-height:1.7"></p>
           <div class="rowBtns">
@@ -577,7 +591,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let uidC=1;
 function newState(){return{started:false,coins:600,balls:{poke:10,great:3,ultra:1},items:{potion:3,superPotion:0,revive:1,candy:0},
 party:[],box:[],seen:{},caughtDex:{},badges:[],beaten:{},questDone:{},
-stats:{caught:0,wins:0},records:[],px:22.5,py:27.5,selBall:"poke",music:true,autoExplore:false,autoBattle:false};}
+stats:{caught:0,wins:0},records:[],px:22.5,py:27.5,selBall:"poke",music:true,autoExplore:false,autoBattle:false,perfMode:"auto"};}
 let S=newState();
 function makeMon(sid,lv){const sp=DEX[sid];const mv=sp.moves.filter(m=>m[0]<=lv).map(m=>m[1]);
 const uniq=[...new Set(mv)].slice(-4);const mon={uid:uidC++,sid,lv,xp:0,hp:1,moves:uniq.length?uniq:["tackle"],status:null};
@@ -596,6 +610,109 @@ function logMsg(msg){if(!Array.isArray(S.records))S.records=[];
  S.records.unshift(msg);S.records=S.records.slice(0,40);
  renderLog();
  if(typeof scheduleAutoSave==="function")scheduleAutoSave();}
+
+/* ================= 線上GM：斷線重連・解卡頓・自動流暢 ================= */
+let connState=(typeof navigator!=="undefined"&&navigator.onLine===false)?"offline":"online";
+let reconnectTimer=null,hiddenAt=0,lastFrameAt=performance.now(),watchdogRecoveries=0;
+let saveError=false,recoveredFromBackup=false;
+/* 畫質等級 0 高 / 1 中 / 2 流暢優先；觸控裝置先用中畫質，避免開場卡頓 */
+let autoQuality=(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)?1:0;
+let fpsNow=0,frameEma=16.7,perfWindowFrames=0,perfWindowMs=0,perfGoodWindows=0,lastQualityChange=0;
+function qualityLevel(){return S.perfMode==="smooth"?2:S.perfMode==="quality"?0:autoQuality;}
+function qualityLabel(){return["高畫質","中畫質","流暢優先"][qualityLevel()];}
+function perfModeLabel(){return S.perfMode==="smooth"?"流暢優先":S.perfMode==="quality"?"畫質優先":"自動";}
+function connLabel(){return connState==="online"?"已連線":connState==="offline"?"離線模式":"重連中…";}
+function connColor(){return connState==="online"?"#2e7d32":connState==="offline"?"#e86a2a":"#e8b400";}
+function gmChipHtml(){
+ const t=(typeof lastSavedAt!=="undefined"&&lastSavedAt)?new Date(lastSavedAt):null;
+ const p=n=>String(n).padStart(2,"0");
+ const sync=saveError?"同步失敗":t?"同步 "+p(t.getHours())+":"+p(t.getMinutes())+":"+p(t.getSeconds()):"自動同步";
+ return '<span class="dot" style="background:'+connColor()+'"></span>線上GM '+connLabel()+' · '+sync;}
+function refreshGmPanel(){
+ const st=$("gmStatus");if(st)st.innerHTML=
+  '<span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+connColor()+'"></span> '+
+  "線上GM："+connLabel()+(connState==="offline"?"（可繼續玩，進度保存在這個瀏覽器）":
+   connState==="reconnecting"?"（正在同步最新進度…）":"（監控斷線、卡頓與存檔）")+
+  (watchdogRecoveries?" · 已自動恢復 "+watchdogRecoveries+" 次":"");
+ const pf=$("gmPerf");if(pf)pf.textContent=
+  "流暢度："+(fpsNow?Math.round(fpsNow)+" FPS":"監測中")+" · 目前"+qualityLabel()+
+  " · 流暢模式"+perfModeLabel()+(S.perfMode==="auto"?"（卡頓自動降畫質，順暢自動升回）":"");
+ const btn=$("gmPerfBtn");if(btn)btn.textContent="流暢模式："+perfModeLabel();}
+function setConn(state){connState=state;
+ if(typeof renderHud==="function")renderHud();refreshGmPanel();
+ if(typeof refreshSaveIndicator==="function")refreshSaveIndicator();}
+function clearStuckInput(){try{for(const k in keys)keys[k]=false;}catch(e){}
+ try{moveTarget=null;autoTarget=null;}catch(e){}}
+function gmReconnect(manual){
+ if(connState==="reconnecting"&&!manual)return;
+ clearTimeout(reconnectTimer);setConn("reconnecting");
+ reconnectTimer=setTimeout(()=>{
+   try{syncFromStorage();}catch(e){}
+   try{if(!mapCv)buildStaticMap();}catch(e){}
+   try{resizeWorld();}catch(e){}
+   try{AudioSys.resume();}catch(e){}
+   try{autoSaveNow();}catch(e){}
+   lastFrameAt=performance.now();
+   if(navigator.onLine===false){setConn("offline");
+     toast("線上GM：目前仍離線，已切換離線模式，進度保存在這個瀏覽器，可繼續玩");}
+   else{setConn("online");
+     toast("線上GM：已重新連線，進度同步完成，接著玩吧！");
+     if(S.started)logMsg("線上GM 重新連線完成，進度已同步。");}
+   refreshGmPanel();
+ },manual?350:650);}
+window.addEventListener("offline",()=>{
+ setConn("offline");try{autoSaveNow();}catch(e){}
+ toast("網路中斷：線上GM 已切換離線模式，進度自動保存，可繼續玩");
+ if(S.started)logMsg("網路中斷，切換離線模式繼續冒險。");});
+window.addEventListener("online",()=>gmReconnect(false));
+window.addEventListener("blur",clearStuckInput);
+window.addEventListener("pageshow",e=>{
+ lastFrameAt=performance.now();
+ try{syncFromStorage();resizeWorld();}catch(_){}
+ if(e.persisted)toast("線上GM：已接續上次進度");});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){hiddenAt=Date.now();clearStuckInput();
+   try{autoSaveNow();}catch(e){}
+   try{if(AudioSys.ctx&&AudioSys.ctx.state==="running")AudioSys.ctx.suspend();}catch(e){}}
+ else{lastFrameAt=performance.now();
+   try{syncFromStorage();resizeWorld();AudioSys.resume();}catch(e){}
+   if(hiddenAt&&Date.now()-hiddenAt>20000&&S.started)
+     toast("歡迎回來！線上GM 已自動接續進度");
+   hiddenAt=0;}});
+document.addEventListener("freeze",()=>{try{autoSaveNow();}catch(e){}});
+document.addEventListener("resume",()=>{lastFrameAt=performance.now();
+ try{syncFromStorage();resizeWorld();}catch(e){}});
+/* 看門狗：畫面停滯太久自動降畫質、重建地圖、清除卡住的輸入 */
+setInterval(()=>{
+ if(typeof openTab!=="undefined"&&openTab==="save")refreshGmPanel();
+ if(document.hidden||!S.started)return;
+ if(performance.now()-lastFrameAt>3500){
+   watchdogRecoveries++;lastFrameAt=performance.now();
+   clearStuckInput();
+   if(S.perfMode==="auto"&&autoQuality<2)autoQuality++;
+   try{buildStaticMap();resizeWorld();renderAll();}catch(e){}
+   toast("線上GM：偵測到畫面停滯，已自動恢復並切換"+qualityLabel());
+   logMsg("線上GM 偵測到畫面停滯，已自動恢復。");
+   refreshGmPanel();}
+},2000);
+/* FPS 監測與自動畫質（每約 1 秒評估一次，含遲滯避免來回切換） */
+function perfSample(frameMs){
+ if(frameMs>250)return; /* 切分頁回來的大跳格不算卡頓 */
+ frameEma=frameEma*.92+frameMs*.08;
+ perfWindowFrames++;perfWindowMs+=frameMs;
+ if(perfWindowMs<1000)return;
+ fpsNow=perfWindowFrames*1000/perfWindowMs;
+ const avg=perfWindowMs/perfWindowFrames;
+ perfWindowFrames=0;perfWindowMs=0;
+ if(S.perfMode!=="auto")return;
+ const now=performance.now();
+ if(now-lastQualityChange<2500)return;
+ if(avg>23&&autoQuality<2){autoQuality++;perfGoodWindows=0;lastQualityChange=now;
+   try{resizeWorld();}catch(e){}refreshGmPanel();}
+ else if(avg<13.5&&autoQuality>0){perfGoodWindows++;
+   if(perfGoodWindows>=3){autoQuality--;perfGoodWindows=0;lastQualityChange=now;
+     try{resizeWorld();}catch(e){}refreshGmPanel();}}
+ else perfGoodWindows=0;}
 
 /* ================= 音樂音效（多聲部即時合成） ================= */
 /* 探索／戰鬥／道館三首原創曲：旋律＋和弦鋪底＋琶音＋貝斯＋鼓組，
@@ -722,11 +839,11 @@ loop(){if(this.timer||!this.ctx)return;
    const song=this.songs[this.mode]||this.songs.explore;
    const stepDur=60/song.bpm/2;
    if(this.nextTime<this.ctx.currentTime)this.nextTime=this.ctx.currentTime+.05;
-   while(this.nextTime<this.ctx.currentTime+.30){
+   while(this.nextTime<this.ctx.currentTime+.36){
      this.scheduleStep(song,this.step%64,this.nextTime);
      this.step=(this.step+1)%64;this.nextTime+=stepDur;}
  };
- this.timer=setInterval(tick,90);tick();},
+ this.timer=setInterval(tick,115);tick();},
 setMode(m){if(this.mode!==m){this.mode=m;this.step=0;
  if(this.ctx)this.nextTime=Math.min(this.nextTime,this.ctx.currentTime+.06);}},
 sfx(name){if(!this.ctx||!S.music)return;this.resume();
@@ -947,7 +1064,7 @@ if(!silhouette){
 }
 c.restore();
 }
-function monCanvas(cv,sid,t,silhouette){const c=cv.getContext("2d");
+function monCanvas(cv,sid,t,silhouette){const c=cv._ctx||(cv._ctx=cv.getContext("2d"));
 c.clearRect(0,0,cv.width,cv.height);
 drawMon(c,sid,cv.width/2,cv.height/2+cv.height*.07,cv.width*.74,t||0,false,silhouette);}
 /* ================= 世界地圖 ================= */
@@ -1021,7 +1138,8 @@ function spawnAmbient(){for(let tries=0;tries<40;tries++){
   const x=irnd(2,MW-3),y=irnd(2,MH-3);const t=tileAt(x,y);
   if((t===1||t===5||t===0)&&Math.hypot(x-S.px,y-S.py)>6&&zoneName(x,y)!=="真新鎮"){
     ambient.push({mon:rollWild(x,y),x:x+.5,y:y+.5,dir:rnd(0,6.28),wt:rnd(1,3)});return;}}}
-function ensureAmbient(){while(ambient.length<7)spawnAmbient();}
+function ensureAmbient(){const target=[7,6,5][qualityLevel()];let guard=0;
+ while(ambient.length<target&&guard++<target+3)spawnAmbient();}
 
 /* ================= 玩家移動 ================= */
 const keys={};let moveTarget=null,autoTarget=null,walkPhase=0,faceDir="down",lastTileKey="",encCooldown=0,playerMoving=false;
@@ -1041,7 +1159,7 @@ worldCv.addEventListener("pointerdown",e=>{AudioSys.init();AudioSys.resume();
  const v=viewInfo();const wx=v.camX+(e.clientX-r.left)/r.width*v.vw;
  const wy=v.camY+(e.clientY-r.top)/r.height*v.vh;
  if(canStand(wx,wy))moveTarget={x:wx,y:wy};});
-let viewW=0,viewH=0;
+let viewW=0,viewH=0,worldCtx=null,resizeQueued=false;
 function viewInfo(){
  /* 直向以寬度、橫向以高度決定格子大小，兩種方向都滿版且角色大小一致 */
  const w=viewW||window.innerWidth||360,h=viewH||window.innerHeight||640;
@@ -1049,14 +1167,18 @@ function viewInfo(){
  const vw=w/tile;const vh=h/tile;
  const camX=clamp(S.px-vw/2,0,Math.max(0,MW-vw)),camY=clamp(S.py-vh/2,0,Math.max(0,MH-vh));
  return{vw,vh,camX,camY,w,h};}
-function resizeWorld(){const r=worldCv.getBoundingClientRect();
- if(r.width<10||r.height<10){requestAnimationFrame(resizeWorld);return;}
- viewW=r.width;viewH=r.height;
- /* 解析度上限：全螢幕 canvas 不超過約 160 萬像素，手機不卡頓 */
- const scale=Math.min(1.25,window.devicePixelRatio||1,Math.sqrt(1600000/(r.width*r.height)));
- const nw=Math.max(2,Math.round(r.width*scale)),nh=Math.max(2,Math.round(r.height*scale));
- if(Math.abs(worldCv.width-nw)>1||Math.abs(worldCv.height-nh)>1){
-   worldCv.width=nw;worldCv.height=nh;}}
+function resizeWorld(){
+ if(resizeQueued)return;resizeQueued=true;
+ requestAnimationFrame(()=>{resizeQueued=false;
+  const r=worldCv.getBoundingClientRect();
+  if(r.width<10||r.height<10){setTimeout(resizeWorld,120);return;}
+  viewW=r.width;viewH=r.height;
+  /* 解析度上限依畫質等級：高 160 萬 / 中 110 萬 / 流暢 75 萬像素，卡頓自動降 */
+  const cap=[[1600000,1.25],[1100000,1],[750000,.85]][qualityLevel()];
+  const scale=Math.min(cap[1],window.devicePixelRatio||1,Math.sqrt(cap[0]/(r.width*r.height)));
+  const nw=Math.max(2,Math.round(r.width*scale)),nh=Math.max(2,Math.round(r.height*scale));
+  if(Math.abs(worldCv.width-nw)>1||Math.abs(worldCv.height-nh)>1){
+    worldCv.width=nw;worldCv.height=nh;}});}
 window.addEventListener("resize",resizeWorld);
 window.addEventListener("orientationchange",()=>{resizeWorld();setTimeout(resizeWorld,120);setTimeout(resizeWorld,350);});
 document.addEventListener("fullscreenchange",()=>{resizeWorld();setTimeout(resizeWorld,120);});
@@ -1081,7 +1203,8 @@ function updatePlayer(dt){
    }
    if(autoTarget){dx=autoTarget.x-S.px;dy=autoTarget.y-S.py;}
  }
- const len=Math.hypot(dx,dy);playerMoving=len>0;
+ const len=Math.hypot(dx,dy);const wasMoving=playerMoving;playerMoving=len>0;
+ if(wasMoving&&!playerMoving)scheduleAutoSave();
  if(len>0){dx/=len;dy/=len;const sp=4.6*dt;
    const nx=S.px+dx*sp,ny=S.py+dy*sp;
    if(canStand(nx,S.py))S.px=nx;else if(S.autoExplore)autoTarget=null;
@@ -1096,16 +1219,46 @@ function updatePlayer(dt){
        encCooldown=6;startWildBattle(rollWild(tx,ty));return;}}
  }
 }
-function drawDynamic(c,W,H,ts,camX,camY,t){
+function drawDynamic(c,W,H,ts,camX,camY,t,dt){
  const X=wx=>(wx-camX)*ts,Y=wy=>(wy-camY)*ts;
- /* 遊走野生寶可夢 */
+ /* 遊走野生寶可夢：更新位置，碰到玩家開戰（覆蓋層開啟時只繪製不觸發） */
  ensureAmbient();
- for(let i=ambient.length-1;i>=0;i--){const a=ambient[i];a.wt-=dt;
+ if(S.started&&!inBattle&&!overlayOpen){
+  for(let i=ambient.length-1;i>=0;i--){const a=ambient[i];a.wt-=dt;
    if(a.wt<=0){a.dir=rnd(0,6.28);a.wt=rnd(1.2,3);}
    const ax=a.x+Math.cos(a.dir)*dt*.8,ay=a.y+Math.sin(a.dir)*dt*.8;
    if(canStand(ax,ay)){a.x=ax;a.y=ay;}else a.dir+=2.4;
    if(Math.hypot(a.x-S.px,a.y-S.py)<.62){const m=a.mon;ambient.splice(i,1);
-     startWildBattle(m);return;}}
+     startWildBattle(m);return;}}}
+ ambient.forEach(a=>{const px=X(a.x),py=Y(a.y);
+   if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
+   ell(c,px,py+ts*.4,ts*.3,ts*.1,"rgba(20,50,20,.28)");
+   drawMon(c,a.mon.sid,px,py-ts*.08,ts*1.25,t+a.mon.uid,Math.cos(a.dir)<0,false);});
+ /* NPC 訓練家 */
+ TRAINERS.forEach(tr=>{const px=X(tr.x+.5),py=Y(tr.y+.5);
+   if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
+   drawTrainer(c,px,py,ts*.95,tr.c,0,false);
+   if(!S.beaten[tr.id]){const bobY=Math.sin(t*4)*ts*.06;
+     c.font="900 "+ts*.5+"px sans-serif";c.textAlign="center";
+     c.fillStyle="#e3350d";c.strokeStyle="#fff";c.lineWidth=4;
+     c.strokeText("!",px,py-ts*.95+bobY);c.fillText("!",px,py-ts*.95+bobY);}});
+ /* 玩家（發光底圈，方便找到自己） */
+ if(S.started){const px=X(S.px),py=Y(S.py);
+   const pulse=.5+.5*Math.sin(t*4);
+   c.beginPath();c.ellipse(px,py+ts*.44,ts*(.34+pulse*.05),ts*.13,0,0,Math.PI*2);
+   c.fillStyle="rgba(255,216,61,"+(.30+pulse*.18)+")";c.fill();
+   c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=Math.max(2,ts*.045);c.stroke();
+   drawTrainer(c,px,py,ts*1.02,"#2a75bb",playerMoving?walkPhase:0,true);}
+ /* 移動目標標記 */
+ if(moveTarget){const px=X(moveTarget.x),py=Y(moveTarget.y);
+   c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;
+   c.beginPath();c.arc(px,py,ts*(.22+Math.sin(t*6)*.05),0,Math.PI*2);c.stroke();
+   sparkle(c,px,py-ts*.34,ts*.11,"rgba(255,216,61,.95)");}
+ /* 花粉微粒（流暢模式減少） */
+ const motes=[14,8,0][qualityLevel()];
+ for(let i=0;i<motes;i++){const px=(i*137.5+t*(9+i%5*3))%(W+30)-15;
+   const py=(i*89.3+Math.sin(t*.9+i*1.7)*14)%(H+20);
+   circ(c,px,py,1.6+(i%3),i%4?"rgba(255,255,230,.5)":"rgba(255,216,61,.55)");}
  updateInteract();
 }
 let interactTarget=null,lastInteractLabel="",lastZoneLabel="";
@@ -1296,33 +1449,10 @@ function drawStaticWorld(c,W,H,ts,camX,camY,t){
      else if(seed%4===2){circ(c,px-ts*.24+sway,py-ts*.3,ts*.055,"#f7b8d0");
        circ(c,px+ts*.28+sway,py-ts*.12,ts*.055,"#ffffff");}
    }}
- /* 遊走野生寶可夢 */
- ambient.forEach(a=>{const px=X(a.x),py=Y(a.y);
-   if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
-   ell(c,px,py+ts*.4,ts*.3,ts*.1,"rgba(20,50,20,.28)");
-   drawMon(c,a.mon.sid,px,py-ts*.08,ts*1.25,t+a.mon.uid,Math.cos(a.dir)<0,false);});
- /* NPC 訓練家 */
- TRAINERS.forEach(tr=>{const px=X(tr.x+.5),py=Y(tr.y+.5);
-   drawTrainer(c,px,py,ts*.95,tr.c,0,false);
-   if(!S.beaten[tr.id]){const bobY=Math.sin(t*4)*ts*.06;
-     c.font="900 "+ts*.5+"px sans-serif";c.textAlign="center";
-     c.fillStyle="#e3350d";c.strokeStyle="#fff";c.lineWidth=4;
-     c.strokeText("!",px,py-ts*.95+bobY);c.fillText("!",px,py-ts*.95+bobY);}});
- /* 玩家 */
- if(S.started)drawTrainer(c,X(S.px),Y(S.py),ts*1.02,"#2a75bb",
-   playerMoving?walkPhase:0,true);
- /* 移動目標標記 */
- if(moveTarget){const px=X(moveTarget.x),py=Y(moveTarget.y);
-   c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;
-   c.beginPath();c.arc(px,py,ts*(.22+Math.sin(t*6)*.05),0,Math.PI*2);c.stroke();
-   sparkle(c,px,py-ts*.34,ts*.11,"rgba(255,216,61,.95)");}
- /* 花粉微粒 */
- for(let i=0;i<14;i++){const px=(i*137.5+t*(9+i%5*3))%(W+30)-15;
-   const py=(i*89.3+Math.sin(t*.9+i*1.7)*14)%(H+20);
-   circ(c,px,py,1.6+(i%3),i%4?"rgba(255,255,230,.5)":"rgba(255,216,61,.55)");}
 }
-function drawWorld(t){
- const c=worldCv.getContext("2d");const W=worldCv.width,H=worldCv.height;
+function drawWorld(t,dt){
+ const c=worldCtx||(worldCtx=worldCv.getContext("2d"));
+ const W=worldCv.width,H=worldCv.height;
  if(!W||!H)return;const v=viewInfo();const ts=W/v.vw;
  if(mapCv){
    c.drawImage(mapCv,v.camX*MAP_TS,v.camY*MAP_TS,v.vw*MAP_TS,v.vh*MAP_TS,0,0,W,H);
@@ -1330,16 +1460,23 @@ function drawWorld(t){
    c.fillStyle="#79c25f";c.fillRect(0,0,W,H);
    drawStaticWorld(c,W,H,ts,v.camX,v.camY,t);
  }
- drawDynamic(c,W,H,ts,v.camX,v.camY,t);
+ drawDynamic(c,W,H,ts,v.camX,v.camY,t,dt||0);
 }
-let lastT=0,frameNo=0;
+let lastT=0,frameNo=0,loopErrors=0;
 function loop(ts){requestAnimationFrame(loop);const t=ts/1000;
- const dt=Math.min(.05,t-(lastT||t));lastT=t;frameNo++;
+ const rawDt=lastT?t-lastT:0;const dt=Math.min(.05,rawDt);lastT=t;frameNo++;
+ lastFrameAt=performance.now();
+ if(rawDt>0)perfSample(rawDt*1000);
+ if(document.hidden)return;
  try{
    updatePlayer(dt);
-   if(inBattle){if(frameNo%2===0)drawBattleMons(t);}
-   else drawWorld(t);
- }catch(e){/* 單幀錯誤不讓畫面凍結變黑 */}
+   if(inBattle){if(frameNo%[2,3,4][qualityLevel()]===0)drawBattleMons(t);}
+   else if(!overlayOpen||frameNo%3===0)drawWorld(t,dt);
+   loopErrors=0;
+ }catch(e){/* 單幀錯誤不讓畫面凍結；連續錯誤由 GM 降畫質重建地圖 */
+   if(++loopErrors>90){loopErrors=0;
+     if(S.perfMode==="auto"&&autoQuality<2)autoQuality++;
+     try{buildStaticMap();resizeWorld();}catch(_){}}}
 }
 /* ================= 對戰 ================= */
 let B=null;
@@ -1693,18 +1830,23 @@ function checkQuests(){
 }
 /* ================= 介面渲染 ================= */
 function ballDot(c){return '<span class="dot" style="background:linear-gradient(180deg,'+c+' 0 46%,#22364a 46% 54%,#fff 54%)"></span>';}
+let lastHudSig="";
 function renderHud(){const h=$("hud");
  const totalBalls=S.balls.poke+S.balls.great+S.balls.ultra;
+ const sig=[S.coins,totalBalls,S.badges.length,Object.keys(S.caughtDex).length,
+   connState,saveError,lastSavedAt,S.autoExplore,S.autoBattle,S.music].join("|");
+ if(sig===lastHudSig&&h.children.length)return;lastHudSig=sig;
  h.innerHTML=
   '<span class="chip"><span class="dot" style="background:#ffd83d"></span>'+S.coins.toLocaleString()+' 元</span>'+
   '<span class="chip">'+ballDot("#e3350d")+'精靈球 ×'+totalBalls+'</span>'+
   '<span class="chip"><span class="dot" style="background:#f5a623"></span>徽章 '+S.badges.length+' / 3</span>'+
   '<span class="chip"><span class="dot" style="background:#35b558"></span>圖鑑 '+Object.keys(S.caughtDex).length+' / '+SP.length+'</span>'+
-  '<span class="chip" id="saveChip" title="進度與紀錄會自動同步在這個網站"><span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel()+'</span>'+
+  '<button type="button" class="chip" id="saveChip" title="線上GM：斷線重連、解卡頓與自動同步，點開看狀態">'+gmChipHtml()+'</button>'+
   '<span class="spacer"></span>'+
   '<button type="button" class="tgl'+(S.autoExplore?" on":"")+'" id="autoExploreBtn">自動探索'+(S.autoExplore?"：開":"")+'</button>'+
   '<button type="button" class="tgl'+(S.autoBattle?" on":"")+'" id="autoBattleBtn">自動戰鬥'+(S.autoBattle?"：開":"")+'</button>'+
   '<button type="button" class="tgl'+(S.music?" on":"")+'" id="musicBtn">音樂'+(S.music?"：開":"：關")+'</button>';
+ $("saveChip").onclick=()=>{AudioSys.init();AudioSys.sfx("click");switchTab("save");};
  $("musicBtn").onclick=()=>{S.music=!S.music;AudioSys.init();AudioSys.resume();
    if(S.music)AudioSys.loop();renderHud();scheduleAutoSave();};
  $("autoExploreBtn").onclick=()=>{S.autoExplore=!S.autoExplore;autoTarget=null;
@@ -1870,7 +2012,7 @@ function renderPanel(name){
  else if(name==="dex")renderDex();
  else if(name==="shop")renderShop();
  else if(name==="gym")renderGym();
- else if(name==="save")refreshSaveIndicator();}
+ else if(name==="save"){refreshSaveIndicator();refreshGmPanel();}}
 function renderSide(){renderSideParty();renderQuests();renderLog();}
 function renderAll(){renderHud();
  if(sideOpen)renderSide();
@@ -1906,7 +2048,8 @@ $("fsBtn").onclick=async()=>{AudioSys.init();AudioSys.resume();AudioSys.sfx("cli
 
 /* ================= 自動同步（不需同步碼） ================= */
 const AUTO_SAVE_KEY="pokemon-go-autosave-v1";
-let lastSavedAt=null,autoSaveTimer=null,lastSavedPayload=null;
+const AUTO_SAVE_BACKUP_KEY="pokemon-go-autosave-backup-v1";
+let lastSavedAt=null,autoSaveTimer=null,lastSavedPayload=null,lastBackupAt=0,lastSaveErrorToast=0;
 function cleanState(){const data=JSON.parse(JSON.stringify(S));
  [...(data.party||[]),...(data.box||[])].forEach(m=>delete m._sleep);
  return data;}
@@ -1914,8 +2057,11 @@ function autoSaveLabel(){if(!lastSavedAt)return "自動同步：開啟";
  const d=new Date(lastSavedAt),p=n=>String(n).padStart(2,"0");
  return "自動同步 ✓ "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
 function refreshSaveIndicator(){const chip=$("saveChip");
- if(chip)chip.innerHTML='<span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel();
- const st=$("autoSaveStatus");if(st)st.textContent=lastSavedAt?
+ if(chip&&chip.innerHTML!==gmChipHtml()){chip.innerHTML=gmChipHtml();lastHudSig="";}
+ refreshGmPanel();
+ const st=$("autoSaveStatus");if(st)st.textContent=saveError?
+  "自動同步失敗：瀏覽器儲存空間不足或被封鎖，進度暫時只留在這個分頁，請勿清除網站資料。":
+  lastSavedAt?
   "自動同步 ✓ 已同步（"+new Date(lastSavedAt).toLocaleString("zh-TW",{hour12:false})+"），重新打開頁面會自動接續進度。":
   "自動同步：開啟，開始冒險後所有進度與紀錄會自動同步。";
  const sum=$("syncSummary");if(sum)sum.textContent=S.started&&S.party.length?
@@ -1925,11 +2071,24 @@ function autoSaveNow(){if(pendingSync&&!inBattle){applySyncPack(pendingSync);ret
  if(pendingSync)return false;
  if(!S.started||!S.party.length)return false;
  const payload=JSON.stringify(cleanState());
- if(payload===lastSavedPayload)return true; /* 沒變化就不重寫，避免分頁間互相觸發同步 */
- try{lastSavedAt=Date.now();lastSavedPayload=payload;
-  localStorage.setItem(AUTO_SAVE_KEY,JSON.stringify({v:1,savedAt:lastSavedAt,state:JSON.parse(payload)}));
+ if(payload===lastSavedPayload&&!saveError)return true; /* 沒變化就不重寫，避免分頁間互相觸發同步 */
+ const now=Date.now();
+ const pack=JSON.stringify({v:1,savedAt:now,state:JSON.parse(payload)});
+ try{localStorage.setItem(AUTO_SAVE_KEY,pack);
+  lastSavedAt=now;lastSavedPayload=payload;saveError=false;
+  if(now-lastBackupAt>20000){lastBackupAt=now;
+    try{localStorage.setItem(AUTO_SAVE_BACKUP_KEY,pack);}catch(_){}}
   refreshSaveIndicator();return true;
- }catch(e){return false;}}
+ }catch(e){
+  /* 空間不足時縮減紀錄再試一次，保住隊伍與進度 */
+  try{const slim=cleanState();slim.records=(slim.records||[]).slice(0,8);
+   localStorage.setItem(AUTO_SAVE_KEY,JSON.stringify({v:1,savedAt:now,state:slim}));
+   lastSavedAt=now;lastSavedPayload=payload;saveError=false;
+   refreshSaveIndicator();return true;
+  }catch(_){saveError=true;refreshSaveIndicator();
+   if(now-lastSaveErrorToast>60000){lastSaveErrorToast=now;
+     toast("線上GM：自動同步失敗，進度暫時只留在這個分頁");}
+   return false;}}}
 function scheduleAutoSave(){if(!S.started||!S.party.length)return;
  clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(autoSaveNow,120);}
 function sanitizeMon(m){if(!m||!DEX[m.sid])return null;
@@ -1956,21 +2115,32 @@ function restoreState(data){if(!data||!Array.isArray(data.party))return false;
  S.beaten=data.beaten||{};S.questDone=data.questDone||{};
  S.records=(Array.isArray(data.records)?data.records:[]).filter(x=>typeof x==="string").slice(0,40);
  S.started=true;
+ S.coins=Math.max(0,Math.floor(+S.coins)||0);
+ ["poke","great","ultra"].forEach(k=>S.balls[k]=Math.max(0,Math.floor(+S.balls[k])||0));
+ Object.keys(S.items).forEach(k=>S.items[k]=Math.max(0,Math.floor(+S.items[k])||0));
+ if(!BALLS[S.selBall])S.selBall="poke";
+ if(!["auto","smooth","quality"].includes(S.perfMode))S.perfMode="auto";
+ S.music=S.music!==false;S.autoExplore=!!S.autoExplore;S.autoBattle=!!S.autoBattle;
  S.px=clamp(+S.px||22.5,1,43);S.py=clamp(+S.py||27.5,1,31);
+ /* GM 解卡：存檔位置若卡在牆／水／樹裡，送回真新鎮道路 */
+ if(tiles.length&&!canStand(S.px,S.py)){S.px=22.5;S.py=27.5;}
  uidC=Math.max(0,...[...S.party,...S.box].map(m=>m.uid||0))+1;
  return true;}
-function loadAutoSave(){try{
-  const raw=localStorage.getItem(AUTO_SAVE_KEY);if(!raw)return false;
-  const pack=JSON.parse(raw);
-  if(!pack||!restoreState(pack.state))throw new Error("bad autosave");
-  lastSavedAt=pack.savedAt||null;lastSavedPayload=JSON.stringify(cleanState());
-  return true;
- }catch(e){try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(_){}
-  S=newState();lastSavedAt=null;return false;}}
+function loadAutoSave(){
+ for(const key of [AUTO_SAVE_KEY,AUTO_SAVE_BACKUP_KEY]){
+  try{const raw=localStorage.getItem(key);if(!raw)continue;
+   const pack=JSON.parse(raw);
+   if(!pack||!restoreState(pack.state))continue;
+   lastSavedAt=pack.savedAt||null;lastSavedPayload=JSON.stringify(cleanState());
+   if(key===AUTO_SAVE_BACKUP_KEY){recoveredFromBackup=true;
+     try{localStorage.setItem(AUTO_SAVE_KEY,raw);}catch(_){}}
+   return true;
+  }catch(e){/* 主存檔損壞就試備份，不直接刪掉進度 */}}
+ S=newState();lastSavedAt=null;return false;}
 function clearAutoSave(){lastSavedAt=null;lastSavedPayload=null;clearTimeout(autoSaveTimer);
- try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(e){}
- refreshSaveIndicator();}
-setInterval(()=>{if(S.started&&S.party.length)autoSaveNow();},4000);
+ try{localStorage.removeItem(AUTO_SAVE_KEY);localStorage.removeItem(AUTO_SAVE_BACKUP_KEY);}catch(e){}
+ saveError=false;refreshSaveIndicator();}
+setInterval(()=>{if(!document.hidden&&S.started&&S.party.length)autoSaveNow();},5000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)autoSaveNow();});
 window.addEventListener("pagehide",autoSaveNow);
 window.addEventListener("beforeunload",autoSaveNow);
@@ -2009,6 +2179,21 @@ $("newGameBtn").onclick=e=>{if(!newArm){newArm=true;e.target.textContent="確定
  $("log").innerHTML="";showStarter();renderAll();refreshSaveIndicator();
  toast("新的冒險開始了！舊的同步紀錄已清除。");};
 
+/* 線上GM 按鈕 */
+$("gmReconnectBtn").onclick=()=>{AudioSys.init();AudioSys.resume();AudioSys.sfx("click");gmReconnect(true);};
+$("gmUnstuckBtn").onclick=()=>{AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
+ if(inBattle&&B&&B.busy){toast("線上GM：目前回合動畫進行中，結束後再解卡");return;}
+ clearStuckInput();
+ if(inBattle)endBattle("fled");
+ S.px=22.5;S.py=27.5;ambient=[];encCooldown=5;
+ closeDrawers();renderAll();updateInteract();autoSaveNow();
+ toast("線上GM：已解卡，回到真新鎮");logMsg("線上GM 解卡，回到真新鎮。");};
+$("gmPerfBtn").onclick=()=>{AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
+ S.perfMode=S.perfMode==="auto"?"smooth":S.perfMode==="smooth"?"quality":"auto";
+ if(S.perfMode==="auto")autoQuality=1;
+ lastQualityChange=performance.now();resizeWorld();refreshGmPanel();scheduleAutoSave();
+ toast("線上GM：流暢模式已切換為"+perfModeLabel()+"（目前"+qualityLabel()+"）");};
+
 /* ================= 開場 ================= */
 function showStarter(){overlayOpen=true;
  const grid=$("starterGrid");grid.innerHTML="";
@@ -2041,7 +2226,10 @@ try{
  renderAll();updateInteract();refreshSaveIndicator();
 }catch(e){try{showStarter();}catch(_){}}
 if(resumed){
- setTimeout(()=>toast("歡迎回來！已自動同步進度與紀錄"),350);
+ setTimeout(()=>toast(recoveredFromBackup?
+   "線上GM：主存檔異常，已從備份還原進度":
+   connState==="offline"?"離線模式：已接續進度，可繼續玩，網路恢復會自動重連":
+   "歡迎回來！已自動同步進度與紀錄"),350);
 }else{
  logMsg("歡迎來到寶可夢GO！選擇夥伴後開始冒險，進度會自動同步。");
 }
