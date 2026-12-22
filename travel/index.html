@@ -22,9 +22,9 @@ body.pretty .glass{backdrop-filter:blur(8px)}
 #serverLine .dot.reconnecting{background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:gmpulse .7s infinite alternate}
 @keyframes gmpulse{from{opacity:.35}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#serverLine .dot.reconnecting{animation:none}}
-#syncLine{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:800;color:#bae6fd;white-space:nowrap}
+#syncLine{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:800;color:#bae6fd;line-height:1.35}
 #fpsBadge{margin-left:auto;background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:2px 9px;color:#bae6fd;white-space:nowrap}
-#party{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(234px + env(safe-area-inset-top,0px));width:min(196px,44vw);border-radius:14px;padding:8px 10px;pointer-events:none}
+#party{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(272px + env(safe-area-inset-top,0px));width:min(196px,44vw);border-radius:14px;padding:8px 10px;pointer-events:none}
 #party h3{margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#fde68a}
 .pmem{margin:5px 0;font-size:11.5px;font-weight:800}
 .pmem .pbar{height:6px;border-radius:99px;background:#10182e;overflow:hidden;margin-top:2px}
@@ -129,9 +129,24 @@ body.playing #hud{display:block}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #ffffff1a;font-weight:800}
 .tgl{border-radius:999px;padding:9px 20px;font-weight:900;min-height:44px;background:#ffffff1c;border:1px solid #ffffff33}
 .tgl.on{background:linear-gradient(180deg,#34d399,#059669)}
+#objective{margin-top:7px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:7px 10px;font-size:12.5px;font-weight:800;color:#fde68a;line-height:1.45;cursor:pointer}
+#buffLine{display:none;margin-top:6px;font-size:11.5px;font-weight:900;color:#f9a8d4;white-space:nowrap}
+#bossBar{display:none;width:100%;margin:8px auto 0;background:rgba(10,6,20,.78);border:1px solid rgba(248,113,113,.6);border-radius:14px;padding:7px 12px 9px;box-shadow:0 0 22px rgba(220,38,38,.35)}
+#bossBarName{font-weight:900;font-size:14px;color:#fecaca;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bossBarTrack{height:13px;border-radius:999px;background:#2a0a12;border:1px solid #ffffff33;overflow:hidden;margin-top:4px}
+#bossBarFill{height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f97316);border-radius:999px;transition:width .15s}
+#combo{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(215px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:right;font-weight:900;font-size:30px;color:#fde047;text-shadow:0 3px 0 #92400e,0 6px 18px #000;opacity:0;transition:opacity .25s;pointer-events:none;line-height:1}
+#combo small{display:block;font-size:12px;color:#fff;letter-spacing:2px;margin-top:3px}
+.codexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px;margin-bottom:16px}
+.codexItem{border-radius:14px;padding:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:800;line-height:1.5}
+.codexItem.locked{opacity:.45;filter:grayscale(.8)}
+.codexItem .ci{font-size:26px}
+.pbar2{height:8px;border-radius:99px;background:#10182e;overflow:hidden;margin-top:5px}
+.pbar2 i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#a3e635)}
+.helpList{font-size:13.5px;line-height:1.85;color:#dbeafe;font-weight:600}
 @media (max-width:680px){
  #status{width:56vw;padding:8px 10px}#avatar{width:36px;height:36px;font-size:20px}#pname{font-size:14px}
- #party{top:calc(218px + env(safe-area-inset-top,0px));width:42vw;padding:6px 8px}
+ #party{top:calc(256px + env(safe-area-inset-top,0px));width:42vw;padding:6px 8px}
  #serverLine,#syncLine{font-size:10.5px}
  #topbar{display:block;top:calc(170px + env(safe-area-inset-top,0px));max-width:62vw}
  #regionName,#regionSub{display:none}
@@ -143,6 +158,8 @@ body.playing #hud{display:block}
  #skills{grid-template-columns:repeat(3,56px);gap:7px;right:10px}
  .skbtn{width:56px;height:56px;font-size:21px}#atkBtn{width:68px;height:68px;font-size:28px}
  #joy{width:108px;height:108px;left:12px}
+ #combo{bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:24px;right:12px}
+ #objective{font-size:11.5px;padding:6px 8px}
  #hint{display:none}
  #autoBtn{bottom:calc(146px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:10px 18px;font-size:14.5px}
  #log{bottom:calc(205px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -164,7 +181,7 @@ body.playing #hud{display:block}
  #expbar{height:6px;margin-top:5px}
  #wallet{margin-top:5px;font-size:12.5px}#wallet div{padding:2px 9px}
  #serverLine{margin-top:4px;font-size:10.5px}#syncLine{margin-top:2px;font-size:10.5px}
- #party{top:calc(178px + env(safe-area-inset-top,0px));width:min(184px,26vw);padding:6px 9px;border-radius:12px}
+ #party{top:calc(208px + env(safe-area-inset-top,0px));width:min(184px,26vw);padding:6px 9px;border-radius:12px}
  #party h3{font-size:11px;margin-bottom:3px}
  .pmem{font-size:11px;margin:3px 0}.pmem .pbar{height:5px}
  #topbar{top:calc(8px + env(safe-area-inset-top,0px));max-width:34vw}
@@ -177,6 +194,8 @@ body.playing #hud{display:block}
  #minimap{top:calc(58px + env(safe-area-inset-top,0px));width:108px;height:66px;border-radius:11px}
  #log{left:calc(128px + env(safe-area-inset-left,0px));bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:min(330px,36vw);font-size:11.5px}
  #toast{top:32%}
+ #combo{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:23px}
+ #objective{font-size:11px;padding:5px 8px;margin-top:5px}
  #joy{width:104px;height:104px;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #skills{grid-template-columns:repeat(3,54px);gap:7px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .skbtn{width:54px;height:54px;font-size:21px}#atkBtn{width:66px;height:66px;font-size:27px}
@@ -215,6 +234,8 @@ body.playing #hud{display:block}
     <div id="wallet"><div>🪙 <span id="gold">0</span></div><div>💎 <span id="gems">0</span></div><div>🧪 <span id="pots">0</span></div></div>
     <div id="serverLine"><span class="dot" id="connDot"></span><span><span id="serverName">🌐 雲海之旅 1線 · 電腦旅人同場</span> <span id="onlineCount">1</span> 位</span><span id="fpsBadge">⚡ 流暢</span></div>
     <div id="syncLine">☁️ 網站自動同步中 · 不用同步碼</div>
+    <div id="buffLine"></div>
+    <div id="objective" title="點開任務與護照">🎯 目標載入中…</div>
   </div>
 
   <div id="party" class="glass"><h3>👥 我的隊伍</h3><div id="partyList"></div></div>
@@ -223,6 +244,7 @@ body.playing #hud{display:block}
     <div id="regionName" class="glass">🗺️ 阿里山雲海</div>
     <div id="regionSub"></div>
     <button id="bossBtn">⚔️ 挑戰地區 BOSS</button>
+    <div id="bossBar"><div id="bossBarName">👑 BOSS</div><div id="bossBarTrack"><div id="bossBarFill"></div></div></div>
   </div>
 
   <div id="menuBtns">
@@ -231,13 +253,14 @@ body.playing #hud{display:block}
     <button class="mbtn glass" data-open="bag">🎒<small>背包</small></button>
     <button class="mbtn glass" data-open="quest">📘<small>護照</small></button>
     <button class="mbtn glass" data-open="social">👥<small>社交</small></button>
-    <button class="mbtn glass" id="soundBtn">🔊<small>音樂</small></button>
+    <button class="mbtn glass" id="soundBtn">⚙️<small>設定</small></button>
     <button class="mbtn glass" id="fsBtn">⛶<small>全螢幕</small></button>
   </div>
   <canvas id="minimap" class="glass" width="264" height="176"></canvas>
 
   <div id="log"></div>
   <div id="toast"></div>
+  <div id="combo"></div>
 
   <div id="joy" class="glass"><div id="joyKnob"></div></div>
   <div id="hint">WASD 移動 · J 攻擊 · 1/2/3 技能 · Q 喝藥 · F 自動戰鬥</div>
@@ -267,7 +290,7 @@ body.playing #hud{display:block}
     <div id="saveInfo" style="display:none;margin-top:11px;font-weight:900;color:#a7f3d0;font-size:14px"></div>
     <div class="feats">
       <span>👥 組隊打怪</span><span>💬 世界頻道</span><span>🌐 三條分線</span><span>🏆 排行榜</span><span>⚡ 流暢不卡頓</span><span>🤖 自動戰鬥可掛機</span>
-      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>☁️ 網站自動同步 · 不用同步碼</span><span>⛶ 直向橫向都全螢幕</span><span>🛡️ 線上GM 斷線重連 · 解卡頓</span>
+      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>☁️ 網站自動同步 · 不用同步碼</span><span>⛶ 直向橫向都全螢幕</span><span>🛡️ 線上GM 斷線重連 · 解卡頓</span><span>🎁 每日簽到與每日任務</span><span>📖 怪物圖鑑與紀念品收藏</span><span>🌙 離線收益</span><span>🔥 連擊獎勵</span><span>🌟 黃金寶箱怪</span><span>👑 通關解鎖傳奇難度</span>
     </div>
   </div>
 </div>
@@ -327,10 +350,21 @@ const QUESTS=[
  {id:"b2",n:"環遊世界",d:"集滿 8 枚護照印章",key:"stamps",goal:8,reward:["gems",50]},
  {id:"l1",n:"小有成就",d:"角色達到 Lv.15",key:"level",goal:15,reward:["gold",2000]},
  {id:"l2",n:"世界級強者",d:"角色達到 Lv.40",key:"level",goal:40,reward:["gems",30]},
- {id:"g1",n:"旅行富翁",d:"累積賺取 20000 金幣",key:"goldEarned",goal:20000,reward:["gems",10]}
+ {id:"g1",n:"旅行富翁",d:"累積賺取 20000 金幣",key:"goldEarned",goal:20000,reward:["gems",10]},
+ {id:"c1",n:"連擊大師",d:"達成 50 連擊",key:"bestCombo",goal:50,reward:["gems",8]},
+ {id:"t1",n:"尋寶獵人",d:"擊敗 3 隻黃金寶箱怪",key:"treasure",goal:3,reward:["gems",10]},
+ {id:"s1",n:"紀念品收藏家",d:"集滿 8 站旅行紀念品",key:"souvenirs",goal:8,reward:["gems",25]}
 ];
 const WORLD={w:1600,h:1050};
 const KILLS_FOR_BOSS=10;
+const SOUVENIRS=[["🌲","神木吊飾"],["🍁","京都楓葉書籤"],["🛶","水上市場小船"],["🔺","金字塔模型"],["🗼","巴黎鐵塔吊飾"],["🌌","極光水晶"],["🌋","火山黑曜石"],["🏛️","愛琴海貝殼"]];
+const DAILY_QUESTS=[
+ {id:"dk",n:"今日打怪",d:"擊敗 50 隻怪物",key:"kills",goal:50,reward:["gold",300]},
+ {id:"db",n:"今日 BOSS",d:"擊敗 1 隻地區 BOSS",key:"boss",goal:1,reward:["gems",2]},
+ {id:"dc",n:"今日聊天",d:"在世界頻道發送 1 則訊息",key:"chat",goal:1,reward:["gold",150]},
+ {id:"dcombo",n:"今日連擊",d:"達成 25 連擊",key:"comboMax",goal:25,reward:["gems",1]}];
+const LOGIN_REWARDS=[["gold",200],["gems",2],["gold",400],["pots",3],["gems",3],["gold",800],["gems",5]];
+const SHAPE_ICON={blob:"🫧",beast:"🐾",ghost:"👻",snake:"🐍",spider:"🕷️",tree:"🌳",dragon:"🐉",human:"👤"};
 
 /* ---------- 狀態 ---------- */
 let selClass="swordsman", playing=false, panelOpen=false, demo=true;
@@ -339,7 +373,20 @@ let regionKills=0, bossAlive=false, bossReady=false, travelTimer=0;
 let monsters=[], projectiles=[], particles=[], floats=[], drops=[], telegraphs=[], decos=[], weatherP=[];
 let cam={x:800,y:525,shake:0}, keys={}, joyVec={x:0,y:0}, manualTimer=0;
 let auto=true, autoTravel=true, musicOn=true, sfxOn=true;
-let stats={kills:0,bosses:0,goldEarned:0}, claimed={}, dropLog=[];
+let stats={kills:0,bosses:0,goldEarned:0,treasure:0}, claimed={}, dropLog=[];
+let codex={},souvenirs=[false,false,false,false,false,false,false,false];
+let daily={date:"",kills:0,boss:0,chat:0,comboMax:0,claimed:{},loginClaimed:false,loginStreak:0,lastLogin:"",allClaimed:false};
+let difficulty=1,combo=0,comboTimer=0,bestCombo=0,buffExp=0,buffGold=0,autoPot=false,chestTimer=55,potTimer=0;
+function diffHp(){return [1,2.2,4.5][difficulty-1]||1;}
+function diffAtk(){return [1,1.7,2.6][difficulty-1]||1;}
+function diffReward(){return [1,1.9,3.2][difficulty-1]||1;}
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function ensureDaily(){const t=todayStr();if(daily.date!==t){
+  daily={date:t,kills:0,boss:0,chat:0,comboMax:0,claimed:{},loginClaimed:false,
+    loginStreak:daily.loginStreak||0,lastLogin:daily.lastLogin||"",allClaimed:false};}}
+function grantReward(r){if(r[0]==="gold"){P.gold+=r[1];stats.goldEarned+=r[1];}
+  else if(r[0]==="gems")P.gems+=r[1];else if(r[0]==="pots")P.pots+=r[1];}
+function rewardText(r){return (r[0]==="gold"?"🪙":r[0]==="gems"?"💎":"🧪")+r[1];}
 let companion={lv:1,x:760,y:560,t:0,cd:0};
 let timeNow=0,saveTimer=0,lastSaveAt=0;
 /* MMORPG 同場旅人（電腦旅人補滿同場冒險） */
@@ -454,10 +501,10 @@ function spawnMonster(boss){
   const elite=!boss&&Math.random()<.09;
   const src=boss?R.boss:R.mons[irand(0,R.mons.length-1)];
   const hpMul=boss?24:elite?3.4:rand(.85,1.25);
-  const m={x,y,name:(elite?"👑精英·":"")+src[0],color:src[1],shape:src[2],boss:!!boss,elite,
-    r:boss?52:elite?34:rand(21,27),maxHp:Math.round(R.hp*hpMul),atk:R.atk*(boss?2.1:elite?1.6:rand(.85,1.15)),
-    def:regionIdx*1.6+(boss?10:0),speed:boss?72:rand(58,92),exp:R.exp*(boss?14:elite?4:1),
-    gold:R.gold*(boss?16:elite?5:rand(.7,1.4)),atkCd:rand(.3,1),hurt:0,walk:rand(0,TAU),freeze:0,slow:0,
+  const m={x,y,name:(elite?"👑精英·":"")+src[0],baseName:src[0],color:src[1],shape:src[2],boss:!!boss,elite,
+    r:boss?52:elite?34:rand(21,27),maxHp:Math.round(R.hp*hpMul*diffHp()),atk:R.atk*(boss?2.1:elite?1.6:rand(.85,1.15))*diffAtk(),
+    def:regionIdx*1.6+(boss?10:0),speed:boss?72:rand(58,92),exp:R.exp*(boss?14:elite?4:1)*diffReward(),
+    gold:R.gold*(boss?16:elite?5:rand(.7,1.4))*diffReward(),atkCd:rand(.3,1),hurt:0,walk:rand(0,TAU),freeze:0,slow:0,
     ranged:src[2]==="ghost"&&Math.random()<.6,aoeCd:4,dir:1,kx:0,ky:0};
   m.hp=m.maxHp;monsters.push(m);return m;
 }
@@ -477,10 +524,14 @@ function burst(x,y,color,n,spd,size,life,grav){
     particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rand(life*.5,life),max:life,color,size:rand(size*.5,size),grav:grav||0});}
 }
 function floatText(x,y,txt,color,size){if(floats.length>=42)floats.shift();floats.push({x:x+rand(-8,8),y,txt,color:color||"#fff",size:size||17,life:1});}
-function damageEnemy(m,mult,kb,silent){
+function damageEnemy(m,mult,kb,silent,byPlayer){
   const d=derived(),crit=!silent&&Math.random()<d.crit;
   let dmg=Math.max(1,Math.round((d.atk*mult-m.def*.5)*rand(.88,1.14)*(crit?1.85:1)));
   m.hp-=dmg;m.hurt=.16;
+  if(byPlayer&&!demo){combo++;comboTimer=3;bestCombo=Math.max(bestCombo,combo);
+    ensureDaily();daily.comboMax=Math.max(daily.comboMax,combo);
+    if(combo>0&&combo%25===0){const bonus=combo*2;P.gold+=bonus;stats.goldEarned+=bonus;
+      floatText(P.x,P.y-78,"🔥 "+combo+" 連擊獎勵 🪙+"+bonus,"#fde047",19);sfx("coin");}}
   if(!silent){
     const a=Math.atan2(m.y-P.y,m.x-P.x);m.kx+=Math.cos(a)*(kb||90);m.ky+=Math.sin(a)*(kb||90);
     floatText(m.x,m.y-m.r-8,(crit?"💥":"")+dmg,crit?"#fde047":"#ffffff",crit?25:17);
@@ -493,7 +544,15 @@ function killMonster(m){
   monsters=monsters.filter(x=>x!==m);
   burst(m.x,m.y,m.color,m.boss?90:26,m.boss?380:260,m.boss?8:6,.8,260);
   burst(m.x,m.y,"#fde68a",m.boss?50:10,300,5,.9,200);
-  stats.kills++;gainExp(m.exp);
+  stats.kills++;ensureDaily();daily.kills++;
+  if(m.baseName)codex[m.baseName]=(codex[m.baseName]||0)+1;
+  if(m.treasure){stats.treasure++;P.gems+=2;
+    toast("🌟 擊敗黃金寶箱怪！","💎+2 · 大量金幣與經驗");logSystem(P.name+" 擊敗了黃金寶箱怪，獲得 💎2！");sfx("win");}
+  if(!souvenirs[regionIdx]&&(m.boss||Math.random()<.05)){
+    souvenirs[regionIdx]=true;
+    toast("🎁 獲得旅行紀念品",SOUVENIRS[regionIdx][0]+" "+SOUVENIRS[regionIdx][1]+"（"+souvenirs.filter(Boolean).length+"/8）");
+    log("🎁 紀念品收藏 +1："+SOUVENIRS[regionIdx][1]);sfx("level");}
+  gainExp(m.exp);
   const coins=m.boss?14:m.elite?6:irand(2,4),per=Math.max(1,Math.round(m.gold/coins));
   for(let i=0;i<coins;i++)drops.push({x:m.x+rand(-24,24),y:m.y+rand(-18,18),vx:rand(-90,90),vy:rand(-120,-30),kind:"gold",val:per,t:0});
   if(Math.random()<(m.boss?1:.10))drops.push({x:m.x,y:m.y,vx:0,vy:-60,kind:"potion",val:1,t:0});
@@ -514,6 +573,7 @@ function dropGear(m){
   dropLog.unshift(name);dropLog=dropLog.slice(0,8);
 }
 function gainExp(n){
+  if(buffExp>0)n*=2;
   P.exp+=n;floatText(P.x,P.y-52,"+"+Math.round(n)+" EXP","#a3e635",14);
   while(P.exp>=expNeed()){P.exp-=expNeed();P.level++;const d=derived();P.hp=d.maxHp;P.mp=d.maxMp;
     toast("⭐ 升級！","Lv."+P.level+" 能力提升，血魔全滿");burst(P.x,P.y,"#fde047",44,300,6,1,-60);sfx("level");logSystem(P.name+" 升級到 Lv."+P.level+"！");saveLocal();if(Math.random()<.6&&others.length)pendingReplies.push({t:rand(.8,1.8),msg:"恭喜升級！🎉"});}
@@ -534,11 +594,11 @@ function tryAttack(){
   if(target){P.dir=target.x>=P.x?1:-1;const a=Math.atan2(target.y-P.y,target.x-P.x);P.faceX=Math.cos(a);P.faceY=Math.sin(a);}
   if(c.proj){
     sfx("shoot");
-    projectiles.push({x:P.x+P.faceX*24,y:P.y-14+P.faceY*24,vx:P.faceX*560,vy:P.faceY*560,r:8,dmg:1,color:c.projColor,friendly:true,life:1.1,icon:P.cls==="archer"?"➹":P.cls==="mage"?"✦":"♪"});
+    projectiles.push({x:P.x+P.faceX*24,y:P.y-14+P.faceY*24,vx:P.faceX*560,vy:P.faceY*560,r:8,dmg:1,color:c.projColor,friendly:true,byPlayer:true,life:1.1,icon:P.cls==="archer"?"➹":P.cls==="mage"?"✦":"♪"});
   }else{
     sfx("swing");
     let hitAny=false;
-    for(const m of[...monsters])if(dist(P,m)<c.range+m.r){damageEnemy(m,1,150);hitAny=true;}
+    for(const m of[...monsters])if(dist(P,m)<c.range+m.r){damageEnemy(m,1,150,false,true);hitAny=true;}
     burst(P.x+P.faceX*55,P.y-10+P.faceY*40,"#bae6fd",10,220,4,.3,0);
     if(!hitAny)floatText(P.x+P.faceX*60,P.y-40,"揮空","#cbd5e1",13);
   }
@@ -552,18 +612,18 @@ function useSkill(i){
   if(i===0){ // 範圍技
     const cx=P.cls==="swordsman"?P.x:(target?target.x:P.x+P.faceX*150),cy=P.cls==="swordsman"?P.y:(target?target.y:P.y+P.faceY*150);
     burst(cx,cy,c.color,46,340,7,.6,120);cam.shake=Math.max(cam.shake,5);sfx("boom");
-    for(const m of[...monsters])if(Math.hypot(m.x-cx,m.y-cy)<165+m.r)damageEnemy(m,1.9,220);
+    for(const m of[...monsters])if(Math.hypot(m.x-cx,m.y-cy)<165+m.r)damageEnemy(m,1.9,220,false,true);
     floatText(cx,cy-70,sk.i+" "+sk.n,"#fde68a",20);
   }else if(i===1){ // 輔助技
     if(P.cls==="swordsman"){
       const a=target?Math.atan2(target.y-P.y,target.x-P.x):Math.atan2(P.faceY,P.faceX);
       burst(P.x,P.y,"#93c5fd",30,260,6,.5,0);
       P.x=clamp(P.x+Math.cos(a)*190,40,WORLD.w-40);P.y=clamp(P.y+Math.sin(a)*190,150,WORLD.h-40);
-      for(const m of[...monsters])if(dist(P,m)<130+m.r)damageEnemy(m,1.7,300);
+      for(const m of[...monsters])if(dist(P,m)<130+m.r)damageEnemy(m,1.7,300,false,true);
       floatText(P.x,P.y-60,"💨 衝鋒突刺","#93c5fd",19);
     }else if(P.cls==="mage"){
       burst(P.x,P.y,"#a5f3fc",55,330,7,.8,60);
-      for(const m of[...monsters])if(dist(P,m)<210+m.r){m.freeze=2.4;damageEnemy(m,1.3,60);}
+      for(const m of[...monsters])if(dist(P,m)<210+m.r){m.freeze=2.4;damageEnemy(m,1.3,60,false,true);}
       floatText(P.x,P.y-60,"❄️ 冰凍新星","#a5f3fc",19);
     }else if(P.cls==="archer"){
       P.buffSpeed=6;P.buffAtk=6;burst(P.x,P.y,"#86efac",36,240,6,.7,-80);
@@ -587,7 +647,7 @@ function drinkPotion(){
   burst(P.x,P.y,"#4ade80",30,200,6,.8,-100);floatText(P.x,P.y-58,"🧪 回復！","#4ade80",18);sfx("potion");updateHUD();
 }
 function bossKilled(m){
-  bossAlive=false;bossReady=false;regionKills=0;stats.bosses++;
+  bossAlive=false;bossReady=false;regionKills=0;stats.bosses++;ensureDaily();daily.boss++;
   const first=!stamps[regionIdx];stamps[regionIdx]=true;
   if(regionIdx===unlocked&&unlocked<REGIONS.length-1)unlocked++;
   P.gems+=first?5:2;
@@ -608,12 +668,23 @@ function spawnBoss(){
   let said=0;for(const o of others)if(o.rally>0&&said<4){o.bubble=o.party?"BOSS 來了，一起上！":"BOSS！集合！";o.bubbleT=3;said++;}
   updateHUD();
 }
-function travelTo(i){
+function spawnTreasure(){
+  const m=spawnMonster(false),R=REGIONS[regionIdx];
+  m.treasure=true;m.elite=true;m.name="🌟黃金寶箱怪";m.baseName="黃金寶箱怪";
+  m.color="#fbbf24";m.shape="blob";m.r=30;m.atk=0;m.speed=122;m.ranged=false;
+  m.maxHp=m.hp=Math.round(R.hp*3.4*diffHp());
+  m.exp=R.exp*9*diffReward();m.gold=R.gold*20*diffReward();m.lifeT=28;
+  logSystem("🌟 黃金寶箱怪出現在"+R.name+"！28 秒內擊敗它拿 💎2 與大量獎勵（看小地圖橘點）");
+  floatText(m.x,m.y-60,"🌟 黃金寶箱怪！","#fde047",20);sfx("coin");
+  return m;
+}
+function travelTo(i,fromLoad){
   regionIdx=i;regionKills=0;bossAlive=false;bossReady=false;travelTimer=0;
   monsters=[];projectiles=[];telegraphs=[];drops=[];
   P.x=800;P.y=700;companion.x=750;companion.y=740;
   const d=derived();P.hp=Math.min(d.maxHp,P.hp+d.maxHp*.5);P.mp=d.maxMp;
   seedDecos();buildBackground();buildLandmark();fillMonsters();spawnOthers();mStep=0;
+  if(!fromLoad){ensureDaily();}
   logSystem(P.name+" 抵達了"+REGIONS[i].name);
   toast(REGIONS[i].icon+" "+REGIONS[i].country+" · "+REGIONS[i].name,REGIONS[i].desc);
   log("✈️ 抵達 "+REGIONS[i].name);sfx("level");updateHUD();saveLocal();
@@ -697,7 +768,7 @@ function updateOthers(dt){
     if(b.t<=0){pendingBursts[i]=pendingBursts[pendingBursts.length-1];pendingBursts.pop();burst(b.x,b.y,b.color,12,320,7,.7,260);}}
 }
 function sayWorld(msg){
-  msg=(msg||"").trim().slice(0,60);if(!msg)return;
+  msg=(msg||"").trim().slice(0,60);if(!msg)return;ensureDaily();daily.chat++;requestSave();
   logChat(P.name,msg,"雲海旅團");P.bubble=msg;P.bubbleT=3.4;sfx("click");
   const replies=["收到！👍","哈哈真的！","一起加油！","我也這麼覺得","走，一起打怪去！","讚啦 🎉"];
   pendingReplies.push({t:rand(1,2.2),msg:replies[irand(0,replies.length-1)]});
@@ -712,6 +783,16 @@ function update(dt){
   P.atkCd-=dt;P.swing-=dt;P.hurt-=dt;P.buffSpeed-=dt;P.buffAtk-=dt;
   for(let i=0;i<3;i++)P.skillCd[i]-=dt;
   P.mp=Math.min(d.maxMp,P.mp+dt*(3+d.maxMp*.012));
+  if(buffExp>0)buffExp-=dt;if(buffGold>0)buffGold-=dt;
+  if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0;}
+  if(playing&&!demo&&P.dead<=0){
+    chestTimer-=dt;
+    if(chestTimer<=0){chestTimer=rand(55,95);if(!bossAlive)spawnTreasure();}
+    potTimer-=dt;
+    if(autoPot&&auto&&P.pots===0&&potTimer<=0){potTimer=2;
+      if(P.gold>=180){P.gold-=180;P.pots+=5;log("🧪 GM 自動補貨：藥水 ×5（🪙180）");updateHUD();}
+      else if(P.gold>=40){P.gold-=40;P.pots+=1;log("🧪 GM 自動補貨：藥水 ×1（🪙40）");updateHUD();}}
+  }
   if(P.dead>0){P.dead-=dt;if(P.dead<=0){P.hp=d.maxHp;P.mp=d.maxMp;P.x=800;P.y=720;toast("✨ 復活","繼續旅程吧！");}}
   if(travelTimer>0){travelTimer-=dt;if(travelTimer<=0&&regionIdx<unlocked)travelTo(regionIdx+1);}
 
@@ -766,6 +847,11 @@ function update(dt){
     m.x+=m.kx*dt;m.y+=m.ky*dt;m.kx*=.82;m.ky*=.82;
     if(m.freeze>0){m.freeze-=dt;continue;}
     const dd=dist(m,P),aggro=demo?0:640;
+    if(m.treasure){m.lifeT-=dt;
+      if(m.lifeT<=0){monsters=monsters.filter(x=>x!==m);log("🌟 黃金寶箱怪逃走了…下次動作快一點！");continue;}
+      if(dd<300&&!demo){const a=Math.atan2(m.y-P.y,m.x-P.x);m.dir=Math.cos(a)>=0?1:-1;
+        m.x+=Math.cos(a)*m.speed*dt;m.y+=Math.sin(a)*m.speed*dt;}
+      m.x=clamp(m.x,40,WORLD.w-40);m.y=clamp(m.y,160,WORLD.h-40);continue;}
     if(dd<aggro&&P.dead<=0){
       const a=Math.atan2(P.y-m.y,P.x-m.x);m.dir=Math.cos(a)>=0?1:-1;
       const want=m.ranged?215:m.r+30;
@@ -793,7 +879,7 @@ function update(dt){
     pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;
     let dead=pr.life<=0;
     if(pr.friendly){for(const m of monsters){const dx=m.x-pr.x,dy=m.y-14-pr.y,rr=m.r+pr.r;
-      if(dx*dx+dy*dy<rr*rr){damageEnemy(m,pr.dmg,110,pr.silent);dead=true;break;}}}
+      if(dx*dx+dy*dy<rr*rr){damageEnemy(m,pr.dmg,110,pr.silent,!!pr.byPlayer);dead=true;break;}}}
     else if(P.dead<=0){const dx=P.x-pr.x,dy=P.y-18-pr.y;if(dx*dx+dy*dy<900){damagePlayer(pr.dmg);dead=true;}}
     if(dead){projectiles[pi]=projectiles[projectiles.length-1];projectiles.pop();}
     else if(quality>0&&Math.random()<.35)particles.push({x:pr.x,y:pr.y,vx:rand(-24,24),vy:rand(-24,24),life:.3,max:.3,color:pr.color,size:3.4,grav:0});
@@ -804,7 +890,7 @@ function update(dt){
     if(tg.t<=0){telegraphs[ti]=telegraphs[telegraphs.length-1];telegraphs.pop();sfx("boom");cam.shake=Math.max(cam.shake,7);
       burst(tg.x,tg.y,tg.friendly?"#fde047":"#f87171",44,360,7,.65,240);
       if(tg.friendly){for(const m of[...monsters]){const dx=m.x-tg.x,dy=m.y-tg.y,rr=tg.r+m.r;
-        if(dx*dx+dy*dy<rr*rr)damageEnemy(m,tg.dmg,260);}}
+        if(dx*dx+dy*dy<rr*rr)damageEnemy(m,tg.dmg,260,false,true);}}
       else{const dx=P.x-tg.x,dy=P.y-tg.y;if(dx*dx+dy*dy<tg.r*tg.r)damagePlayer(tg.dmg);}
     }
   }
@@ -814,7 +900,7 @@ function update(dt){
     if(dr.t>.45&&!demo){const a=Math.atan2(P.y-14-dr.y,P.x-dr.x),ddx=P.x-dr.x,ddy=P.y-dr.y,dd=Math.sqrt(ddx*ddx+ddy*ddy);
       dr.x+=Math.cos(a)*Math.max(0,560-dd)*dt*2.2;dr.y+=Math.sin(a)*Math.max(0,560-dd)*dt*2.2;
       if(dd<42){drops[di]=drops[drops.length-1];drops.pop();
-        if(dr.kind==="gold"){P.gold+=dr.val;stats.goldEarned+=dr.val;sfx("coin");}
+        if(dr.kind==="gold"){const gv=buffGold>0?dr.val*2:dr.val;P.gold+=gv;stats.goldEarned+=gv;sfx("coin");}
         else{P.pots++;floatText(P.x,P.y-56,"🧪 藥水 +1","#fda4af",16);sfx("potion");}
         updateHUD();requestSave();
       }}
@@ -1359,7 +1445,16 @@ function updateHUD(){
   $("bossBtn").style.display=bossReady&&playing?"block":"none";
   $("autoBtn").textContent=auto?"🤖 自動戰鬥：開":"🤖 自動戰鬥：關";
   $("autoBtn").classList.toggle("on",auto);
-  $("soundBtn").firstChild.textContent=musicOn?"🔊":"🔇";
+  ensureDaily();
+  const ob=$("objective");
+  if(ob){const boss=monsters.find(m=>m.boss);
+    let goal;
+    if(bossAlive&&boss)goal="🎯 擊敗 BOSS「"+boss.name+"」，隊友與附近旅人圍攻中！";
+    else if(bossReady)goal="🎯 BOSS 已出現，點上方紅色按鈕挑戰，集「"+R.name+"」印章！";
+    else if(stamps.every(Boolean))goal="🎯 八站全通關！目前"+["","普通","傳奇","地獄傳奇"][difficulty]+"難度，收集圖鑑與紀念品（"+souvenirs.filter(Boolean).length+"/8）";
+    else goal="🎯 再擊敗 "+Math.max(0,KILLS_FOR_BOSS-regionKills)+" 隻怪召喚 BOSS，集「"+R.name+"」印章（"+stamps.filter(Boolean).length+"/8）";
+    if(!daily.loginClaimed)goal+="<br>🎁 每日簽到可領取，點這裡去任務面板";
+    ob.innerHTML=goal;}
   const oc=$("onlineCount");if(oc)oc.textContent=others.length+1;
   const sn=$("serverName");if(sn)sn.textContent="🌐 雲海之旅 "+channel+"線 · 電腦旅人同場";
 }
@@ -1393,10 +1488,23 @@ function updateSkillUI(dt){
   if(mt!==lastMpTxt){lastMpTxt=mt;$("mptext").textContent=mt;}
   const ef=clamp(P.exp/expNeed()*100,0,100)+"%";
   if($("expfill").style.width!==ef)$("expfill").style.width=ef;
+  const bl=$("buffLine"),buffs=[];
+  if(buffExp>0)buffs.push("⭐ 經驗×2 "+Math.ceil(buffExp/60)+"分");
+  if(buffGold>0)buffs.push("🪙 金幣×2 "+Math.ceil(buffGold/60)+"分");
+  bl.style.display=buffs.length?"block":"none";
+  const bt=buffs.join(" · ");if(bl.textContent!==bt)bl.textContent=bt;
+  const boss=monsters.find(m=>m.boss),bb=$("bossBar");
+  if(boss&&bossAlive){bb.style.display="block";
+    $("bossBarName").textContent="👑 "+boss.name+"　"+Math.max(0,Math.ceil(boss.hp))+" / "+boss.maxHp;
+    $("bossBarFill").style.width=clamp(boss.hp/boss.maxHp*100,0,100)+"%";}
+  else bb.style.display="none";
+  const cb=$("combo");
+  if(combo>=5){cb.style.opacity="1";cb.innerHTML=combo+"<small>🔥 連擊 COMBO</small>";}
+  else cb.style.opacity="0";
 }
 function setupSkillButtons(){
   const c=CLASSES[P.cls];
-  for(let i=0;i<3;i++)$("skill"+i).innerHTML=c.skills[i].i+"<small>"+c.skills[i].n+"</small><span class='mpcost'>"+c.skills[i].mp+"</span><span class='cd'></span>";
+  for(let i=0;i<3;i++){$("skill"+i).setAttribute("aria-label",c.skills[i].n);$("skill"+i).innerHTML=c.skills[i].i+"<small>"+c.skills[i].n+"</small><span class='mpcost'>"+c.skills[i].mp+"</span><span class='cd'></span>";}
 }
 
 /* ---------- 面板 ---------- */
@@ -1413,6 +1521,15 @@ function openPanel(type){
        locked?"<button class='act' disabled>🔒 先擊敗上一站 BOSS</button>":
        "<button class='act gold' data-act='travel' data-i='"+i+"'>✈️ 前往旅行</button>")+"</div>";
     }).join("")+"</div>"+
+    "<div style='background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;margin-top:14px'>"+
+    "<b style='font-size:16px'>👑 挑戰難度（目前："+["","普通","傳奇","地獄傳奇"][difficulty]+"）</b>"+
+    "<p style='margin:5px 0 10px;font-size:12.5px;color:#cfe3ff;line-height:1.55'>"+(stamps.every(Boolean)?
+      "八站已通關！傳奇難度怪物更強、經驗金幣約 1.9 倍；地獄傳奇約 3.2 倍。切換後目前地區怪物會重新出現。":
+      "集滿八枚護照印章後解鎖「傳奇／地獄傳奇」難度，獎勵大幅提升。")+"</p>"+
+    "<div class='quick'>"+[1,2,3].map(i=>"<button data-act='difficulty' data-i='"+i+"'"+
+      (i===difficulty?" style='background:linear-gradient(180deg,#f59e0b,#ea580c);border-color:#fde68a'":"")+
+      (i>1&&!stamps.every(Boolean)?" disabled style='opacity:.45'":"")+">"+
+      ["","🌱 普通","🔥 傳奇","💀 地獄傳奇"][i]+(i===difficulty?"（目前）":"")+"</button>").join("")+"</div></div>"+
     "<div class='toggleRow'><span>🤖 打贏 BOSS 後自動前往下一站</span><button class='tgl "+(autoTravel?"on":"")+"' data-act='autotravel'>"+(autoTravel?"開":"關")+"</button></div>";
   }else if(type==="shop"){
     const upCost=lv=>Math.round(90*Math.pow(1.5,lv));
@@ -1425,6 +1542,8 @@ function openPanel(type){
       return "<div class='rowitem'><div class='ic'>"+icon+"</div><div class='tx'><b>"+label+"："+nm+"</b><p>強化 +1 提升能力（目前攻擊 "+d.atk+" / 防禦 "+d.def+"）</p></div><button class='act' data-act='upgrade' data-slot='"+slot+"' "+(P.gold<cost?"disabled":"")+">強化 🪙"+cost+"</button></div>";
     }).join("")+
     "<div class='rowitem'><div class='ic'>🧚</div><div class='tx'><b>小精靈夥伴 Lv."+companion.lv+"</b><p>跟著你自動射擊怪物，升級提升傷害與攻速。</p></div><button class='act' data-act='companion' "+(P.gold<Math.round(150*Math.pow(1.6,companion.lv))?"disabled":"")+">升級 🪙"+Math.round(150*Math.pow(1.6,companion.lv))+"</button></div>"+
+    "<div class='rowitem'><div class='ic'>⭐</div><div class='tx'><b>經驗加倍藥水（5 分鐘）</b><p>經驗值 ×2，衝等神器。"+(buffExp>0?"目前剩餘約 "+Math.ceil(buffExp/60)+" 分鐘，可再買延長。":"")+"</p></div><button class='act gold' data-act='buyexp' "+(P.gold<250+regionIdx*120?"disabled":"")+">🪙"+(250+regionIdx*120)+"</button></div>"+
+    "<div class='rowitem'><div class='ic'>🍀</div><div class='tx'><b>黃金幸運符（5 分鐘）</b><p>撿到的金幣 ×2。"+(buffGold>0?"目前剩餘約 "+Math.ceil(buffGold/60)+" 分鐘，可再買延長。":"")+"</p></div><button class='act gold' data-act='buygoldbuff' "+(P.gold<200+regionIdx*100?"disabled":"")+">🪙"+(200+regionIdx*100)+"</button></div>"+
     "<div class='rowitem'><div class='ic'>💎</div><div class='tx'><b>寶石換金幣</b><p>1 顆寶石換 500 金幣。</p></div><button class='act green' data-act='gem2gold' "+(P.gems<1?"disabled":"")+">💎1 → 🪙500</button></div>";
   }else if(type==="bag"){
     B.innerHTML="<h2>🎒 背包與裝備</h2><div class='psub'>"+CLASSES[P.cls].face+" "+esc(P.name)+"（"+CLASSES[P.cls].name+" Lv."+P.level+"）· 攻擊 "+d.atk+" · 防禦 "+d.def+" · 暴擊 "+Math.round(d.crit*100)+"% · 移速 "+d.speed+"</div>"+
@@ -1432,16 +1551,47 @@ function openPanel(type){
       return "<div class='rowitem'><div class='ic'>"+icon+"</div><div class='tx'><b>"+label+"："+names[Math.min(names.length-1,Math.floor((lv-1)/2))]+" +"+lv+"</b><p>強化等級 "+lv+"，在商店可繼續強化。</p></div></div>";}).join("")+
     "<div class='rowitem'><div class='ic'>🧪</div><div class='tx'><b>回復藥水 ×"+P.pots+"</b><p>按 Q 或點藥水按鈕使用。</p></div><button class='act green' data-act='drink'>喝一瓶</button></div>"+
     "<div class='rowitem'><div class='ic'>🧚</div><div class='tx'><b>小精靈夥伴 Lv."+companion.lv+"</b><p>自動攻擊附近怪物。</p></div></div>"+
+    "<div class='rowitem'><div class='ic'>📖</div><div class='tx'><b>收藏進度</b><p>怪物圖鑑 "+Object.keys(codex).length+" / 33 種 · 紀念品 "+souvenirs.filter(Boolean).length+" / 8 · 最高連擊 "+bestCombo+" · 黃金寶箱怪 "+stats.treasure+" 隻"+(buffExp>0?" · ⭐經驗×2 剩 "+Math.ceil(buffExp/60)+" 分":"")+(buffGold>0?" · 🪙金幣×2 剩 "+Math.ceil(buffGold/60)+" 分":"")+"</p></div><button class='act' data-act='openquest'>看圖鑑</button></div>"+
     "<h2 style='font-size:19px;margin-top:16px'>🎁 最近掉落</h2><div class='psub'>"+(dropLog.length?dropLog.join("、"):"還沒有掉落裝備，打精英怪與 BOSS 掉率更高！")+"</div>";
   }else if(type==="quest"){
-    const vals={kills:stats.kills,bosses:stats.bosses,stamps:stamps.filter(Boolean).length,level:P.level,goldEarned:stats.goldEarned};
-    B.innerHTML="<h2>📘 旅行護照</h2><div class='psub'>集滿八站印章成為傳奇旅行者。總擊敗 "+stats.kills+" 隻 · BOSS "+stats.bosses+" 隻</div><div class='stamps'>"+
+    ensureDaily();
+    const vals={kills:stats.kills,bosses:stats.bosses,stamps:stamps.filter(Boolean).length,level:P.level,goldEarned:stats.goldEarned,bestCombo:bestCombo,treasure:stats.treasure,souvenirs:souvenirs.filter(Boolean).length};
+    const yest=todayStr(new Date(Date.now()-86400000));
+    const nextStreak=daily.lastLogin===yest?(daily.loginStreak||0)+1:1;
+    const loginReward=LOGIN_REWARDS[((daily.loginClaimed?Math.max(1,daily.loginStreak):nextStreak)-1)%7];
+    B.innerHTML="<h2>📘 任務、護照與圖鑑</h2><div class='psub'>總擊敗 "+stats.kills+" 隻 · BOSS "+stats.bosses+" 隻 · 最高連擊 "+bestCombo+" · 黃金寶箱怪 "+stats.treasure+" 隻</div>"+
+    "<div style='background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:13px 15px;margin-bottom:14px'>"+
+    "<b style='font-size:16px;color:#fde68a'>🎁 每日簽到（連續 "+(daily.loginClaimed?daily.loginStreak:nextStreak)+" 天）</b>"+
+    "<p style='margin:6px 0 10px;font-size:13px;color:#dbeafe'>今天獎勵："+rewardText(loginReward)+" · 連續簽到獎勵越來越好，第 7 天 💎5</p>"+
+    (daily.loginClaimed?"<button class='act' disabled>✅ 今日已簽到，明天再來</button>":
+     "<button class='act gold' data-act='loginclaim'>🎁 領取簽到獎勵 "+rewardText(loginReward)+"</button>")+"</div>"+
+    "<h2 style='font-size:19px'>📅 每日任務</h2><div class='psub'>每天重置，全部完成再送 💎3</div>"+
+    DAILY_QUESTS.map(q=>{
+      const v=Math.min(daily[q.key]||0,q.goal),done=(daily[q.key]||0)>=q.goal,got=daily.claimed[q.id];
+      return "<div class='rowitem'><div class='ic'>"+(got?"✅":done?"🎁":"🎯")+"</div><div class='tx'><b>"+q.n+"</b><p>"+q.d+"（"+v+" / "+q.goal+"）· 獎勵 "+rewardText(q.reward)+"</p>"+
+      "<div class='pbar2'><i style='width:"+Math.round(v/q.goal*100)+"%'></i></div></div>"+
+      (got?"<button class='act' disabled>已領取</button>":done?"<button class='act gold' data-act='dailyclaim' data-id='"+q.id+"'>領取</button>":"<button class='act' disabled>進行中</button>")+"</div>";
+    }).join("")+
+    "<h2 style='font-size:19px;margin-top:18px'>📘 旅行護照（"+vals.stamps+" / 8）</h2><div class='psub'>集滿八站印章解鎖傳奇難度</div><div class='stamps'>"+
     REGIONS.map((R,i)=>"<div class='stamp "+(stamps[i]?"got":"")+"'>"+(stamps[i]?R.icon+"<br>"+R.name:"？<br>"+R.name)+"</div>").join("")+"</div>"+
+    "<h2 style='font-size:19px'>🎁 旅行紀念品（"+vals.souvenirs+" / 8）</h2><div class='psub'>擊敗各站 BOSS 必得，也可能打怪掉落</div><div class='stamps'>"+
+    SOUVENIRS.map((sv,i)=>"<div class='stamp "+(souvenirs[i]?"got":"")+"'>"+(souvenirs[i]?sv[0]+"<br>"+sv[1]:"？<br>"+REGIONS[i].name)+"</div>").join("")+"</div>"+
+    "<h2 style='font-size:19px'>🏆 成就任務</h2><div class='psub'>長期目標，獎勵豐厚</div>"+
     QUESTS.map(q=>{
       const v=Math.min(vals[q.key],q.goal),done=vals[q.key]>=q.goal,got=claimed[q.id];
-      return "<div class='rowitem'><div class='ic'>"+(got?"✅":done?"🎁":"🎯")+"</div><div class='tx'><b>"+q.n+"</b><p>"+q.d+"（"+v+" / "+q.goal+"）· 獎勵 "+(q.reward[0]==="gold"?"🪙":"💎")+q.reward[1]+"</p></div>"+
+      return "<div class='rowitem'><div class='ic'>"+(got?"✅":done?"🎁":"🎯")+"</div><div class='tx'><b>"+q.n+"</b><p>"+q.d+"（"+v+" / "+q.goal+"）· 獎勵 "+rewardText(q.reward)+"</p>"+
+      "<div class='pbar2'><i style='width:"+Math.round(v/q.goal*100)+"%'></i></div></div>"+
       (got?"<button class='act' disabled>已領取</button>":done?"<button class='act gold' data-act='claim' data-id='"+q.id+"'>領取獎勵</button>":"<button class='act' disabled>進行中</button>")+"</div>";
-    }).join("");
+    }).join("")+
+    "<h2 style='font-size:19px;margin-top:18px'>📖 怪物圖鑑（"+Object.keys(codex).length+" / 33）</h2><div class='psub'>擊敗怪物登錄圖鑑，含黃金寶箱怪</div>"+
+    REGIONS.map(R=>"<b style='display:block;margin:10px 0 7px'>"+R.icon+" "+R.country+" · "+R.name+"</b><div class='codexGrid'>"+
+      R.mons.concat([R.boss]).map(mn=>{
+        const n=codex[mn[0]]||0,isBoss=mn===R.boss;
+        return "<div class='codexItem "+(n?"":"locked")+"'><div class='ci'>"+(n?SHAPE_ICON[mn[2]]||"👾":"❓")+"</div>"+
+        (n?(isBoss?"👑 ":"")+mn[0]+"<br><span style='color:#a7f3d0'>擊敗 "+n+" 隻</span>":"？？？<br><span>尚未擊敗</span>")+"</div>";
+      }).join("")+"</div>").join("")+
+    "<div class='codexGrid'><div class='codexItem "+(codex["黃金寶箱怪"]?"":"locked")+"'><div class='ci'>"+(codex["黃金寶箱怪"]?"🌟":"❓")+"</div>"+
+    (codex["黃金寶箱怪"]?"黃金寶箱怪<br><span style='color:#a7f3d0'>擊敗 "+codex["黃金寶箱怪"]+" 隻</span>":"？？？<br><span>隨機出現的稀有怪</span>")+"</div></div>";
   }else if(type==="social"){
     const sorted=[...others].sort((a,b)=>(b.party-a.party)||(b.level-a.level));
     const rank=[{name:P.name,level:P.level,cls:P.cls,me:true}]
@@ -1481,6 +1631,7 @@ function openPanel(type){
     "<div class='toggleRow'><span>🔊 攻擊與魔法音效</span><button class='tgl "+(sfxOn?"on":"")+"' data-act='sfx'>"+(sfxOn?"開":"關")+"</button></div>"+
     "<div class='toggleRow'><span>🤖 自動戰鬥掛機</span><button class='tgl "+(auto?"on":"")+"' data-act='auto'>"+(auto?"開":"關")+"</button></div>"+
     "<div class='toggleRow'><span>✈️ 打贏 BOSS 自動前往下一站</span><button class='tgl "+(autoTravel?"on":"")+"' data-act='autotravel'>"+(autoTravel?"開":"關")+"</button></div>"+
+    "<div class='toggleRow'><span>🧪 藥水用完自動補貨（掛機必備）</span><button class='tgl "+(autoPot?"on":"")+"' data-act='autopot'>"+(autoPot?"開":"關")+"</button></div>"+
     "<div style='background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);border-radius:16px;padding:13px 15px;margin-top:16px'>"+
     "<b style='font-size:16px;color:#a7f3d0'>☁️ 網站自動同步中</b>"+
     "<p style='margin:6px 0 0;font-size:13px;color:#dbeafe;line-height:1.6'>"+esc(P.name)+" · Lv."+P.level+" · "+REGIONS[regionIdx].icon+" "+REGIONS[regionIdx].name+
@@ -1491,6 +1642,14 @@ function openPanel(type){
     "<p style='margin:6px 0 0;font-size:13px;color:#dbeafe;line-height:1.6'>連線狀態："+(connOnline?"🟢 連線中":"📴 已斷線（進度已保存本機，連上自動重連）")+
     " · 本次已自動重連 "+gmReconnects+" 次 · 目前 "+Math.round(fpsEMA)+" FPS"+(liteMode?"（極速流暢中）":"")+
     "<br>斷線、切分頁、裝置喚醒都會自動重連接續進度；掉幀自動降特效解卡頓。覺得卡就按下面，GM 立即處理。</p></div>"+
+    "<div style='background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 15px;margin-top:12px'>"+
+    "<b style='font-size:16px'>❓ 玩法說明</b><div class='helpList'>"+
+    "🎯 目標：每站擊敗 10 隻怪召喚 BOSS，集滿八枚護照印章通關，再挑戰傳奇難度。<br>"+
+    "🕹️ 操作：左搖桿移動、右下攻擊與技能；鍵盤 WASD 移動、J 攻擊、1/2/3 技能、Q 喝藥、F 自動戰鬥、M 地圖。<br>"+
+    "🤖 掛機：自動戰鬥會自己找怪、放技能、喝藥、挑戰 BOSS 並前往下一站。<br>"+
+    "🎁 每日：簽到與每日任務在「護照」面板領取；離線回來有離線收益。<br>"+
+    "🌟 黃金寶箱怪：隨機出現會逃跑，28 秒內擊敗拿 💎2；連擊每 25 下有金幣獎勵。<br>"+
+    "📖 收藏：怪物圖鑑與各站紀念品在護照面板查看；左上目標欄點下去直達任務。</div></div>"+
     "<div style='margin-top:12px;display:flex;gap:9px;flex-wrap:wrap'><button class='act gold' data-act='gmfix'>🛡️ GM 立即重連＋解卡頓</button>"+
     "<button class='act green' data-act='syncnow'>☁️ 立即同步</button>"+
     "<button class='act' style='background:linear-gradient(180deg,#f87171,#dc2626)' data-act='deletesave'>🗑️ 刪除網站記錄</button></div>";
@@ -1532,6 +1691,30 @@ $("panelBody").addEventListener("click",e=>{
   else if(act==="quickchat"){sayWorld(btn.dataset.msg);return;}
   else if(act==="quality"){qualityMode=qualityMode==="smooth"?"auto":qualityMode==="auto"?"pretty":"smooth";
     applyQuality();toast("⚡ 畫質模式","已切換為"+(qualityMode==="smooth"?"流暢優先（不卡頓）":qualityMode==="auto"?"自動調節":"精緻"));sfx("click");}
+  else if(act==="loginclaim"){ensureDaily();
+    if(!daily.loginClaimed){const yest=todayStr(new Date(Date.now()-86400000));
+      daily.loginStreak=daily.lastLogin===yest?(daily.loginStreak||0)+1:1;
+      daily.lastLogin=todayStr();daily.loginClaimed=true;
+      const r=LOGIN_REWARDS[(daily.loginStreak-1)%7];grantReward(r);
+      toast("🎁 簽到成功","連續 "+daily.loginStreak+" 天 · 獲得 "+rewardText(r));sfx("win");}}
+  else if(act==="dailyclaim"){ensureDaily();
+    const q=DAILY_QUESTS.find(x=>x.id===btn.dataset.id);
+    if(q&&!daily.claimed[q.id]&&(daily[q.key]||0)>=q.goal){daily.claimed[q.id]=true;grantReward(q.reward);
+      toast("📅 每日任務完成",q.n+" · 獲得 "+rewardText(q.reward));sfx("win");
+      if(!daily.allClaimed&&DAILY_QUESTS.every(x=>daily.claimed[x.id])){
+        daily.allClaimed=true;P.gems+=3;
+        setTimeout(()=>toast("🎁 每日全完成寶箱","💎+3 明天繼續加油！"),900);}}}
+  else if(act==="difficulty"){const nd=+btn.dataset.i;
+    if(nd!==difficulty&&(nd===1||stamps.every(Boolean))){difficulty=nd;
+      monsters=[];bossAlive=false;bossReady=false;regionKills=0;fillMonsters();
+      toast("👑 難度切換",["","🌱 普通難度","🔥 傳奇難度：獎勵約 1.9 倍","💀 地獄傳奇：獎勵約 3.2 倍"][nd]);
+      logSystem(P.name+" 切換到"+["","普通","傳奇","地獄傳奇"][nd]+"難度");sfx("boss");}}
+  else if(act==="buyexp"){const cost=250+regionIdx*120;
+    if(P.gold>=cost){P.gold-=cost;buffExp=Math.min(900,buffExp+300);sfx("level");log("⭐ 經驗加倍啟動 5 分鐘");}}
+  else if(act==="buygoldbuff"){const cost=200+regionIdx*100;
+    if(P.gold>=cost){P.gold-=cost;buffGold=Math.min(900,buffGold+300);sfx("level");log("🍀 金幣加倍啟動 5 分鐘");}}
+  else if(act==="autopot"){autoPot=!autoPot;}
+  else if(act==="openquest"){openPanel("quest");return;}
   else if(act==="claim"){const q=QUESTS.find(x=>x.id===btn.dataset.id);
     if(q&&!claimed[q.id]){claimed[q.id]=true;
       if(q.reward[0]==="gold")P.gold+=q.reward[1];else P.gems+=q.reward[1];
@@ -1553,14 +1736,14 @@ $("panelBody").addEventListener("click",e=>{
 /* ---------- 網站自動同步（不用同步碼） ---------- */
 const SAVE_KEY="travel-adventure-save-v1";
 let pendingSave=null,continueMode=false;
-function collectSave(){
+function collectSave(){ensureDaily();
   const party=partyMembers().length?partyMembers().map(o=>({name:o.name,cls:o.cls,level:o.level,guild:o.guild})):partyData;
   return {v:3,cls:P.cls,name:P.name,level:P.level,exp:P.exp,gold:P.gold,gems:P.gems,pots:P.pots,
     hp:Math.round(P.hp),mp:Math.round(P.mp),x:Math.round(P.x),y:Math.round(P.y),dir:P.dir,dead:Math.max(0,P.dead),
     buffSpeed:Math.max(0,P.buffSpeed),buffAtk:Math.max(0,P.buffAtk),skillCd:P.skillCd.map(v=>Math.max(0,v)),
     gear:P.gear,regionIdx,unlocked,stamps,regionKills,bossReady:bossReady||bossAlive,
     companionLv:companion.lv,companionX:Math.round(companion.x),companionY:Math.round(companion.y),
-    stats,claimed,dropLog,auto,autoTravel,musicOn,sfxOn,qualityMode,partyData:party,channel,friends,savedAt:Date.now()};
+    stats,claimed,dropLog,auto,autoTravel,musicOn,sfxOn,qualityMode,partyData:party,channel,friends,codex,souvenirs,daily,difficulty,bestCombo,buffExp:Math.round(buffExp),buffGold:Math.round(buffGold),autoPot,savedAt:Date.now()};
 }
 let applyingSave=false,saveQueued=null;
 function saveLocal(force){
@@ -1592,7 +1775,14 @@ function applySave(data,fromSync){
   P.gear=Object.assign(P.gear,data.gear||{});
   unlocked=clamp(data.unlocked||0,0,7);
   stamps=Array.isArray(data.stamps)&&data.stamps.length===8?data.stamps:stamps;
-  companion.lv=data.companionLv||1;stats=Object.assign({kills:0,bosses:0,goldEarned:0},data.stats||{});
+  companion.lv=data.companionLv||1;stats=Object.assign({kills:0,bosses:0,goldEarned:0,treasure:0},data.stats||{});
+  codex=(data.codex&&typeof data.codex==="object")?data.codex:{};
+  souvenirs=Array.isArray(data.souvenirs)&&data.souvenirs.length===8?data.souvenirs.map(Boolean):[false,false,false,false,false,false,false,false];
+  daily=Object.assign({date:"",kills:0,boss:0,chat:0,comboMax:0,claimed:{},loginClaimed:false,loginStreak:0,lastLogin:"",allClaimed:false},data.daily||{});
+  ensureDaily();
+  difficulty=clamp(data.difficulty||1,1,3);bestCombo=data.bestCombo||0;combo=0;comboTimer=0;
+  buffExp=clamp(data.buffExp||0,0,900);buffGold=clamp(data.buffGold||0,0,900);
+  autoPot=data.autoPot===true;chestTimer=rand(40,80);
   claimed=data.claimed||{};dropLog=data.dropLog||[];
   auto=data.auto!==false;autoTravel=data.autoTravel!==false;
   musicOn=data.musicOn!==false;sfxOn=data.sfxOn!==false;
@@ -1603,7 +1793,7 @@ function applySave(data,fromSync){
   applyQuality();
   selClass=data.cls;
   startGame(true);
-  travelTo(clamp(data.regionIdx||0,0,unlocked));
+  travelTo(clamp(data.regionIdx||0,0,unlocked),true);
   // 還原精確進度：位置、血魔、打怪進度
   const d=derived();
   if(data.x)P.x=clamp(data.x,36,WORLD.w-36);
@@ -1618,7 +1808,17 @@ function applySave(data,fromSync){
   if(data.companionY)companion.y=clamp(data.companionY,120,WORLD.h-36);
   cam.x=P.x;cam.y=P.y;
   applyingSave=false;
-  updateHUD();updatePartyUI();if(!fromSync)saveLocal(true);
+  updateHUD();updatePartyUI();
+  if(!fromSync&&data.savedAt){
+    const hrs=(Date.now()-data.savedAt)/3600000;
+    if(hrs>0.17){const capH=Math.min(hrs,8);
+      const g=Math.round(capH*(60+P.level*12+regionIdx*45));
+      const e=Math.round(capH*(40+P.level*10+regionIdx*30));
+      const pots=Math.min(3,Math.floor(capH/2));
+      P.gold+=g;stats.goldEarned+=g;P.pots+=pots;gainExp(e);
+      setTimeout(()=>{toast("🌙 離線收益","隊友幫你打怪 "+(hrs>=1?hrs.toFixed(1)+" 小時":Math.round(hrs*60)+" 分鐘")+" · 🪙+"+g+" ⭐+"+e+(pots?" 🧪+"+pots:""));sfx("win");},1400);
+      log("🌙 離線收益 🪙+"+g+" ⭐+"+e+(pots?" 🧪+"+pots:""));}}
+  if(!fromSync)saveLocal(true);
   return true;
 }
 function refreshContinueUI(){
@@ -1776,6 +1976,7 @@ $("soundBtn").addEventListener("click",()=>{audioInit();openPanel("save");});
 $("fsBtn").addEventListener("click",toggleFullscreen);
 $("fsStartBtn").addEventListener("click",toggleFullscreen);
 $("status").addEventListener("click",()=>{if(playing)openPanel("bag");});
+$("objective").addEventListener("click",e=>{e.stopPropagation();if(playing){audioInit();openPanel("quest");}});
 
 /* ---------- 開始 ---------- */
 function renderClasses(){
@@ -1807,10 +2008,15 @@ function startNewGame(){
   audioInit();sfx("win");
   P=newPlayer(selClass,$("nameInput").value.trim()||"冒險者");
   regionIdx=0;unlocked=0;stamps=[false,false,false,false,false,false,false,false];
-  regionKills=0;bossAlive=false;bossReady=false;stats={kills:0,bosses:0,goldEarned:0};claimed={};dropLog=[];
+  regionKills=0;bossAlive=false;bossReady=false;stats={kills:0,bosses:0,goldEarned:0,treasure:0};claimed={};dropLog=[];
+  codex={};souvenirs=[false,false,false,false,false,false,false,false];
+  daily={date:"",kills:0,boss:0,chat:0,comboMax:0,claimed:{},loginClaimed:false,loginStreak:0,lastLogin:"",allClaimed:false};
+  ensureDaily();difficulty=1;combo=0;comboTimer=0;bestCombo=0;buffExp=0;buffGold=0;autoPot=false;chestTimer=55;
   companion.lv=1;auto=true;continueMode=false;pendingSave=null;partyData=null;channel=1;friends=[];
   startGame(false);saveLocal(true);
   log("☁️ 所有記錄自動同步在網站上，不用同步碼");
+  setTimeout(()=>log("🎯 看左上目標欄：打 10 隻怪召喚 BOSS，點目標欄看每日任務與簽到"),1600);
+  setTimeout(()=>log("🎁 記得去「護照」面板領每日簽到，怪物圖鑑也在那裡"),4200);
 }
 function autoFullscreen(){try{if(window.self===window.top)enterFullscreen();}catch(e){}}
 $("startBtn").addEventListener("click",()=>{
