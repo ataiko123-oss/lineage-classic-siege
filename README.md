@@ -1,9 +1,10 @@
-# 天堂經典版攻城遊戲
+# 免費網頁遊戲合集（非官方同人作品）
 
-以天堂經典版為原型的血盟攻城網頁遊戲（非官方同人作品）：王族、騎士、法師、妖精射手，五支血盟每組八人（王族1、騎士3、法師2、妖精射手2）、共四十人，空位由電腦補滿。不用等玩家：打開頁面電腦自動進行對局無限循環，真人隨時中途加入換掉電腦。一場10分鐘，前3分鐘野外打怪PK升級（殺人有經驗、血盟經驗共享、怪掉裝備與金幣），後7分鐘攻城：打破外城門與內城門、打倒王座下的NPC王，只有王族摸王冠奪冠；持冠後只有殺死持冠王族才能奪冠，持冠血盟在城堡重生、內城門自由進出。等級經驗轉數跨場保留，100級轉生最高100轉、100轉100等後回100轉1等無限循環；玩家經驗金幣2倍，電腦最高100級下一場歸1。五村莊加城堡主村莊，商店NPC可買道具裝備學技能，血盟總金幣達一萬自動買盟屋、買盟屋後攻城才能在主村復活。對話彈幕（公告在上、玩家對話在下）、移動滾輪在正中間、全自動攻擊魔法可掛機。素材音樂使用網路免費授權，Base Sepolia免費測試網上鏈紀錄，GitHub Pages免費主機，全部免費。
+不用下載、不用註冊，手機電腦打開就能玩，全部免費、素材音樂用免費授權／原創合成，無官方圖檔音樂。
 
-線上遊玩：https://ataiko123-oss.github.io/lineage-classic-siege/
+- 天堂經典版攻城遊戲（RO 仙境風格、八隊每隊五人共 40 人、電腦補滿可中途加入、10 分鐘一場攻城奪王冠、全自動可掛機）：https://ataiko123-oss.github.io/lineage-classic-siege/ ｜ itch.io https://ataiko123.itch.io/lineage-classic-siege
+- 信長：天下再臨 MOBA（戰國 5v5、10 位武將、三路推塔、野區神獸、裝備商店）：https://ataiko123-oss.github.io/lineage-classic-siege/nobunaga/ ｜ itch.io https://ataiko123.itch.io/nobunaga-moba
+- 魔獸爭霸三重製版（四種族四英雄、採金伐木、訓練士兵、英雄大招、地精商店）：https://ataiko123-oss.github.io/lineage-classic-siege/warcraft/ ｜ itch.io https://ataiko123.itch.io/warcraft-3-remastered
+- 寶可夢遊戲（選夥伴探索、捕捉 30 種、回合對戰、道館徽章、自動戰鬥）：https://ataiko123-oss.github.io/lineage-classic-siege/pokemon/ ｜ itch.io https://ataiko123.itch.io/pokemon-game
 
-關鍵字：天堂經典版、攻城遊戲、王族、騎士、法師、妖精射手、血盟攻城、奪王冠
-
-> 非官方同人作品，與《天堂》官方及相關權利人無關，並非官方遊戲。
+> 非官方同人作品，與各原作官方及相關權利人無關。
