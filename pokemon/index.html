@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>寶可夢GO</title>
-<meta name="description" content="寶可夢GO：選夥伴探索、捕捉寶可夢、回合對戰、進化圖鑑、挑戰道館，進度自動同步。">
+<meta name="description" content="寶可夢GO：探索捕捉、轉補給站、孵蛋、閃光寶可夢、日夜天氣、星塵強化、挑戰道館與冠軍，進度自動同步。">
 <style>
 :root{
   --bg:#dff3ff;--bg2:#bfe8c9;--panel:#ffffff;--panel2:#f2f8ff;--ink:#17324a;--muted:#5b7590;
@@ -304,6 +304,7 @@ body.drawer-open #closePanel{display:block}
 /* 直向 */
 @media(orientation:portrait){
  .hud{gap:5px}
+ .envChip{display:none}
  .chip,.tgl{padding:4px 9px;font-size:12.5px}
  .zoneTag{top:calc(94px + env(safe-area-inset-top,0px))}
  #closePanel{top:calc(94px + env(safe-area-inset-top,0px))}
@@ -345,6 +346,20 @@ body.drawer-open #closePanel{display:block}
  .starter canvas{width:74px;height:74px}
  .evoBig{width:130px;height:130px}
 }
+/* ---------- 補充包：投球圈、圖鑑工具、目標指引 ---------- */
+#aimRing{position:absolute;z-index:8;width:150px;height:150px;border:5px solid #ffd83d;border-radius:50%;
+ box-shadow:0 0 0 3px rgba(227,53,13,.75),inset 0 0 24px rgba(255,216,61,.35);display:none;pointer-events:none;
+ transform:translate(-50%,-50%)}
+#aimRing::after{content:"";position:absolute;inset:44%;border-radius:50%;background:rgba(255,255,255,.9);
+ box-shadow:0 0 0 3px rgba(227,53,13,.8)}
+.dexTools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.dexTools input{flex:1;min-width:150px;min-height:42px;border:2.5px solid var(--line);border-radius:999px;
+ padding:8px 16px;font:inherit;font-weight:700;color:var(--ink);background:var(--panel)}
+.objective{background:linear-gradient(180deg,#fff8d6,#ffedb0);border:2px solid #f5c623;border-radius:14px;
+ padding:10px 12px;font-weight:900;line-height:1.55;margin-bottom:10px;color:#5a3d00}
+.objective small{display:block;color:#8a6a1a;font-weight:700}
+.partyHead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-weight:900}
+.partyHead .spacer{flex:1}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -357,7 +372,7 @@ body.drawer-open #closePanel{display:block}
       <div class="stage" id="stage">
         <canvas id="world"></canvas>
         <div class="zoneTag" id="zoneTag">真新鎮</div>
-        <div class="hintTag">WASD／方向鍵移動 · 點地圖走過去 · 草叢遇野生寶可夢</div>
+        <div class="hintTag">WASD／方向鍵移動 · 草叢遇怪 · 補給站轉道具 · 湖邊可釣魚</div>
         <button id="interactBtn" type="button"></button>
         <div class="dpad" id="dpad">
           <button type="button" class="up" data-dir="up" aria-label="上">▲</button>
@@ -375,6 +390,7 @@ body.drawer-open #closePanel{display:block}
             <div class="bcard enemy" id="enemyCard"></div>
             <div class="bcard mine" id="myCard"></div>
             <canvas id="ballFx" width="88" height="88"></canvas>
+            <div id="aimRing"></div>
             <div class="switchList" id="switchList">
               <h3>換哪一隻上場？</h3>
               <div class="switchGrid" id="switchGrid"></div>
@@ -445,7 +461,7 @@ body.drawer-open #closePanel{display:block}
 <div class="overlay" id="starterOverlay">
   <div class="sheet">
     <h2>寶可夢GO</h2>
-    <p>選擇你的第一位夥伴！進度會自動同步，隨時回來接著玩。<br>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>選一隻寶可夢，和牠一起探索草叢、捕捉新夥伴、挑戰道館吧！」</p>
+    <p>選擇你的第一位夥伴！進度會自動同步，隨時回來接著玩。<br>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>探索草叢捕捉夥伴、轉補給站拿道具、走路孵蛋、挑戰道館與冠軍吧！」</p>
     <div class="starterGrid" id="starterGrid"></div>
   </div>
 </div>
@@ -559,7 +575,10 @@ const ITEMS=[
  {id:"potion",n:"傷藥",ds:"回復一隻寶可夢 60 HP",price:150,ico:"✚",c:"#e85a8a"},
  {id:"superPotion",n:"好傷藥",ds:"回復一隻寶可夢 150 HP",price:350,ico:"✚",c:"#c83a6e"},
  {id:"revive",n:"活力碎片",ds:"讓瀕死的寶可夢回復一半 HP",price:400,ico:"◆",c:"#f5c623"},
- {id:"candy",n:"神奇糖果",ds:"讓一隻寶可夢直接升 1 級",price:800,ico:"●",c:"#7a63b8"}
+ {id:"candy",n:"神奇糖果",ds:"讓一隻寶可夢直接升 1 級",price:800,ico:"●",c:"#7a63b8"},
+ {id:"berry",n:"勿花果",ds:"對戰中餵給野生寶可夢，大幅提高捕捉率",price:120,ico:"❀",c:"#e85a8a"},
+ {id:"repel",n:"驅蟲噴霧",ds:"3 分鐘內野生寶可夢不會主動靠近（商店頁使用）",price:250,ico:"✦",c:"#35b558"},
+ {id:"egg",n:"寶可夢蛋",ds:"走路孵化，可能孵出稀有或閃光寶可夢（同時只能帶一顆）",price:500,ico:"◎",c:"#7ab8e8"}
 ];
 const TRAINERS=[
  {id:"t1",name:"短褲小子 阿翔",x:12,y:22,c:"#35b558",team:[[52,6],[39,7]],reward:220,line:"我的喵喵超可愛的，來對戰吧！"},
@@ -573,13 +592,20 @@ const GYMS=[
  {id:"g2",name:"水系道館 · 館主 小霞",badge:"藍色徽章",c:"#2a75bb",team:[[54,22],[8,24],[130,25]],reward:2200,line:"水流無形，攻勢無盡！"},
  {id:"g3",name:"電系道館 · 館主 馬志士",badge:"橙色徽章",c:"#e8b400",team:[[25,30],[26,32],[59,33]],reward:3600,line:"感受雷電的震撼吧！"}
 ];
+const CHAMPION={id:"champion",name:"冠軍挑戰 · 傳說訓練家 小赤",badge:"冠軍獎盃",c:"#7038f8",
+ team:[[130,36],[149,38],[94,40],[150,42]],reward:8000,line:"集滿徽章的人，來證明你是最強的吧！"};
 const QUESTS=[
  {id:"q1",n:"捕捉 3 隻寶可夢",goal:3,key:"caught",rw:300},
  {id:"q2",n:"贏得 5 場對戰",goal:5,key:"wins",rw:500},
  {id:"q3",n:"圖鑑登錄 10 種",goal:10,key:"dex",rw:800},
  {id:"q4",n:"取得 1 枚道館徽章",goal:1,key:"badges",rw:1000},
  {id:"q5",n:"捕捉 15 隻寶可夢",goal:15,key:"caught",rw:1500},
- {id:"q6",n:"集滿 3 枚徽章成為冠軍",goal:3,key:"badges",rw:5000}
+ {id:"q6",n:"集滿 3 枚徽章成為冠軍",goal:3,key:"badges",rw:5000},
+ {id:"q7",n:"轉動補給站 5 次",goal:5,key:"spins",rw:600},
+ {id:"q8",n:"孵化 1 顆寶可夢蛋",goal:1,key:"hatched",rw:900},
+ {id:"q9",n:"贏得 20 場對戰",goal:20,key:"wins",rw:2000},
+ {id:"q10",n:"圖鑑登錄 20 種",goal:20,key:"dex",rw:2500},
+ {id:"q11",n:"擊敗冠軍小赤",goal:1,key:"champion",rw:6000}
 ];
 /* ================= 狀態 ================= */
 const $=id=>document.getElementById(id);
@@ -589,15 +615,30 @@ const irnd=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let uidC=1;
-function newState(){return{started:false,coins:600,balls:{poke:10,great:3,ultra:1},items:{potion:3,superPotion:0,revive:1,candy:0},
+function newState(){return{started:false,coins:600,stardust:300,balls:{poke:10,great:3,ultra:1},
+items:{potion:3,superPotion:0,revive:1,candy:0,berry:3,repel:0},
 party:[],box:[],seen:{},caughtDex:{},badges:[],beaten:{},questDone:{},
-stats:{caught:0,wins:0},records:[],px:22.5,py:27.5,selBall:"poke",music:true,autoExplore:false,autoBattle:false,perfMode:"auto"};}
+stats:{caught:0,wins:0,spins:0,hatched:0,shiny:0},records:[],px:22.5,py:27.5,selBall:"poke",
+music:true,autoExplore:false,autoBattle:false,perfMode:"auto",
+egg:null,stopCd:{},houseCd:{},repelUntil:0,lastDaily:"",championWins:0};}
 let S=newState();
 function makeMon(sid,lv){const sp=DEX[sid];const mv=sp.moves.filter(m=>m[0]<=lv).map(m=>m[1]);
-const uniq=[...new Set(mv)].slice(-4);const mon={uid:uidC++,sid,lv,xp:0,hp:1,moves:uniq.length?uniq:["tackle"],status:null};
+const uniq=[...new Set(mv)].slice(-4);const mon={uid:uidC++,sid,lv,xp:0,hp:1,moves:uniq.length?uniq:["tackle"],status:null,shiny:false,power:0};
 mon.hp=maxHp(mon);return mon;}
-function maxHp(m){const b=DEX[m.sid].hp;return Math.floor(b*2*m.lv/100)+m.lv+10;}
-function statOf(m,k){return Math.floor(DEX[m.sid][k]*2*m.lv/100)+5;}
+function powerMul(m){return 1+(m.power||0)*.04;}
+function maxHp(m){const b=DEX[m.sid].hp;return Math.floor((Math.floor(b*2*m.lv/100)+m.lv+10)*powerMul(m));}
+function statOf(m,k){return Math.floor((Math.floor(DEX[m.sid][k]*2*m.lv/100)+5)*powerMul(m));}
+function monName(m){return (m&&m.shiny?"✨":"")+DEX[m.sid].name;}
+function powerCost(m){return 100+(m.power||0)*80;}
+/* 日夜與天氣（依裝置時間）：夜晚幽靈系較常出沒、天氣加成對應屬性招式 */
+function envNow(){const d=new Date(),h=d.getHours();
+ const night=h>=19||h<6;
+ const w=["晴天","多雲","微風","小雨"][(d.getDate()+h)%4];
+ const boost={"晴天":["fire","grass","ground"],"多雲":["fairy","fighting","poison"],
+  "微風":["flying","dragon","psychic"],"小雨":["water","electric","bug"]}[w];
+ return{night,weather:w,boost,icon:night?"🌙":w==="小雨"?"🌧":w==="微風"?"🍃":w==="多雲"?"☁":"☀"};}
+function weatherMul(type){return envNow().boost.includes(type)?1.1:1;}
+function repelActive(){return S.repelUntil&&Date.now()<S.repelUntil;}
 function xpNext(m){return 24+m.lv*16;}
 function avgLv(){return S.party.length?S.party.reduce((a,m)=>a+m.lv,0)/S.party.length:5;}
 function leadMon(){return S.party.find(m=>m.hp>0)||S.party[0];}
@@ -887,13 +928,15 @@ c.moveTo(0,-r);c.quadraticCurveTo(r*.16,-r*.16,r,0);c.quadraticCurveTo(r*.16,r*.
 c.quadraticCurveTo(-r*.16,r*.16,-r,0);c.quadraticCurveTo(-r*.16,-r*.16,0,-r);
 c.closePath();c.fillStyle=col;c.fill();c.restore();}
 function tri(c,x1,y1,x2,y2,x3,y3,col){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x3,y3);c.closePath();c.fillStyle=col;c.fill();}
-function drawMon(c,sid,cx,cy,size,t,flip,silhouette){
+function drawMon(c,sid,cx,cy,size,t,flip,silhouette,shiny){
 const sp=DEX[sid];const u=size/100;const bob=Math.sin((t||0)*3+sid)*2.2*u;
 c.save();c.translate(cx,cy+bob);if(flip)c.scale(-1,1);
-const C=silhouette?"#33465e":sp.c1,C2=silhouette?"#33465e":sp.c2,C3=silhouette?"#33465e":sp.c3;
+const C=silhouette?"#33465e":shiny?sp.c3:sp.c1,C2=silhouette?"#33465e":sp.c2,C3=silhouette?"#33465e":shiny?sp.c1:sp.c3;
 const F=sp.feat,has=k=>F.includes(k);
 const outline="rgba(20,40,60,.18)";
 if(!silhouette){const tw=.65+.35*Math.sin((t||0)*3.4+sid*1.7);
+ if(shiny){for(let i=0;i<6;i++){const a=(t||0)*2.2+i*1.05;
+   sparkle(c,Math.cos(a)*44*u,Math.sin(a)*34*u-6*u,7*u*tw,"rgba(255,216,61,.95)");}}
  sparkle(c,-43*u,-36*u,6.5*u*tw,"rgba(255,216,61,.75)");
  sparkle(c,45*u,-20*u,5*u*(1.25-tw*.5),"rgba(255,255,255,.8)");
  sparkle(c,40*u,26*u,4*u*tw,"rgba(255,183,213,.65)");}
@@ -1064,12 +1107,19 @@ if(!silhouette){
 }
 c.restore();
 }
-function monCanvas(cv,sid,t,silhouette){const c=cv._ctx||(cv._ctx=cv.getContext("2d"));
+function monCanvas(cv,sid,t,silhouette,shiny){const c=cv._ctx||(cv._ctx=cv.getContext("2d"));
 c.clearRect(0,0,cv.width,cv.height);
-drawMon(c,sid,cv.width/2,cv.height/2+cv.height*.07,cv.width*.74,t||0,false,silhouette);}
+drawMon(c,sid,cv.width/2,cv.height/2+cv.height*.07,cv.width*.74,t||0,false,silhouette,shiny);}
 /* ================= 世界地圖 ================= */
 const MW=44,MH=32;
 let tiles=[];
+const STOPS=[
+ {id:"s1",x:21,y:15,name:"一號道路補給站"},
+ {id:"s2",x:10,y:27,name:"真新鎮西補給站"},
+ {id:"s3",x:38,y:10,name:"湖畔補給站"},
+ {id:"s4",x:30,y:7,name:"高地補給站"},
+ {id:"s5",x:14,y:21,name:"森林入口補給站"}
+];
 const BUILDINGS=[
  {x:15,y:23,w:6,h:3,kind:"heal",label:"寶可夢中心",roof:"#e3350d"},
  {x:25,y:23,w:6,h:3,kind:"shop",label:"友好商店",roof:"#2a75bb"},
@@ -1120,17 +1170,23 @@ function zoneName(x,y){
  if(x>=33&&y<10)return"道館高地";
  return"一號道路草原";}
 function encounterTable(x,y){
- const z=zoneName(x,y);
- if(z==="月見湖畔")return{list:[[54,30],[129,30],[7,14],[25,10],[147,7],[130,3]],lv:[9,15]};
- if(z==="冠軍山區"||z==="道館高地"){const l=[[74,28],[95,16],[66,20],[58,16],[4,10],[92,10]];
-   if(S.badges.length>=2)l.push([150,2]);return{list:l,lv:[13,20]};}
- if(z==="常磐森林")return{list:[[1,20],[133,18],[25,16],[39,14],[92,12],[52,12],[58,8]],lv:[7,13]};
- return{list:[[25,18],[52,18],[39,14],[133,12],[58,10],[1,8],[4,7],[7,7],[54,6],[143,2]],lv:[4,9]};}
+ const z=zoneName(x,y);let tb;
+ if(z==="月見湖畔")tb={list:[[54,30],[129,30],[7,14],[25,10],[147,7],[130,3]],lv:[9,15]};
+ else if(z==="冠軍山區"||z==="道館高地"){const l=[[74,28],[95,16],[66,20],[58,16],[4,10],[92,10]];
+   if(S.badges.length>=2)l.push([150,2]);tb={list:l,lv:[13,20]};}
+ else if(z==="常磐森林")tb={list:[[1,20],[133,18],[25,16],[39,14],[92,12],[52,12],[58,8]],lv:[7,13]};
+ else tb={list:[[25,18],[52,18],[39,14],[133,12],[58,10],[1,8],[4,7],[7,7],[54,6],[143,2]],lv:[4,9]};
+ const env=envNow();
+ if(env.night)tb.list.push([92,16],[39,8]); /* 夜晚幽靈與胖丁較常出沒 */
+ if(env.weather==="小雨")tb.list.push([54,12],[129,10],[25,8]); /* 雨天水系與電系活躍 */
+ return tb;}
 function rollWild(x,y){const tb=encounterTable(x,y);
  let tot=0;tb.list.forEach(e=>tot+=e[1]);let r=Math.random()*tot,sid=tb.list[0][0];
  for(const e of tb.list){r-=e[1];if(r<=0){sid=e[0];break;}}
  const lv=clamp(Math.round(irnd(tb.lv[0],tb.lv[1])+S.badges.length*2+Math.max(0,(avgLv()-10)*.3)),3,60);
- return makeMon(sid,lv);}
+ const mon=makeMon(sid,lv);
+ mon.shiny=Math.random()<(envNow().night?1/48:1/64); /* 閃光寶可夢，夜晚機率略高 */
+ return mon;}
 
 /* 野生寶可夢在地圖上遊走 */
 let ambient=[];
@@ -1206,16 +1262,22 @@ function updatePlayer(dt){
  const len=Math.hypot(dx,dy);const wasMoving=playerMoving;playerMoving=len>0;
  if(wasMoving&&!playerMoving)scheduleAutoSave();
  if(len>0){dx/=len;dy/=len;const sp=4.6*dt;
+   const ox=S.px,oy=S.py;
    const nx=S.px+dx*sp,ny=S.py+dy*sp;
    if(canStand(nx,S.py))S.px=nx;else if(S.autoExplore)autoTarget=null;
    if(canStand(S.px,ny))S.py=ny;else if(S.autoExplore)autoTarget=null;
+   const walked=Math.hypot(S.px-ox,S.py-oy);
+   if(walked>0&&S.egg){S.egg.dist+=walked;
+     if(S.egg.dist>=S.egg.need)hatchEgg();}
+   if(S.autoExplore)for(const st of STOPS)
+     if(Math.hypot(st.x+.5-S.px,st.y+.5-S.py)<1.3&&stopReady(st))spinStop(st);
    walkPhase+=dt*11;
    faceDir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
    /* 隨機遇敵 */
    const tx=Math.floor(S.px),ty=Math.floor(S.py),key=tx+","+ty;
    if(key!==lastTileKey){lastTileKey=key;encCooldown=Math.max(0,encCooldown-1);
      const t=tileAt(tx,ty);
-     if(encCooldown===0&&(t===1&&Math.random()<.13||t===5&&Math.random()<.09)){
+     if(encCooldown===0&&!repelActive()&&(t===1&&Math.random()<.13||t===5&&Math.random()<.09)){
        encCooldown=6;startWildBattle(rollWild(tx,ty));return;}}
  }
 }
@@ -1228,12 +1290,25 @@ function drawDynamic(c,W,H,ts,camX,camY,t,dt){
    if(a.wt<=0){a.dir=rnd(0,6.28);a.wt=rnd(1.2,3);}
    const ax=a.x+Math.cos(a.dir)*dt*.8,ay=a.y+Math.sin(a.dir)*dt*.8;
    if(canStand(ax,ay)){a.x=ax;a.y=ay;}else a.dir+=2.4;
-   if(Math.hypot(a.x-S.px,a.y-S.py)<.62){const m=a.mon;ambient.splice(i,1);
+   if(!repelActive()&&Math.hypot(a.x-S.px,a.y-S.py)<.62){const m=a.mon;ambient.splice(i,1);
      startWildBattle(m);return;}}}
  ambient.forEach(a=>{const px=X(a.x),py=Y(a.y);
    if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
    ell(c,px,py+ts*.4,ts*.3,ts*.1,"rgba(20,50,20,.28)");
-   drawMon(c,a.mon.sid,px,py-ts*.08,ts*1.25,t+a.mon.uid,Math.cos(a.dir)<0,false);});
+   drawMon(c,a.mon.sid,px,py-ts*.08,ts*1.25,t+a.mon.uid,Math.cos(a.dir)<0,false,a.mon.shiny);
+   if(a.mon.shiny){c.font="900 "+ts*.42+"px sans-serif";c.textAlign="center";
+     c.fillStyle="#ffd83d";c.strokeStyle="#8a6a00";c.lineWidth=3;
+     c.strokeText("✨",px,py-ts*.95);c.fillText("✨",px,py-ts*.95);}});
+ /* 補給站：藍色可轉、紫色冷卻中 */
+ STOPS.forEach(st=>{const px=X(st.x+.5),py=Y(st.y+.5);
+   if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
+   const ready=stopReady(st),bob=Math.sin(t*3+st.x)*ts*.05;
+   ell(c,px,py+ts*.42,ts*.3,ts*.1,"rgba(20,50,20,.28)");
+   c.fillStyle="#5f7488";c.fillRect(px-ts*.045,py-ts*.1,ts*.09,ts*.52);
+   circ(c,px,py-ts*.34+bob,ts*.3,ready?"#2a9df4":"#8a74c8");
+   circ(c,px,py-ts*.34+bob,ts*.19,"#ffffff");
+   circ(c,px,py-ts*.34+bob,ts*.1,ready?"#e3350d":"#b8a8e0");
+   if(ready)sparkle(c,px+ts*.34,py-ts*.62+bob,ts*.13,"rgba(255,216,61,.95)");});
  /* NPC 訓練家 */
  TRAINERS.forEach(tr=>{const px=X(tr.x+.5),py=Y(tr.y+.5);
    if(px<-ts||py<-ts||px>W+ts||py>H+ts)return;
@@ -1259,23 +1334,44 @@ function drawDynamic(c,W,H,ts,camX,camY,t,dt){
  for(let i=0;i<motes;i++){const px=(i*137.5+t*(9+i%5*3))%(W+30)-15;
    const py=(i*89.3+Math.sin(t*.9+i*1.7)*14)%(H+20);
    circ(c,px,py,1.6+(i%3),i%4?"rgba(255,255,230,.5)":"rgba(255,216,61,.55)");}
+ /* 日夜與天氣氛圍 */
+ const env=envNow();
+ if(env.night){c.fillStyle="rgba(12,22,64,.30)";c.fillRect(0,0,W,H);
+   const stars=[22,12,0][qualityLevel()];
+   for(let i=0;i<stars;i++){const sx=(i*173.3)%W,sy=(i*97.7)%(H*.5);
+     circ(c,sx,sy,1.4+(i%3)*.6,"rgba(255,255,255,"+(.35+.3*Math.sin(t*2+i))+")");}}
+ if(env.weather==="小雨"){c.strokeStyle="rgba(180,220,255,.55)";c.lineWidth=2;c.lineCap="round";
+   const drops=[46,28,12][qualityLevel()];
+   for(let i=0;i<drops;i++){const rx=((i*137.5-t*260)%(W+40)+W+40)%(W+40)-20;
+     const ry=((i*89.3+t*520)%(H+40)+H+40)%(H+40)-20;
+     c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+15);c.stroke();}}
  updateInteract();
 }
 let interactTarget=null,lastInteractLabel="",lastZoneLabel="";
 function updateInteract(){const btn=$("interactBtn");interactTarget=null;
  if(inBattle||overlayOpen||!S.started){
    if(lastInteractLabel){btn.style.display="none";lastInteractLabel="";}return;}
- for(const tr of TRAINERS){if(Math.hypot(tr.x+.5-S.px,tr.y+.5-S.py)<1.7){
+ for(const st of STOPS){if(Math.hypot(st.x+.5-S.px,st.y+.5-S.py)<1.5){
+   interactTarget={kind:"stop",st};
+   btn._label=stopReady(st)?"◎ 轉補給站："+st.name:
+     "補給站冷卻中（"+Math.ceil((S.stopCd[st.id]-Date.now())/1000)+" 秒）";break;}}
+ if(!interactTarget)for(const tr of TRAINERS){if(Math.hypot(tr.x+.5-S.px,tr.y+.5-S.py)<1.7){
    interactTarget={kind:"trainer",tr};btn._label="與"+tr.name+"對戰";break;}}
  if(!interactTarget)for(const b of BUILDINGS){
    const dx=Math.max(b.x-S.px,0,S.px-(b.x+b.w)),dy=Math.max(b.y-S.py,0,S.py-(b.y+b.h));
-   if(Math.hypot(dx,dy)<1.1&&b.kind!=="house"){
+   if(Math.hypot(dx,dy)<1.1){
      interactTarget={kind:b.kind,b};
-     btn._label=b.kind==="heal"?"✚ 在寶可夢中心回復":b.kind==="shop"?"逛友好商店":"挑戰道館";break;}}
+     btn._label=b.kind==="heal"?"✚ 在寶可夢中心回復":b.kind==="shop"?"逛友好商店":
+       b.kind==="gym"?"挑戰道館":"拜訪民家";break;}}
+ if(!interactTarget){ /* 湖邊釣魚 */
+   outer:for(const d of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])
+     if(tileAt(Math.floor(S.px+d[0]*1.1),Math.floor(S.py+d[1]*1.1))===3){
+       interactTarget={kind:"fish"};btn._label="🎣 在湖邊釣魚";break outer;}}
  const label=interactTarget?(btn._label||""):"";
  if(label!==lastInteractLabel){lastInteractLabel=label;
    btn.textContent=label;btn.style.display=label?"block":"none";}
- const zone=zoneName(S.px,S.py);
+ const env=envNow();
+ const zone=zoneName(S.px,S.py)+" "+env.icon+env.weather+(env.night?"·夜晚":"")+(repelActive()?"·驅蟲中":"");
  if(zone!==lastZoneLabel){lastZoneLabel=zone;$("zoneTag").textContent=zone;}
 }
 function doInteract(){if(!interactTarget)return;AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
@@ -1285,7 +1381,69 @@ function doInteract(){if(!interactTarget)return;AudioSys.init();AudioSys.resume(
  else if(t.kind==="shop"){switchTab("shop");}
  else if(t.kind==="gym"){switchTab("gym");}
  else if(t.kind==="trainer"){startTrainerBattle(t.tr);}
+ else if(t.kind==="stop"){spinStop(t.st);}
+ else if(t.kind==="fish"){goFishing();}
+ else if(t.kind==="house"){visitHouse(t.b);}
 }
+function stopReady(st){return !S.stopCd[st.id]||Date.now()>=S.stopCd[st.id];}
+function spinStop(st){
+ if(!stopReady(st)){toast(st.name+" 冷卻中，還要 "+Math.ceil((S.stopCd[st.id]-Date.now())/1000)+" 秒");return;}
+ S.stopCd[st.id]=Date.now()+90000;S.stats.spins=(S.stats.spins||0)+1;
+ const got=[];
+ const poke=irnd(2,4);S.balls.poke+=poke;got.push("精靈球×"+poke);
+ if(Math.random()<.45){S.balls.great++;got.push("超級球×1");}
+ if(Math.random()<.16){S.balls.ultra++;got.push("高級球×1");}
+ if(Math.random()<.5){S.items.potion++;got.push("傷藥×1");}
+ if(Math.random()<.55){const b=irnd(1,2);S.items.berry=(S.items.berry||0)+b;got.push("勿花果×"+b);}
+ const dust=irnd(50,120);S.stardust=(S.stardust||0)+dust;got.push("星塵+"+dust);
+ if(!S.egg&&Math.random()<.28){S.egg={dist:0,need:120};got.push("寶可夢蛋🥚（走路孵化）");}
+ AudioSys.sfx("coin");
+ toast("◎ "+st.name+"："+got.join("、"));
+ logMsg("轉了"+st.name+"，獲得 "+got.join("、")+"。");
+ checkQuests();renderAll();}
+function hatchEgg(){
+ if(!S.egg)return;S.egg=null;S.stats.hatched=(S.stats.hatched||0)+1;
+ const sid=pick([133,25,147,39,58,54,1,4,7,52]);
+ const mon=makeMon(sid,clamp(Math.round(avgLv()),5,45));
+ mon.shiny=Math.random()<1/32;
+ S.seen[sid]=true;S.caughtDex[sid]=true;
+ if(S.party.length<6)S.party.push(mon);else S.box.push(mon);
+ overlayOpen=true;$("evoOverlay").classList.add("show");
+ $("evoBig").classList.remove("evoGlow");
+ monCanvas($("evoCanvas"),sid,2,false,mon.shiny);
+ $("evoTitle").textContent="蛋孵化了！";
+ $("evoText").textContent="孵出了 Lv."+mon.lv+" "+monName(mon)+(mon.shiny?"（閃光！）":"")+
+   (S.party.includes(mon)?"，加入隊伍！":"，隊伍已滿，送到保管箱。");
+ $("evoOk").style.display="";AudioSys.sfx("catch");
+ logMsg("寶可夢蛋孵化，得到 Lv."+mon.lv+" "+monName(mon)+"！");
+ $("evoOk").onclick=()=>{$("evoOverlay").classList.remove("show");
+   overlayOpen=false;renderAll();};
+ checkQuests();renderAll();}
+function goFishing(){
+ if(Math.random()<.72){
+   const mon=rollWild(38,18); /* 湖畔魚群 */
+   toast("🎣 有東西上鉤了！");
+   startWildBattle(mon);
+ }else if(Math.random()<.5){S.items.berry=(S.items.berry||0)+1;
+   AudioSys.sfx("coin");toast("🎣 釣到一顆勿花果！");renderAll();}
+ else{const dust=irnd(30,80);S.stardust=(S.stardust||0)+dust;
+   AudioSys.sfx("coin");toast("🎣 釣到閃亮的星塵 +"+dust);renderAll();}}
+const HOUSE_TIPS=[
+ "鎮民：「夜晚幽靈系寶可夢比較常出現，閃光機率也比較高喔。」",
+ "鎮民：「下雨天水系和電系招式會變強，記得看天氣出招。」",
+ "鎮民：「補給站每 90 秒可以轉一次，精靈球和樹果都靠它。」",
+ "鎮民：「丟球時等圈縮到最小再按，會有 Excellent 加成！」",
+ "鎮民：「星塵可以強化寶可夢，捕捉和轉補給站都能拿到。」",
+ "鎮民：「集滿三枚徽章後，道館頁會出現冠軍小赤的挑戰。」"];
+function visitHouse(b){
+ const key=b.x+","+b.y;
+ if(S.houseCd[key]&&Date.now()<S.houseCd[key]){toast(pick(HOUSE_TIPS));return;}
+ S.houseCd[key]=Date.now()+180000;
+ if(Math.random()<.55){S.items.berry=(S.items.berry||0)+1;
+   toast("鎮民送你一顆勿花果！"+pick(HOUSE_TIPS));}
+ else{const c=irnd(60,160);S.coins+=c;
+   toast("鎮民給你 "+c+" 元零用錢！"+pick(HOUSE_TIPS));}
+ AudioSys.sfx("coin");renderAll();}
 $("interactBtn").addEventListener("click",doInteract);
 
 /* ================= 繪製世界 ================= */
@@ -1486,26 +1644,36 @@ function statusTag(m){if(!m.status)return"";
  const s=map[m.status];return '<span class="statusTag" style="background:'+s[1]+'">'+s[0]+'</span>';}
 function markSeen(sid){S.seen[sid]=true;}
 function startWildBattle(mon){if(inBattle||!S.party.length)return;
+ if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復！");return;}
  markSeen(mon.sid);setupBattle("wild",mon,[],null);
- bmsg("野生的 "+DEX[mon.sid].name+"（Lv."+mon.lv+"）跳出來了！");
- logMsg("在"+zoneName(S.px,S.py)+"遇到了野生的"+DEX[mon.sid].name+"。");}
+ bmsg("野生的 "+monName(mon)+"（Lv."+mon.lv+"）跳出來了！"+(mon.shiny?" 閃光寶可夢出現了！":""));
+ if(mon.shiny)AudioSys.sfx("evolve");
+ logMsg("在"+zoneName(S.px,S.py)+"遇到了野生的"+monName(mon)+"。");}
 function scaledTeam(team,cap){return team.map(([sid,lv])=>{
  const nl=clamp(Math.max(lv,Math.round(avgLv())-1),lv,lv+(cap||8));return makeMon(sid,nl);});}
 function startTrainerBattle(tr){if(inBattle)return;
+ if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復！");return;}
  const team=scaledTeam(tr.team,10);team.forEach(m=>markSeen(m.sid));
  setupBattle("trainer",team[0],team.slice(1),tr);
  bmsg(tr.name+"：「"+tr.line+"」");logMsg("與"+tr.name+"開始對戰！");}
 function startGymBattle(g){if(inBattle)return;
+ if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復！");return;}
  const idx=GYMS.indexOf(g);
  if(idx>0&&!S.badges.includes(GYMS[idx-1].id)){toast("先取得"+GYMS[idx-1].badge+"才能挑戰這裡！");return;}
  const team=scaledTeam(g.team,8);team.forEach(m=>markSeen(m.sid));
  setupBattle("gym",team[0],team.slice(1),g);
  bmsg(g.name+"：「"+g.line+"」");logMsg("挑戰"+g.name+"！");}
+function startChampionBattle(){if(inBattle)return;
+ if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復！");return;}
+ if(S.badges.length<3){toast("集滿三枚徽章才能挑戰冠軍！");return;}
+ const team=scaledTeam(CHAMPION.team,6);team.forEach(m=>markSeen(m.sid));
+ setupBattle("gym",team[0],team.slice(1),CHAMPION);
+ bmsg(CHAMPION.name+"：「"+CHAMPION.line+"」");logMsg("挑戰冠軍小赤！");}
 function setupBattle(kind,enemy,queue,ref){
  inBattle=true;moveTarget=null;autoTarget=null;closeDrawers();
  const mine=leadMon();
  B={kind,enemy,queue,ref,mineUid:mine.uid,busy:false,forcedSwitch:false,over:false,
-    atkStageMine:0,atkStageEnemy:0};
+    atkStageMine:0,atkStageEnemy:0,berryUsed:false,aiming:false,throwBonus:1,throwLabel:""};
  $("battle").classList.add("show");$("stage").classList.add("battleOn");
  $("enemyFig").className="fighter enemy";$("myFig").className="fighter mine";
  AudioSys.init();AudioSys.resume();AudioSys.setMode(kind==="gym"?"gym":"battle");
@@ -1517,36 +1685,49 @@ function bmsg(t){$("bmsg").textContent=t;}
 function hpClass(r){return r>.5?"":r>.22?"mid":"low";}
 function renderBattle(){if(!B)return;const e=B.enemy,m=myMon();
  const er=clamp(e.hp/maxHp(e),0,1),mr=clamp(m.hp/maxHp(m),0,1);
- $("enemyCard").innerHTML='<div class="nm"><span>'+DEX[e.sid].name+statusTag(e)+'</span><span class="lv">Lv.'+e.lv+'</span></div>'+
+ $("enemyCard").innerHTML='<div class="nm"><span>'+monName(e)+statusTag(e)+'</span><span class="lv">Lv.'+e.lv+'</span></div>'+
   '<div class="hpbar"><div class="hpfill '+hpClass(er)+'" style="width:'+(er*100)+'%"></div></div>'+
   '<div>'+typeTags(DEX[e.sid].types)+'</div>';
- $("myCard").innerHTML='<div class="nm"><span>'+DEX[m.sid].name+statusTag(m)+'</span><span class="lv">Lv.'+m.lv+'</span></div>'+
+ $("myCard").innerHTML='<div class="nm"><span>'+monName(m)+statusTag(m)+'</span><span class="lv">Lv.'+m.lv+'</span></div>'+
   '<div class="hpbar"><div class="hpfill '+hpClass(mr)+'" style="width:'+(mr*100)+'%"></div></div>'+
   '<div class="hpnum">'+Math.max(0,m.hp)+' / '+maxHp(m)+' HP</div>'+
   '<div class="xpbar"><div class="xpfill" style="width:'+clamp(m.xp/xpNext(m)*100,0,100)+'%"></div></div>';
  const mb=$("moveBtns");mb.innerHTML="";
  m.moves.forEach(mid=>{const mv=MOVES[mid];const b=document.createElement("button");
    b.type="button";b.className="moveBtn";b.style.background=TYPES[mv.t][1];
-   b.innerHTML=mv.n+"<small>"+TYPES[mv.t][0]+"屬性"+(mv.p?" · 威力 "+mv.p:" · 變化")+" · 命中 "+mv.a+"</small>";
-   b.disabled=B.busy||B.over;b.onclick=()=>playerTurn({type:"move",mid});mb.appendChild(b);});
+   const eff=mv.p?effOf(mv.t,DEX[e.sid].types):1;
+   const hint=mv.p?(eff===0?" · 無效":eff>1?" · 效果絕佳":eff<1?" · 效果不佳":""):"";
+   const wx=mv.p&&weatherMul(mv.t)>1?" · 天氣加成":"";
+   b.innerHTML=mv.n+"<small>"+TYPES[mv.t][0]+"屬性"+(mv.p?" · 威力 "+mv.p:" · 變化")+" · 命中 "+mv.a+hint+wx+"</small>";
+   b.disabled=B.busy||B.over||B.aiming;b.onclick=()=>playerTurn({type:"move",mid});mb.appendChild(b);});
  const wild=B.kind==="wild";
  $("catchBtn").disabled=B.busy||B.over||!wild||S.balls[S.selBall]<=0;
- $("catchBtn").textContent=wild?"丟"+BALLS[S.selBall].n+"（"+S.balls[S.selBall]+"）":"不能捕捉";
- $("potionBtn").disabled=B.busy||B.over||(S.items.potion<=0&&S.items.superPotion<=0);
+ $("catchBtn").textContent=B.aiming?"🎯 現在丟！（圈最小時按）":
+   wild?"丟"+BALLS[S.selBall].n+"（"+S.balls[S.selBall]+"）":"不能捕捉";
+ $("potionBtn").disabled=B.busy||B.over||B.aiming||(S.items.potion<=0&&S.items.superPotion<=0);
  $("potionBtn").textContent=S.items.potion>0?"傷藥（"+S.items.potion+"）":"好傷藥（"+S.items.superPotion+"）";
- $("switchBtn").disabled=B.busy||B.over;
- $("fleeBtn").disabled=B.busy||B.over||!wild;
+ $("switchBtn").disabled=B.busy||B.over||B.aiming;
+ $("fleeBtn").disabled=B.busy||B.over||B.aiming||!wild;
+ $("autoBtn").disabled=B.aiming;
  $("fleeBtn").textContent=wild?"逃跑":"無法逃跑";
  $("autoBtn").textContent="自動戰鬥："+(S.autoBattle?"開（自動選招／捕捉）":"關");
  $("autoBtn").classList.toggle("on",S.autoBattle);
  const br=$("ballRow");br.innerHTML="";
  Object.keys(BALLS).forEach(k=>{const b=document.createElement("button");b.type="button";
    b.textContent=BALLS[k].n+" ×"+S.balls[k];b.className=S.selBall===k?"sel":"";
-   b.disabled=B.busy;b.onclick=()=>{S.selBall=k;AudioSys.sfx("click");renderBattle();};br.appendChild(b);});
+   b.disabled=B.busy||B.aiming;b.onclick=()=>{S.selBall=k;AudioSys.sfx("click");renderBattle();};br.appendChild(b);});
+ const bb=document.createElement("button");bb.type="button";
+ bb.textContent=B.berryUsed?"勿花果✓已餵":"❀ 勿花果 ×"+(S.items.berry||0);
+ bb.className=B.berryUsed?"sel":"";
+ bb.disabled=B.busy||B.aiming||!wild||B.berryUsed||(S.items.berry||0)<=0;
+ bb.onclick=()=>{S.items.berry--;B.berryUsed=true;AudioSys.sfx("heal");
+   bmsg("餵了勿花果，"+monName(B.enemy)+" 吃得很開心，捕捉率上升！");
+   floatText("捕捉率↑","enemy","#f78fb8");renderBattle();scheduleAutoSave();};
+ br.appendChild(bb);
 }
 function drawBattleMons(t){if(!B)return;
- monCanvas($("enemyCanvas"),B.enemy.sid,t,false);
- monCanvas($("myCanvas"),myMon().sid,t+2,false);}
+ monCanvas($("enemyCanvas"),B.enemy.sid,t,false,B.enemy.shiny);
+ monCanvas($("myCanvas"),myMon().sid,t+2,false,myMon().shiny);}
 function floatText(txt,side,color){const d=document.createElement("div");d.className="floatDmg";
  d.textContent=txt;if(color)d.style.color=color;
  d.style.left=side==="enemy"?"68%":"22%";d.style.top=side==="enemy"?"16%":"52%";
@@ -1555,7 +1736,7 @@ function effOf(moveType,defTypes){let e=1;defTypes.forEach(dt=>{
  const row=EFF[moveType];if(row&&row[dt]!==undefined)e*=row[dt];});return e;}
 function spdOf(m){let s=statOf(m,"spd");if(m.status==="para")s*=.5;return s;}
 async function execMove(att,def,mid,attIsMine){
- const mv=MOVES[mid],an=DEX[att.sid].name,dn=DEX[def.sid].name;
+ const mv=MOVES[mid],an=monName(att),dn=monName(def);
  if(att.status==="sleep"){att._sleep=(att._sleep||0)+1;
    if(att._sleep<irnd(2,3)){bmsg(an+" 睡得正香，無法行動！");await sleep(850);return;}
    att.status=null;att._sleep=0;bmsg(an+" 醒過來了！");renderBattle();await sleep(650);}
@@ -1573,7 +1754,7 @@ async function execMove(att,def,mid,attIsMine){
    if(att.status==="burn")atk*=.6;
    const stab=DEX[att.sid].types.includes(mv.t)?1.5:1;
    const crit=Math.random()<.0625?1.5:1;
-   let dmg=Math.floor((((2*att.lv/5+2)*mv.p*atk/statOf(def,"def"))/50+2)*stab*eff*crit*rnd(.85,1));
+   let dmg=Math.floor((((2*att.lv/5+2)*mv.p*atk/statOf(def,"def"))/50+2)*stab*eff*crit*weatherMul(mv.t)*rnd(.85,1));
    dmg=Math.max(1,dmg);def.hp=Math.max(0,def.hp-dmg);
    dfig.classList.remove("hurt");void dfig.offsetWidth;dfig.classList.add("hurt");
    AudioSys.sfx(eff>1?"super":"hit");
@@ -1625,7 +1806,7 @@ async function playerTurn(action){
  }else if(action.type==="potion"){
    const useSuper=S.items.potion<=0;const key=useSuper?"superPotion":"potion";
    S.items[key]--;const heal=useSuper?150:60;
-   m.hp=Math.min(maxHp(m),m.hp+heal);AudioSys.sfx("heal");
+   m.hp=Math.min(maxHp(m),m.hp+heal);m.status=null;AudioSys.sfx("heal");
    floatText("+"+heal,"mine","#8be04e");
    bmsg("對 "+DEX[m.sid].name+" 使用了"+(useSuper?"好傷藥":"傷藥")+"！");
    renderBattle();renderSideParty();await sleep(900);
@@ -1654,7 +1835,8 @@ async function playerTurn(action){
 }
 async function tryCatch(){
  const e=B.enemy,ball=BALLS[S.selBall];S.balls[S.selBall]--;
- AudioSys.sfx("throw");bmsg("丟出了"+ball.n+"！");renderBattle();
+ AudioSys.sfx("throw");
+ bmsg((B.throwLabel?B.throwLabel+"！":"")+"丟出了"+ball.n+"！");renderBattle();
  const fx=$("ballFx"),scene=$("bscene").getBoundingClientRect();
  const ef=$("enemyFig").getBoundingClientRect(),mf=$("myFig").getBoundingClientRect();
  fx.style.display="block";
@@ -1672,7 +1854,9 @@ async function tryCatch(){
  $("enemyFig").style.opacity="0";await sleep(260);
  const hpRatio=e.hp/maxHp(e);
  let rate=(DEX[e.sid].catch/255)*ball.rate*(1.15-hpRatio*.85);
- if(e.status)rate*=1.35;rate=clamp(rate,.03,.96);
+ if(e.status)rate*=1.35;
+ if(B.berryUsed)rate*=1.6;
+ rate*=(B.throwBonus||1);rate=clamp(rate,.03,.97);
  const success=Math.random()<rate;
  const shakes=success?3:irnd(0,2);
  for(let i=0;i<shakes;i++){AudioSys.sfx("shake");
@@ -1683,16 +1867,20 @@ async function tryCatch(){
      {duration:520}).finished.catch(()=>{});
    await sleep(180);}
  if(success){AudioSys.sfx("catch");
-   bmsg("太棒了！捕捉到 "+DEX[e.sid].name+" 了！");
+   bmsg("太棒了！捕捉到 "+monName(e)+" 了！");
    floatText("捕捉成功！","enemy","#ffd83d");await sleep(1200);
    fx.style.display="none";$("enemyFig").style.opacity="";
-   S.stats.caught++;S.caughtDex[e.sid]=true;markSeen(e.sid);
+   S.stats.caught++;if(e.shiny)S.stats.shiny=(S.stats.shiny||0)+1;
+   const dust=100+Math.round(((B.throwBonus||1)-1)*200)+(e.shiny?300:0);
+   S.stardust=(S.stardust||0)+dust;
+   toast("捕捉獎勵：星塵 +"+dust+(e.shiny?"（閃光加倍）":""));
+   S.caughtDex[e.sid]=true;markSeen(e.sid);
    e.status=null;
-   if(S.party.length<6){S.party.push(e);logMsg("捕捉到 Lv."+e.lv+" "+DEX[e.sid].name+"，加入隊伍！");}
-   else{S.box.push(e);logMsg("捕捉到 "+DEX[e.sid].name+"，隊伍已滿，送到保管箱。");
-     toast(DEX[e.sid].name+" 已送到保管箱（隊伍面板可查看）");}
+   if(S.party.length<6){S.party.push(e);logMsg("捕捉到 Lv."+e.lv+" "+monName(e)+"，加入隊伍！");}
+   else{S.box.push(e);logMsg("捕捉到 "+monName(e)+"，隊伍已滿，送到保管箱。");
+     toast(monName(e)+" 已送到保管箱（隊伍面板可查看）");}
    checkQuests();return true;}
- bmsg("啊！"+DEX[e.sid].name+" 從球裡跳出來了！");
+ bmsg("啊！"+monName(e)+" 從球裡跳出來了！");
  fx.style.display="none";$("enemyFig").style.opacity="";await sleep(900);return false;
 }
 async function gainXp(mon,amount,announce){
@@ -1750,15 +1938,21 @@ async function checkBattleEnd(){
    /* 勝利 */
    S.stats.wins++;let reward=0;
    if(B.kind==="wild")reward=irnd(30,80)+B.enemy.lv*6;
-   else{const ref=B.ref;const first=B.kind==="gym"?!S.badges.includes(ref.id):!S.beaten[ref.id];
+   else{const ref=B.ref;
+     const first=ref.id==="champion"?!S.championWins:
+       B.kind==="gym"?!S.badges.includes(ref.id):!S.beaten[ref.id];
      reward=first?ref.reward:Math.floor(ref.reward*.4);
      if(B.kind==="trainer")S.beaten[ref.id]=true;
-     if(B.kind==="gym"&&first){S.badges.push(ref.id);
+     if(ref.id==="champion"){S.championWins=(S.championWins||0)+1;
+       toast(first?"🏆 擊敗冠軍小赤！你就是新的寶可夢冠軍！":"再次擊敗冠軍小赤！");
+       logMsg("擊敗冠軍小赤（第 "+S.championWins+" 次）！");}
+     else if(B.kind==="gym"&&first){S.badges.push(ref.id);
        toast("獲得"+ref.badge+"！徽章 "+S.badges.length+" / 3");
        logMsg("擊敗"+ref.name+"，獲得"+ref.badge+"！");}}
    S.coins+=reward;AudioSys.sfx("coin");
-   bmsg("勝利！獲得了 "+reward+" 元獎金！");
-   logMsg("對戰勝利，獲得 "+reward+" 元。");checkQuests();
+   const dust=40+B.enemy.lv*3;S.stardust=(S.stardust||0)+dust;
+   bmsg("勝利！獲得了 "+reward+" 元獎金與星塵 +"+dust+"！");
+   logMsg("對戰勝利，獲得 "+reward+" 元與星塵 "+dust+"。");checkQuests();
    await sleep(1300);endBattle("won");return;
  }
  if(myMon().hp<=0){
@@ -1775,7 +1969,7 @@ async function checkBattleEnd(){
    S.px=18.5;S.py=27.5;endBattle("lost");return;
  }
 }
-function endBattle(result){if(!B)return;B.over=true;inBattle=false;
+function endBattle(result){if(!B)return;B.over=true;inBattle=false;stopAim();
  $("battle").classList.remove("show");$("stage").classList.remove("battleOn");$("switchList").classList.remove("show");
  $("enemyFig").style.opacity="";B=null;encCooldown=5;
  AudioSys.setMode("explore");
@@ -1799,7 +1993,40 @@ function openSwitch(forced){const grid=$("switchGrid");grid.innerHTML="";
  $("switchList").classList.add("show");}
 $("switchBtn").addEventListener("click",()=>{if(B&&!B.busy)openSwitch(false);});
 $("switchCancel").addEventListener("click",()=>$("switchList").classList.remove("show"));
-$("catchBtn").addEventListener("click",()=>playerTurn({type:"catch"}));
+let aimTimer=null,aimTimeout=null;
+function stopAim(){clearInterval(aimTimer);clearTimeout(aimTimeout);
+ const r=$("aimRing");if(r)r.style.display="none";
+ if(B)B.aiming=false;}
+function startAim(){
+ if(!B||B.busy||B.over||B.kind!=="wild")return;
+ B.aiming=true;B.throwBonus=1;B.throwLabel="";
+ const ring=$("aimRing"),scene=$("bscene").getBoundingClientRect(),
+       ef=$("enemyFig").getBoundingClientRect();
+ ring.style.left=(ef.left-scene.left+ef.width/2)+"px";
+ ring.style.top=(ef.top-scene.top+ef.height/2)+"px";
+ ring.style.display="block";
+ const t0=performance.now();B._aimT0=t0;
+ bmsg("瞄準中……等圈縮到最小再按一次丟球！");
+ renderBattle();
+ aimTimer=setInterval(()=>{if(!B||!B.aiming){stopAim();return;}
+   const phase=((performance.now()-t0)%1200)/1200;
+   const scale=1.15-phase*.85;
+   ring.style.transform="translate(-50%,-50%) scale("+scale+")";
+   ring.style.borderColor=phase>.82?"#e3350d":"#ffd83d";},30);
+ aimTimeout=setTimeout(()=>{if(B&&B.aiming){stopAim();
+   B.throwBonus=1;B.throwLabel="";playerTurn({type:"catch"});}},3600);}
+function throwNow(){
+ const phase=((performance.now()-B._aimT0)%1200)/1200;
+ stopAim();
+ if(phase>.82){B.throwBonus=1.5;B.throwLabel="Excellent";}
+ else if(phase>.62){B.throwBonus=1.3;B.throwLabel="Great";}
+ else if(phase>.4){B.throwBonus=1.15;B.throwLabel="Nice";}
+ else{B.throwBonus=1;B.throwLabel="";}
+ playerTurn({type:"catch"});}
+$("catchBtn").addEventListener("click",()=>{
+ if(!B||B.busy||B.over)return;
+ AudioSys.init();AudioSys.resume();
+ if(B.aiming)throwNow();else startAim();});
 $("potionBtn").addEventListener("click",()=>playerTurn({type:"potion"}));
 $("fleeBtn").addEventListener("click",()=>playerTurn({type:"flee"}));
 $("autoBtn").addEventListener("click",()=>{S.autoBattle=!S.autoBattle;
@@ -1808,9 +2035,11 @@ function autoBattleStep(){
  if(!inBattle||!B||B.busy||B.over||!S.autoBattle)return;
  if(B.forcedSwitch)return;
  const m=myMon(),e=B.enemy;
- if(B.kind==="wild"&&!S.caughtDex[e.sid]&&e.hp/maxHp(e)<.45){
+ if(B.kind==="wild"&&(!S.caughtDex[e.sid]||e.shiny)&&e.hp/maxHp(e)<.45){
    const ballKey=["ultra","great","poke"].find(k=>S.balls[k]>0);
-   if(ballKey){S.selBall=ballKey;playerTurn({type:"catch"});return;}}
+   if(ballKey){S.selBall=ballKey;B.throwBonus=1.15;B.throwLabel="Nice";
+     if(!B.berryUsed&&(S.items.berry||0)>0){S.items.berry--;B.berryUsed=true;}
+     playerTurn({type:"catch"});return;}}
  if(m.hp/maxHp(m)<.28&&(S.items.potion>0||S.items.superPotion>0)){
    playerTurn({type:"potion"});return;}
  let best=m.moves[0],bs=-1;
@@ -1822,7 +2051,8 @@ function autoBattleStep(){
 }
 function checkQuests(){
  const vals={caught:S.stats.caught,wins:S.stats.wins,
-   dex:Object.keys(S.caughtDex).length,badges:S.badges.length};
+   dex:Object.keys(S.caughtDex).length,badges:S.badges.length,
+   spins:S.stats.spins||0,hatched:S.stats.hatched||0,champion:S.championWins||0};
  QUESTS.forEach(q=>{if(!S.questDone[q.id]&&vals[q.key]>=q.goal){
    S.questDone[q.id]=true;S.coins+=q.rw;AudioSys.sfx("coin");
    toast("任務完成："+q.n+"（+"+q.rw+" 元）");
@@ -1833,11 +2063,15 @@ function ballDot(c){return '<span class="dot" style="background:linear-gradient(
 let lastHudSig="";
 function renderHud(){const h=$("hud");
  const totalBalls=S.balls.poke+S.balls.great+S.balls.ultra;
- const sig=[S.coins,totalBalls,S.badges.length,Object.keys(S.caughtDex).length,
-   connState,saveError,lastSavedAt,S.autoExplore,S.autoBattle,S.music].join("|");
+ const env=envNow();
+ const sig=[S.coins,S.stardust,totalBalls,S.badges.length,Object.keys(S.caughtDex).length,
+   connState,saveError,lastSavedAt,S.autoExplore,S.autoBattle,S.music,
+   env.weather,env.night,repelActive(),S.egg?Math.floor(S.egg.dist/10):-1].join("|");
  if(sig===lastHudSig&&h.children.length)return;lastHudSig=sig;
  h.innerHTML=
-  '<span class="chip"><span class="dot" style="background:#ffd83d"></span>'+S.coins.toLocaleString()+' 元</span>'+
+  '<span class="chip"><span class="dot" style="background:#ffd83d"></span>'+S.coins.toLocaleString()+' 元 · 星塵'+(S.stardust||0).toLocaleString()+'</span>'+
+  '<span class="chip envChip">'+env.icon+' '+env.weather+(env.night?"·夜":"")+(repelActive()?"·驅蟲中":"")+'</span>'+
+  (S.egg?'<span class="chip">🥚 '+Math.min(Math.floor(S.egg.dist),S.egg.need)+'/'+S.egg.need+'</span>':"")+
   '<span class="chip">'+ballDot("#e3350d")+'精靈球 ×'+totalBalls+'</span>'+
   '<span class="chip"><span class="dot" style="background:#f5a623"></span>徽章 '+S.badges.length+' / 3</span>'+
   '<span class="chip"><span class="dot" style="background:#35b558"></span>圖鑑 '+Object.keys(S.caughtDex).length+' / '+SP.length+'</span>'+
@@ -1856,28 +2090,43 @@ function renderHud(){const h=$("hud");
    renderHud();scheduleAutoSave();if(S.autoBattle&&inBattle)setTimeout(autoBattleStep,500);};
 }
 function drawCardCanvases(root){root.querySelectorAll("canvas[data-sid]").forEach(cv=>{
- monCanvas(cv,+cv.dataset.sid,1.3,cv.dataset.sil==="1");});}
+ monCanvas(cv,+cv.dataset.sid,1.3,cv.dataset.sil==="1",cv.dataset.shiny==="1");});}
 function renderSideParty(){if(!sideOpen)return;const el=$("sideParty");
  if(!S.party.length){el.innerHTML='<div style="color:var(--muted);font-weight:700">尚未選擇夥伴</div>';return;}
  const lead=leadMon();
  el.innerHTML=S.party.map(m=>{const r=clamp(m.hp/maxHp(m),0,1);
   return '<div class="partyRow'+(lead&&m.uid===lead.uid?" lead":"")+'">'+
-  '<canvas width="104" height="104" data-sid="'+m.sid+'"></canvas>'+
-  '<div class="info"><div class="nm">'+DEX[m.sid].name+statusTag(m)+'</div>'+
+  '<canvas width="104" height="104" data-sid="'+m.sid+'" data-shiny="'+(m.shiny?1:0)+'"></canvas>'+
+  '<div class="info"><div class="nm">'+monName(m)+statusTag(m)+'</div>'+
   '<div class="sub">Lv.'+m.lv+' · '+Math.max(0,m.hp)+' / '+maxHp(m)+' HP</div>'+
   '<div class="miniHp"><div style="width:'+(r*100)+'%;background:'+(r>.5?"#3ddc62":r>.22?"#ffb703":"#e3350d")+'"></div></div>'+
   '</div></div>';}).join("");
  drawCardCanvases(el);}
+function nextObjective(){
+ if(!S.party.length)return["選擇你的第一位夥伴","妙蛙種子、小火龍、傑尼龜或皮卡丘"];
+ const hurt=S.party.every(m=>m.hp<=0)||leadMon().hp/maxHp(leadMon())<.25;
+ if(hurt)return["去寶可夢中心回復隊伍","真新鎮紅色屋頂建築，靠近按互動鈕"];
+ if(S.egg)return["走路孵化寶可夢蛋","還差 "+Math.max(0,Math.ceil(S.egg.need-S.egg.dist))+" 步，自動探索也會累積"];
+ if(S.badges.length<3){const g=GYMS[S.badges.length];
+   return["挑戰"+g.name,"道館頁或地圖右上道館建築，先練等與捕捉克制屬性"];}
+ if(!S.championWins)return["挑戰冠軍小赤","道館頁最下方，隊伍建議 Lv.38 以上"];
+ if(Object.keys(S.caughtDex).length<SP.length)
+   return["補完圖鑑（"+Object.keys(S.caughtDex).length+" / "+SP.length+"）",
+     "夜晚、雨天、湖畔、山區出沒的寶可夢都不一樣，圖鑑頁可搜尋"];
+ return["自由冒險：刷閃光與強化隊伍","轉補給站拿星塵，在隊伍頁強化寶可夢"];}
 function renderQuests(){const vals={caught:S.stats.caught,wins:S.stats.wins,
- dex:Object.keys(S.caughtDex).length,badges:S.badges.length};
- $("quests").innerHTML=QUESTS.map(q=>{const done=S.questDone[q.id];
+ dex:Object.keys(S.caughtDex).length,badges:S.badges.length,
+ spins:S.stats.spins||0,hatched:S.stats.hatched||0,champion:S.championWins||0};
+ const obj=nextObjective();
+ $("quests").innerHTML='<div class="objective">🎯 下一步：'+obj[0]+'<small>'+obj[1]+'</small></div>'+
+ QUESTS.map(q=>{const done=S.questDone[q.id];
   return '<div class="quest'+(done?" done":"")+'"><span class="box">'+(done?"✓":"")+'</span>'+
   '<span>'+q.n+'<br><small style="color:var(--muted)">'+Math.min(vals[q.key],q.goal)+' / '+q.goal+'</small></span>'+
   '<span class="rw">+'+q.rw+' 元</span></div>';}).join("");}
 function monCard(m,inBox){const sp=DEX[m.sid];const r=clamp(m.hp/maxHp(m),0,1);
- return '<div class="monCard"><canvas width="200" height="200" data-sid="'+m.sid+'"></canvas>'+
- '<div class="nm">'+sp.name+statusTag(m)+'</div><div>'+typeTags(sp.types)+'</div>'+
- '<div class="sub">Lv.'+m.lv+' · HP '+Math.max(0,m.hp)+' / '+maxHp(m)+'<br>'+
+ return '<div class="monCard"><canvas width="200" height="200" data-sid="'+m.sid+'" data-shiny="'+(m.shiny?1:0)+'"></canvas>'+
+ '<div class="nm">'+monName(m)+statusTag(m)+'</div><div>'+typeTags(sp.types)+'</div>'+
+ '<div class="sub">Lv.'+m.lv+(m.power?' · 強化 +'+m.power:"")+' · HP '+Math.max(0,m.hp)+' / '+maxHp(m)+'<br>'+
  '攻擊 '+statOf(m,"atk")+' · 防禦 '+statOf(m,"def")+' · 速度 '+statOf(m,"spd")+'<br>'+
  m.moves.map(id=>MOVES[id].n).join("、")+'</div>'+
  '<div class="miniHp"><div style="width:'+(r*100)+'%;background:'+(r>.5?"#3ddc62":r>.22?"#ffb703":"#e3350d")+'"></div></div>'+
@@ -1889,13 +2138,24 @@ function monCard(m,inBox){const sp=DEX[m.sid];const r=clamp(m.hp/maxHp(m),0,1);
  '<button type="button" class="smallBtn" data-act="potion" data-uid="'+m.uid+'">傷藥 ×'+S.items.potion+'</button>'+
  '<button type="button" class="smallBtn" data-act="candy" data-uid="'+m.uid+'">糖果 ×'+S.items.candy+'</button>'+
  '<button type="button" class="smallBtn" data-act="release" data-uid="'+m.uid+'">放生</button>'+
+ '</div><div class="btns">'+
+ '<button type="button" class="smallBtn primary" data-act="power" data-uid="'+m.uid+'">'+
+ ((m.power||0)>=10?"已強化滿級":"✦ 強化（星塵 "+powerCost(m)+"）")+'</button>'+
  '</div></div>';}
 function renderParty(){const el=$("panel-party");
- let html='<div class="grid">'+S.party.map(m=>monCard(m,false)).join("")+'</div>';
+ let html='<div class="partyHead"><span>✦ 星塵 '+(S.stardust||0).toLocaleString()+
+  '（捕捉、勝利、補給站獲得，可強化寶可夢）</span>'+
+  (S.egg?'<span>🥚 蛋孵化進度 '+Math.min(Math.floor(S.egg.dist),S.egg.need)+' / '+S.egg.need+' 步</span>':"")+
+  '<span class="spacer"></span>'+
+  '<button type="button" class="smallBtn" id="sortPartyBtn" style="flex:none;padding:8px 16px">依等級排序</button></div>'+
+  '<div class="grid">'+S.party.map(m=>monCard(m,false)).join("")+'</div>';
  if(S.box.length)html+='<h3 style="margin:20px 0 10px">保管箱（'+S.box.length+' 隻）</h3>'+
    '<div class="grid">'+S.box.map(m=>monCard(m,true)).join("")+'</div>';
  if(!S.party.length)html='<div class="card">先選擇你的第一位夥伴吧！</div>';
  el.innerHTML=html;drawCardCanvases(el);
+ const sb=$("sortPartyBtn");if(sb)sb.onclick=()=>{
+   S.party.sort((a,b)=>b.lv-a.lv||(b.power||0)-(a.power||0));
+   AudioSys.sfx("click");toast("隊伍已依等級排序，最高等成為先發");renderAll();};
  el.querySelectorAll("button[data-act]").forEach(b=>b.onclick=()=>partyAction(b.dataset.act,+b.dataset.uid,b));}
 let releaseArm=null;
 async function partyAction(act,uid,btn){
@@ -1907,15 +2167,23 @@ async function partyAction(act,uid,btn){
    S.party=S.party.filter(x=>x.uid!==uid);S.box.push(m);toast(DEX[m.sid].name+" 已移到保管箱");}
  else if(act==="toParty"){if(S.party.length>=6){toast("隊伍已滿（6 隻），先把一隻移到保管箱");return;}
    S.box=S.box.filter(x=>x.uid!==uid);S.party.push(m);toast(DEX[m.sid].name+" 加入隊伍！");}
+ else if(act==="power"){
+   if((m.power||0)>=10){toast(monName(m)+" 已強化滿級（+10）");return;}
+   const cost=powerCost(m);
+   if((S.stardust||0)<cost){toast("星塵不足（需要 "+cost+"），去捕捉、對戰或轉補給站吧");return;}
+   S.stardust-=cost;const before=maxHp(m);m.power=(m.power||0)+1;
+   if(m.hp>0)m.hp=Math.min(maxHp(m),m.hp+(maxHp(m)-before));
+   AudioSys.sfx("level");toast(monName(m)+" 強化到 +"+m.power+"，能力全面提升！");
+   logMsg(monName(m)+" 用星塵強化到 +"+m.power+"。");}
  else if(act==="potion"){
    if(m.hp<=0){if(S.items.revive>0){S.items.revive--;m.hp=Math.floor(maxHp(m)/2);
      AudioSys.sfx("heal");toast(DEX[m.sid].name+" 復活了！");}
      else toast("牠瀕死了，需要活力碎片（商店有賣）");}
-   else if(m.hp>=maxHp(m))toast("HP 已經全滿了");
-   else if(S.items.potion>0){S.items.potion--;m.hp=Math.min(maxHp(m),m.hp+60);
-     AudioSys.sfx("heal");toast(DEX[m.sid].name+" 回復了 60 HP");}
-   else if(S.items.superPotion>0){S.items.superPotion--;m.hp=Math.min(maxHp(m),m.hp+150);
-     AudioSys.sfx("heal");toast(DEX[m.sid].name+" 回復了 150 HP");}
+   else if(m.hp>=maxHp(m)&&!m.status)toast("HP 已經全滿了");
+   else if(S.items.potion>0){S.items.potion--;m.hp=Math.min(maxHp(m),m.hp+60);m.status=null;
+     AudioSys.sfx("heal");toast(monName(m)+" 回復了 60 HP，異常狀態也解除了");}
+   else if(S.items.superPotion>0){S.items.superPotion--;m.hp=Math.min(maxHp(m),m.hp+150);m.status=null;
+     AudioSys.sfx("heal");toast(monName(m)+" 回復了 150 HP，異常狀態也解除了");}
    else toast("沒有傷藥了，去商店或寶可夢中心吧");}
  else if(act==="candy"){if(S.items.candy<=0){toast("沒有神奇糖果（商店有賣）");return;}
    S.items.candy--;AudioSys.sfx("level");await gainXp(m,xpNext(m),false);
@@ -1933,15 +2201,31 @@ function habitatOf(sid){const zones=[["月見湖畔",[54,129,7,25,147,130]],
  return found.length?found.join("、"):"由進化或對戰獲得";}
 function renderDex(){const el=$("panel-dex");
  const sorted=[...SP].sort((a,b)=>a[0]-b[0]);
- el.innerHTML='<div class="grid">'+sorted.map(s=>{const id=s[0];
+ el.innerHTML='<div class="dexTools"><input id="dexSearch" type="search" placeholder="搜尋寶可夢名稱…" aria-label="搜尋圖鑑">'+
+  ["全部","已捕捉","已遇見","未發現"].map((f,i)=>
+   '<button type="button" class="tabBtn dexFilter'+(i===0?" sel":"")+'" data-filter="'+f+'">'+f+'</button>').join("")+
+  '<span style="font-weight:900;color:var(--muted)">登錄 '+Object.keys(S.caughtDex).length+' / '+SP.length+'</span></div>'+
+  '<div class="grid">'+sorted.map(s=>{const id=s[0];
   const caught=S.caughtDex[id],seen=S.seen[id];
-  return '<div class="monCard dexCard'+(seen?"":" unknown")+'" data-dex="'+id+'">'+
+  return '<div class="monCard dexCard'+(seen?"":" unknown")+'" data-dex="'+id+
+  '" data-name="'+s[1]+'" data-state="'+(caught?"已捕捉":seen?"已遇見":"未發現")+'">'+
   '<canvas width="160" height="160" data-sid="'+id+'" data-sil="'+(seen?"0":"1")+'"></canvas>'+
   '<div class="nm">No.'+id+' '+(seen?s[1]:"？？？")+'</div>'+
   '<div>'+(seen?typeTags(s[2]):"")+'</div>'+
   '<div class="sub">'+(caught?"已捕捉 ✓":seen?"已遇見":"尚未發現")+'</div></div>';}).join("")+'</div>';
  drawCardCanvases(el);
- el.querySelectorAll("[data-dex]").forEach(card=>card.onclick=()=>showDex(+card.dataset.dex));}
+ el.querySelectorAll("[data-dex]").forEach(card=>card.onclick=()=>showDex(+card.dataset.dex));
+ let dexFilter="全部";
+ const applyDexFilter=()=>{const q=($("dexSearch").value||"").trim();
+   el.querySelectorAll("[data-dex]").forEach(card=>{
+     const okQ=!q||card.dataset.name.includes(q);
+     const okF=dexFilter==="全部"||card.dataset.state===dexFilter;
+     card.style.display=okQ&&okF?"":"none";});};
+ $("dexSearch").addEventListener("input",applyDexFilter);
+ el.querySelectorAll(".dexFilter").forEach(b=>b.onclick=()=>{
+   dexFilter=b.dataset.filter;AudioSys.sfx("click");
+   el.querySelectorAll(".dexFilter").forEach(x=>x.classList.toggle("sel",x===b));
+   applyDexFilter();});}
 function showDex(id){const sp=DEX[id];const seen=S.seen[id];
  const bar=(label,v)=>'<div style="display:flex;align-items:center;gap:10px;margin:5px 0;font-weight:900;font-size:13.5px">'+
   '<span style="width:44px;text-align:right">'+label+'</span>'+
@@ -1962,20 +2246,37 @@ function showDex(id){const sp=DEX[id];const seen=S.seen[id];
  $("dexOverlay").classList.add("show");overlayOpen=true;
  monCanvas($("dexBigCanvas"),id,1.6,!seen);
  $("dexClose").onclick=()=>{$("dexOverlay").classList.remove("show");overlayOpen=false;};}
-function ownedCount(id){if(BALLS[id])return S.balls[id];return S.items[id]||0;}
+function ownedCount(id){if(BALLS[id])return S.balls[id];
+ if(id==="egg")return S.egg?1:0;return S.items[id]||0;}
 function renderShop(){const el=$("panel-shop");
  el.innerHTML='<div class="card" style="margin-bottom:12px"><h2><span class="ballIco"></span>友好商店</h2>'+
  '<div style="font-weight:900">持有金幣：<span style="color:#b3540a">'+S.coins.toLocaleString()+' 元</span>'+
- '<span style="color:var(--muted);font-weight:700">　打贏對戰、完成任務都能賺錢</span></div></div>'+
+ '　✦ 星塵 '+(S.stardust||0).toLocaleString()+
+ '<span style="color:var(--muted);font-weight:700">　打贏對戰、完成任務都能賺錢；補給站免費給道具</span></div>'+
+ ((S.items.repel||0)>0?'<div class="rowBtns"><button type="button" class="bigBtn" id="useRepelBtn">'+
+   '使用驅蟲噴霧 ×'+S.items.repel+(repelActive()?"（生效中）":"")+'</button></div>':"")+
+ '</div>'+
  ITEMS.map(it=>'<div class="shopRow"><div class="ico" style="background:'+it.c+'">'+it.ico+'</div>'+
   '<div class="info"><div class="nm">'+it.n+' <span style="color:var(--muted);font-size:13px">持有 ×'+ownedCount(it.id)+'</span></div>'+
   '<div class="ds">'+it.ds+'</div></div>'+
-  '<button type="button" class="buyBtn" data-buy="'+it.id+'" '+(S.coins<it.price?"disabled":"")+'>'+it.price+' 元購買</button></div>').join("");
+  '<button type="button" class="buyBtn" data-buy="'+it.id+'" '+
+  ((S.coins<it.price||(it.id==="egg"&&S.egg))?"disabled":"")+'>'+
+  (it.id==="egg"&&S.egg?"孵化中":it.price+' 元購買')+'</button></div>').join("");
+ const rb=$("useRepelBtn");if(rb)rb.onclick=()=>{
+   if((S.items.repel||0)<=0)return;S.items.repel--;
+   S.repelUntil=Date.now()+180000;lastZoneLabel="";
+   AudioSys.init();AudioSys.sfx("heal");
+   toast("驅蟲噴霧生效 3 分鐘，野生寶可夢不會主動靠近");renderAll();};
  el.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
    const it=ITEMS.find(x=>x.id===b.dataset.buy);
-   if(S.coins<it.price)return;S.coins-=it.price;
-   if(BALLS[it.id])S.balls[it.id]++;else S.items[it.id]=(S.items[it.id]||0)+1;
-   AudioSys.init();AudioSys.sfx("coin");toast("買了"+it.n+"！");renderAll();});}
+   if(S.coins<it.price)return;
+   if(it.id==="egg"&&S.egg){toast("已經有一顆蛋在孵化了");return;}
+   S.coins-=it.price;
+   if(BALLS[it.id])S.balls[it.id]++;
+   else if(it.id==="egg")S.egg={dist:0,need:120};
+   else S.items[it.id]=(S.items[it.id]||0)+1;
+   AudioSys.init();AudioSys.sfx("coin");
+   toast(it.id==="egg"?"買了寶可夢蛋，走路就能孵化！":"買了"+it.n+"！");renderAll();});}
 function renderGym(){const el=$("panel-gym");
  let html='<div class="grid">'+GYMS.map((g,i)=>{const got=S.badges.includes(g.id);
   const locked=i>0&&!S.badges.includes(GYMS[i-1].id);const ace=g.team[g.team.length-1][0];
@@ -1988,6 +2289,18 @@ function renderGym(){const el=$("panel-gym");
   '<div class="btns" style="display:flex;margin-top:10px">'+
   '<button type="button" class="smallBtn primary" data-gym="'+g.id+'" '+(locked?"disabled":"")+'>'+
   (locked?"先取得"+GYMS[i-1].badge:got?"再次挑戰":"挑戰道館")+'</button></div></div>';}).join("")+'</div>';
+ const champLocked=S.badges.length<3;
+ html+='<h3 style="margin:20px 0 10px">冠軍挑戰</h3><div class="grid">'+
+  '<div class="gymCard" style="text-align:center;border-color:#7038f8">'+
+  '<canvas width="160" height="160" data-sid="150"></canvas>'+
+  '<div style="font-weight:900;font-size:16px">'+CHAMPION.name+'</div>'+
+  '<div style="color:var(--muted);font-weight:700;font-size:13px;line-height:1.6">'+
+  CHAMPION.team.map(t=>DEX[t[0]].name+" Lv."+t[1]).join("、")+'<br>'+
+  (champLocked?"集滿三枚徽章後解鎖":
+   S.championWins?"已擊敗 "+S.championWins+" 次，可再戰（獎金 "+Math.floor(CHAMPION.reward*.4)+" 元）":
+   "獎勵：冠軍獎盃 ＋ "+CHAMPION.reward+" 元")+'</div>'+
+  '<div style="display:flex;margin-top:10px"><button type="button" class="smallBtn primary" data-champion="1" '+
+  (champLocked?"disabled":"")+'>'+(champLocked?"尚未解鎖":"挑戰冠軍")+'</button></div></div></div>';
  html+='<h3 style="margin:20px 0 10px">路邊訓練家（也可以在地圖上找他們）</h3><div class="grid">'+
   TRAINERS.map(tr=>'<div class="gymCard" style="text-align:center">'+
   '<canvas width="160" height="160" data-sid="'+tr.team[tr.team.length-1][0]+'"></canvas>'+
@@ -2002,6 +2315,10 @@ function renderGym(){const el=$("panel-gym");
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
    closeDrawers();
    startGymBattle(GYMS.find(g=>g.id===b.dataset.gym));});
+ el.querySelectorAll("[data-champion]").forEach(b=>b.onclick=()=>{
+   if(inBattle){toast("正在對戰中！");return;}
+   if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
+   closeDrawers();startChampionBattle();});
  el.querySelectorAll("[data-trainer]").forEach(b=>b.onclick=()=>{
    if(inBattle){toast("正在對戰中！");return;}
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
@@ -2065,7 +2382,12 @@ function refreshSaveIndicator(){const chip=$("saveChip");
   "自動同步 ✓ 已同步（"+new Date(lastSavedAt).toLocaleString("zh-TW",{hour12:false})+"），重新打開頁面會自動接續進度。":
   "自動同步：開啟，開始冒險後所有進度與紀錄會自動同步。";
  const sum=$("syncSummary");if(sum)sum.textContent=S.started&&S.party.length?
-  "已同步紀錄：隊伍 "+S.party.length+" 隻 · 保管箱 "+S.box.length+" 隻 · 金幣 "+S.coins.toLocaleString()+" 元 · 徽章 "+S.badges.length+" / 3 · 圖鑑 "+Object.keys(S.caughtDex).length+" / "+SP.length+" · 捕捉 "+S.stats.caught+" 隻 · 勝場 "+S.stats.wins+" 場 · 冒險紀錄 "+(S.records?S.records.length:0)+" 筆":"";}
+  "已同步紀錄：隊伍 "+S.party.length+" 隻 · 保管箱 "+S.box.length+" 隻 · 金幣 "+S.coins.toLocaleString()+
+  " 元 · 星塵 "+(S.stardust||0).toLocaleString()+" · 徽章 "+S.badges.length+" / 3 · 圖鑑 "+
+  Object.keys(S.caughtDex).length+" / "+SP.length+" · 捕捉 "+S.stats.caught+" 隻（閃光 "+
+  (S.stats.shiny||0)+"）· 勝場 "+S.stats.wins+" 場 · 補給站 "+(S.stats.spins||0)+
+  " 次 · 孵蛋 "+(S.stats.hatched||0)+" 顆 · 冠軍勝場 "+(S.championWins||0)+
+  " · 冒險紀錄 "+(S.records?S.records.length:0)+" 筆":"";}
 let pendingSync=null;
 function autoSaveNow(){if(pendingSync&&!inBattle){applySyncPack(pendingSync);return true;}
  if(pendingSync)return false;
@@ -2095,7 +2417,8 @@ function sanitizeMon(m){if(!m||!DEX[m.sid])return null;
  const mon={uid:m.uid||uidC++,sid:m.sid,lv:clamp(Math.floor(m.lv)||5,1,100),
   xp:Math.max(0,Math.floor(m.xp)||0),hp:0,
   moves:(Array.isArray(m.moves)?m.moves:[]).filter(id=>MOVES[id]).slice(0,4),
-  status:["burn","para","poison","sleep"].includes(m.status)?m.status:null};
+  status:["burn","para","poison","sleep"].includes(m.status)?m.status:null,
+  shiny:!!m.shiny,power:clamp(Math.floor(m.power)||0,0,10)};
  if(!mon.moves.length)mon.moves=["tackle"];
  mon.hp=clamp(Math.floor(m.hp),0,maxHp(mon));
  if(mon.hp<=0)mon.status=null;
@@ -2120,6 +2443,13 @@ function restoreState(data){if(!data||!Array.isArray(data.party))return false;
  Object.keys(S.items).forEach(k=>S.items[k]=Math.max(0,Math.floor(+S.items[k])||0));
  if(!BALLS[S.selBall])S.selBall="poke";
  if(!["auto","smooth","quality"].includes(S.perfMode))S.perfMode="auto";
+ S.stardust=Math.max(0,Math.floor(+S.stardust)||0);
+ S.championWins=Math.max(0,Math.floor(+S.championWins)||0);
+ S.repelUntil=Math.max(0,+S.repelUntil||0);
+ S.lastDaily=typeof S.lastDaily==="string"?S.lastDaily:"";
+ S.stopCd=(S.stopCd&&typeof S.stopCd==="object")?S.stopCd:{};
+ S.houseCd=(S.houseCd&&typeof S.houseCd==="object")?S.houseCd:{};
+ S.egg=(S.egg&&+S.egg.need>0)?{dist:clamp(+S.egg.dist||0,0,+S.egg.need),need:+S.egg.need}:null;
  S.music=S.music!==false;S.autoExplore=!!S.autoExplore;S.autoBattle=!!S.autoBattle;
  S.px=clamp(+S.px||22.5,1,43);S.py=clamp(+S.py||27.5,1,31);
  /* GM 解卡：存檔位置若卡在牆／水／樹裡，送回真新鎮道路 */
@@ -2170,6 +2500,21 @@ window.addEventListener("storage",e=>{
  syncFromStorage();});
 window.addEventListener("focus",syncFromStorage);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncFromStorage();});
+function todayKey(){const d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function checkDaily(grant){
+ if(!S.started)return;
+ const today=todayKey();
+ if(S.lastDaily===today)return;
+ const firstEver=!S.lastDaily;
+ S.lastDaily=today;
+ if(grant&&!firstEver||grant&&firstEver&&S.stats&&(S.stats.wins>0||S.stats.caught>0)){
+   S.coins+=300;S.balls.poke+=5;S.items.berry=(S.items.berry||0)+2;
+   S.stardust=(S.stardust||0)+200;
+   setTimeout(()=>toast("🎁 每日獎勵：300 元、精靈球×5、勿花果×2、星塵+200"),1400);
+   logMsg("領取每日獎勵：300 元、精靈球×5、勿花果×2、星塵+200。");
+   renderAll();}
+ scheduleAutoSave();}
 let newArm=false;
 $("newGameBtn").onclick=e=>{if(!newArm){newArm=true;e.target.textContent="確定重新開始？";
    setTimeout(()=>{newArm=false;e.target.textContent="重新開始（清除同步紀錄）";},2800);return;}
@@ -2208,6 +2553,7 @@ function showStarter(){overlayOpen=true;
      const mon=makeMon(sid,5);S.party=[mon];S.started=true;
      S.seen[sid]=true;S.caughtDex[sid]=true;
      $("starterOverlay").classList.remove("show");overlayOpen=false;
+     S.lastDaily=todayKey();
      toast(sp.name+" 成為你的夥伴了！");
      logMsg("選擇了"+sp.name+"作為第一位夥伴，寶可夢GO冒險開始！");
      logMsg("走進草叢或碰到野生寶可夢就能對戰捕捉。進度會自動同步。");
@@ -2226,6 +2572,7 @@ try{
  renderAll();updateInteract();refreshSaveIndicator();
 }catch(e){try{showStarter();}catch(_){}}
 if(resumed){
+ checkDaily(true);
  setTimeout(()=>toast(recoveredFromBackup?
    "線上GM：主存檔異常，已從備份還原進度":
    connState==="offline"?"離線模式：已接續進度，可繼續玩，網路恢復會自動重連":
