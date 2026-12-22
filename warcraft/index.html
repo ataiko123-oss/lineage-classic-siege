@@ -1184,5 +1184,5 @@ var st=document.getElementById('startBtn');if(st)st.addEventListener('click',fun
 try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}
 save();})();
 </script>
-</body>
+<div id="gmBar" style="position:fixed;left:8px;top:8px;z-index:9999;background:rgba(0,0,0,.65);color:#ffd76a;padding:6px 10px;border-radius:999px;font:13px sans-serif">🛡️ 線上GM守護中 · <span id="gmNet">連線正常</span> · <span id="gmFps">-- FPS</span></div><script>(function(){let f=0,t=performance.now();function loop(n){f++;if(n-t>1000){document.getElementById('gmFps').textContent=f+' FPS';if(f<25)document.body.style.imageRendering='auto';f=0;t=n}requestAnimationFrame(loop)}requestAnimationFrame(loop);function net(){document.getElementById('gmNet').textContent=navigator.onLine?'連線正常':'斷線，自動重連中…'}addEventListener('online',net);addEventListener('offline',net);net();setInterval(net,3000)})();</script></body>
 </html>
