@@ -3,24 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>寶可夢GO</title>
 <meta name="description" content="寶可夢GO：選夥伴探索、捕捉寶可夢、回合對戰、進化圖鑑、挑戰道館，進度自動同步。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#dff3ff;--bg2:#bfe8c9;--panel:#ffffff;--panel2:#f2f8ff;--ink:#17324a;--muted:#5b7590;
   --line:#cfe2f2;--red:#e3350d;--red2:#ffcb05;--blue:#2a75bb;--green:#35b558;--shadow:0 14px 34px rgba(23,70,110,.18);
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0c1d33;--bg2:#123324;--panel:#162c47;--panel2:#1b3656;--ink:#eef7ff;--muted:#a9c2da;--line:#2a4a6e;--shadow:0 14px 34px rgba(0,0,0,.45)}
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;background:#79c25f}
 body{
-  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
   color:var(--ink);min-height:100vh;
   background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
@@ -55,7 +50,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   padding:10px 26px;border-radius:999px;box-shadow:0 5px 0 #c47f02,0 10px 22px rgba(0,0,0,.3)}
 #interactBtn:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 #c47f02}
 .dpad{position:absolute;right:12px;bottom:12px;z-index:6;display:grid;grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px;gap:3px}
-.dpad button{background:rgba(12,38,66,.55);color:#fff;font-size:18px;border-radius:12px;min-height:44px;backdrop-filter:blur(2px)}
+.dpad button{background:rgba(12,38,66,.62);color:#fff;font-size:18px;border-radius:12px;min-height:44px}
 .dpad button:active{background:rgba(42,117,187,.85)}
 .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.dpad .down{grid-column:2;grid-row:3}
 @media(min-width:921px){.dpad{opacity:.55}.dpad:hover{opacity:1}}
@@ -206,20 +201,16 @@ body{background:
  radial-gradient(900px 420px at 12% -80px,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),
  radial-gradient(760px 380px at 92% 0,rgba(255,216,61,.34),rgba(255,216,61,0) 62%),
  linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
-.chip,.tgl,.tabBtn{box-shadow:0 3px 0 rgba(23,50,74,.14),0 8px 18px rgba(23,70,110,.10);backdrop-filter:blur(6px)}
+.chip,.tgl,.tabBtn{box-shadow:0 3px 0 rgba(23,50,74,.14),0 8px 18px rgba(23,70,110,.10)}
 .tgl.on,.tabBtn.sel{box-shadow:0 3px 0 rgba(0,0,0,.22),0 10px 22px rgba(227,53,13,.22)}
 .stage{border:3px solid rgba(255,255,255,.85);border-radius:24px;
  box-shadow:0 22px 48px rgba(23,70,110,.28),inset 0 0 0 2px rgba(23,50,74,.12)}
-.stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
- background:radial-gradient(ellipse at center,transparent 58%,rgba(10,45,35,.20) 100%),
- linear-gradient(180deg,rgba(255,255,255,.14),transparent 26%)}
 .zoneTag{background:linear-gradient(180deg,rgba(16,52,88,.88),rgba(10,35,60,.82));
  box-shadow:0 4px 14px rgba(0,0,0,.25);letter-spacing:.04em}
 .hintTag{box-shadow:0 4px 14px rgba(23,70,110,.18)}
 .dpad button{background:rgba(12,38,66,.58);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.22)}
 .card,.monCard,.gymCard,.shopRow{box-shadow:0 10px 26px rgba(23,70,110,.12),inset 0 1px 0 rgba(255,255,255,.75)}
 .monCard,.gymCard{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%)}
-.monCard canvas,.gymCard canvas,.partyRow canvas{filter:drop-shadow(0 7px 7px rgba(23,70,110,.20))}
 .partyRow{transition:background .2s}
 .card h2{letter-spacing:.03em}
 #battle{background:
@@ -243,7 +234,6 @@ body{background:
   radial-gradient(circle at 96% 82%,#f7b8d0 0 2px,transparent 3px)}
 .bplat{background:radial-gradient(ellipse at center,#d9f7b8 0%,#9fe08a 42%,#63bd55 72%,rgba(99,189,85,0) 100%);
  box-shadow:inset 0 0 0 3px rgba(255,255,255,.28)}
-.fighter canvas{filter:drop-shadow(0 12px 10px rgba(20,70,30,.30))}
 .bcard{background:linear-gradient(180deg,rgba(255,253,244,.98),rgba(255,246,219,.96));
  border-radius:16px;box-shadow:0 10px 24px rgba(20,50,80,.28),inset 0 1px 0 #fff}
 .hpbar{box-shadow:inset 0 2px 4px rgba(0,0,0,.18)}
@@ -255,19 +245,17 @@ body{background:
 .starter{background:radial-gradient(circle at 50% 34%,rgba(255,216,61,.30),transparent 58%),var(--panel2);
  box-shadow:0 8px 20px rgba(23,70,110,.12);transition:transform .18s,border-color .18s,box-shadow .18s}
 .starter:hover,.starter:focus{box-shadow:0 14px 28px rgba(23,70,110,.20)}
-.starter canvas{filter:drop-shadow(0 10px 9px rgba(23,70,110,.24))}
 .overlay{background:radial-gradient(circle at 50% 38%,rgba(255,216,61,.20),transparent 46%),rgba(8,28,50,.62)}
 
 /* ---------- 全螢幕：直向／橫向都滿版 ---------- */
 html,body{height:100%}
-body{height:100dvh;overflow:hidden;overscroll-behavior:none;padding:0}
-.wrap{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0}
+body{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;padding:0}
+.wrap{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0}
 .layout{display:block;height:100%}
 .layout>div:first-child{height:100%}
 footer{display:none}
 .stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-height:0;
  border:none;border-radius:0;box-shadow:none}
-.stage::after{border-radius:0}
 .hud{position:fixed;z-index:30;margin:0;gap:6px;pointer-events:none;
  top:calc(8px + env(safe-area-inset-top,0px));
  left:calc(8px + env(safe-area-inset-left,0px));
@@ -282,16 +270,16 @@ footer{display:none}
 .tabs{position:fixed;z-index:40;margin:0;flex-wrap:nowrap;gap:6px;left:50%;transform:translateX(-50%);
  bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  max-width:calc(100vw - 12px);padding:6px;border-radius:999px;
- background:rgba(10,35,60,.58);box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
+ background:rgba(10,35,60,.78);box-shadow:0 10px 28px rgba(0,0,0,.32)}
 .tabBtn{padding:8px 15px;font-size:14.5px;white-space:nowrap;min-height:40px}
 .tabBtn.fsBtn{background:linear-gradient(180deg,#ffd83d,#ffb703);border-color:#ffb703;color:#4a2c00}
 .panel{display:none;margin:0}
 .panel.show,.side.show{display:block;position:fixed;z-index:35;left:50%;transform:translateX(-50%);
  bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
- width:min(980px,calc(100vw - 20px));max-height:min(74dvh,calc(100dvh - 150px));
+ width:min(980px,calc(100vw - 20px));max-height:74vh;max-height:min(74dvh,calc(100dvh - 150px));
  overflow-y:auto;overscroll-behavior:contain;padding:14px;border-radius:20px;
- background:color-mix(in srgb,var(--panel) 94%,transparent);
- border:2px solid var(--line);box-shadow:0 22px 54px rgba(8,28,50,.42);backdrop-filter:blur(10px)}
+ background:var(--panel);
+ border:2px solid var(--line);box-shadow:0 22px 54px rgba(8,28,50,.42)}
 .side{display:none}
 .side.show{display:flex;flex-direction:column;gap:12px;width:min(560px,calc(100vw - 20px))}
 .side .card{flex:none}
@@ -299,9 +287,9 @@ footer{display:none}
  top:calc(54px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;border-radius:50%;
  background:var(--red);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 body.drawer-open #closePanel{display:block}
-#battle{max-width:none;width:100vw;height:100dvh;box-shadow:none;
+#battle{max-width:none;width:100%;height:100vh;height:100dvh;box-shadow:none;
  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-.fighter{width:min(300px,40vw,38dvh)}
+.fighter{width:min(300px,40vw);width:min(300px,40vw,38dvh)}
 .bplat.enemy{width:min(46%,560px)}
 .bplat.mine{width:min(52%,620px)}
 .moves{align-content:center}
@@ -309,7 +297,7 @@ body.drawer-open #closePanel{display:block}
 #toast{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:0;visibility:hidden;transition:transform .35s ease,opacity .3s,visibility .3s}
 #toast.show{opacity:1;visibility:visible}
 .overlay{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.sheet{max-height:calc(100dvh - 24px)}
+.sheet{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 /* 直向 */
 @media(orientation:portrait){
  .hud{gap:5px}
@@ -318,7 +306,7 @@ body.drawer-open #closePanel{display:block}
  #closePanel{top:calc(94px + env(safe-area-inset-top,0px))}
  .tabBtn{padding:8px 10px;font-size:13.5px}
  .tabs{gap:4px;padding:5px}
- .fighter{width:min(210px,44vw,34dvh)}
+ .fighter{width:min(210px,44vw);width:min(210px,44vw,34dvh)}
  .bactions{grid-template-columns:1fr}
 }
 @media(orientation:portrait) and (max-width:400px){
@@ -335,8 +323,8 @@ body.drawer-open #closePanel{display:block}
  .dpad button{min-height:38px;font-size:15px}
  #interactBtn{bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px 20px;font-size:14.5px}
  .tabBtn{padding:6px 13px;font-size:13.5px;min-height:36px}
- .panel.show,.side.show{max-height:calc(100dvh - 126px);bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- .fighter{width:min(200px,30vw,40dvh)}
+ .panel.show,.side.show{max-height:calc(100vh - 126px);max-height:calc(100dvh - 126px);bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .fighter{width:min(200px,30vw);width:min(200px,30vw,40dvh)}
  .bcard{width:min(300px,34vw);padding:6px 10px}
  .bcard .nm{font-size:14px}
  .bmsg{min-height:42px;padding:6px 14px;font-size:13.5px}
@@ -379,8 +367,8 @@ body.drawer-open #closePanel{display:block}
         <div id="battle">
           <div class="bscene" id="bscene">
             <div class="bplat enemy"></div><div class="bplat mine"></div>
-            <div class="fighter enemy" id="enemyFig"><div class="shadowEl"></div><canvas id="enemyCanvas" width="360" height="360"></canvas></div>
-            <div class="fighter mine" id="myFig"><div class="shadowEl"></div><canvas id="myCanvas" width="360" height="360"></canvas></div>
+            <div class="fighter enemy" id="enemyFig"><div class="shadowEl"></div><canvas id="enemyCanvas" width="300" height="300"></canvas></div>
+            <div class="fighter mine" id="myFig"><div class="shadowEl"></div><canvas id="myCanvas" width="300" height="300"></canvas></div>
             <div class="bcard enemy" id="enemyCard"></div>
             <div class="bcard mine" id="myCard"></div>
             <canvas id="ballFx" width="88" height="88"></canvas>
@@ -730,15 +718,15 @@ scheduleStep(song,step,t){const bar=Math.floor(step/8)%8,beat=step%8;
  }},
 loop(){if(this.timer||!this.ctx)return;
  const tick=()=>{if(!this.ctx)return;
-   if(!S.music){this.nextTime=this.ctx.currentTime+.07;return;}
+   if(!S.music||document.hidden){this.nextTime=this.ctx.currentTime+.07;return;}
    const song=this.songs[this.mode]||this.songs.explore;
    const stepDur=60/song.bpm/2;
    if(this.nextTime<this.ctx.currentTime)this.nextTime=this.ctx.currentTime+.05;
-   while(this.nextTime<this.ctx.currentTime+.16){
+   while(this.nextTime<this.ctx.currentTime+.30){
      this.scheduleStep(song,this.step%64,this.nextTime);
      this.step=(this.step+1)%64;this.nextTime+=stepDur;}
  };
- this.timer=setInterval(tick,27);tick();},
+ this.timer=setInterval(tick,90);tick();},
 setMode(m){if(this.mode!==m){this.mode=m;this.step=0;
  if(this.ctx)this.nextTime=Math.min(this.nextTime,this.ctx.currentTime+.06);}},
 sfx(name){if(!this.ctx||!S.music)return;this.resume();
@@ -1036,7 +1024,7 @@ function spawnAmbient(){for(let tries=0;tries<40;tries++){
 function ensureAmbient(){while(ambient.length<7)spawnAmbient();}
 
 /* ================= 玩家移動 ================= */
-const keys={};let moveTarget=null,autoTarget=null,walkPhase=0,faceDir="down",lastTileKey="",encCooldown=0;
+const keys={};let moveTarget=null,autoTarget=null,walkPhase=0,faceDir="down",lastTileKey="",encCooldown=0,playerMoving=false;
 let inBattle=false,overlayOpen=true;
 window.addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();
@@ -1053,18 +1041,27 @@ worldCv.addEventListener("pointerdown",e=>{AudioSys.init();AudioSys.resume();
  const v=viewInfo();const wx=v.camX+(e.clientX-r.left)/r.width*v.vw;
  const wy=v.camY+(e.clientY-r.top)/r.height*v.vh;
  if(canStand(wx,wy))moveTarget={x:wx,y:wy};});
-function viewInfo(){const r=worldCv.getBoundingClientRect();
+let viewW=0,viewH=0;
+function viewInfo(){
  /* 直向以寬度、橫向以高度決定格子大小，兩種方向都滿版且角色大小一致 */
- const tile=clamp(Math.min(r.width,r.height)/9.5,34,64);
- const vw=r.width/tile;const vh=r.height/tile;
+ const w=viewW||window.innerWidth||360,h=viewH||window.innerHeight||640;
+ const tile=clamp(Math.min(w,h)/9.5,34,64);
+ const vw=w/tile;const vh=h/tile;
  const camX=clamp(S.px-vw/2,0,Math.max(0,MW-vw)),camY=clamp(S.py-vh/2,0,Math.max(0,MH-vh));
- return{vw,vh,camX,camY,w:r.width,h:r.height};}
-function resizeWorld(){const r=worldCv.getBoundingClientRect();const dpr=Math.min(1.6,window.devicePixelRatio||1);
- worldCv.width=Math.round(r.width*dpr);worldCv.height=Math.round(r.height*dpr);}
+ return{vw,vh,camX,camY,w,h};}
+function resizeWorld(){const r=worldCv.getBoundingClientRect();
+ if(r.width<10||r.height<10){requestAnimationFrame(resizeWorld);return;}
+ viewW=r.width;viewH=r.height;
+ /* 解析度上限：全螢幕 canvas 不超過約 160 萬像素，手機不卡頓 */
+ const scale=Math.min(1.25,window.devicePixelRatio||1,Math.sqrt(1600000/(r.width*r.height)));
+ const nw=Math.max(2,Math.round(r.width*scale)),nh=Math.max(2,Math.round(r.height*scale));
+ if(Math.abs(worldCv.width-nw)>1||Math.abs(worldCv.height-nh)>1){
+   worldCv.width=nw;worldCv.height=nh;}}
 window.addEventListener("resize",resizeWorld);
 window.addEventListener("orientationchange",()=>{resizeWorld();setTimeout(resizeWorld,120);setTimeout(resizeWorld,350);});
 document.addEventListener("fullscreenchange",()=>{resizeWorld();setTimeout(resizeWorld,120);});
 if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeWorld);
+if(window.ResizeObserver)new ResizeObserver(resizeWorld).observe($("stage"));
 
 function updatePlayer(dt){
  if(inBattle||overlayOpen||!S.started)return;
@@ -1084,7 +1081,7 @@ function updatePlayer(dt){
    }
    if(autoTarget){dx=autoTarget.x-S.px;dy=autoTarget.y-S.py;}
  }
- const len=Math.hypot(dx,dy);
+ const len=Math.hypot(dx,dy);playerMoving=len>0;
  if(len>0){dx/=len;dy/=len;const sp=4.6*dt;
    const nx=S.px+dx*sp,ny=S.py+dy*sp;
    if(canStand(nx,S.py))S.px=nx;else if(S.autoExplore)autoTarget=null;
@@ -1098,6 +1095,9 @@ function updatePlayer(dt){
      if(encCooldown===0&&(t===1&&Math.random()<.13||t===5&&Math.random()<.09)){
        encCooldown=6;startWildBattle(rollWild(tx,ty));return;}}
  }
+}
+function drawDynamic(c,W,H,ts,camX,camY,t){
+ const X=wx=>(wx-camX)*ts,Y=wy=>(wy-camY)*ts;
  /* 遊走野生寶可夢 */
  ensureAmbient();
  for(let i=ambient.length-1;i>=0;i--){const a=ambient[i];a.wt-=dt;
@@ -1108,18 +1108,22 @@ function updatePlayer(dt){
      startWildBattle(m);return;}}
  updateInteract();
 }
-let interactTarget=null;
+let interactTarget=null,lastInteractLabel="",lastZoneLabel="";
 function updateInteract(){const btn=$("interactBtn");interactTarget=null;
- if(inBattle||overlayOpen||!S.started){btn.style.display="none";return;}
+ if(inBattle||overlayOpen||!S.started){
+   if(lastInteractLabel){btn.style.display="none";lastInteractLabel="";}return;}
  for(const tr of TRAINERS){if(Math.hypot(tr.x+.5-S.px,tr.y+.5-S.py)<1.7){
-   interactTarget={kind:"trainer",tr};btn.textContent="與"+tr.name+"對戰";break;}}
+   interactTarget={kind:"trainer",tr};btn._label="與"+tr.name+"對戰";break;}}
  if(!interactTarget)for(const b of BUILDINGS){
    const dx=Math.max(b.x-S.px,0,S.px-(b.x+b.w)),dy=Math.max(b.y-S.py,0,S.py-(b.y+b.h));
    if(Math.hypot(dx,dy)<1.1&&b.kind!=="house"){
      interactTarget={kind:b.kind,b};
-     btn.textContent=b.kind==="heal"?"✚ 在寶可夢中心回復":b.kind==="shop"?"逛友好商店":"挑戰道館";break;}}
- btn.style.display=interactTarget?"block":"none";
- $("zoneTag").textContent=zoneName(S.px,S.py);
+     btn._label=b.kind==="heal"?"✚ 在寶可夢中心回復":b.kind==="shop"?"逛友好商店":"挑戰道館";break;}}
+ const label=interactTarget?(btn._label||""):"";
+ if(label!==lastInteractLabel){lastInteractLabel=label;
+   btn.textContent=label;btn.style.display=label?"block":"none";}
+ const zone=zoneName(S.px,S.py);
+ if(zone!==lastZoneLabel){lastZoneLabel=zone;$("zoneTag").textContent=zone;}
 }
 function doInteract(){if(!interactTarget)return;AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
  const t=interactTarget;
@@ -1150,12 +1154,19 @@ function drawTrainer(c,x,y,s,col,phase,isPlayer){
  if(isPlayer){circ(c,x-s*.1,y-s*.32,s*.045,"#22364a");circ(c,x+s*.1,y-s*.32,s*.045,"#22364a");
    c.strokeStyle="#a85a2a";c.lineWidth=s*.035;c.beginPath();c.arc(x,y-s*.24,s*.09,.15*Math.PI,.85*Math.PI);c.stroke();}
 }
-function drawWorld(t){
- const c=worldCv.getContext("2d");const W=worldCv.width,H=worldCv.height;
- if(!W)return;const v=viewInfo();const ts=W/v.vw;
- const X=wx=>(wx-v.camX)*ts,Y=wy=>(wy-v.camY)*ts;
- const x0=Math.max(0,Math.floor(v.camX)),x1=Math.min(MW-1,Math.ceil(v.camX+v.vw));
- const y0=Math.max(0,Math.floor(v.camY)),y1=Math.min(MH-1,Math.ceil(v.camY+v.vh));
+/* 靜態地圖（地磚／建築／樹）只畫一次到離屏 canvas，
+   每幀只貼上可見範圍＋角色，避免手機全螢幕重畫造成卡頓與黑屏 */
+const MAP_TS=44;let mapCv=null;
+function buildStaticMap(){try{
+ const cv=document.createElement("canvas");
+ cv.width=MW*MAP_TS;cv.height=MH*MAP_TS;
+ drawStaticWorld(cv.getContext("2d"),cv.width,cv.height,MAP_TS,0,0,1.3);
+ mapCv=cv;}catch(e){mapCv=null;}}
+function drawStaticWorld(c,W,H,ts,camX,camY,t){
+ const vw=W/ts,vh=H/ts;
+ const X=wx=>(wx-camX)*ts,Y=wy=>(wy-camY)*ts;
+ const x0=Math.max(0,Math.floor(camX)),x1=Math.min(MW-1,Math.ceil(camX+vw));
+ const y0=Math.max(0,Math.floor(camY)),y1=Math.min(MH-1,Math.ceil(camY+vh));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tl=tiles[y][x];
    const px=X(x),py=Y(y);
    let base=(x+y)%2?"#7fce67":"#73c15b";
@@ -1254,7 +1265,7 @@ function drawWorld(t){
      circ(c,px+bw/2,py+ts*.42,ts*.09,"#fff");}
    if(b.kind==="gym"){sparkle(c,px+bw/2,py+ts*.4,ts*.3,"#ffd83d");}
    /* 招牌 */
-   const label=b.label;c.font="900 "+Math.max(11,ts*.34)+"px 'Noto Sans TC',sans-serif";
+   const label=b.label;c.font="900 "+Math.max(11,ts*.34)+"px sans-serif";
    const tw=c.measureText(label).width+18;
    const lx=px+bw/2-tw/2,ly=py-ts*.95;
    c.fillStyle="rgba(20,45,75,.9)";c.beginPath();c.roundRect(lx,ly,tw,ts*.52,ts*.2);c.fill();
@@ -1299,28 +1310,36 @@ function drawWorld(t){
      c.strokeText("!",px,py-ts*.95+bobY);c.fillText("!",px,py-ts*.95+bobY);}});
  /* 玩家 */
  if(S.started)drawTrainer(c,X(S.px),Y(S.py),ts*1.02,"#2a75bb",
-   (keys&&Object.values(keys).some(v=>v))||moveTarget||S.autoExplore?walkPhase:0,true);
+   playerMoving?walkPhase:0,true);
  /* 移動目標標記 */
  if(moveTarget){const px=X(moveTarget.x),py=Y(moveTarget.y);
    c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3;
    c.beginPath();c.arc(px,py,ts*(.22+Math.sin(t*6)*.05),0,Math.PI*2);c.stroke();
    sparkle(c,px,py-ts*.34,ts*.11,"rgba(255,216,61,.95)");}
- /* 漂移雲影＋花粉微粒，營造空氣感 */
- for(let i=0;i<3;i++){const cx=((t*(14+i*6)+i*W*.45)%(W*1.5))-W*.25;
-   ell(c,cx,H*(.18+i*.3),W*.24,H*.1,"rgba(30,80,60,.07)");}
- for(let i=0;i<26;i++){const px=(i*137.5+t*(9+i%5*3))%(W+30)-15;
+ /* 花粉微粒 */
+ for(let i=0;i<14;i++){const px=(i*137.5+t*(9+i%5*3))%(W+30)-15;
    const py=(i*89.3+Math.sin(t*.9+i*1.7)*14)%(H+20);
    circ(c,px,py,1.6+(i%3),i%4?"rgba(255,255,230,.5)":"rgba(255,216,61,.55)");}
- /* 陽光暖色罩 */
- const sun=c.createRadialGradient(W*.86,-H*.1,10,W*.86,-H*.1,W*.95);
- sun.addColorStop(0,"rgba(255,236,170,.20)");sun.addColorStop(1,"rgba(255,236,170,0)");
- c.fillStyle=sun;c.fillRect(0,0,W,H);
 }
-let lastT=0;
+function drawWorld(t){
+ const c=worldCv.getContext("2d");const W=worldCv.width,H=worldCv.height;
+ if(!W||!H)return;const v=viewInfo();const ts=W/v.vw;
+ if(mapCv){
+   c.drawImage(mapCv,v.camX*MAP_TS,v.camY*MAP_TS,v.vw*MAP_TS,v.vh*MAP_TS,0,0,W,H);
+ }else{
+   c.fillStyle="#79c25f";c.fillRect(0,0,W,H);
+   drawStaticWorld(c,W,H,ts,v.camX,v.camY,t);
+ }
+ drawDynamic(c,W,H,ts,v.camX,v.camY,t);
+}
+let lastT=0,frameNo=0;
 function loop(ts){requestAnimationFrame(loop);const t=ts/1000;
- const dt=Math.min(.05,t-(lastT||t));lastT=t;
- updatePlayer(dt);drawWorld(t);
- if(inBattle)drawBattleMons(t);
+ const dt=Math.min(.05,t-(lastT||t));lastT=t;frameNo++;
+ try{
+   updatePlayer(dt);
+   if(inBattle){if(frameNo%2===0)drawBattleMons(t);}
+   else drawWorld(t);
+ }catch(e){/* 單幀錯誤不讓畫面凍結變黑 */}
 }
 /* ================= 對戰 ================= */
 let B=null;
@@ -1696,12 +1715,12 @@ function renderHud(){const h=$("hud");
 }
 function drawCardCanvases(root){root.querySelectorAll("canvas[data-sid]").forEach(cv=>{
  monCanvas(cv,+cv.dataset.sid,1.3,cv.dataset.sil==="1");});}
-function renderSideParty(){const el=$("sideParty");
+function renderSideParty(){if(!sideOpen)return;const el=$("sideParty");
  if(!S.party.length){el.innerHTML='<div style="color:var(--muted);font-weight:700">尚未選擇夥伴</div>';return;}
  const lead=leadMon();
  el.innerHTML=S.party.map(m=>{const r=clamp(m.hp/maxHp(m),0,1);
   return '<div class="partyRow'+(lead&&m.uid===lead.uid?" lead":"")+'">'+
-  '<canvas width="120" height="120" data-sid="'+m.sid+'"></canvas>'+
+  '<canvas width="104" height="104" data-sid="'+m.sid+'"></canvas>'+
   '<div class="info"><div class="nm">'+DEX[m.sid].name+statusTag(m)+'</div>'+
   '<div class="sub">Lv.'+m.lv+' · '+Math.max(0,m.hp)+' / '+maxHp(m)+' HP</div>'+
   '<div class="miniHp"><div style="width:'+(r*100)+'%;background:'+(r>.5?"#3ddc62":r>.22?"#ffb703":"#e3350d")+'"></div></div>'+
@@ -1775,7 +1794,7 @@ function renderDex(){const el=$("panel-dex");
  el.innerHTML='<div class="grid">'+sorted.map(s=>{const id=s[0];
   const caught=S.caughtDex[id],seen=S.seen[id];
   return '<div class="monCard dexCard'+(seen?"":" unknown")+'" data-dex="'+id+'">'+
-  '<canvas width="200" height="200" data-sid="'+id+'" data-sil="'+(seen?"0":"1")+'"></canvas>'+
+  '<canvas width="160" height="160" data-sid="'+id+'" data-sil="'+(seen?"0":"1")+'"></canvas>'+
   '<div class="nm">No.'+id+' '+(seen?s[1]:"？？？")+'</div>'+
   '<div>'+(seen?typeTags(s[2]):"")+'</div>'+
   '<div class="sub">'+(caught?"已捕捉 ✓":seen?"已遇見":"尚未發現")+'</div></div>';}).join("")+'</div>';
@@ -1819,7 +1838,7 @@ function renderGym(){const el=$("panel-gym");
  let html='<div class="grid">'+GYMS.map((g,i)=>{const got=S.badges.includes(g.id);
   const locked=i>0&&!S.badges.includes(GYMS[i-1].id);const ace=g.team[g.team.length-1][0];
   return '<div class="gymCard" style="text-align:center">'+
-  '<canvas width="200" height="200" data-sid="'+ace+'"></canvas>'+
+  '<canvas width="160" height="160" data-sid="'+ace+'"></canvas>'+
   '<div class="nm" style="font-weight:900;font-size:16px">'+g.name+'</div>'+
   '<div class="sub" style="color:var(--muted);font-weight:700;font-size:13px;line-height:1.6">'+
   g.team.map(t=>DEX[t[0]].name+" Lv."+t[1]).join("、")+'<br>'+
@@ -1829,7 +1848,7 @@ function renderGym(){const el=$("panel-gym");
   (locked?"先取得"+GYMS[i-1].badge:got?"再次挑戰":"挑戰道館")+'</button></div></div>';}).join("")+'</div>';
  html+='<h3 style="margin:20px 0 10px">路邊訓練家（也可以在地圖上找他們）</h3><div class="grid">'+
   TRAINERS.map(tr=>'<div class="gymCard" style="text-align:center">'+
-  '<canvas width="200" height="200" data-sid="'+tr.team[tr.team.length-1][0]+'"></canvas>'+
+  '<canvas width="160" height="160" data-sid="'+tr.team[tr.team.length-1][0]+'"></canvas>'+
   '<div style="font-weight:900">'+tr.name+'</div>'+
   '<div style="color:var(--muted);font-weight:700;font-size:13px;line-height:1.6">'+
   tr.team.map(t=>DEX[t[0]].name+" Lv."+t[1]).join("、")+'<br>'+
@@ -1846,8 +1865,17 @@ function renderGym(){const el=$("panel-gym");
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
    closeDrawers();
    startTrainerBattle(TRAINERS.find(t=>t.id===b.dataset.trainer));});}
-function renderAll(){renderHud();renderSideParty();renderQuests();renderLog();
- renderParty();renderDex();renderShop();renderGym();scheduleAutoSave();}
+function renderPanel(name){
+ if(name==="party")renderParty();
+ else if(name==="dex")renderDex();
+ else if(name==="shop")renderShop();
+ else if(name==="gym")renderGym();
+ else if(name==="save")refreshSaveIndicator();}
+function renderSide(){renderSideParty();renderQuests();renderLog();}
+function renderAll(){renderHud();
+ if(sideOpen)renderSide();
+ if(openTab)renderPanel(openTab);
+ scheduleAutoSave();}
 let openTab=null,sideOpen=false;
 function syncDrawerUI(){
  document.querySelectorAll(".tabBtn[data-tab]").forEach(b=>b.classList.toggle("sel",b.dataset.tab===openTab));
@@ -1855,13 +1883,13 @@ function syncDrawerUI(){
  document.querySelector(".side").classList.toggle("show",sideOpen);
  $("sideBtn").classList.toggle("sel",sideOpen);
  document.body.classList.toggle("drawer-open",!!openTab||sideOpen);}
-function switchTab(name){openTab=name;sideOpen=false;syncDrawerUI();}
+function switchTab(name){openTab=name;sideOpen=false;renderPanel(name);syncDrawerUI();}
 function closeDrawers(){openTab=null;sideOpen=false;syncDrawerUI();}
 document.querySelectorAll(".tabBtn[data-tab]").forEach(b=>b.onclick=()=>{
  AudioSys.init();AudioSys.sfx("click");
  if(openTab===b.dataset.tab)closeDrawers();else switchTab(b.dataset.tab);});
 $("sideBtn").onclick=()=>{AudioSys.init();AudioSys.sfx("click");
- if(sideOpen)closeDrawers();else{openTab=null;sideOpen=true;syncDrawerUI();}};
+ if(sideOpen)closeDrawers();else{openTab=null;sideOpen=true;renderSide();syncDrawerUI();}};
 $("closePanel").onclick=()=>{AudioSys.sfx("click");closeDrawers();};
 window.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawers();});
 function syncFsBtn(){$("fsBtn").textContent=document.fullscreenElement?"⛶ 離開全螢幕":"⛶ 全螢幕";}
@@ -1986,7 +2014,7 @@ function showStarter(){overlayOpen=true;
  const grid=$("starterGrid");grid.innerHTML="";
  [1,4,7,25].forEach(sid=>{const sp=DEX[sid];
    const b=document.createElement("button");b.type="button";b.className="starter";
-   b.innerHTML='<canvas width="240" height="240" data-sid="'+sid+'"></canvas>'+
+   b.innerHTML='<canvas width="208" height="208" data-sid="'+sid+'"></canvas>'+
      '<div class="nm">'+sp.name+'</div><div>'+typeTags(sp.types)+'</div>'+
      '<div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px">'+
      (sid===1?"攻守均衡，草系招式克制多":sid===4?"攻擊強勁，進化後能飛翔":
@@ -2003,10 +2031,15 @@ function showStarter(){overlayOpen=true;
  drawCardCanvases(grid);
  $("starterOverlay").classList.add("show");}
 document.addEventListener("pointerdown",()=>{AudioSys.init();AudioSys.resume();},{once:true});
-genMap();resizeWorld();setTimeout(resizeWorld,60);
-const resumed=loadAutoSave();
-if(!resumed)showStarter();
-renderAll();updateInteract();refreshSaveIndicator();
+genMap();resizeWorld();
+requestAnimationFrame(resizeWorld);setTimeout(resizeWorld,300);
+setTimeout(buildStaticMap,30);
+let resumed=false;
+try{resumed=loadAutoSave();}catch(e){resumed=false;}
+try{
+ if(!resumed)showStarter();
+ renderAll();updateInteract();refreshSaveIndicator();
+}catch(e){try{showStarter();}catch(_){}}
 if(resumed){
  setTimeout(()=>toast("歡迎回來！已自動同步進度與紀錄"),350);
 }else{
