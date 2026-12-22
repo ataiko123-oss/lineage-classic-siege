@@ -257,6 +257,103 @@ body{background:
 .starter:hover,.starter:focus{box-shadow:0 14px 28px rgba(23,70,110,.20)}
 .starter canvas{filter:drop-shadow(0 10px 9px rgba(23,70,110,.24))}
 .overlay{background:radial-gradient(circle at 50% 38%,rgba(255,216,61,.20),transparent 46%),rgba(8,28,50,.62)}
+
+/* ---------- 全螢幕：直向／橫向都滿版 ---------- */
+html,body{height:100%}
+body{height:100dvh;overflow:hidden;overscroll-behavior:none;padding:0}
+.wrap{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0}
+.layout{display:block;height:100%}
+.layout>div:first-child{height:100%}
+footer{display:none}
+.stage{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;min-height:0;
+ border:none;border-radius:0;box-shadow:none}
+.stage::after{border-radius:0}
+.hud{position:fixed;z-index:30;margin:0;gap:6px;pointer-events:none;
+ top:calc(8px + env(safe-area-inset-top,0px));
+ left:calc(8px + env(safe-area-inset-left,0px));
+ right:calc(8px + env(safe-area-inset-right,0px))}
+.hud>*{pointer-events:auto}
+.chip,.tgl{padding:5px 11px;font-size:13px;min-height:34px;opacity:.96}
+.zoneTag{top:calc(52px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px))}
+.hintTag{top:calc(52px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
+.dpad{right:calc(12px + env(safe-area-inset-right,0px));
+ bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#interactBtn{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.tabs{position:fixed;z-index:40;margin:0;flex-wrap:nowrap;gap:6px;left:50%;transform:translateX(-50%);
+ bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ max-width:calc(100vw - 12px);padding:6px;border-radius:999px;
+ background:rgba(10,35,60,.58);box-shadow:0 10px 28px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
+.tabBtn{padding:8px 15px;font-size:14.5px;white-space:nowrap;min-height:40px}
+.tabBtn.fsBtn{background:linear-gradient(180deg,#ffd83d,#ffb703);border-color:#ffb703;color:#4a2c00}
+.panel{display:none;margin:0}
+.panel.show,.side.show{display:block;position:fixed;z-index:35;left:50%;transform:translateX(-50%);
+ bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ width:min(980px,calc(100vw - 20px));max-height:min(74dvh,calc(100dvh - 150px));
+ overflow-y:auto;overscroll-behavior:contain;padding:14px;border-radius:20px;
+ background:color-mix(in srgb,var(--panel) 94%,transparent);
+ border:2px solid var(--line);box-shadow:0 22px 54px rgba(8,28,50,.42);backdrop-filter:blur(10px)}
+.side{display:none}
+.side.show{display:flex;flex-direction:column;gap:12px;width:min(560px,calc(100vw - 20px))}
+.side .card{flex:none}
+#closePanel{position:fixed;z-index:41;display:none;right:calc(12px + env(safe-area-inset-right,0px));
+ top:calc(54px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:44px;border-radius:50%;
+ background:var(--red);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+body.drawer-open #closePanel{display:block}
+#battle{max-width:none;width:100vw;height:100dvh;box-shadow:none;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.fighter{width:min(300px,40vw,38dvh)}
+.bplat.enemy{width:min(46%,560px)}
+.bplat.mine{width:min(52%,620px)}
+.moves{align-content:center}
+.moveBtn{min-height:54px}
+#toast{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));opacity:0;visibility:hidden;transition:transform .35s ease,opacity .3s,visibility .3s}
+#toast.show{opacity:1;visibility:visible}
+.overlay{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet{max-height:calc(100dvh - 24px)}
+/* 直向 */
+@media(orientation:portrait){
+ .hud{gap:5px}
+ .chip,.tgl{padding:4px 9px;font-size:12.5px}
+ .zoneTag{top:calc(94px + env(safe-area-inset-top,0px))}
+ #closePanel{top:calc(94px + env(safe-area-inset-top,0px))}
+ .tabBtn{padding:8px 10px;font-size:13.5px}
+ .tabs{gap:4px;padding:5px}
+ .fighter{width:min(210px,44vw,34dvh)}
+ .bactions{grid-template-columns:1fr}
+}
+@media(orientation:portrait) and (max-width:400px){
+ .tabBtn{padding:8px 7px;font-size:12.5px}
+ .chip,.tgl{padding:4px 7px;font-size:12px}
+}
+/* 橫向（手機矮螢幕） */
+@media(orientation:landscape) and (max-height:560px){
+ .chip,.tgl{padding:3px 9px;font-size:12px;min-height:30px}
+ .zoneTag,.hintTag{top:calc(44px + env(safe-area-inset-top,0px))}
+ #closePanel{top:calc(44px + env(safe-area-inset-top,0px));width:40px;height:40px;min-height:40px}
+ .dpad{grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px 38px;
+  bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .dpad button{min-height:38px;font-size:15px}
+ #interactBtn{bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px 20px;font-size:14.5px}
+ .tabBtn{padding:6px 13px;font-size:13.5px;min-height:36px}
+ .panel.show,.side.show{max-height:calc(100dvh - 126px);bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .fighter{width:min(200px,30vw,40dvh)}
+ .bcard{width:min(300px,34vw);padding:6px 10px}
+ .bcard .nm{font-size:14px}
+ .bmsg{min-height:42px;padding:6px 14px;font-size:13.5px}
+ .bactions{grid-template-columns:1.15fr 1fr;padding:6px;gap:6px}
+ .moves,.sideBtns{gap:6px}
+ .moveBtn{font-size:13.5px;padding:5px 9px;min-height:38px}
+ .moveBtn small{font-size:10.5px}
+ .actBtn{font-size:13px;padding:5px;min-height:38px}
+ .ballRow{gap:5px}
+ .ballRow button{min-height:32px;padding:3px 2px;font-size:12px}
+ .sheet{padding:14px 18px}
+ .sheet h2{font-size:20px}
+ .sheet p{margin-bottom:10px;font-size:14px}
+ .starter{padding:8px 6px}
+ .starter canvas{width:74px;height:74px}
+ .evoBig{width:130px;height:130px}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -308,13 +405,16 @@ body{background:
         </div>
 
       <div class="tabs" id="tabs">
-        <button type="button" class="tabBtn sel" data-tab="party">我的隊伍</button>
-        <button type="button" class="tabBtn" data-tab="dex">寶可夢圖鑑</button>
+        <button type="button" class="tabBtn" data-tab="party">隊伍</button>
+        <button type="button" class="tabBtn" data-tab="dex">圖鑑</button>
         <button type="button" class="tabBtn" data-tab="shop">商店</button>
-        <button type="button" class="tabBtn" data-tab="gym">道館挑戰</button>
-        <button type="button" class="tabBtn" data-tab="save">自動同步</button>
+        <button type="button" class="tabBtn" data-tab="gym">道館</button>
+        <button type="button" class="tabBtn" id="sideBtn">任務</button>
+        <button type="button" class="tabBtn" data-tab="save">同步</button>
+        <button type="button" class="tabBtn fsBtn" id="fsBtn">⛶ 全螢幕</button>
       </div>
-      <div class="panel show" id="panel-party"></div>
+      <button type="button" id="closePanel" aria-label="關閉面板">✕</button>
+      <div class="panel" id="panel-party"></div>
       <div class="panel" id="panel-dex"></div>
       <div class="panel" id="panel-shop"></div>
       <div class="panel" id="panel-gym"></div>
@@ -954,12 +1054,17 @@ worldCv.addEventListener("pointerdown",e=>{AudioSys.init();AudioSys.resume();
  const wy=v.camY+(e.clientY-r.top)/r.height*v.vh;
  if(canStand(wx,wy))moveTarget={x:wx,y:wy};});
 function viewInfo(){const r=worldCv.getBoundingClientRect();
- const vw=r.width<640?10.5:15.5;const vh=vw*r.height/Math.max(1,r.width);
+ /* 直向以寬度、橫向以高度決定格子大小，兩種方向都滿版且角色大小一致 */
+ const tile=clamp(Math.min(r.width,r.height)/9.5,34,64);
+ const vw=r.width/tile;const vh=r.height/tile;
  const camX=clamp(S.px-vw/2,0,Math.max(0,MW-vw)),camY=clamp(S.py-vh/2,0,Math.max(0,MH-vh));
  return{vw,vh,camX,camY,w:r.width,h:r.height};}
 function resizeWorld(){const r=worldCv.getBoundingClientRect();const dpr=Math.min(1.6,window.devicePixelRatio||1);
  worldCv.width=Math.round(r.width*dpr);worldCv.height=Math.round(r.height*dpr);}
 window.addEventListener("resize",resizeWorld);
+window.addEventListener("orientationchange",()=>{resizeWorld();setTimeout(resizeWorld,120);setTimeout(resizeWorld,350);});
+document.addEventListener("fullscreenchange",()=>{resizeWorld();setTimeout(resizeWorld,120);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeWorld);
 
 function updatePlayer(dt){
  if(inBattle||overlayOpen||!S.started)return;
@@ -1020,8 +1125,8 @@ function doInteract(){if(!interactTarget)return;AudioSys.init();AudioSys.resume(
  const t=interactTarget;
  if(t.kind==="heal"){S.party.forEach(m=>{m.hp=maxHp(m);m.status=null;});
    AudioSys.sfx("heal");toast("寶可夢們完全回復了！");logMsg("在寶可夢中心回復了全隊。");renderAll();}
- else if(t.kind==="shop"){switchTab("shop");document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});}
- else if(t.kind==="gym"){switchTab("gym");document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});}
+ else if(t.kind==="shop"){switchTab("shop");}
+ else if(t.kind==="gym"){switchTab("gym");}
  else if(t.kind==="trainer"){startTrainerBattle(t.tr);}
 }
 $("interactBtn").addEventListener("click",doInteract);
@@ -1241,7 +1346,7 @@ function startGymBattle(g){if(inBattle)return;
  setupBattle("gym",team[0],team.slice(1),g);
  bmsg(g.name+"：「"+g.line+"」");logMsg("挑戰"+g.name+"！");}
 function setupBattle(kind,enemy,queue,ref){
- inBattle=true;moveTarget=null;autoTarget=null;
+ inBattle=true;moveTarget=null;autoTarget=null;closeDrawers();
  const mine=leadMon();
  B={kind,enemy,queue,ref,mineUid:mine.uid,busy:false,forcedSwitch:false,over:false,
     atkStageMine:0,atkStageEnemy:0};
@@ -1734,19 +1839,42 @@ function renderGym(){const el=$("panel-gym");
  el.querySelectorAll("[data-gym]").forEach(b=>b.onclick=()=>{
    if(inBattle){toast("正在對戰中！");return;}
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
-   window.scrollTo({top:0,behavior:"auto"});
+   closeDrawers();
    startGymBattle(GYMS.find(g=>g.id===b.dataset.gym));});
  el.querySelectorAll("[data-trainer]").forEach(b=>b.onclick=()=>{
    if(inBattle){toast("正在對戰中！");return;}
    if(!S.party.some(m=>m.hp>0)){toast("全隊都倒下了，先去寶可夢中心回復");return;}
-   window.scrollTo({top:0,behavior:"auto"});
+   closeDrawers();
    startTrainerBattle(TRAINERS.find(t=>t.id===b.dataset.trainer));});}
 function renderAll(){renderHud();renderSideParty();renderQuests();renderLog();
  renderParty();renderDex();renderShop();renderGym();scheduleAutoSave();}
-function switchTab(name){
- document.querySelectorAll(".tabBtn").forEach(b=>b.classList.toggle("sel",b.dataset.tab===name));
- document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("show",p.id==="panel-"+name));}
-document.querySelectorAll(".tabBtn").forEach(b=>b.onclick=()=>{switchTab(b.dataset.tab);AudioSys.sfx("click");});
+let openTab=null,sideOpen=false;
+function syncDrawerUI(){
+ document.querySelectorAll(".tabBtn[data-tab]").forEach(b=>b.classList.toggle("sel",b.dataset.tab===openTab));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("show",p.id==="panel-"+openTab));
+ document.querySelector(".side").classList.toggle("show",sideOpen);
+ $("sideBtn").classList.toggle("sel",sideOpen);
+ document.body.classList.toggle("drawer-open",!!openTab||sideOpen);}
+function switchTab(name){openTab=name;sideOpen=false;syncDrawerUI();}
+function closeDrawers(){openTab=null;sideOpen=false;syncDrawerUI();}
+document.querySelectorAll(".tabBtn[data-tab]").forEach(b=>b.onclick=()=>{
+ AudioSys.init();AudioSys.sfx("click");
+ if(openTab===b.dataset.tab)closeDrawers();else switchTab(b.dataset.tab);});
+$("sideBtn").onclick=()=>{AudioSys.init();AudioSys.sfx("click");
+ if(sideOpen)closeDrawers();else{openTab=null;sideOpen=true;syncDrawerUI();}};
+$("closePanel").onclick=()=>{AudioSys.sfx("click");closeDrawers();};
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawers();});
+function syncFsBtn(){$("fsBtn").textContent=document.fullscreenElement?"⛶ 離開全螢幕":"⛶ 全螢幕";}
+document.addEventListener("fullscreenchange",syncFsBtn);
+$("fsBtn").onclick=async()=>{AudioSys.init();AudioSys.resume();AudioSys.sfx("click");
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen({navigationUI:"hide"});
+ }catch(e){
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();}
+  catch(e2){toast("這個瀏覽器不開放全螢幕，已用滿版顯示直向與橫向");}
+ }
+ syncFsBtn();resizeWorld();setTimeout(resizeWorld,150);};
 
 /* ================= 自動同步（不需同步碼） ================= */
 const AUTO_SAVE_KEY="pokemon-go-autosave-v1";
