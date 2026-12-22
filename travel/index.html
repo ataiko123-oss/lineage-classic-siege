@@ -6,8 +6,6 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>旅行冒險打怪 MMORPG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0b1026;font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}
@@ -349,7 +347,7 @@ const CHAT_LINES=["這裡的風景也太美了吧！","有人要一起打 BOSS �
 const BUBBLES=["好美！","打怪囉！","一起組隊嗎？","升級啦！","BOSS 在哪？","掛機中…","衝呀！","📸 打卡","好餓想吃小吃","加油！"];
 /* 效能：流暢優先，FPS 不足自動降級 */
 let qualityMode="smooth",quality=0,fpsEMA=60,fpsTimer=0,lowFpsTime=0,liteMode=false,liteLow=0,liteRecover=0;
-const QPART=[150,320,560],QWEATHER=[14,32,52],QDPR=[1.15,1.5,2];
+const QPART=[90,220,420],QWEATHER=[14,32,52],QDPR=[1,1.25,1.5];
 function applyQuality(){
   if(qualityMode==="pretty")liteMode=false;
   quality=qualityMode==="smooth"?0:qualityMode==="pretty"?2:(fpsEMA<45?0:fpsEMA<55?1:2);
@@ -824,17 +822,22 @@ function update(dt){
 }
 
 /* ---------- 繪圖 ---------- */
-const cv=$("game"),mainCtx=cv.getContext("2d",{alpha:false,desynchronized:true});
+const cv=$("game"),mainCtx=cv.getContext("2d",{alpha:false});
 let ctx=mainCtx;
 let VW=0,VH=0,ZOOM=1,skyCache=null,skyKey="",mmTimer=0;
 const ents=[];
 function resize(){
   const dpr=liteMode?1:Math.min(QDPR[quality],window.devicePixelRatio||1);
   const vv=window.visualViewport;
-  VW=Math.round(vv?vv.width:innerWidth);VH=Math.round(vv?vv.height:innerHeight);
+  const w=Math.round((vv&&vv.width>0)?vv.width:(innerWidth||document.documentElement.clientWidth||360));
+  const h=Math.round((vv&&vv.height>0)?vv.height:(innerHeight||document.documentElement.clientHeight||640));
+  if(w<50||h<50)return; /* 全螢幕切換瞬間尺寸異常時不動畫布，避免黑屏 */
+  VW=w;VH=h;
   document.documentElement.style.setProperty("--app-w",VW+"px");
   document.documentElement.style.setProperty("--app-h",VH+"px");
-  cv.width=VW*dpr;cv.height=VH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const cw=Math.round(VW*dpr),ch=Math.round(VH*dpr);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;skyKey="";}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   /* 直向、橫向都全螢幕：依長寬兩邊一起決定縮放，橫放不會太近、直放看得更遠 */
   ZOOM=clamp(Math.min(VW/860,VH/580),.62,1.12);
 }
@@ -1270,7 +1273,7 @@ function draw(){
   ctx.globalAlpha=1;
   ctx.restore();
   // 天氣粒子（螢幕空間，數量依畫質）
-  if(quality>0||true)drawWeather(R);
+  if(quality>0&&!liteMode)drawWeather(R);
   mmTimer-=1;if(mmTimer<=0){mmTimer=liteMode?18:quality===0?10:quality===1?6:4;drawMinimap(R);}
 }
 function drawWeather(R){
@@ -1709,13 +1712,16 @@ function startNewGame(){
   startGame(false);saveLocal(true);
   log("☁️ 所有記錄自動同步在網站上，不用同步碼");
 }
+function autoFullscreen(){try{if(window.self===window.top)enterFullscreen();}catch(e){}}
 $("startBtn").addEventListener("click",()=>{
-  audioInit();enterFullscreen();
-  if(continueMode&&pendingSave){sfx("win");applySave(pendingSave);
-    toast("☁️ 已自動同步","歡迎回來，"+P.name+"！接續 Lv."+P.level+" 的旅程");return;}
+  audioInit();autoFullscreen();
+  try{
+    if(continueMode&&pendingSave){sfx("win");applySave(pendingSave);
+      toast("☁️ 已自動同步","歡迎回來，"+P.name+"！接續 Lv."+P.level+" 的旅程");return;}
+  }catch(e){applyingSave=false;}
   startNewGame();
 });
-$("newBtn").addEventListener("click",()=>{enterFullscreen();startNewGame();});
+$("newBtn").addEventListener("click",()=>{autoFullscreen();startNewGame();});
 
 /* ---------- 主迴圈 ---------- */
 refreshContinueUI();renderClasses();seedDecos();buildBackground();buildLandmark();fillMonsters();spawnOthers();updateHUD();
@@ -1742,9 +1748,8 @@ function frame(t){
       else{lowFpsTime=0;if(fpsEMA>57&&quality<2){quality++;document.body.classList.toggle("pretty",quality===2);resize();}}
     }
   }
-  update(dt);
-  if(!panelOpen||frameCount%2===0)draw();
   requestAnimationFrame(frame);
+  try{update(dt);if((!panelOpen&&(!liteMode||frameCount%2===0))||frameCount%2===0)draw();}catch(e){}
 }
 requestAnimationFrame(frame);
 </script>
