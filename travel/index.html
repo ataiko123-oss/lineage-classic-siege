@@ -18,8 +18,9 @@ button:active{transform:scale(.96)}
 body.pretty .glass{backdrop-filter:blur(8px)}
 #serverLine{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:11.5px;font-weight:800;color:#a7f3d0;white-space:nowrap}
 #serverLine .dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;flex:none}
+#syncLine{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:800;color:#bae6fd;white-space:nowrap}
 #fpsBadge{margin-left:auto;background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:2px 9px;color:#bae6fd;white-space:nowrap}
-#party{position:absolute;left:10px;top:calc(212px + env(safe-area-inset-top,0px));width:min(196px,44vw);border-radius:14px;padding:8px 10px;pointer-events:none}
+#party{position:absolute;left:10px;top:calc(234px + env(safe-area-inset-top,0px));width:min(196px,44vw);border-radius:14px;padding:8px 10px;pointer-events:none}
 #party h3{margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#fde68a}
 .pmem{margin:5px 0;font-size:11.5px;font-weight:800}
 .pmem .pbar{height:6px;border-radius:99px;background:#10182e;overflow:hidden;margin-top:2px}
@@ -90,7 +91,7 @@ body.playing #hud{display:block}
 #nameRow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 #nameInput{height:50px;border-radius:999px;border:2px solid #ffffff33;background:#0a1026cc;color:#fff;font-size:16px;font-weight:800;text-align:center;padding:0 18px;width:min(260px,72vw);outline:none;font-family:inherit}
 #startBtn{background:linear-gradient(180deg,#ffb020,#f97316);border:2px solid #ffe2a8;border-radius:999px;padding:14px 42px;font-size:21px;font-weight:900;box-shadow:0 10px 30px #f9731666;min-height:58px;letter-spacing:2px}
-#loadBtn,#newBtn{background:rgba(255,255,255,.12);border:1px solid #ffffff44;border-radius:999px;padding:12px 22px;font-weight:900;min-height:50px;font-size:15px}
+#newBtn{background:rgba(255,255,255,.12);border:1px solid #ffffff44;border-radius:999px;padding:12px 22px;font-weight:900;min-height:50px;font-size:15px}
 .feats{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .feats span{background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
 /* panels */
@@ -120,14 +121,13 @@ body.playing #hud{display:block}
 .stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 .stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;border:3px dashed #ffffff33;color:#94a3b8;font-weight:900;font-size:12px;padding:8px;transform:rotate(-6deg)}
 .stamp.got{border:3px solid #f87171;color:#fecaca;background:#dc262622;box-shadow:0 0 16px #dc262644}
-textarea{width:100%;min-height:84px;border-radius:14px;background:#0a1026;color:#bae6fd;border:1px solid #ffffff33;padding:11px;font-size:12px;font-family:monospace;resize:vertical}
 .toggleRow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid #ffffff1a;font-weight:800}
 .tgl{border-radius:999px;padding:9px 20px;font-weight:900;min-height:44px;background:#ffffff1c;border:1px solid #ffffff33}
 .tgl.on{background:linear-gradient(180deg,#34d399,#059669)}
 @media (max-width:680px){
  #status{width:56vw;padding:8px 10px}#avatar{width:36px;height:36px;font-size:20px}#pname{font-size:14px}
- #party{top:calc(196px + env(safe-area-inset-top,0px));width:42vw;padding:6px 8px}
- #serverLine{font-size:10.5px}
+ #party{top:calc(218px + env(safe-area-inset-top,0px));width:42vw;padding:6px 8px}
+ #serverLine,#syncLine{font-size:10.5px}
  #topbar{display:block;top:calc(170px + env(safe-area-inset-top,0px));max-width:62vw}
  #regionName,#regionSub{display:none}
  #menuBtns{gap:5px;flex-direction:column;top:calc(134px + env(safe-area-inset-top,0px))}
@@ -162,6 +162,7 @@ textarea{width:100%;min-height:84px;border-radius:14px;background:#0a1026;color:
     <div class="bar" id="expbar"><i id="expfill" style="width:0%"></i></div>
     <div id="wallet"><div>🪙 <span id="gold">0</span></div><div>💎 <span id="gems">0</span></div><div>🧪 <span id="pots">0</span></div></div>
     <div id="serverLine"><span class="dot"></span><span><span id="serverName">🌐 雲海之旅 1線 · 電腦旅人同場</span> <span id="onlineCount">1</span> 位</span><span id="fpsBadge">⚡ 流暢</span></div>
+    <div id="syncLine">☁️ 網站自動同步中 · 不用同步碼</div>
   </div>
 
   <div id="party" class="glass"><h3>👥 我的隊伍</h3><div id="partyList"></div></div>
@@ -208,12 +209,11 @@ textarea{width:100%;min-height:84px;border-radius:14px;background:#0a1026;color:
       <input id="nameInput" maxlength="10" value="冒險者" aria-label="角色名字">
       <button id="startBtn">🚀 出發旅行</button>
       <button id="newBtn" style="display:none">🆕 重新開始</button>
-      <button id="loadBtn">📂 讀取存檔碼</button>
     </div>
     <div id="saveInfo" style="display:none;margin-top:11px;font-weight:900;color:#a7f3d0;font-size:14px"></div>
     <div class="feats">
       <span>👥 組隊打怪</span><span>💬 世界頻道</span><span>🌐 三條分線</span><span>🏆 排行榜</span><span>⚡ 流暢不卡頓</span><span>🤖 自動戰鬥可掛機</span>
-      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>💾 自動存檔本機同步</span>
+      <span>🎵 各地不同音樂</span><span>👑 BOSS 戰</span><span>🎒 裝備掉落</span><span>📘 護照集章</span><span>☁️ 網站自動同步 · 不用同步碼</span>
     </div>
   </div>
 </div>
@@ -442,6 +442,7 @@ function killMonster(m){
   for(let i=0;i<coins;i++)drops.push({x:m.x+rand(-24,24),y:m.y+rand(-18,18),vx:rand(-90,90),vy:rand(-120,-30),kind:"gold",val:per,t:0});
   if(Math.random()<(m.boss?1:.10))drops.push({x:m.x,y:m.y,vx:0,vy:-60,kind:"potion",val:1,t:0});
   if(Math.random()<(m.boss?1:m.elite?.4:.07))dropGear(m);
+  requestSave();
   if(m.boss)bossKilled(m);
   else if(!stamps[regionIdx]||true){
     if(!bossAlive&&!bossReady){regionKills++;
@@ -459,7 +460,7 @@ function dropGear(m){
 function gainExp(n){
   P.exp+=n;floatText(P.x,P.y-52,"+"+Math.round(n)+" EXP","#a3e635",14);
   while(P.exp>=expNeed()){P.exp-=expNeed();P.level++;const d=derived();P.hp=d.maxHp;P.mp=d.maxMp;
-    toast("⭐ 升級！","Lv."+P.level+" 能力提升，血魔全滿");burst(P.x,P.y,"#fde047",44,300,6,1,-60);sfx("level");logSystem(P.name+" 升級到 Lv."+P.level+"！");if(Math.random()<.6&&others.length)pendingReplies.push({t:rand(.8,1.8),msg:"恭喜升級！🎉"});}
+    toast("⭐ 升級！","Lv."+P.level+" 能力提升，血魔全滿");burst(P.x,P.y,"#fde047",44,300,6,1,-60);sfx("level");logSystem(P.name+" 升級到 Lv."+P.level+"！");saveLocal();if(Math.random()<.6&&others.length)pendingReplies.push({t:rand(.8,1.8),msg:"恭喜升級！🎉"});}
 }
 function damagePlayer(amount){
   if(P.dead>0||demo)return;
@@ -535,7 +536,7 @@ function bossKilled(m){
   if(regionIdx===unlocked&&unlocked<REGIONS.length-1)unlocked++;
   P.gems+=first?5:2;
   toast("👑 擊敗 "+m.name+"！",first?"📘 獲得「"+REGIONS[regionIdx].name+"」護照印章 💎+5":"💎+2");
-  logSystem(P.name+" 與隊友擊敗了 BOSS "+m.name+"！");sfx("win");cam.shake=12;pendingReplies.push({t:1.4,msg:"太強了！BOSS 倒下了 🎉"});
+  logSystem(P.name+" 與隊友擊敗了 BOSS "+m.name+"！");sfx("win");saveLocal();cam.shake=12;pendingReplies.push({t:1.4,msg:"太強了！BOSS 倒下了 🎉"});
   if(autoTravel&&regionIdx<REGIONS.length-1&&regionIdx<unlocked)travelTimer=3.5;
   else if(regionIdx===REGIONS.length-1&&first)setTimeout(()=>toast("🏆 環遊世界完成！","八枚印章集滿，你是傳奇旅行者！"),2600);
   updateHUD();
@@ -649,7 +650,7 @@ function sayWorld(msg){
 /* ---------- 更新 ---------- */
 function update(dt){
   timeNow+=dt;
-  if(playing&&!demo){saveTimer+=dt;if(saveTimer>=5){saveTimer=0;saveLocal();}}
+  if(playing&&!demo){saveTimer+=dt;if(saveTimer>=2){saveTimer=0;saveLocal();}}
   if(panelOpen)return;
   const d=derived(),c=CLASSES[P.cls];
   P.atkCd-=dt;P.swing-=dt;P.hurt-=dt;P.buffSpeed-=dt;P.buffAtk-=dt;
@@ -759,7 +760,7 @@ function update(dt){
       if(dd<42){drops[di]=drops[drops.length-1];drops.pop();
         if(dr.kind==="gold"){P.gold+=dr.val;stats.goldEarned+=dr.val;sfx("coin");}
         else{P.pots++;floatText(P.x,P.y-56,"🧪 藥水 +1","#fda4af",16);sfx("potion");}
-        updateHUD();
+        updateHUD();requestSave();
       }}
   }
   for(let i=particles.length-1;i>=0;i--){const pt=particles[i];pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=(pt.grav||0)*dt;
@@ -1375,19 +1376,20 @@ function openPanel(type){
     const ci=$("chatInput");
     if(ci)ci.addEventListener("keydown",e=>{if(e.key==="Enter"){sayWorld(ci.value);ci.value="";}});
   }else if(type==="save"){
-    B.innerHTML="<h2>⚙️ 設定與存檔</h2><div class='psub'>💾 進度每 5 秒自動存檔並與本機同步，重開遊戲自動接續"+(lastSaveAt?"（上次存檔 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW")+"）":"")+"。存檔碼可換裝置使用。</div>"+
+    B.innerHTML="<h2>⚙️ 設定與同步</h2><div class='psub'>☁️ 所有記錄自動同步在這個網站上，不用同步碼：等級、裝備、印章、隊友、好友、位置、血魔與設定每 2 秒自動同步，另一個分頁玩過也會即時同步過來，重開遊戲自動接續"+(lastSaveAt?"（上次同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW")+"）":"")+"。</div>"+
     "<div class='toggleRow'><span>⚡ 畫質模式（目前 "+Math.round(fpsEMA)+" FPS"+(liteMode?" · 極速流暢中":"")+"）</span><button class='tgl on' data-act='quality'>"+
     (qualityMode==="smooth"?"流暢優先":qualityMode==="auto"?"自動調節":"精緻")+"</button></div>"+
     "<div class='toggleRow'><span>🎵 背景音樂（各地不同）</span><button class='tgl "+(musicOn?"on":"")+"' data-act='music'>"+(musicOn?"開":"關")+"</button></div>"+
     "<div class='toggleRow'><span>🔊 攻擊與魔法音效</span><button class='tgl "+(sfxOn?"on":"")+"' data-act='sfx'>"+(sfxOn?"開":"關")+"</button></div>"+
     "<div class='toggleRow'><span>🤖 自動戰鬥掛機</span><button class='tgl "+(auto?"on":"")+"' data-act='auto'>"+(auto?"開":"關")+"</button></div>"+
     "<div class='toggleRow'><span>✈️ 打贏 BOSS 自動前往下一站</span><button class='tgl "+(autoTravel?"on":"")+"' data-act='autotravel'>"+(autoTravel?"開":"關")+"</button></div>"+
-    "<p style='font-weight:900;margin:16px 0 7px'>📋 我的存檔碼</p><textarea id='saveCode' readonly>"+makeSaveCode()+"</textarea>"+
-    "<div style='display:flex;gap:9px;flex-wrap:wrap;margin-top:10px'><button class='act gold' data-act='copy'>📋 複製存檔碼</button>"+
-    "<button class='act' data-act='refreshcode'>🔄 更新存檔碼</button></div>"+
-    "<p style='font-weight:900;margin:18px 0 7px'>📂 讀取存檔碼</p><textarea id='loadCode' placeholder='把存檔碼貼在這裡'></textarea>"+
-    "<div style='margin-top:10px;display:flex;gap:9px;flex-wrap:wrap'><button class='act green' data-act='load'>讀取並繼續旅行</button>"+
-    "<button class='act' style='background:linear-gradient(180deg,#f87171,#dc2626)' data-act='deletesave'>🗑️ 刪除本機存檔</button></div>";
+    "<div style='background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);border-radius:16px;padding:13px 15px;margin-top:16px'>"+
+    "<b style='font-size:16px;color:#a7f3d0'>☁️ 網站自動同步中</b>"+
+    "<p style='margin:6px 0 0;font-size:13px;color:#dbeafe;line-height:1.6'>"+esc(P.name)+" · Lv."+P.level+" · "+REGIONS[regionIdx].icon+" "+REGIONS[regionIdx].name+
+    " · 📘 印章 "+stamps.filter(Boolean).length+"/8 · ⚔️ 擊敗 "+stats.kills+" 隻 · 👑 BOSS "+stats.bosses+" 隻<br>"+
+    (lastSaveAt?"上次同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW")+"，":"")+"等級、經驗、金幣寶石、裝備、護照印章、任務獎勵、掉落紀錄、隊友、好友、分線、位置血魔與所有設定全部自動同步；關掉再打開、換分頁都會自動接續，不用輸入任何同步碼。</p></div>"+
+    "<div style='margin-top:12px;display:flex;gap:9px;flex-wrap:wrap'><button class='act green' data-act='syncnow'>☁️ 立即同步</button>"+
+    "<button class='act' style='background:linear-gradient(180deg,#f87171,#dc2626)' data-act='deletesave'>🗑️ 刪除網站記錄</button></div>";
   }
 }
 function closePanel(){panelOpen=false;$("panelWrap").classList.remove("show");updateHUD();}
@@ -1430,43 +1432,55 @@ $("panelBody").addEventListener("click",e=>{
     if(q&&!claimed[q.id]){claimed[q.id]=true;
       if(q.reward[0]==="gold")P.gold+=q.reward[1];else P.gems+=q.reward[1];
       sfx("win");log("🎁 任務獎勵領取成功");}}
-  else if(act==="copy"){const ta=$("saveCode");ta.select();
-    if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>toast("📋 存檔碼已複製","貼到記事本保存，下次貼回來就能繼續"));
-    else document.execCommand("copy"),toast("📋 存檔碼已複製","");return;}
-  else if(act==="refreshcode"){$("saveCode").value=makeSaveCode();return;}
-  else if(act==="load"){if(loadSaveCode($("loadCode").value.trim())){closePanel();return;}else{toast("❌ 存檔碼不正確","請確認完整貼上");return;}}
+  else if(act==="syncnow"){if(saveLocal()){toast("☁️ 已同步到網站","所有記錄已自動同步，不用同步碼");sfx("win");}else toast("⚠️ 同步失敗","瀏覽器儲存空間不足");}
   else if(act==="deletesave"){try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     pendingSave=null;continueMode=false;lastSaveAt=0;partyData=null;playing=false;demo=true;
     document.body.classList.remove("playing");$("start").style.display="flex";
     $("startBtn").textContent="🚀 出發旅行";$("newBtn").style.display="none";$("saveInfo").style.display="none";
-    closePanel();toast("🗑️ 本機存檔已刪除","可以重新開始旅程");return;}
+    closePanel();toast("🗑️ 網站記錄已刪除","可以重新開始旅程");return;}
   updateHUD();saveLocal();
   // 重新渲染目前面板
   const title=$("panelBody").querySelector("h2").textContent;
   openPanel(title.includes("環遊")?"map":title.includes("商店")?"shop":title.includes("背包")?"bag":title.includes("護照")?"quest":title.includes("社交")?"social":"save");
 });
 
-/* ---------- 自動存檔本機同步＋存檔碼 ---------- */
+/* ---------- 網站自動同步（不用同步碼） ---------- */
 const SAVE_KEY="travel-adventure-save-v1";
 let pendingSave=null,continueMode=false;
 function collectSave(){
-  return {v:2,cls:P.cls,name:P.name,level:P.level,exp:P.exp,gold:P.gold,gems:P.gems,pots:P.pots,
-    hp:Math.round(P.hp),mp:Math.round(P.mp),x:Math.round(P.x),y:Math.round(P.y),
+  const party=partyMembers().length?partyMembers().map(o=>({name:o.name,cls:o.cls,level:o.level,guild:o.guild})):partyData;
+  return {v:3,cls:P.cls,name:P.name,level:P.level,exp:P.exp,gold:P.gold,gems:P.gems,pots:P.pots,
+    hp:Math.round(P.hp),mp:Math.round(P.mp),x:Math.round(P.x),y:Math.round(P.y),dir:P.dir,dead:Math.max(0,P.dead),
+    buffSpeed:Math.max(0,P.buffSpeed),buffAtk:Math.max(0,P.buffAtk),skillCd:P.skillCd.map(v=>Math.max(0,v)),
     gear:P.gear,regionIdx,unlocked,stamps,regionKills,bossReady:bossReady||bossAlive,
-    companionLv:companion.lv,stats,claimed,dropLog,auto,autoTravel,musicOn,sfxOn,qualityMode,partyData,channel,friends,savedAt:Date.now()};
+    companionLv:companion.lv,companionX:Math.round(companion.x),companionY:Math.round(companion.y),
+    stats,claimed,dropLog,auto,autoTravel,musicOn,sfxOn,qualityMode,partyData:party,channel,friends,savedAt:Date.now()};
 }
-function saveLocal(){
-  if(!playing||demo)return false;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(collectSave()));lastSaveAt=Date.now();return true;}
+let applyingSave=false,saveQueued=null;
+function saveLocal(force){
+  if(!playing||demo||applyingSave)return false;
+  if(!force){ // 網站上已有更新的記錄（別的分頁剛玩過）：先同步過來，不用舊進度覆蓋
+    const existing=readLocalSave();
+    if(existing&&existing.savedAt&&existing.savedAt>lastSaveAt+2000){syncFromWebsite();return true;}
+  }
+  try{const data=collectSave();localStorage.setItem(SAVE_KEY,JSON.stringify(data));lastSaveAt=data.savedAt;
+    const sl=$("syncLine");if(sl)sl.textContent="☁️ 已自動同步 "+new Date(lastSaveAt).toLocaleTimeString("zh-TW",{hour12:false})+" · 不用同步碼";
+    return true;}
   catch(e){return false;}
+}
+/* 擊殺、掉落、撿金幣等重要變化：0.6 秒內合併同步一次，不卡頓也不漏記錄 */
+function requestSave(){
+  if(saveQueued||!playing||demo)return;
+  saveQueued=setTimeout(()=>{saveQueued=null;saveLocal();},600);
 }
 function readLocalSave(){
   try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
     const data=JSON.parse(raw);return data&&CLASSES[data.cls]?data:null;}
   catch(e){return null;}
 }
-function applySave(data){
-  if(!data||!CLASSES[data.cls])return false;
+function applySave(data,fromSync){
+  if(!data||!CLASSES[data.cls]||applyingSave)return false;
+  applyingSave=true;lastSaveAt=data.savedAt||Date.now();
   P=newPlayer(data.cls,cleanName(data.name));
   Object.assign(P,{level:data.level||1,exp:data.exp||0,gold:data.gold||0,gems:data.gems||0,pots:data.pots||0});
   P.gear=Object.assign(P.gear,data.gear||{});
@@ -1491,8 +1505,14 @@ function applySave(data){
   P.hp=clamp(data.hp||d.maxHp,1,d.maxHp);P.mp=clamp(data.mp==null?d.maxMp:data.mp,0,d.maxMp);
   regionKills=clamp(data.regionKills||0,0,KILLS_FOR_BOSS);
   bossReady=!!data.bossReady&&!bossAlive;
+  if(data.dir)P.dir=data.dir<0?-1:1;
+  P.dead=clamp(data.dead||0,0,3);P.buffSpeed=clamp(data.buffSpeed||0,0,30);P.buffAtk=clamp(data.buffAtk||0,0,30);
+  if(Array.isArray(data.skillCd))P.skillCd=data.skillCd.slice(0,3).map(v=>clamp(v||0,0,60));
+  if(data.companionX)companion.x=clamp(data.companionX,36,WORLD.w-36);
+  if(data.companionY)companion.y=clamp(data.companionY,120,WORLD.h-36);
   cam.x=P.x;cam.y=P.y;
-  updateHUD();saveLocal();
+  applyingSave=false;
+  updateHUD();updatePartyUI();if(!fromSync)saveLocal(true);
   return true;
 }
 function refreshContinueUI(){
@@ -1505,21 +1525,33 @@ function refreshContinueUI(){
   $("startBtn").textContent="▶️ 繼續旅行 Lv."+(pendingSave.level||1);
   $("newBtn").style.display="inline-block";
   const info=$("saveInfo");info.style.display="block";
-  info.textContent="💾 本機存檔已同步："+(pendingSave.name||"冒險者")+" · "+R.icon+" "+R.name+
-    " · 📘 印章 "+(pendingSave.stamps||[]).filter(Boolean).length+"/8"+(when?" · 上次存檔 "+when:"");
+  info.textContent="☁️ 網站記錄已自動同步："+(pendingSave.name||"冒險者")+" · "+R.icon+" "+R.name+
+    " · 📘 印章 "+(pendingSave.stamps||[]).filter(Boolean).length+"/8"+(when?" · 上次同步 "+when:"");
 }
 addEventListener("beforeunload",()=>saveLocal());
-document.addEventListener("visibilitychange",()=>{if(document.hidden)saveLocal();});
-function makeSaveCode(){
-  return btoa(unescape(encodeURIComponent(JSON.stringify(collectSave()))));
-}
-function loadSaveCode(code){
-  try{
-    const data=JSON.parse(decodeURIComponent(escape(atob(code))));
-    if(!applySave(data))return false;
-    toast("📂 存檔讀取成功","歡迎回來，"+P.name+"！進度已同步到本機");
-    return true;
-  }catch(e){return false;}
+addEventListener("pagehide",()=>saveLocal());
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)saveLocal();else syncFromWebsite();
+});
+addEventListener("focus",syncFromWebsite);
+/* 另一個分頁／視窗有新記錄時即時同步過來，完全不用同步碼 */
+addEventListener("storage",e=>{
+  if(e.key!==SAVE_KEY)return;
+  if(!e.newValue){ // 記錄在別的分頁被刪除
+    pendingSave=null;continueMode=false;lastSaveAt=0;
+    if(!playing){$("startBtn").textContent="🚀 出發旅行";$("newBtn").style.display="none";$("saveInfo").style.display="none";}
+    return;
+  }
+  if(playing&&!demo)syncFromWebsite();
+  else{refreshContinueUI();renderClasses();}
+});
+/* 回到網站時，若網站上有更新的記錄（例如另一個分頁剛玩過）自動同步接續 */
+function syncFromWebsite(){
+  if(!playing||demo){refreshContinueUI();return;}
+  const data=readLocalSave();
+  if(data&&data.savedAt&&data.savedAt>lastSaveAt+1500){
+    if(applySave(data,true))toast("☁️ 已同步最新記錄","接續 Lv."+P.level+" 的旅程，不用同步碼");
+  }
 }
 
 /* ---------- 輸入 ---------- */
@@ -1565,7 +1597,7 @@ function renderClasses(){
     selClass=b.dataset.cls;audioInit();sfx("click");
     if(continueMode&&pendingSave&&selClass!==pendingSave.cls){
       continueMode=false;$("startBtn").textContent="🚀 出發旅行（新角色）";
-      $("saveInfo").textContent="⚠️ 已選新職業，按出發將覆蓋本機存檔；想接續舊進度請選回原職業重新整理";
+      $("saveInfo").textContent="⚠️ 已選新職業，按出發將覆蓋網站上的舊記錄；想接續舊進度請選回原職業重新整理";
     }
     renderClasses();
     P=newPlayer(selClass,$("nameInput").value.trim()||"冒險者");P.x=800;P.y=640;
@@ -1586,17 +1618,16 @@ function startNewGame(){
   regionIdx=0;unlocked=0;stamps=[false,false,false,false,false,false,false,false];
   regionKills=0;bossAlive=false;bossReady=false;stats={kills:0,bosses:0,goldEarned:0};claimed={};dropLog=[];
   companion.lv=1;auto=true;continueMode=false;pendingSave=null;partyData=null;channel=1;friends=[];
-  startGame(false);saveLocal();
-  log("💾 進度自動存檔本機同步中");
+  startGame(false);saveLocal(true);
+  log("☁️ 所有記錄自動同步在網站上，不用同步碼");
 }
 $("startBtn").addEventListener("click",()=>{
   audioInit();
   if(continueMode&&pendingSave){sfx("win");applySave(pendingSave);
-    toast("💾 本機存檔已同步","歡迎回來，"+P.name+"！接續 Lv."+P.level+" 的旅程");return;}
+    toast("☁️ 已自動同步","歡迎回來，"+P.name+"！接續 Lv."+P.level+" 的旅程");return;}
   startNewGame();
 });
 $("newBtn").addEventListener("click",startNewGame);
-$("loadBtn").addEventListener("click",()=>{audioInit();openPanel("save");});
 
 /* ---------- 主迴圈 ---------- */
 refreshContinueUI();renderClasses();seedDecos();buildBackground();buildLandmark();fillMonsters();spawnOthers();updateHUD();
