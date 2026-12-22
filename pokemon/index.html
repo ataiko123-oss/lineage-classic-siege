@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>寶可夢遊戲</title>
+<title>寶可夢GO</title>
+<meta name="description" content="寶可夢GO：選夥伴探索、捕捉寶可夢、回合對戰、進化圖鑑、挑戰道館，進度自動存檔。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -321,8 +322,9 @@ body{background:
       <div class="panel" id="panel-gym"></div>
       <div class="panel" id="panel-save">
         <div class="card">
-          <h2><span class="ballIco"></span>存檔碼</h2>
-          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">把存檔碼複製保存，下次貼回來就能接著玩（隊伍、金幣、徽章、圖鑑都會還原）。</p>
+          <h2><span class="ballIco"></span>自動存檔與存檔碼</h2>
+          <p style="color:var(--muted);font-weight:700;margin:0 0 10px;line-height:1.6">進度會自動存檔在這台裝置的瀏覽器裡，關掉頁面再打開就能接著玩，不用手動存。換手機或電腦時，把存檔碼複製過去貼上，就能還原隊伍、金幣、徽章與圖鑑。</p>
+          <p id="autoSaveStatus" style="font-weight:900;margin:0 0 10px;color:#2e7d32">自動存檔：開啟</p>
           <textarea id="saveText" placeholder="存檔碼會出現在這裡，也可以把舊存檔碼貼進來"></textarea>
           <div class="rowBtns">
             <button type="button" class="bigBtn" id="exportBtn">產生存檔碼並複製</button>
@@ -339,13 +341,13 @@ body{background:
       <div class="card"><h2><span class="ballIco"></span>冒險紀錄</h2><div class="log" id="log"></div></div>
     </aside>
   </div>
-  <footer>同人致敬小遊戲 · 所有寶可夢皆為程式手繪、音樂音效即時合成<br>在草叢、森林、湖邊與山區探索，捕捉、練等、進化，挑戰三位道館館主集滿徽章！</footer>
+  <footer>寶可夢GO · 同人致敬小遊戲 · 所有寶可夢皆為程式手繪、音樂音效即時合成 · 進度自動存檔<br>在草叢、森林、湖邊與山區探索，捕捉、練等、進化，挑戰三位道館館主集滿徽章！</footer>
 </div>
 
 <div class="overlay" id="starterOverlay">
   <div class="sheet">
-    <h2>選擇你的第一位夥伴！</h2>
-    <p>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>選一隻寶可夢，和牠一起探索草叢、捕捉新夥伴、挑戰道館吧！」</p>
+    <h2>寶可夢GO</h2>
+    <p>選擇你的第一位夥伴！進度會自動存檔，隨時回來接著玩。<br>大木博士：「每一位訓練家的旅程，都從這裡開始。<br>選一隻寶可夢，和牠一起探索草叢、捕捉新夥伴、挑戰道館吧！」</p>
     <div class="starterGrid" id="starterGrid"></div>
   </div>
 </div>
@@ -1571,6 +1573,7 @@ function renderHud(){const h=$("hud");
   '<span class="chip">'+ballDot("#e3350d")+'精靈球 ×'+totalBalls+'</span>'+
   '<span class="chip"><span class="dot" style="background:#f5a623"></span>徽章 '+S.badges.length+' / 3</span>'+
   '<span class="chip"><span class="dot" style="background:#35b558"></span>圖鑑 '+Object.keys(S.caughtDex).length+' / '+SP.length+'</span>'+
+  '<span class="chip" id="saveChip" title="進度會自動存檔在這台裝置"><span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel()+'</span>'+
   '<span class="spacer"></span>'+
   '<button type="button" class="tgl'+(S.autoExplore?" on":"")+'" id="autoExploreBtn">自動探索'+(S.autoExplore?"：開":"")+'</button>'+
   '<button type="button" class="tgl'+(S.autoBattle?" on":"")+'" id="autoBattleBtn">自動戰鬥'+(S.autoBattle?"：開":"")+'</button>'+
@@ -1736,16 +1739,75 @@ function renderGym(){const el=$("panel-gym");
    window.scrollTo({top:0,behavior:"auto"});
    startTrainerBattle(TRAINERS.find(t=>t.id===b.dataset.trainer));});}
 function renderAll(){renderHud();renderSideParty();renderQuests();
- renderParty();renderDex();renderShop();renderGym();}
+ renderParty();renderDex();renderShop();renderGym();scheduleAutoSave();}
 function switchTab(name){
  document.querySelectorAll(".tabBtn").forEach(b=>b.classList.toggle("sel",b.dataset.tab===name));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("show",p.id==="panel-"+name));}
 document.querySelectorAll(".tabBtn").forEach(b=>b.onclick=()=>{switchTab(b.dataset.tab);AudioSys.sfx("click");});
 
-/* ================= 存檔 ================= */
-function encodeSave(){const data=JSON.parse(JSON.stringify(S));
- [...data.party,...data.box].forEach(m=>delete m._sleep);
- return btoa(unescape(encodeURIComponent(JSON.stringify(data))));}
+/* ================= 自動存檔＋存檔碼 ================= */
+const AUTO_SAVE_KEY="pokemon-go-autosave-v1";
+let lastSavedAt=null,autoSaveTimer=null;
+function cleanState(){const data=JSON.parse(JSON.stringify(S));
+ [...(data.party||[]),...(data.box||[])].forEach(m=>delete m._sleep);
+ return data;}
+function autoSaveLabel(){if(!lastSavedAt)return "自動存檔：開啟";
+ const d=new Date(lastSavedAt),p=n=>String(n).padStart(2,"0");
+ return "自動存檔 ✓ "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function refreshSaveIndicator(){const chip=$("saveChip");
+ if(chip)chip.innerHTML='<span class="dot" style="background:#2e7d32"></span>'+autoSaveLabel();
+ const st=$("autoSaveStatus");if(st)st.textContent=lastSavedAt?
+  "自動存檔：已存檔（"+new Date(lastSavedAt).toLocaleString("zh-TW",{hour12:false})+"），重新打開頁面會自動接續進度。":
+  "自動存檔：開啟，開始冒險後會自動保存進度。";}
+function autoSaveNow(){if(!S.started||!S.party.length)return false;
+ try{lastSavedAt=Date.now();
+  localStorage.setItem(AUTO_SAVE_KEY,JSON.stringify({v:1,savedAt:lastSavedAt,state:cleanState()}));
+  refreshSaveIndicator();return true;
+ }catch(e){return false;}}
+function scheduleAutoSave(){if(!S.started||!S.party.length)return;
+ clearTimeout(autoSaveTimer);autoSaveTimer=setTimeout(autoSaveNow,350);}
+function sanitizeMon(m){if(!m||!DEX[m.sid])return null;
+ const mon={uid:m.uid||uidC++,sid:m.sid,lv:clamp(Math.floor(m.lv)||5,1,100),
+  xp:Math.max(0,Math.floor(m.xp)||0),hp:0,
+  moves:(Array.isArray(m.moves)?m.moves:[]).filter(id=>MOVES[id]).slice(0,4),
+  status:["burn","para","poison","sleep"].includes(m.status)?m.status:null};
+ if(!mon.moves.length)mon.moves=["tackle"];
+ mon.hp=clamp(Math.floor(m.hp),0,maxHp(mon));
+ if(mon.hp<=0)mon.status=null;
+ return mon;}
+function restoreState(data){if(!data||!Array.isArray(data.party))return false;
+ const party=data.party.map(sanitizeMon).filter(Boolean);
+ if(!party.length)return false;
+ const base=newState();
+ S=Object.assign(base,data);
+ S.balls=Object.assign(base.balls,data.balls||{});
+ S.items=Object.assign(base.items,data.items||{});
+ S.stats=Object.assign(base.stats,data.stats||{});
+ S.party=party;
+ S.box=(Array.isArray(data.box)?data.box:[]).map(sanitizeMon).filter(Boolean);
+ S.seen=data.seen||{};S.caughtDex=data.caughtDex||{};
+ S.badges=Array.isArray(data.badges)?data.badges:[];
+ S.beaten=data.beaten||{};S.questDone=data.questDone||{};
+ S.started=true;
+ S.px=clamp(+S.px||22.5,1,43);S.py=clamp(+S.py||27.5,1,31);
+ uidC=Math.max(0,...[...S.party,...S.box].map(m=>m.uid||0))+1;
+ return true;}
+function loadAutoSave(){try{
+  const raw=localStorage.getItem(AUTO_SAVE_KEY);if(!raw)return false;
+  const pack=JSON.parse(raw);
+  if(!pack||!restoreState(pack.state))throw new Error("bad autosave");
+  lastSavedAt=pack.savedAt||null;
+  return true;
+ }catch(e){try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(_){}
+  S=newState();lastSavedAt=null;return false;}}
+function clearAutoSave(){lastSavedAt=null;clearTimeout(autoSaveTimer);
+ try{localStorage.removeItem(AUTO_SAVE_KEY);}catch(e){}
+ refreshSaveIndicator();}
+setInterval(()=>{if(S.started&&S.party.length)autoSaveNow();},4000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)autoSaveNow();});
+window.addEventListener("pagehide",autoSaveNow);
+window.addEventListener("beforeunload",autoSaveNow);
+function encodeSave(){return btoa(unescape(encodeURIComponent(JSON.stringify(cleanState()))));}
 $("exportBtn").onclick=async()=>{const code=encodeSave();$("saveText").value=code;
  $("saveText").select();
  try{await navigator.clipboard.writeText(code);toast("存檔碼已複製，保存好就能接著玩！");}
@@ -1753,20 +1815,21 @@ $("exportBtn").onclick=async()=>{const code=encodeSave();$("saveText").value=cod
  logMsg("已產生存檔碼。");};
 $("importBtn").onclick=()=>{try{
   const data=JSON.parse(decodeURIComponent(escape(atob($("saveText").value.trim()))));
-  if(!data.party||!data.party.length)throw new Error("bad");
-  S=Object.assign(newState(),data);
-  uidC=Math.max(0,...[...S.party,...S.box].map(m=>m.uid||0))+1;
+  if(!restoreState(data))throw new Error("bad");
   ambient=[];overlayOpen=false;$("starterOverlay").classList.remove("show");
   if(inBattle)endBattle("fled");
-  renderAll();updateInteract();toast("讀取成功，歡迎回來，訓練家！");
-  logMsg("已讀取存檔，隊伍 "+S.party.length+" 隻、徽章 "+S.badges.length+" 枚。");
+  renderAll();updateInteract();autoSaveNow();
+  toast("讀取成功，歡迎回來，訓練家！之後會自動存檔。");
+  logMsg("已讀取存檔碼並開啟自動存檔，隊伍 "+S.party.length+" 隻、徽章 "+S.badges.length+" 枚。");
  }catch(e){toast("存檔碼不正確，請確認有完整貼上");}};
 let newArm=false;
 $("newGameBtn").onclick=e=>{if(!newArm){newArm=true;e.target.textContent="確定重新開始？";
    setTimeout(()=>{newArm=false;e.target.textContent="重新開始";},2800);return;}
  S=newState();uidC=1;ambient=[];newArm=false;e.target.textContent="重新開始";
  if(inBattle)endBattle("fled");
- $("log").innerHTML="";showStarter();renderAll();toast("新的冒險開始了！");};
+ clearAutoSave();
+ $("log").innerHTML="";showStarter();renderAll();refreshSaveIndicator();
+ toast("新的冒險開始了！舊的自動存檔已清除。");};
 
 /* ================= 開場 ================= */
 function showStarter(){overlayOpen=true;
@@ -1783,16 +1846,24 @@ function showStarter(){overlayOpen=true;
      S.seen[sid]=true;S.caughtDex[sid]=true;
      $("starterOverlay").classList.remove("show");overlayOpen=false;
      toast(sp.name+" 成為你的夥伴了！");
-     logMsg("選擇了"+sp.name+"作為第一位夥伴，冒險開始！");
-     logMsg("走進草叢或碰到野生寶可夢就能對戰捕捉。");
-     renderAll();updateInteract();};
+     logMsg("選擇了"+sp.name+"作為第一位夥伴，寶可夢GO冒險開始！");
+     logMsg("走進草叢或碰到野生寶可夢就能對戰捕捉。進度會自動存檔。");
+     renderAll();updateInteract();autoSaveNow();};
    grid.appendChild(b);});
  drawCardCanvases(grid);
  $("starterOverlay").classList.add("show");}
 document.addEventListener("pointerdown",()=>{AudioSys.init();AudioSys.resume();},{once:true});
 genMap();resizeWorld();setTimeout(resizeWorld,60);
-showStarter();renderAll();updateInteract();
-logMsg("歡迎來到真新鎮！選擇夥伴後開始冒險。");
+const resumed=loadAutoSave();
+if(!resumed)showStarter();
+renderAll();updateInteract();refreshSaveIndicator();
+if(resumed){
+ logMsg("歡迎回來！已自動讀取上次的進度：隊伍 "+S.party.length+" 隻、徽章 "+S.badges.length+" 枚、金幣 "+S.coins.toLocaleString()+" 元。");
+ logMsg("進度會持續自動存檔，關掉頁面再打開就能接著玩。");
+ setTimeout(()=>toast("歡迎回來！已自動讀取存檔"),350);
+}else{
+ logMsg("歡迎來到寶可夢GO！選擇夥伴後開始冒險，進度會自動存檔。");
+}
 requestAnimationFrame(loop);
 </script>
 </body>
