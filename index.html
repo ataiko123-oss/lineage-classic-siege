@@ -4717,7 +4717,7 @@ function makeUnit(fIdx,cls,isPlayer,nameIdx){
     name:NAMES[nameIdx%NAMES.length],x:f.spawn.x,y:f.spawn.y,
     hp:c.hp,maxHp:c.hp,mp:c.mp,maxMp:c.mp,alive:true,respawn:0,
     atkTimer:rand(0,.4),s1Cd:0,s2Cd:0,s3Cd:0,s4Cd:0,s5Cd:0,s6Cd:0,s7Cd:0,s8Cd:0,dir:1,face:-Math.PI/2,walk:rand(0,6),moving:false,
-    stun:0,slow:0,buffAtk:0,buffDef:0,speedBuff:0,buffRegen:0,stealth:0,poisonBlade:0,poisonT:0,poisonDps:0,poisonSrc:null,potCd:0,channel:0,target:null,guardTarget:null,objTarget:null,swing:0,swingDur:0,swingKind:"atk",swingCombo:0,combo:0,castT:0,castDur:0,vx:0,vy:0,lungeX:0,lungeY:0,bubble:"",bubbleT:0,retreat:false,recallCd:0,healFx:0,human:false,netId:null,netIdle:0,
+    stun:0,slow:0,buffAtk:0,buffDef:0,speedBuff:0,buffRegen:0,stealth:0,poisonBlade:0,poisonT:0,poisonDps:0,poisonSrc:null,potCd:0,channel:0,target:null,guardTarget:null,objTarget:null,swing:0,swingDur:0,swingKind:"atk",swingCombo:0,combo:0,castT:0,castDur:0,vx:0,vy:0,lungeX:0,lungeY:0,bubble:"",bubbleT:0,bubbleKind:"",retreat:false,recallCd:0,healFx:0,human:false,netId:null,netIdle:0,
     level:1,xp:0,rebirth:0,loop:0,gold:0,skills:[],skillCds:{},shopCd:rand(2,9),atkMul:1,def:0,baseHp:c.hp,mobKills:0,kills:0,equip:{weapon:null,armor:null,offhand:null,accessory:null},lootTarget:null,sharedXpTotal:0,equipAtk:0,equipDef:0,equipHp:0,equipScore:0,
     tx:f.spawn.x,ty:f.spawn.y,think:(nameIdx%12)*.025+rand(0,.04),slot:nameIdx%TEAM_SIZE,flash:0}; /* AI思考錯峰，不同一幀全員思考 */
 }
@@ -6633,7 +6633,7 @@ var best=null,bd=315;
 }
 
 /* ================= 主迴圈 ================= */
-var chatAiTimer=7;
+var chatAiTimer=7;var generalChatTimer=2.2; /* 一般話：附近電腦頭上泡泡，頻率比世界頻道高 */
 function startSiegePhase(){
   phase=2;
   if(bossRef&&bossRef.alive)feed("🌌 世界王「"+bossRef.name+"」在攻城號角中退回荒原深處 — 全軍轉向🐉世界王級奇岩城拼命搶城！");
@@ -6693,7 +6693,9 @@ function step(dt){
   elapsed+=dt;timeLeft-=dt;
   if(phase===1&&timeLeft<=SIEGE_TIME&&timeLeft>0)startSiegePhase();
   chatAiTimer-=dt;
-  if(chatAiTimer<=0){chatAiTimer=rand(7,13);battleShout();}
+  if(chatAiTimer<=0){chatAiTimer=rand(7,13);battleShout();} /* 世界頻道彈幕 */
+  generalChatTimer-=dt;
+  if(generalChatTimer<=0){generalChatTimer=rand(2.4,4.4);aiGeneralChat();} /* 一般話：畫面上附近電腦頭上白色泡泡，不進世界頻道 */
   if(timeLeft<=0){timeLeft=0;if(netRole!=="client")enterSettlement();return;} /* 客戶端等房主結算同步 */
   fieldTick(dt); /* 全場平均等級→怪物/城防同步放大（1.5秒檢查一次，不每幀算） */
   for(var sfi=0;sfi<units.length;sfi++)units[sfi]._safe=inSafe(units[sfi].x,units[sfi].y); /* 安全區每人每幀只算一次 */
@@ -9555,13 +9557,16 @@ var py=p.y-36+Math.sin(now*6)*3;
 ctx.beginPath();ctx.moveTo(p.x-8,py);ctx.lineTo(p.x+8,py);ctx.lineTo(p.x,py+10);ctx.closePath();ctx.fill();
 ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.4;ctx.stroke();
 }
-if(u.bubbleT>0&&u.bubble){
-ctx.font="700 12px 'Noto Sans TC',sans-serif";
-var bw=Math.min(210,ctx.measureText(u.bubble).width+18);
-var bx2=p.x-bw/2,by2=p.y-58;
-ctx.fillStyle="rgba(12,10,14,.86)";rrPath(ctx,bx2,by2,bw,21,10);ctx.fill();
-ctx.strokeStyle=f.color;ctx.lineWidth=1.5;rrPath(ctx,bx2,by2,bw,21,10);ctx.stroke();
-ctx.fillStyle="#fff7dd";ctx.fillText(u.bubble,p.x,by2+14.5,bw-12);
+if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
+var gen=u.bubbleKind==="general";
+ctx.font=(gen?"700 12.5px":"700 12px")+" 'Noto Sans TC',sans-serif";
+var bw=Math.min(220,ctx.measureText(u.bubble).width+20);
+var bx2=p.x-bw/2,by2=p.y-60;
+ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";rrPath(ctx,bx2,by2,bw,22,10);ctx.fill();
+ctx.strokeStyle=gen?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.5;rrPath(ctx,bx2,by2,bw,22,10);ctx.stroke();
+ctx.beginPath();ctx.moveTo(p.x-5,by2+22);ctx.lineTo(p.x+5,by2+22);ctx.lineTo(p.x,by2+29);ctx.closePath();
+ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";ctx.fill();
+ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);
 }
 if(u.stun>0){ctx.font="17px sans-serif";ctx.fillText("💫",p.x+24,p.y-10);}
 if(u.poisonT>0){ctx.font="15px sans-serif";ctx.fillText("☠️",p.x-24,p.y-10);}
@@ -11064,15 +11069,16 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     ctx.beginPath();ctx.moveTo(c.x-9*ls,py);ctx.lineTo(c.x+9*ls,py);ctx.lineTo(c.x,py+11*ls);ctx.closePath();ctx.fill();
     ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.6;ctx.stroke();
   }
-  if(u.bubbleT>0&&u.bubble){
-    ctx.font="700 "+Math.round(12.5*ls)+"px 'Noto Sans TC',sans-serif";
-    var bw2=Math.min(216*ls,ctx.measureText(u.bubble).width+18*ls);
+  if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
+    var gen2=u.bubbleKind==="general";
+    ctx.font="700 "+Math.round((gen2?13:12.5)*ls)+"px 'Noto Sans TC',sans-serif";
+    var bw2=Math.min(224*ls,ctx.measureText(u.bubble).width+20*ls);
     var bx2=c.x-bw2/2,by2=topY-64*ls;
-    ctx.fillStyle="rgba(12,10,14,.85)";rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.fill();
-    ctx.strokeStyle=f.color;ctx.lineWidth=1.6;rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.stroke();
+    ctx.fillStyle=gen2?"rgba(255,255,255,.96)":"rgba(12,10,14,.85)";rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.fill();
+    ctx.strokeStyle=gen2?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.6;rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-5*ls,by2+22*ls);ctx.lineTo(c.x+5*ls,by2+22*ls);ctx.lineTo(c.x,by2+29*ls);ctx.closePath();
-    ctx.fillStyle="rgba(12,10,14,.85)";ctx.fill();
-    ctx.fillStyle="#fff7dd";ctx.textAlign="center";
+    ctx.fillStyle=gen2?"rgba(255,255,255,.96)":"rgba(12,10,14,.85)";ctx.fill();
+    ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
     ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);
   }
   if(u.stun>0){ctx.font=Math.round(19*ls)+"px sans-serif";ctx.fillText("💫",c.x+24*ls,topY-12*ls);}
@@ -11799,15 +11805,57 @@ function addChat(ch,faction,name,text){
     (faction>=0&&FACTIONS[faction])?FACTIONS[faction].color:null,text);
 }
 function addSystemChat(text){if(!text)return;chatLine("系統","sys",null,null,text,"sys");feed(text);}
-function aiShout(u,text,ch){ /* 電腦彈幕：頭上泡泡＋彈幕 */
+function aiShout(u,text,ch){ /* 電腦世界／血盟頻道：彈幕＋頭上泡泡（泡泡只顯示開頭，完整內容看彈幕） */
   if(!u||!u.name||!text)return;
   var now=Date.now();
   if(now-lastAiShout<900)return;
   lastAiShout=now;
-  u.bubble=text;u.bubbleT=3.6;
+  u.bubble=text.length>20?text.slice(0,20)+"…":text;u.bubbleT=3.6;u.bubbleKind=ch==="clan"?"clan":"world";
   chatLine(ch==="clan"?"血盟":"喊話",ch==="clan"?"clan":"world",
     (FACTIONS[u.faction]?FACTIONS[u.faction].icon:"")+u.name,
     FACTIONS[u.faction]?FACTIONS[u.faction].color:null,text);
+}
+
+/* ===== 一般話：電腦除了世界頻道彈幕，畫面上附近也會說一般話（頭上白色泡泡、只有附近看得到，不進世界頻道） ===== */
+var SHOUT_GENERAL_HUNT=["打這隻！經驗共享喔","跟緊我，別落單","掉裝備了，快撿！","這邊怪很多，慢慢清","低血就回村補滿","小心敵盟來 PK！","升級了！繼續衝","金幣存起來買盟屋","騎士頂前面，我輸出","法師站後面一點","妖精射遠一點的怪","黑暗妖精小心背刺","打完這波往獵場深處走","藥水先留著，別亂喝","隊友在遠處打也有經驗"];
+var SHOUT_GENERAL_SIEGE=["衝城門！集中火力","跟著君主走，別散開","先打警衛弓箭手","城門快破了，加把勁","低血回捲，滿血再來","掩護君主，他要摸王冠","內城門就在前面！","別追人，先破門","後排注意敵人切入","一起壓上去！"];
+var SHOUT_GENERAL_DEFEND=["守住城門，別讓他們進來","保護持冠君主！","退到門後反撲","低血回城補滿再守","王座大廳集合","弓箭手幫忙壓制門口"];
+var SHOUT_GENERAL_VILLAGE=["回村補滿了，出發！","商店買點藥水再走","村裡安全，先喘口氣","裝備換好了，走吧","等隊友集合再出村"];
+var SHOUT_GENERAL_LOW=["快沒血了，掩護我！","我要回村補血了","治療跟上，拜託！","先退一下，別硬撐"];
+var SHOUT_GENERAL_REPLY=["收到！","好，跟上！","了解，我掩護你","嗯，一起走","好，我在你旁邊","收到，別落單"];
+function aiGeneralSay(u,text){ /* 一般話只顯示在說話者頭上，不送世界／血盟頻道彈幕 */
+  if(!u||!u.alive||u.isPlayer||u.human||!text||u.bubbleT>0)return false;
+  u.bubble=text;u.bubbleT=4.2;u.bubbleKind="general";return true;
+}
+function aiGeneralChat(){
+  if(!running||!units||!units.length)return;
+  var focus=(joined&&player&&player.alive)?player:((typeof specTarget!=="undefined"&&specTarget&&specTarget.alive)?specTarget:null);
+  var fx=focus?focus.x:camTarget3.x,fy=focus?focus.y:camTarget3.y;
+  var near=[],bubbling=0;
+  for(var i=0;i<units.length;i++){var o=units[i];
+    if(o.bubbleT>0)bubbling++;
+    if(!o.alive||o.isPlayer||o.human||o.bubbleT>0)continue;
+    var dx=o.x-fx,dy=o.y-fy;
+    if(dx*dx+dy*dy<950*950)near.push(o); /* 只挑畫面附近的電腦，一般話泡泡看得到才說 */
+  }
+  if(!near.length||bubbling>=4)return; /* 同屏泡泡上限，不擋畫面、不卡頓 */
+  var pool=near;
+  if(player&&joined&&Math.random()<.62){ /* 多半是自己血盟隊友在身邊說話，偶爾敵盟路過也會說 */
+    var mates=near.filter(function(o){return o.faction===player.faction;});
+    if(mates.length)pool=mates;
+  }
+  var u=pickLine(pool),line;
+  if(u.hp<u.maxHp*.32&&!inSafe(u.x,u.y))line=pickLine(SHOUT_GENERAL_LOW);
+  else if(inSafe(u.x,u.y))line=pickLine(SHOUT_GENERAL_VILLAGE);
+  else if(crownHolder>=0&&u.faction===crownHolder&&phase===2)line=pickLine(SHOUT_GENERAL_DEFEND);
+  else if(phase===2)line=pickLine(SHOUT_GENERAL_SIEGE);
+  else line=pickLine(SHOUT_GENERAL_HUNT);
+  if(!aiGeneralSay(u,line))return;
+  if(Math.random()<.4){ /* 附近隊友接話，一來一往像真人在身邊聊天 */
+    var mates2=near.filter(function(o){return o!==u&&o.faction===u.faction;});
+    if(mates2.length){var m2=pickLine(mates2);
+      setTimeout(function(){aiGeneralSay(m2,pickLine(SHOUT_GENERAL_REPLY));},1100+Math.random()*900);}
+  }
 }
 function netBroadcastChat(msg,exceptPeer){ /* 房主轉發真人聊天（血盟頻道只給同血盟真人） */
   Object.keys(netPeers).forEach(function(pid){
@@ -11826,7 +11874,7 @@ function sendChat(){
   var myFaction=player?player.faction:selectedFaction;
   chatLine(chatChannel==="clan"?"血盟":"世界",chatChannel==="clan"?"clan":"world",
     myName,FACTIONS[myFaction].color,text);
-  if(player){player.bubble=text;player.bubbleT=3.6;} /* 自己頭上也顯示喊話 */
+  if(player){player.bubble=text.length>20?text.slice(0,20)+"…":text;player.bubbleT=3.6;player.bubbleKind=chatChannel;} /* 自己頭上也顯示喊話 */
   if(netRole==="client")netSend({t:"chat",text:text,ch:chatChannel}); /* 真人聊天經房主轉發 */
   else if(netRole==="host")netBroadcastChat({t:"chat",name:myName,faction:myFaction,text:text,ch:chatChannel},null);
   else if(Math.random()<.45){ /* 單機時電腦隊友偶爾回話 */
@@ -11853,7 +11901,7 @@ function sendChat(){
     if(inp){inp.placeholder=chatChannel==="clan"?"血盟彈幕：只有同血盟真人看得到":"輸入彈幕，Enter 送出";inp.focus();}
   });
   setTimeout(function(){
-    chatLine("系統","sys",null,null,"歡迎來到天堂W攻城 — 原版彈幕：公告在上、玩家對話在下（世界白色、血盟綠色、系統金色），從右邊飛到左邊；點右側半透明「💬 彈幕」小按鈕放大輸入送出即可與真人聊天，送出後自動縮回最小化，電腦彈幕也在下方飛。","sys");
+    chatLine("系統","sys",null,null,"歡迎來到天堂W攻城 — 原版彈幕：公告在上、玩家對話在下（世界白色、血盟綠色、系統金色），從右邊飛到左邊；點右側半透明「💬 彈幕」小按鈕放大輸入送出即可與真人聊天，送出後自動縮回最小化，電腦除了世界頻道彈幕，畫面上附近也會說一般話（頭上白色泡泡、隊友還會接話）。","sys");
   },900);
 })();
 function battleShout(){
@@ -12506,7 +12554,7 @@ if(unit.alive)travelUnit(unit,String(msg.kind||""));
           var cch=msg.ch==="clan"?"clan":"world";
           if(cch!=="clan"||!player||player.faction===unit.faction)
             chatLine(cch==="clan"?"血盟":"世界",cch==="clan"?"clan":"world",rec.name,FACTIONS[unit.faction].color,ctext);
-          unit.bubble=ctext;unit.bubbleT=3.6;
+          unit.bubble=ctext.length>20?ctext.slice(0,20)+"…":ctext;unit.bubbleT=3.6;unit.bubbleKind=cch;
           netBroadcastChat({t:"chat",name:rec.name,faction:unit.faction,text:ctext,ch:cch},conn.peer);
         }
       }
@@ -12752,7 +12800,7 @@ function netClientOnData(msg){
     chatLine(msg.ch==="clan"?"血盟":"世界",msg.ch==="clan"?"clan":"world",
       String(msg.name||"真人玩家").slice(0,8),cf>=0?FACTIONS[cf].color:null,ctext2);
     var sender=units.filter(function(o){return o.human&&o.name===msg.name;})[0];
-    if(sender){sender.bubble=ctext2;sender.bubbleT=3.6;}
+    if(sender){sender.bubble=ctext2.length>20?ctext2.slice(0,20)+"…":ctext2;sender.bubbleT=3.6;sender.bubbleKind=msg.ch==="clan"?"clan":"world";}
   }else if(msg.t==="full"){
     feed("🌐 真人位置已滿，改由電腦補位單機進行");
     netRole="solo";updateNetLabel();
