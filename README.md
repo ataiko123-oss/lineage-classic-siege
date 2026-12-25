@@ -11,8 +11,3 @@ Dark-fantasy cinematic castle siege: 10 clans × 5 heroes = 50 fighters, random 
 
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
-
-## Other games / 其他遊戲
-- Nobunaga MOBA / 信長：天下再臨（戰國 5v5、三路推塔）: https://ataiko123-oss.github.io/lineage-classic-siege/nobunaga/ ｜ https://ataiko123.itch.io/nobunaga-moba
-- Pokémon GO fan game / 寶可夢GO（探索捕捉、道館、自動存檔）: https://ataiko123-oss.github.io/lineage-classic-siege/pokemon/ ｜ https://ataiko123.itch.io/pokemon-game
-- Travel Adventure / 旅行冒險打怪遊戲（環遊世界打怪、護照集章）: https://ataiko123-oss.github.io/lineage-classic-siege/travel/ ｜ https://ataiko123.itch.io/travel-adventure
