@@ -970,6 +970,7 @@ window.__LAG=LAGGOV;
   if(navigator.connection&&(navigator.connection.saveData||/^(slow-)?[23]g$/.test(navigator.connection.effectiveType||"")))
     QUALITY.tier=Math.min(3,QUALITY.tier+1); /* 慢網路循環開始先降一級保流暢，跑得動再自動升回清晰 */
   sysStaticCaps(); /* 🖥 GPU／CPU／記憶體量測修護：軟體渲染鎖省電、弱硬體鎖低畫質，循環開始就用跑得動的等級 */
+  if(window.__SIMPLE_MODE){QUALITY.tier=3;QUALITY.bestTier=3;} /* 簡約版：省電畫質起步且不自動升回去，先穩幀能玩 */
   if(document.body){document.body.classList.toggle("noBlur",QUALITY.tier>=1);document.body.classList.toggle("qLow",QUALITY.tier>=2);}
   if(navigator.getBattery)navigator.getBattery().then(function(b){
     var upd=function(){QUALITY.batterySaver=!b.charging&&b.level<=.25;};
@@ -998,7 +999,7 @@ function qThinkInterval(){return [.34,.42,.55,.7][QUALITY.tier]*lagThinkMul();} 
 function qDanmakuCap(){var c=[6,5,3,2][QUALITY.tier];return LAGGOV.level>=3?Math.min(c,1):LAGGOV.level>=2?Math.min(c,2):c;} /* 防LAG：電腦彈幕收斂，真人公頻不丟 */
 function qViewR(){return [1000,930,780,700][QUALITY.tier]*lagViewMul();} /* 不LAG人數設定：5組10人同場不變，同屏只畫鏡頭附近（低畫質範圍收斂穩幀） */ /* 不LAG：彈幕同屏上限收斂 */           /* 彈幕同屏上限 */
 function applyQuality(){
-  try{localStorage.setItem("lwQualityTierV3",String(QUALITY.tier));}catch(e){} /* 記住等級，下次開啟直接用不卡的畫質 */
+  if(!window.__SIMPLE_MODE)try{localStorage.setItem("lwQualityTierV3",String(QUALITY.tier));}catch(e){} /* 記住等級，下次開啟直接用不卡的畫質（簡約版鎖省電不覆寫） */
   if(document.body){document.body.classList.toggle("noBlur",QUALITY.tier>=1);document.body.classList.toggle("qLow",QUALITY.tier>=2);} /* 中低畫質關毛玻璃+全螢幕濾鏡，低畫質再少一層色罩（手機最耗效能） */
   resize(); /* 解析度上限跟著等級走 */
   if(particles.length>qParticleCap())particles.length=qParticleCap();
@@ -4401,6 +4402,7 @@ function musChoirTick(){ /* 奪冠人聲合唱層：錄音管弦之上疊真人�
   if(MUS.wanted&&MUS.mode==="crown"&&typeof sfxChoir==="function")sfxChoir();
 }
 function startMusic(){
+  if(window.__SIMPLE_MODE)return; /* 簡約版：不下載音樂檔，先能玩 */
   if(!musicOn||paused||(!joined&&!musicUnlocked&&!window.__introOpen))return; /* 開場動畫期間播攻城音樂；關閉後未加入也依階段播 */
   MUS.wanted=true;MUS.playing=true;MUS.mode=musicMode;
   var a=musTrack(musicMode);if(!a)return;
@@ -4501,6 +4503,7 @@ function sfxLoadRec(){
     .then(function(buf){SFX_FANFARE=buf;}).catch(function(){});}catch(e){SFX_REC_LOADING=false;}
 }
 function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開場、加入遊戲、調整音量時） */
+  if(window.__SIMPLE_MODE)return false; /* 簡約版：不建音效、不下載音效包與人聲，先能玩 */
   if(sfxCtx){if(sfxCtx.state==="suspended")sfxCtx.resume();return true;}
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
@@ -4769,6 +4772,7 @@ function voiceSpeakTTS(text,force){ /* 裝置中文男聲：優先台灣中文�
   }catch(e){}
 }
 function voiceSay(text,force){
+  if(window.__SIMPLE_MODE)return; /* 簡約版：不播公告人聲、不下載人聲檔 */
   if(!sfxOn||sfxVol<=0||document.hidden)return;
   var now=performance.now(),_clip=voiceClipKey(text);
   /* 同一事件公告橫幅＋過場動畫會各觸發一次：同句錄音/同文案4秒內只唸一次，不重複不打斷自己 */
@@ -10745,6 +10749,7 @@ ctx.globalAlpha=1;
 }
 /* 3D 場景延遲建立：先讓大廳能進、能點，進場後空閒時才建場景，避免一開頁就卡住黑畫面 */
 window.__ensure3D=function(){
+  if(window.__SIMPLE_MODE){G3._initTried=true;return;} /* 簡約版：不下載3D引擎(848KB)、不建3D場景，直接2D畫面玩 */
   if(G3.ready||G3._initTried)return;
   if(typeof joined!=="undefined"&&!joined){setTimeout(window.__ensure3D,1200);return;} /* 修登入卡住：選血盟/選職業期間絕不同步建立整個3D場景凍住點按；大廳背景先用2D，正式進場後才建3D */
   if(typeof THREE==="undefined"){ /* 修登入卡住：3D引擎進場後才下載（登入/選角零負擔），載好自動建場景；載不到退2D不黑屏 */
@@ -10757,6 +10762,7 @@ window.__ensure3D=function(){
   G3._initTried=true;
   try{var _p3=init3D();if(_p3&&_p3.then)_p3.then(function(){if(G3.ready)resize();}).catch(function(){G3.ready=false;G3._building=false;});}catch(e){G3.ready=false;G3._building=false;}
 };
+if(window.__SIMPLE_MODE)G3._initTried=true; /* 簡約版：大廳背景直接2D，不等3D載入提示 */
 if(window.__introClosed)setTimeout(window.__ensure3D,600);
 else setTimeout(window.__ensure3D,7000); /* 開場自動進入後由 __onIntroClose 提前觸發；這是保底 */
 
@@ -12462,6 +12468,7 @@ function edgePulse(color,alpha){ /* 螢幕邊緣光暈（不震畫面）：技�
   el.style.opacity=WEATHER.edgeA;}
 var weatherCv=null,weatherCtx=null;
 function drawPrecip(dt,kind){ /* 雨/雷雨/雪/灰燼雨粒子：固定池、依畫質上限、DPR=1 省效能 */
+  if(window.__SIMPLE_MODE)return; /* 簡約版：不畫天氣粒子 */
   if(!weatherCv){weatherCv=$("weatherCanvas");if(!weatherCv)return;weatherCtx=weatherCv.getContext("2d",{alpha:true,desynchronized:true});}
   var W=innerWidth,H=innerHeight;
   if(weatherCv.width!==W||weatherCv.height!==H){weatherCv.width=W;weatherCv.height=H;WEATHER.precipClear=false;}
@@ -13033,6 +13040,10 @@ $("setMallBtn").addEventListener("click",function(){openMall("settings");});
 $("setShopBtn").addEventListener("click",function(){openShop("settings");});
 $("setHomeBtn").addEventListener("click",goStartScreen);
 $("closeSettingsBtn").addEventListener("click",closeSettings);
+(function(){var b=$("setSimpleBtn");if(!b)return; /* 簡約版開關：存本機後重新載入套用 */
+  b.textContent=window.__SIMPLE_MODE?"🪶 簡約版：開（點切換完整版）":"🪶 簡約版：關（完整版，點切換簡約版）";
+  b.addEventListener("click",function(){try{localStorage.setItem("lwSimpleModeV1",window.__SIMPLE_MODE?"0":"1");}catch(e){}
+    b.textContent="⏳ 切換中，重新載入…";location.reload();});})();
 
 function leaveGame(){ /* 本機玩家離開：電腦補回你的位置，電腦24H繼續自動對戰、自動開下一輪 */
   if(!joined)return;
