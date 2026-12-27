@@ -993,7 +993,7 @@ function qOverlayDpr(){ /* 名牌/血條疊加層：文字優先清晰（上限�
 function qParticleCap(){return Math.max(4,Math.round([32,16,9,5][QUALITY.tier]*lagFxMul()));} /* 不LAG：混戰粒子封頂，法術光效仍華麗 */ /* 10人不LAG粒子收斂 */ /* 不LAG：粒子上限再收斂，混戰不爆量 */ /* 10人同場粒子總量收斂不卡頓 */ /* 粒子總量（解析度提高後粒子略收，總負載平衡） */
 function qBurstScale(){return [.16,.09,.045,.025][QUALITY.tier]*lagFxMul();}           /* 爆發粒子密度 */
 function qTrail(){return [.10,.035,.015,.008][QUALITY.tier]*lagFxMul();} /* 不LAG：投射物軌跡再降頻 */                /* 投射物軌跡密度 */
-function qTargetFps(){return (QUALITY.batterySaver||QUALITY.idleSaver)?30:[60,60,60,30][QUALITY.tier];} /* 幀率上限：低畫質也拚60幀（45幀上限在60Hz螢幕會被量化成30幀、看起來頓）；真的撐不住自動降省電級穩30幀 */
+function qTargetFps(){return (QUALITY.batterySaver||QUALITY.idleSaver||(QUALITY.mobile&&QUALITY.tier>=2))?30:[60,60,60,30][QUALITY.tier];} /* 正常遊戲修復：手機穩30幀不抖 */ /* 幀率上限：低畫質也拚60幀（45幀上限在60Hz螢幕會被量化成30幀、看起來頓）；真的撐不住自動降省電級穩30幀 */
 function qThinkInterval(){return [.34,.42,.55,.7][QUALITY.tier]*lagThinkMul();} /* 10人AI思考錯峰降頻 */ /* 不LAG：AI思考降頻，移動攻擊仍每幀流暢 */      /* AI思考間隔：流暢銜接技能（出手不拖泥帶水），低畫質仍降頻省電 */
 function qDanmakuCap(){var c=[6,5,3,2][QUALITY.tier];return LAGGOV.level>=3?Math.min(c,1):LAGGOV.level>=2?Math.min(c,2):c;} /* 防LAG：電腦彈幕收斂，真人公頻不丟 */
 function qViewR(){return [1000,930,780,700][QUALITY.tier]*lagViewMul();} /* 不LAG人數設定：5組10人同場不變，同屏只畫鏡頭附近（低畫質範圍收斂穩幀） */ /* 不LAG：彈幕同屏上限收斂 */           /* 彈幕同屏上限 */
@@ -4545,7 +4545,7 @@ window.__startIntroMusic=function(){
   musicUnlocked=true;setMusicMode("siege");
   try{ /* 錄音開始播放後把提示換成播放中；被瀏覽器擋下時維持「點一下畫面播放」 */
     var upd=function(){var h=document.getElementById("introHint"),tr=MUS.tracks&&MUS.tracks.siege;
-      if(h&&tr&&!tr.paused)h.textContent="🎬 開場戰爭動畫 ♪ 音樂播放中 · 點畫面進入";};
+      if(h&&tr&&!tr.paused)h.textContent="🎬 登入畫面 ♪ 音樂播放中 · 點「進入遊戲」進選角";};
     setTimeout(upd,350);setTimeout(upd,1200);
   }catch(e){}
 };
@@ -10359,7 +10359,7 @@ pos.needsUpdate=true;G3.channelBeam.visible=true;
 G3._shF=(G3._shF||0)+1;if(QUALITY.tier<=1&&!QUALITY.mobile&&G3._shF%(QUALITY.tier===0?5:8)===0)G3.renderer.shadowMap.needsUpdate=true; /* 陰影隔幀拉長不LAG */ /* 真實陰影隔幀更新：高畫質每2幀、中畫質每3幀（不卡頓） */
 G3.renderer.render(G3.scene,G3.camera);
 G3._labF=(G3._labF||0)+1;
-if(!((QUALITY.tier>=3||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3))&&G3._labF%2===0))drawLabels3(now); /* 修進場卡住：省電畫質名牌隔幀畫，CPU留給移動戰鬥 */
+if(!((QUALITY.tier>=2||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2))&&G3._labF%2===0))drawLabels3(now); /* 正常遊戲修復：手機名牌隔幀畫 */ /* 修進場卡住：省電畫質名牌隔幀畫，CPU留給移動戰鬥 */
 }
 function syncGate3(gate,broken,dt){
 var target=broken?1:0;
@@ -12593,7 +12593,7 @@ function loop(now){
       var _steps=serverMode?1:speed;
       if(frameMs>34||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2))_steps=1; /* 修進場卡住：慢幀先降模擬步數（速度倍率暫時讓路），流暢後自動恢復倍速 */
       else if(frameMs>24)_steps=Math.min(_steps,2);
-      if(joined&&frameMs>34){ /* 修進場卡住：嚴重掉幀模擬改20Hz累積步進（防LAG L3約15Hz），CPU讓給畫面與點按，遊戲速度以dt補償 */
+      if(joined&&(frameMs>34||(QUALITY.mobile&&_steps===1))){ /* 正常遊戲修復：手機模擬固定20Hz累積步進，畫面30幀穩定、點按不卡，遊戲速度以dt補償 */
         loop._simAcc=(loop._simAcc||0)+dt;
         var _simStep=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3)?.065:.05;
         if(loop._simAcc>=_simStep){step(Math.min(loop._simAcc,.11));loop._simAcc=0;}
