@@ -12602,7 +12602,7 @@ function loop(now){
         else step(dt);
       }}else{ /* 大廳觀戰：電腦對戰以 20Hz 推進（省電不卡選角，戰況即時、玩家隨時中途加入） */
         loop._lobbyAcc=(loop._lobbyAcc||0)+dt;
-        if(loop._lobbyAcc>=.05){var sdt=Math.min(loop._lobbyAcc,.1);loop._lobbyAcc=0;step(sdt);}
+        if(loop._lobbyAcc>=.25){loop._lobbyAcc=0;step(.125);step(.125);} /* 修卡片進不去：大廳電腦對戰降為8Hz模擬(原20Hz)，對局時間照常推進，CPU留給選角點按不卡 */
       }
     }
   }
@@ -12611,7 +12611,7 @@ function loop(now){
   if(typeof PERF!=="undefined"){var _sw=performance.now()-work0;PERF.stepEma=PERF.stepEma?PERF.stepEma*.9+_sw*.1:_sw;} /* 模擬耗時 */
   try{if(typeof netInterpStep==="function"&&joined)netInterpStep(Math.min(.05,dt||.016));}catch(e){} /* 連線插值預測：遠端角色每幀平滑移動不LAG */
   if(window.__introOpen)return; /* 開場動畫播放中：不重複渲染被擋住的遊戲畫面（不卡頓），關閉後立即恢復 */
-  if(!joined&&now-(loop._lobbyDrawT||0)<(QUALITY.tier>=2?400:200))return; /* 大廳未加入：背景電腦對戰約5幀即時觀戰，CPU留給載入與點選，不卡頓 */
+  if(!joined&&now-(loop._lobbyDrawT||0)<(QUALITY.tier>=2?800:500))return; /* 大廳未加入：背景觀戰降為約2幀，CPU留給選角點選不卡 */
   loop._lobbyDrawT=now;
   if(now-(loop._panelCheckT||0)>250){loop._panelCheckT=now; /* 變身卡/成就/世界地圖面板也算視窗 */
     var _lp=document.getElementById("lwPanel"),_hp=document.getElementById("hnPanel"),_wm=document.getElementById("worldMap");
