@@ -7,7 +7,7 @@ No download, no sign-up — play free on phone or desktop, portrait & landscape 
 ## 🏰 Red Lion Siege: Crown War / 天堂經典版攻城遊戲
 Dark-fantasy cinematic castle siege: 6 clans × 5 heroes = 30 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, when a player joins the match starts from the hunt phase: hunt 3 min → small siege 4 min with two players / big siege 5 min with three or more players → post-siege 3 min, one endless looping match only, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
 
-暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→玩家二人小攻城4分鐘／三人以上大攻城5分鐘→攻城結束後3分鐘、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
+暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→玩家二人小攻城3分鐘／三人以上大攻城5分鐘→攻城結束後3分鐘、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
 
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
@@ -27,5 +27,5 @@ BUFF改成十種全隊共享；視窗不要互相擋（自動避讓）；找出�
 電腦只顯示名字、不顯示BUFF；玩家血條只顯示左上（頭上只顯示名字）；處理不能按視窗的問題（視窗/按鈕可正常點按）。
 電腦血剩三分之一會逃跑（玩家半血撤退、邊跑邊補血、72%再戰）；修護不能按視窗問題（視窗/按鈕可正常點按）。
 改成六組、一組五人（共30人，六血盟、六村莊）；網頁版音樂就用卡片的（依階段只載一首）。
-有玩家加入就從打怪時間開始（玩家二人小攻城4分鐘、三人以上大攻城5分鐘）；網頁版音樂就用卡片的（依階段只載一首）。
+有玩家加入就從打怪時間開始（玩家二人小攻城3分鐘、三人以上大攻城5分鐘）；網頁版音樂就用卡片的（依階段只載一首）。
 登入遊戲前可以先設定系統：登入畫面「⚙️ 系統設定」可先調整音樂/音效/音量/速度/自動練功/解析度/畫面/硬體加速/軟體加速/簡約版，立即存檔，進入遊戲自動套用並同步。
