@@ -13,3 +13,4 @@ Dark-fantasy cinematic castle siege: 5 clans × 2 heroes = 10 fighters, random d
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
 
 以前的功能視窗用回來（預設完整版，設定可切簡約版）；解析度穩定不過強、不閃畫面；除抽獎箱外所有隨機改固定（地圖/傷害/暴擊/掉落/強化/天氣/音樂固定輪替），抽獎箱維持隨機。
+音樂固定四段不再改變：野外田野風、攻城重金屬、奪冠隊伍史詩風（只有奪冠隊伍聽得到）、攻城結束榮耀風；卡片更改任何設定都同步到瀏覽器。

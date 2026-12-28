@@ -100,6 +100,7 @@ var hwBtn=document.getElementById("setHwBtn");
 if(hwBtn)hwBtn.addEventListener("click",function(){
   HWACCEL.mode=HWACCEL.mode==="auto"?"full":HWACCEL.mode==="full"?"eco":"auto";
   try{localStorage.setItem("lwHwAccelV1",HWACCEL.mode);}catch(e){}
+  if(window.__settingsChanged)window.__settingsChanged(); /* 硬體加速設定同步到瀏覽器/卡片 */
   hwApplyCompositing(); /* 合成層立即生效 */
   hwSyncUI();
   if(typeof feed==="function")feed("⚡ 硬體加速："+hwModeLabel()+
@@ -113,6 +114,7 @@ if(lagBtn)lagBtn.addEventListener("click",function(){
   var lg=window.__LAG;if(!lg)return;
   lg.enabled=!lg.enabled;
   try{localStorage.setItem("lwLagGovV1",lg.enabled?"on":"off");}catch(e){}
+  if(window.__settingsChanged)window.__settingsChanged(); /* 自動防LAG設定同步到瀏覽器/卡片 */
   if(!lg.enabled&&lg.level>0&&typeof lagApply==="function")lagApply(0,"已手動關閉自動防LAG");
   hwSyncUI();
   if(typeof feed==="function")feed("🚦 自動防LAG："+(lg.enabled?

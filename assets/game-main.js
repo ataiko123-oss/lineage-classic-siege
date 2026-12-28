@@ -1377,13 +1377,17 @@ function sanitizeLW(d){ /* 天堂W系統記錄（變身卡/娃娃/收藏/強化/
     bless:Math.max(0,Math.min(9999,Math.floor(Number(d.bless)||0))),
     gifted:true,match:Math.max(0,Math.floor(Number(d.match)||0)),
     updatedAt:Math.max(0,Number(d.updatedAt)||0)};}
-function sanitizeSettingsSync(d){ /* 設定記錄（音樂/音效/音量/速度/血盟/面板）同步用清理 */
+function sanitizeSettingsSync(d){ /* 設定記錄（全部設定）同步用清理：卡片改任何設定都同步到瀏覽器 */
   if(!d||typeof d!=="object")return null;
   return{autoAllow:true,musicOn:d.musicOn!==false,sfxOn:d.sfxOn!==false,
     sfxVol:Math.max(0,Math.min(1,isNaN(Number(d.sfxVol))?.20:Number(d.sfxVol))),
     speed:[1,2,3,4,5].indexOf(d.speed)>=0?d.speed:1,
     faction:(d.faction>=0&&d.faction<FACTIONS.length)?Math.floor(d.faction):-1,
     questOpen:d.questOpen!==false,barsOpen:d.barsOpen!==false,
+    autoMode:d.autoMode!==false, /* 自動練功開/手動 */
+    hwAccel:(d.hwAccel==="full"||d.hwAccel==="eco"||d.hwAccel==="auto")?d.hwAccel:"auto", /* 硬體加速 自動/全開/省電 */
+    lagGov:d.lagGov!==false, /* 自動防LAG開/關 */
+    simpleMode:d.simpleMode===true, /* 簡約版開/關（完整版） */
     updatedAt:Math.max(0,Number(d.updatedAt)||0)};}
 var pendingGoldAt=0,pendingBotGoldAt=0,pendingSaveUpdatedAt=0; /* 主存檔裡的金幣變動時間：讀回來參與合併，金幣不被舊雲端進度回溯 */
 function loadProgress(){try{
@@ -1448,9 +1452,15 @@ loadProgress();
    （音樂/音效/音量/速度/名稱/職業/血盟/面板開關）每 8 秒自動存本機、雲端約每 90 秒同步（變動排程上傳、失敗退避）；
    切到背景、離開對局、關閉/離開頁面（pagehide/beforeunload）立即存並盡快上傳雲端。 */
 var SETTINGS_KEY="lineage-siege-settings-v1";
-var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,updatedAt:0};
+var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,autoMode:true,hwAccel:"auto",lagGov:true,simpleMode:false,updatedAt:0};
 try{var _gs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
   if(_gs&&typeof _gs==="object")for(var _gk in GAME_SETTINGS)if(_gk in _gs)GAME_SETTINGS[_gk]=_gs[_gk];
+  /* 舊版分開存的開關第一次納入同步：以本機現況為準播種，不覆蓋玩家已選的設定 */
+  if(!_gs||!("autoMode" in _gs))GAME_SETTINGS.autoMode=localStorage.getItem("lineage-siege-auto-mode")!=="0";
+  if(!_gs||!("hwAccel" in _gs)){var _hw0=localStorage.getItem("lwHwAccelV1");
+    if(_hw0==="full"||_hw0==="eco"||_hw0==="auto")GAME_SETTINGS.hwAccel=_hw0;}
+  if(!_gs||!("lagGov" in _gs))GAME_SETTINGS.lagGov=localStorage.getItem("lwLagGovV1")!=="off";
+  if(!_gs||!("simpleMode" in _gs))GAME_SETTINGS.simpleMode=!!window.__SIMPLE_MODE;
 }catch(e){}
 if(pendingLocalSettings&&(pendingLocalSettings.updatedAt||0)>(GAME_SETTINGS.updatedAt||0))
   Object.assign(GAME_SETTINGS,pendingLocalSettings); /* 本機主存檔的設定較新就用它 */
@@ -1474,7 +1484,13 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
     if(typeof musicOn!=="undefined")GAME_SETTINGS.musicOn=!!musicOn;
     if(typeof sfxOn!=="undefined")GAME_SETTINGS.sfxOn=!!sfxOn;
     if(typeof sfxVol!=="undefined")GAME_SETTINGS.sfxVol=sfxVol;
-    GAME_SETTINGS.speed=speed;GAME_SETTINGS.faction=selectedFaction;GAME_SETTINGS.autoAllow=true;
+    GAME_SETTINGS.speed=speed;GAME_SETTINGS.autoAllow=true;
+    if(typeof factionPickedByUser!=="undefined"&&factionPickedByUser)GAME_SETTINGS.faction=selectedFaction; /* 親選血盟才寫入，雲端套用不回寫造成兩邊互洗 */
+    else if(GAME_SETTINGS.faction<0)GAME_SETTINGS.faction=selectedFaction;
+    if(typeof autoMode!=="undefined")GAME_SETTINGS.autoMode=!!autoMode;
+    if(typeof HWACCEL!=="undefined")GAME_SETTINGS.hwAccel=HWACCEL.mode;
+    if(typeof LAGGOV!=="undefined")GAME_SETTINGS.lagGov=!!LAGGOV.enabled;
+    GAME_SETTINGS.simpleMode=(window.__simpleModePending!==undefined)?!!window.__simpleModePending:!!window.__SIMPLE_MODE; /* 切換簡約版重載前先記新值同步出去 */
     var qp=document.getElementById("questTrack"),bp=document.getElementById("playerBars");
     if(qp)GAME_SETTINGS.questOpen=!qp.classList.contains("hudHidden");
     if(bp)GAME_SETTINGS.barsOpen=!bp.classList.contains("hudHidden");
@@ -1482,10 +1498,17 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
     if(core===_lastSettingsCore)return;
     _lastSettingsCore=core;GAME_SETTINGS.updatedAt=Date.now();LOCAL_SYNC.settings=GAME_SETTINGS.updatedAt;
     localStorage.setItem(SETTINGS_KEY,JSON.stringify(GAME_SETTINGS));
+    /* 舊開關鍵同步寫回：開機先讀舊鍵的路徑（簡約版/硬體加速/防LAG/自動練功）永遠與同步設定一致 */
+    try{localStorage.setItem("lineage-siege-auto-mode",GAME_SETTINGS.autoMode?"1":"0");
+      localStorage.setItem("lwHwAccelV1",GAME_SETTINGS.hwAccel);
+      localStorage.setItem("lwLagGovV1",GAME_SETTINGS.lagGov?"on":"off");
+      localStorage.setItem("lwSimpleModeV2",GAME_SETTINGS.simpleMode?"1":"0");}catch(e2){}
+    if(typeof syncSchedulePush==="function")syncSchedulePush(true); /* 設定一改立刻排程上雲端，瀏覽器那邊自動跟上 */
   }catch(e){}
 }
-function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來的設定記錄 */
+function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來的設定記錄（卡片改設定→瀏覽器自動跟上，反之亦然） */
   var clean=sanitizeSettingsSync(s2);if(!clean)return;
+  applyingSettings=true; /* 套用期間不回寫、不推時間戳，兩邊不會互洗設定 */
   Object.assign(GAME_SETTINGS,clean);LOCAL_SYNC.settings=clean.updatedAt||Date.now();
   _lastSettingsCore=JSON.stringify(Object.assign({},GAME_SETTINGS,{updatedAt:0}));
   try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(GAME_SETTINGS));}catch(e){}
@@ -1498,12 +1521,35 @@ function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來
   if(typeof sfxApplyGain==="function")sfxApplyGain();
   speed=clean.speed;
   if(!joined&&!factionPickedByUser&&clean.faction>=0)selectedFaction=clean.faction; /* 親選血盟不被雲端同步覆蓋 */
-  if(typeof setLeftPanel==="function"){applyingSettings=true;
+  if(typeof setLeftPanel==="function"){
     setLeftPanel("questTrack","questClose","questShow",clean.questOpen);
-    setLeftPanel("playerBars","playerBarsClose","playerBarsShow",clean.barsOpen);
-    applyingSettings=false;}
+    setLeftPanel("playerBars","playerBarsClose","playerBarsShow",clean.barsOpen);}
+  /* 自動練功／硬體加速／自動防LAG／簡約版一起跟上，並寫回舊開關鍵供下次開機 */
+  if(typeof autoMode!=="undefined")autoMode=clean.autoMode;
+  try{localStorage.setItem("lineage-siege-auto-mode",clean.autoMode?"1":"0");
+    localStorage.setItem("lwHwAccelV1",clean.hwAccel);
+    localStorage.setItem("lwLagGovV1",clean.lagGov?"on":"off");
+    localStorage.setItem("lwSimpleModeV2",clean.simpleMode?"1":"0");}catch(e){}
+  if(typeof HWACCEL!=="undefined"&&HWACCEL.mode!==clean.hwAccel){HWACCEL.mode=clean.hwAccel;
+    if(typeof hwApplyCompositing==="function")hwApplyCompositing();} /* 合成層立即生效，GPU指定下次重整生效 */
+  if(typeof LAGGOV!=="undefined"&&LAGGOV.enabled!==clean.lagGov){LAGGOV.enabled=clean.lagGov;
+    if(!clean.lagGov&&LAGGOV.level>0&&typeof lagApply==="function")lagApply(0,"設定同步：自動防LAG已關閉");}
+  if(typeof syncAutoBtn==="function")syncAutoBtn();
   if(typeof syncSettingBtns==="function")syncSettingBtns();
+  var _hb=document.getElementById("setHwBtn");
+  if(_hb)_hb.textContent="⚡ 硬體加速："+(clean.hwAccel==="full"?"全開":clean.hwAccel==="eco"?"省電":"自動")+"（點切換 "+(clean.hwAccel==="auto"?"全開":clean.hwAccel==="full"?"省電":"自動")+"）";
+  var _lb=document.getElementById("setLagBtn");
+  if(_lb)_lb.textContent="🚦 自動防LAG："+(clean.lagGov?"開":"關")+"（點切換"+(clean.lagGov?"關":"開")+"）";
+  var _sb=document.getElementById("setSimpleBtn");
+  if(_sb)_sb.textContent=clean.simpleMode?"🪶 簡約版：開（點切換完整版）":"🪶 簡約版：關（完整版，點切換簡約版）";
   if(typeof renderLobby==="function")renderLobby();
+  _lastSettingsCore=JSON.stringify(Object.assign({},GAME_SETTINGS,{updatedAt:0}));
+  applyingSettings=false;
+  if(clean.simpleMode!==((window.__simpleModePending!==undefined)?!!window.__simpleModePending:!!window.__SIMPLE_MODE)){ /* 簡約版要重載才生效：沒在打就自動重載跟上，打到一半不打斷、下次開啟生效 */
+    if(typeof joined!=="undefined"&&joined){
+      if(typeof feed==="function")feed("🪶 設定同步：簡約版已改為"+(clean.simpleMode?"開":"關（完整版）")+"，下次開啟遊戲自動生效（不打斷這一局）");}
+    else if(!window.__simpleSyncReloaded){window.__simpleSyncReloaded=true;
+      setTimeout(function(){location.reload();},600);}}
 }
 function renderAutoSaveStatus(){
   var t=lastAutoSaveAt?new Date(lastAutoSaveAt).toLocaleTimeString("zh-TW",{hour12:false}):"";
@@ -1512,6 +1558,7 @@ function renderAutoSaveStatus(){
   ["autoSaveStatus","autoSaveStatus2"].forEach(function(id){
     var el=document.getElementById(id);if(el&&el.offsetParent!==null)el.textContent=txt;}); /* 看不到就不更新DOM */
 }
+window.__settingsChanged=function(){autoSaveAll("設定",true);}; /* 任一設定開關改了：立即存檔＋排程同步到瀏覽器/卡片 */
 function autoSaveAll(reason,force){ /* 統一自動存檔入口：設定＋進度＋循環序號（force=離開/切背景/設定變更，立即存並盡快上雲端） */
   saveSettings();
   saveProgress(!!force);
@@ -1760,8 +1807,11 @@ function syncMerge(local,cloud,linkMode){ /* 只有金幣跨輪一直存在：�
     lwSide=(cloud.lw.match||0)>(local.lw.match||0)?cloud.lw:local.lw; /* 下一輪歸0後的卡片/娃娃/強化不被上一輪蓋回 */
   else if(protectLocal&&local.lw)lwSide=local.lw;
   else lwSide=(cloud.lw&&(!local.lw||linkMode||(cloud.lw.updatedAt||0)>(local.lw.updatedAt||0)))?cloud.lw:local.lw;
-  /* 設定（音樂/音效/速度/血盟）以本機為準：雲端共用記錄不能把網頁版音樂關掉或改速度；本機還沒有設定才用雲端的 */
-  var setSide=local.settings||cloud.settings;
+  /* 設定全部同步（簡約版/音樂/音效/音量/速度/自動練功/硬體加速/自動防LAG/血盟/面板）：
+     以最後修改的一邊為準——卡片更改任何設定，瀏覽器自動跟上；在瀏覽器改，卡片也跟上。
+     套用雲端設定不回寫時間戳（applySyncedSettings），兩邊同時開著也不會互洗。 */
+  var setSide=!local.settings?cloud.settings:!cloud.settings?local.settings:
+    ((cloud.settings.updatedAt||0)>(local.settings.updatedAt||0)?cloud.settings:local.settings);
   return{v:1,updatedAt:Math.max(local.updatedAt,cloud.updatedAt),lw:lwSide||null,settings:setSide||null,
     match:protectLocal?(local.match||0):Math.max(local.match||0,cloud.match||0), /* 打到一半循環序號不被別的副本推進/回溯；未加入才對齊較下一輪數 */
     goldAt:Math.max(local.goldAt||0,cloud.goldAt||0),
@@ -1902,7 +1952,7 @@ function renderSyncUI(){
       (typeof crownHolder!=="undefined"&&crownHolder>=0)?"👑 奪冠守城":
       (typeof phase!=="undefined"&&phase===2)?"⚔️ 攻城階段":"🌿 野外階段";
     var musicTxt2=(typeof MUSIC_LABEL!=="undefined"&&typeof musicMode!=="undefined")?MUSIC_LABEL[musicMode]:"🎵 音樂";
-    if(window.__introOpen)musicTxt2="🎬 開場動畫音樂《血盟戰鼓》激烈管弦錄音（關閉開場後依階段切換：野外悠閒豎琴弦樂／攻城激烈管弦／奪冠史詩＋合唱只有奪冠隊伍聽得到）";
+    if(window.__introOpen)musicTxt2="🎬 開場音樂攻城重金屬《中世紀重金屬》（固定四段：野外田野風／攻城重金屬／奪冠隊伍史詩風只有奪冠隊伍聽得到／攻城結束榮耀風，固定後不再改變）";
     gs.innerHTML="👥 上線人數：真人 "+(typeof netHumans!=="undefined"?netHumans:0)+" 人<br>"+
       "📈 記錄自動同步（不用同步碼）："+syncMsg+"<br>"+
       "♾️ 永遠只有一局循環（第 "+(typeof matchDisp==="function"?matchDisp():1)+" 局，玩家隨時加入）· "+phaseTxt+
@@ -1925,7 +1975,7 @@ function renderSyncUI(){
       "🏠 盟屋 "+hc2+" 間 · 🏆 個人與血盟戰績"+lt(LOCAL_SYNC.progress)+"<br>"+
       "♾️ 唯一一局循環與對局快照"+lt(LOCAL_SYNC.match||LOCAL_SYNC.progress)+"<br>"+
       "🃏 變身卡／魔法娃娃／收藏圖鑑／武士刀強化"+(lwSum?("：收藏 "+lwSum.unique+"／48 種 · 強化 +"+lwSum.plus+" · 卷軸 "+lwSum.scrolls+"／祝福 "+lwSum.bless):"")+lt(LOCAL_SYNC.lw)+"<br>"+
-      "⚙️ 設定：音樂／音效／音量／速度／血盟／面板"+lt(LOCAL_SYNC.settings)+"<br>"+
+      "⚙️ 設定全部同步：簡約版／音樂／音效／音量／速度／自動練功／硬體加速／自動防LAG／血盟／面板（卡片改任何設定，瀏覽器自動跟上）"+lt(LOCAL_SYNC.settings)+"<br>"+
       "⛓ 區塊鏈紀錄："+((typeof blocks!=="undefined")?blocks.length:0)+" 個區塊"+lt(LOCAL_SYNC.chain)+
       ((typeof coPending!=="undefined"&&coPending.length)?"<br>🤝 玩家共創："+coPending.length+" 則待同步（已存本機，連上自動送出）":"")+
       (LOCAL_SYNC.tab?"<br>🪟 其他分頁進度已即時同步到本機 "+syncTimeText(LOCAL_SYNC.tab):"");}
@@ -4311,11 +4361,11 @@ function labelScale(){return clamp(.62/zoomF(),1.2,2.35);} /* 遠景下名牌/�
 /* ================= 階段過場動畫：攻城開始／奪冠／結算／下一輪（電影式黑邊＋徽章＋標題＋音樂標示，不擋操作） =================
    有人聲：四段真實樂器音樂＋錄音感音效＋合唱吶喊與中文播報（下方 sfx 引擎）。 */
 var ptQueue=[],ptBusy=false,ptLastKind="",ptLastAt=0;
-var PT_MUSIC={hunt:"♪ 野外音樂《亞丁原野》悠閒田園（鋼琴弦樂錄音）",next:"♪ 野外音樂《亞丁原野》悠閒田園（鋼琴弦樂錄音）",
- siege:"♪ 攻城音樂固定輪替三首（血盟戰鼓／中世紀重金屬／溪畔之戰）",crown:"♪ 奪冠音樂《王冠凱旋》史詩管弦＋人聲合唱（只有奪冠隊伍聽得到）",post:"♪ 奪冠後音樂《城牆凱旋》原創管弦合唱（奪冠後自由打怪）",settle:"♪ 奪冠後音樂《城牆凱旋》原創管弦合唱（結算）"};
+var PT_MUSIC={hunt:"♪ 野外音樂田野風《亞丁原野》（固定一首，不再改變）",next:"♪ 野外音樂田野風《亞丁原野》（固定一首，不再改變）",
+ siege:"♪ 攻城音樂重金屬《中世紀重金屬》（固定一首，不再改變）",crown:"♪ 奪冠隊伍音樂史詩風《王冠凱旋》（固定一首，只有奪冠隊伍聽得到）",post:"♪ 攻城結束音樂榮耀風《城牆凱旋》（固定一首）",settle:"♪ 攻城結束音樂榮耀風《城牆凱旋》（固定一首，結算）"};
 function ptMusicLabel(kind){ /* 顯示隨機選到的實際曲目 */
   if(kind==="crown"&&typeof isChampionTeam==="function"&&!isChampionTeam())
-    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 野外音樂（奪冠後自由打怪；奪冠與奪冠後音樂只有奪冠隊伍聽得到）":"♪ 攻城音樂（固定輪替三首；奪冠音樂只有奪冠隊伍聽得到）";
+    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 野外音樂田野風《亞丁原野》（攻城結束自由打怪；榮耀風《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 攻城音樂重金屬《中世紀重金屬》（奪冠史詩風只有奪冠隊伍聽得到）";
   return "♪ "+(MUSIC_LABEL[musicMode]||PT_MUSIC[kind]||"音樂播放中");
 }
 function playTransition(kind,title,sub,icon){window.__ptSince=Date.now();
@@ -4352,52 +4402,48 @@ function hideTransition(){
   ptQueue=[];ptBusy=false;ptLastKind="";
   var el=$("phaseTransition");if(el)el.classList.remove("show");
 }
-/* ===== 四段音樂（野外／攻城／奪冠／奪冠後各不同）：真實樂器演奏錄音（免費授權、不用官方素材、不用電子合成音）=====
-   野外《亞丁原野》悠閒田園：Alexander Nakarada《Adventure (remaster)》豎琴＋弦樂中世紀管弦；
-   攻城《血盟戰鼓》激烈：Alexander Nakarada《Rise of Kingdoms》史詩管弦高潮段（銅管＋戰鼓）；
-   奪冠《王冠凱旋》史詩：Alexander Nakarada《Monumentalism》凱旋管弦＋人聲合唱層，
-   三首皆 CC BY 4.0（creatorchords.com，遊戲內素材清單完整標示），已做響度統一與無縫循環剪輯；
-   而且只有奪冠的隊伍才聽得到（其他隊伍攻城時聽激烈攻城樂、結算聽原創攻城結束曲《城牆凱旋》）。
-   三首皆為 assets/ 內的真實樂器錄音檔，交叉淡入淡出切換；有人聲：奪冠合唱＋戰吼吶喊＋
-   中文人聲播報（攻城開始／破門／奪冠／結算，見 voiceSay）。 */
+/* ===== 四段音樂固定後不再改變（2026-12-28 玩家定版）：每段固定一首、不輪替、不隨機 =====
+   🌿 野外音樂＝田野風《亞丁原野》：Alexander Nakarada《Adventure (remaster)》豎琴＋弦樂田園管弦；
+   ⚔️ 攻城音樂＝重金屬《中世紀重金屬》：Alexander Nakarada《Medieval Metal》重金屬錄音；
+   👑 奪冠隊伍音樂＝史詩風《王冠凱旋》：Alexander Nakarada《Monumentalism》史詩管弦＋人聲合唱層，
+      只有奪冠的隊伍聽得到（其他隊伍攻城聽重金屬繼續搶城）；
+   🏰 攻城結束音樂＝榮耀風《城牆凱旋》：原創管弦合唱（攻城結束自由打怪奪冠隊伍聽、結算全員收尾）。
+   皆 CC BY 4.0（creatorchords.com，遊戲內素材清單完整標示），assets/ 真實樂器錄音檔，
+   交叉淡入淡出切換、播完循環同一首；載入失敗只重試同一首，永遠不換成別首。 */
 var musicOn=GAME_SETTINGS.musicOn!==false; /* 自動存檔的音樂設定，下次開啟自動套用 */
 var musicUnlocked=false; /* 手動關閉開場（使用者手勢）後解鎖：未加入前登入畫面也依階段播野外/攻城/奪冠/奪冠後音樂 */
-var musicMode="hunt"; /* hunt=野外 siege=攻城 crown=奪冠凱旋 */
-var MUSIC_VOL={hunt:.66,field2:.66,field3:.66,field4:.66,siege:.70,siege2:.68,siege3:.68,crown:.82,crown2:.78,victory:.68}; /* 奪冠史詩音樂最大聲 */ /* 音樂音量大於音效（音效上限.30、預設.20） */
-var MUSIC_LABEL={hunt:"🌿🎻 野外音樂《亞丁原野》悠閒田園（真實樂器錄音）",field2:"🌿🎻 野外音樂《中世紀城堡》Medieval Chateau（真實樂器錄音）",field3:"🌿🎻 野外音樂《布拉格街道》The Streets of Prague（真實樂器錄音）",siege:"⚔️🎻 攻城音樂《血盟戰鼓》激烈管弦（真實樂器錄音）",field4:"🌿🎻 野外音樂《騎士市集》Chivalry Fair（真實樂器錄音）",siege2:"⚔️🎸 攻城音樂《中世紀重金屬》Medieval Metal（重金屬錄音）",siege3:"⚔️🎻 攻城音樂《溪畔之戰》Battle of the Creek（真實樂器錄音）",crown:"👑🎻 奪冠音樂《王冠凱旋》史詩管弦＋人聲合唱（只有奪冠血盟聽得到）",crown2:"👑🎻 奪冠音樂《太陽守衛》Sunguard 史詩管弦（只有奪冠血盟聽得到）",victory:"🏰🎻 奪冠後音樂《城牆凱旋》原創管弦合唱（奪冠後自由打怪＋結算播放，與奪冠音樂不同首）"};
-var MUSIC_SRC={hunt:"assets/music-hunt.mp3",field2:"assets/music-field2.mp3",field3:"assets/music-field3.mp3",field4:"assets/music-field4.mp3",siege:"assets/music-siege.mp3",siege2:"assets/music-siege2.mp3",siege3:"assets/music-siege3.mp3",crown:"assets/music-crown.mp3",crown2:"assets/music-crown2.mp3",victory:"assets/music-victory.mp3"};
-var MUSIC_POOLS={hunt:["hunt","field2","field3","field4"],siege:["siege","siege2","siege3"],crown:["crown","crown2"],post:["victory"],victory:["victory"]};
- /* 🎵 四段音樂各不同：野外隨機四首／攻城隨機三首／奪冠（持冠守城）兩首／奪冠後（攻城結束自由打怪＋結算）《城牆凱旋》另一首；
-    奪冠與奪冠後音樂只有奪冠血盟聽得到，其他血盟攻城聽攻城樂、奪冠後聽野外樂。只串流正在播的那首，慢網路先播最小首。 */
+var musicMode="hunt"; /* hunt=野外田野風 siege2=攻城重金屬 crown=奪冠史詩風 victory=攻城結束榮耀風 */
+var MUSIC_VOL={hunt:.66,siege2:.70,crown:.82,victory:.68}; /* 奪冠史詩風最大聲 */ /* 音樂音量大於音效（音效上限.30、預設.20） */
+var MUSIC_LABEL={hunt:"🌿🎻 野外音樂田野風《亞丁原野》（固定一首・真實樂器錄音）",siege2:"⚔️🎸 攻城音樂重金屬《中世紀重金屬》Medieval Metal（固定一首・重金屬錄音）",crown:"👑🎻 奪冠隊伍音樂史詩風《王冠凱旋》史詩管弦＋人聲合唱（固定一首・只有奪冠血盟聽得到）",victory:"🏰🎻 攻城結束音樂榮耀風《城牆凱旋》原創管弦合唱（固定一首・攻城結束自由打怪＋結算）"};
+var MUSIC_SRC={hunt:"assets/music-hunt.mp3",siege2:"assets/music-siege2.mp3",crown:"assets/music-crown.mp3",victory:"assets/music-victory.mp3"};
+var MUSIC_FIXED={hunt:"hunt",siege:"siege2",crown:"crown",post:"victory",victory:"victory"};
+ /* 🎵 四段固定後不再改變：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，每段就這一首；
+    奪冠史詩風與攻城結束榮耀風（自由打怪時）只有奪冠血盟聽得到，其他血盟攻城聽重金屬、攻城結束聽田野風。
+    只串流正在播的那首，不預載其他首搶頻寬。 */
 var lastFieldMusicMatch=0;
-var musicKind="hunt"; /* 野外《亞丁原野》／攻城《血盟戰鼓》／奪冠《王冠凱旋》各不同，依階段固定切換 */
-var MUS={tracks:{},fadeTimer:null,playing:false,wanted:false,mode:"hunt",choirTimer:null,failed:{}};
-var MUSIC_KB={hunt:1223,field2:1360,field3:1064,field4:1446,siege:574,siege2:1431,siege3:1820,crown:796,crown2:1962,victory:391}; /* 實際檔案KB：慢網路先播最小首、最快出聲 */
-function musFailedRecently(m){return MUS.failed[m]&&Date.now()-MUS.failed[m]<90000;}
-function musSmallest(list){return list.slice().sort(function(a,b){return (MUSIC_KB[a]||999)-(MUSIC_KB[b]||999);})[0];}
-function musFail(mode){ /* 哪個網路開啟都有音樂：載不到/卡住就自動換同階段最小首，全部失敗換全域最小備援，不會整輪沒音樂 */
+var musicKind="hunt"; /* 目前階段：hunt野外／siege攻城／crown奪冠／post攻城結束，依階段切固定曲 */
+var MUS={tracks:{},fadeTimer:null,playing:false,wanted:false,mode:"hunt",choirTimer:null,failed:{},retryTimer:0};
+function musFail(mode){ /* 固定曲載不到/卡住：不換別首，稍等自動重試同一首（網路恢復就響），不永久靜音 */
   MUS.failed[mode]=Date.now();
   if(!MUS.wanted||MUS.mode!==mode||!musicOn)return;
-  var pool=(MUSIC_POOLS[musicKind]||[]).filter(function(m){return !musFailedRecently(m);});
-  if(pool.length){musicMode=musSmallest(pool);startMusic();return;}
-  var fallback=musSmallest(["siege","victory","hunt","crown"].filter(function(m){return !musFailedRecently(m);})); /* 檔案較小的備援曲 */
-  if(fallback){musicMode=fallback;startMusic();}
-  else{MUS.failed={};musicMode=musSmallest(MUSIC_POOLS[musicKind]||["siege"]);startMusic();} /* 全部失敗過也重新輪替，不永久靜音 */
+  if(MUS.retryTimer)return;
+  MUS.retryTimer=setTimeout(function(){MUS.retryTimer=0;
+    if(MUS.wanted&&musicOn&&!paused){var a=MUS.tracks[MUS.mode];
+      if(a&&a.paused){try{a.load();}catch(e){}startMusic();}}},8000);
 }
 function musTrack(mode){
   if(MUS.tracks[mode])return MUS.tracks[mode];
   try{
     var a=new Audio(MUSIC_SRC[mode]);
     a.loop=false;a.preload="none";a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
-    a.addEventListener("ended",function(){ /* 野外/攻城播完隨機換下一首；奪冠/結算循環同一首 */
+    a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
-      if(musicKind==="hunt"||musicKind==="siege")setMusicMode(musicKind,true);
-      else{try{a.currentTime=0;}catch(e){}startMusic();}});
+      try{a.currentTime=0;}catch(e){}startMusic();});
     a.addEventListener("error",function(){musFail(mode);});
     ["waiting","stalled"].forEach(function(ev){a.addEventListener(ev,function(){ /* 慢網路卡住：7秒沒進展自動換最小首續播 */
       var t0=a.currentTime;
       setTimeout(function(){
-        if(MUS.wanted&&MUS.mode===mode&&musicOn&&!a.paused&&a.readyState<3&&Math.abs(a.currentTime-t0)<.05)musFail(mode);
+        if(MUS.wanted&&MUS.mode===mode&&musicOn&&!a.paused&&a.readyState<3&&Math.abs(a.currentTime-t0)<.05)musFail(mode); /* 卡住重試同一首 */
       },7000);});});
     a.setAttribute("playsinline","");
     MUS.tracks[mode]=a;return a;
@@ -4405,7 +4451,7 @@ function musTrack(mode){
 }
 function musFadeTick(){
   var done=true;
-  ["hunt","field2","field3","field4","siege","siege2","siege3","crown","crown2","victory"].forEach(function(m){
+  Object.keys(MUSIC_SRC).forEach(function(m){
     var a=MUS.tracks[m];if(!a)return;
     var target=(MUS.wanted&&m===MUS.mode)?(MUSIC_VOL[m]||.5):0;
     var v=a.volume,diff=target-v;
@@ -4439,41 +4485,33 @@ function stopMusic(){
   musFade(); /* 淡出後自動暫停錄音 */
 }
 function updateMusicLabel(){renderMenuStandings();} /* 音樂狀態收進中間視窗的戰況選單 */
-function setMusicMode(kind,forceReroll){
-  var pool=MUSIC_POOLS[kind]||[kind];
-  if(forceReroll||kind!==musicKind||pool.indexOf(musicMode)<0){
-    var _pool=pool.length>1&&forceReroll?pool.filter(function(m){return m!==musicMode;}):pool;
-    var _ok=_pool.filter(function(m){return !musFailedRecently(m);});
-    if(_ok.length)_pool=_ok;
-    musicMode=(typeof slowNet==="function"&&slowNet())?musSmallest(_pool) /* 慢網路/省流量：先播最小首，立刻有音樂 */
-      :fixedCyclePick(_pool,"music:"+kind); /* 音樂固定依序輪替（不連續重複） */
-  }
+function setMusicMode(kind){ /* 四段固定後不再改變：野外田野風／攻城重金屬／奪冠史詩風／攻城結束榮耀風 */
   musicKind=kind;
-  var changed=true;
-  if(changed)updateMusicLabel();
-  if(musicOn&&!paused&&(MUS.wanted||musicUnlocked||joined||window.__introOpen))startMusic(); /* 真實錄音交叉淡入淡出換曲 */
+  musicMode=MUSIC_FIXED[kind]||"hunt";
+  updateMusicLabel();
+  if(musicOn&&!paused&&(MUS.wanted||musicUnlocked||joined||window.__introOpen))startMusic(); /* 真實錄音交叉淡入淡出切到該段固定曲 */
 }
 function isChampionTeam(){ /* 奪冠的隊伍：持冠血盟，或結算時的獲勝血盟（必須是自己加入的隊伍） */
   if(!joined||!player)return false;
   if(matchState==="settlement")return lastWinner>=0&&player.faction===lastWinner;
   return crownHolder>=0&&player.faction===crownHolder;
 }
-function phaseMusicMode(){ /* 🎵 四段判定各不同：野外打怪=野外音樂、攻城=攻城音樂、奪冠持冠守城=奪冠音樂、
-   奪冠後（攻城結束自由打怪＋結算）=奪冠後音樂《城牆凱旋》；奪冠與奪冠後音樂只有奪冠隊伍聽得到 */
-  if(matchState==="settlement")return isChampionTeam()?"post":"victory"; /* 結算：奪冠隊伍續聽奪冠後音樂，其他隊伍聽《城牆凱旋》收尾 */
-  if(postSiege)return isChampionTeam()?"post":"hunt"; /* 奪冠後自由打怪：奪冠血盟切奪冠後音樂（與奪冠瞬間不同首），其他血盟野外音樂 */
+function phaseMusicMode(){ /* 🎵 固定四段判定：野外打怪=田野風、攻城=重金屬、奪冠持冠守城=史詩風（只有奪冠隊伍）、
+   攻城結束（自由打怪＋結算）=榮耀風《城牆凱旋》（自由打怪時只有奪冠隊伍，結算全員） */
+  if(matchState==="settlement")return isChampionTeam()?"post":"victory"; /* 結算：全員榮耀風《城牆凱旋》收尾 */
+  if(postSiege)return isChampionTeam()?"post":"hunt"; /* 攻城結束自由打怪：奪冠血盟榮耀風，其他血盟野外田野風 */
   if(crownHolder>=0)return isChampionTeam()?"crown":"siege";
   return phase===1?"hunt":"siege";
 }
 function syncPhaseMusic(){setMusicMode(phaseMusicMode());} /* 所有階段切換都呼叫：自動切對音樂 */
-setInterval(function(){ /* 音樂看門狗（哪個網路開啟都有音樂）：被自動播放擋下、載入卡住、切窗回來停掉，自動恢復/換曲，不用重開頁面 */
+setInterval(function(){ /* 音樂看門狗（哪個網路開啟都有音樂）：被自動播放擋下、載入卡住、切窗回來停掉，自動恢復同一首固定曲，不用重開頁面 */
   if(!musicOn||paused||document.hidden||(!joined&&!musicUnlocked&&!window.__introOpen))return;
   if(!MUS.wanted){syncPhaseMusic();return;}
   var a=MUS.tracks[MUS.mode];
   if(!a||a.paused){startMusic();return;}
   var now=Date.now();
   if(a._wdT===undefined||Math.abs(a.currentTime-a._wdT)>.05){a._wdT=a.currentTime;a._wdAt=now;}
-  else if(now-(a._wdAt||now)>8000&&a.readyState<3)musFail(MUS.mode); /* 8秒沒進展：換最小首續播 */
+    else if(now-(a._wdAt||now)>8000&&a.readyState<3)musFail(MUS.mode); /* 8秒沒進展：重試同一首固定曲續播 */
 },2500);
 window.addEventListener("online",function(){MUS.failed={};if(musicOn&&(joined||musicUnlocked))syncPhaseMusic();}); /* 斷線恢復：音樂自動續播 */
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&musicOn&&(joined||musicUnlocked))syncPhaseMusic();}); /* 切回來音樂自動恢復 */
@@ -4487,8 +4525,8 @@ function playCrownMusic(){
     try{if(typeof sfx==="function"&&player)sfx("crown",player.x,player.y,2);}catch(e){} /* 外部 CC0 小號凱旋號角＋鐘＋合唱 */
   }else syncPhaseMusic(); /* 其他隊伍聽激烈攻城樂繼續搶城 */
   if(joined)feed(isChampionTeam()
-    ?"👑🎵 你的血盟成功奪冠！史詩音樂《王冠凱旋》＋小號凱旋號角＋人聲合唱響起（只有奪冠的隊伍聽得到）— 持冠守城播放奪冠音樂，攻城結束後切奪冠後音樂《城牆凱旋》，下一輪切回悠閒野外音樂"
-    :"⚔️🎵 對方奪冠，奪冠音樂只有奪冠的隊伍聽得到 — 你聽攻城音樂（固定輪替三首），打破中庭守護塔把皇冠搶回來！");
+    ?"👑🎵 你的血盟成功奪冠！奪冠隊伍音樂史詩風《王冠凱旋》＋小號凱旋號角＋人聲合唱響起（只有奪冠的隊伍聽得到）— 持冠守城播史詩風，攻城結束切榮耀風《城牆凱旋》，下一輪切回野外田野風《亞丁原野》"
+    :"⚔️🎵 對方奪冠，奪冠史詩風只有奪冠的隊伍聽得到 — 你聽攻城音樂重金屬《中世紀重金屬》，打破中庭守護塔把皇冠搶回來！");
 }
 /* ===== 攻擊與魔法音效：CC0 真實錄音為主＋人聲/號角/豎琴層（不用電子嗶嗶音）=====
    刀劍金屬共振、木門敲擊、弓弦撥弦、豎琴撥弦、銅管號角、鐘聲、火焰/雷聲噪聲，
@@ -4558,13 +4596,13 @@ function sfxToggle(){sfxOn=!sfxOn;sfxPersist();if(sfxOn)sfxInit();else{voiceClip
 document.addEventListener("pointerdown",function(){ /* 自動允許：首次觸碰即解鎖音樂/音效＋防熄屏，不用另外確認（開場動畫仍須手動按關閉） */
   musicUnlocked=true;sfxInit();voicePreload();if(musicOn&&!paused)startMusic();autoAllowWakeLock();});
 document.addEventListener("keydown",function(){musicUnlocked=true;sfxInit();if(musicOn&&!paused)startMusic();});
-/* 開場動畫音樂：攻城曲《血盟戰鼓》；開啟頁面先試播（瀏覽器允許就直接響），
+/* 開場動畫音樂：攻城音樂重金屬《中世紀重金屬》（固定曲）；開啟頁面先試播（瀏覽器允許就直接響），
    被自動播放政策擋下時，點一下開場畫面立刻開始（不關閉開場）。關閉開場後切回階段音樂。 */
 window.__startIntroMusic=function(){
   if(!musicOn||!window.__introOpen)return;
   musicUnlocked=true;setMusicMode("siege");
   try{ /* 錄音開始播放後把提示換成播放中；被瀏覽器擋下時維持「點一下畫面播放」 */
-    var upd=function(){var h=document.getElementById("introHint"),tr=MUS.tracks&&MUS.tracks.siege;
+    var upd=function(){var h=document.getElementById("introHint"),tr=MUS.tracks&&MUS.tracks.siege2;
       if(h&&tr&&!tr.paused)h.textContent="🎬 登入畫面 ♪ 音樂播放中 · 點「進入遊戲」進選角";};
     setTimeout(upd,350);setTimeout(upd,1200);
   }catch(e){}
@@ -5117,7 +5155,7 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*58;
   FIELD_T=computeFieldT();applyFieldScale(); /* 本輪全場平均等級基準：怪物/BOSS/城門/反王傑羅亨固定不變 */
   /* 盟屋已歸0：開場不立刻扣金幣買回，戰鬥賺金幣後才依總金幣自動集資或手動重買 */
   if(typeof setMusicMode==="function"&&!window.__introOpen&&typeof lastFieldMusicMatch!=="undefined"&&lastFieldMusicMatch!==matchNo){
-    lastFieldMusicMatch=matchNo;setMusicMode("hunt",true); /* 每輪野外音樂重新隨機選曲 */}
+    lastFieldMusicMatch=matchNo;setMusicMode("hunt"); /* 野外音樂田野風固定一首，每輪都同一首不再改變 */}
   var p=iso(player.x,player.y);cam.x=p.x;cam.y=p.y;
   saveProgress(true); /* 下一輪記錄：只有金幣保留，裝備/技能/盟屋已歸0 */
   refreshPlayerUI();
@@ -7334,14 +7372,14 @@ function startSiegePhase(){
   feed("🌌⚔️ 打怪時間到，"+(siegeHumanCount()>=2?"直接變大攻城（5 分鐘、四台攻城車，結束銜接攻城結束後 3 分鐘自由打怪）":"小攻城開始（3 分鐘、兩台攻城車，另一名玩家進來變大攻城 5 分鐘＋四台攻城車，結束銜接攻城結束後 3 分鐘自由打怪）")+"！你目前 "+(player?progLabel(player):"Lv.1")+"，五支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破掉皇冠直接奪冠）— 左門或右門進攻；三城門箭塔共六名警衛弓箭手！");
   feed("🔮 魔女賽尼斯站在王座左側以黑魔法幫助反王：她會治癒反王、詛咒闖入者、放黑魔法彈 — 不需先打倒她或反王，全軍直接打中庭守護塔掉皇冠可奪，不需再殺君主！");
-  feed("🎵 野外悠閒音樂 → 攻城激烈音樂《血盟戰鼓》；奪冠史詩音樂《王冠凱旋》只有奪冠的隊伍才聽得到！");
+  feed("🎵 野外音樂田野風《亞丁原野》 → 攻城音樂重金屬《中世紀重金屬》；奪冠隊伍史詩風《王冠凱旋》只有奪冠的隊伍才聽得到！");
   chatLine("神話","myth",null,null,"🌌 傳說級攻城階段開始："+lvText,"myth");feed("🌌 傳說級攻城階段開始");
   feed("🔥 敢來的都是勇者！五支血盟全軍衝鋒壓城 — 進去被鎖定也要衝，倒下復活再衝，人海一波接一波，攻城中每25秒勇者衝鋒集結喊話、全軍加速！");
   addBlock("攻城階段","打怪升級結束，攻城開始（攻城 4 分鐘＋攻城結束後 3 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   syncPhaseMusic(); /* 野外音樂 → 攻城音樂自動切換 */
   playTransition("siege",siegeHumanCount()>=2?"🔥 大攻城開始！敢來的都是勇者！":"🔥 攻城開始！敢來的都是勇者！",(siegeHumanCount()>=2?"打怪時間到直接變大攻城5分鐘、結束銜接攻城結束後3分自由打怪":"小攻城4分鐘，另一名玩家進來變大攻城5分鐘、結束銜接攻城結束後3分自由打怪")+" — "+(siegeHumanCount()>=2?"四台":"兩台")+"攻城車分攻外城左門與右門，破外城左／右門與內城一門、打中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
   maybeTriggerBigSiege();
-  feed("🎵 音樂切換：野外音樂 → 攻城音樂固定輪替播放（《血盟戰鼓》／《中世紀金屬》）；奪冠血盟專屬奪冠音樂只有奪冠隊伍聽得到！");
+  feed("🎵 音樂切換：野外田野風 → 攻城重金屬《中世紀重金屬》（四段固定一首不再改變）；奪冠血盟專屬史詩風只有奪冠隊伍聽得到！");
   updateHUD(true);
   var ally0=units.filter(function(o){return o.alive&&!o.isPlayer&&player&&o.faction===player.faction&&o.cls==="knight";})[0];
   if(ally0)setTimeout(function(){aiShout(ally0,"升級完成！拼命搶城！破外城左／右門、破內城門、打中庭守護塔掉皇冠！","clan");},800);
@@ -13065,8 +13103,11 @@ $("setHomeBtn").addEventListener("click",goStartScreen);
 $("closeSettingsBtn").addEventListener("click",closeSettings);
 (function(){var b=$("setSimpleBtn");if(!b)return; /* 簡約版開關：存本機後重新載入套用 */
   b.textContent=window.__SIMPLE_MODE?"🪶 簡約版：開（點切換完整版）":"🪶 簡約版：關（完整版，點切換簡約版）";
-  b.addEventListener("click",function(){try{localStorage.setItem("lwSimpleModeV2",window.__SIMPLE_MODE?"0":"1");}catch(e){}
-    b.textContent="⏳ 切換中，重新載入…";location.reload();});})();
+  b.addEventListener("click",function(){var nv=!window.__SIMPLE_MODE;window.__simpleModePending=nv;
+    try{localStorage.setItem("lwSimpleModeV2",nv?"1":"0");}catch(e){}
+    b.textContent="⏳ 切換中，同步設定並重新載入…";
+    if(typeof autoSaveAll==="function")autoSaveAll("設定",true); /* 先把簡約版設定同步出去，瀏覽器那邊自動跟上 */
+    setTimeout(function(){location.reload();},900);});})();
 
 function leaveGame(){ /* 本機玩家離開：電腦補回你的位置，電腦24H繼續自動對戰、自動開下一輪 */
   if(!joined)return;
@@ -13101,7 +13142,7 @@ function syncSettingBtns(){
 function toggleMusic(){
   musicOn=!musicOn;syncSettingBtns();autoSaveAll("設定",true); /* 設定立即生效＋自動存檔，免確認 */
   if(musicOn){musicUnlocked=true;if(running&&!paused)startMusic();}else stopMusic();
-  feed(musicOn?"🎵 音樂開啟（野外／攻城／奪冠三首不同、自動切換；攻擊魔法音效與人聲播報共存可調音量）":"🔇 音樂已靜音（野外／攻城／奪冠三種音樂皆關閉）");
+  feed(musicOn?"🎵 音樂開啟（固定四段：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
   renderMenuStandings();
 }
 function setSpeed(n){ /* 登入介面調速度1-5倍：立即生效＋自動上鏈紀錄＋同步在網站上（真人連線對局全線固定×1，設定保留給單機） */
@@ -13149,6 +13190,7 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
   try{localStorage.setItem("lineage-siege-auto-mode",autoMode?"1":"0");}catch(e){}
   if(player){player.fleeing=false;player.retreat=false;mouseMove=null;}
   syncAutoBtn();
+  if(typeof autoSaveAll==="function")autoSaveAll("設定",true); /* 自動/手動設定同步到瀏覽器/卡片 */
   try{if(typeof sfx==="function"&&player)sfx("ui",player.x,player.y,1);}catch(e){}
   feed(autoMode
     ?"🤖 自動練功：自己打怪、攻城、撿裝備、半血自動撤退邊跑邊喝藥 — 不用按鍵（點右下圖示或F鍵切手動）"
