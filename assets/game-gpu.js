@@ -5,6 +5,7 @@
 if(typeof HWACCEL==="undefined")return;
 /* --- GPU 計時：包住 renderer.render，timer query 量 GPU 真實耗時（非阻塞輪詢） --- */
 function wrapRenderer(r){
+  if(HWACCEL.mode==="off")return; /* 硬體加速關：不包 render、不做 GPU timer query 量測，呈現路徑最單純不跳動 */
   if(!r||r._hwWrapped)return;r._hwWrapped=true;
   var gl=null,ext=null;
   try{gl=r.getContext();
@@ -42,6 +43,7 @@ setInterval(function(){ /* 驅動重置重建 renderer 後自動再包上 */
 (function(){
   var warmTries=0;
   var warm=function(){
+    if(HWACCEL.mode==="off")return; /* 硬體加速關：不做圖片硬體解碼預熱 */
     if(typeof joined==="undefined"||!joined){if(++warmTries<3)setTimeout(scheduleWarm,20000);return;} /* 修登入卡住：未進場不預熱解碼封面/開場圖搶頻寬與CPU */
     ["assets/ground-classic.jpg","assets/wall-stone.jpg"].forEach(function(src){
       try{
@@ -65,7 +67,8 @@ setInterval(function(){ /* 驅動重置重建 renderer 後自動再包上 */
 function hwStatusText(){
   var soft=(typeof SYS!=="undefined"&&(SYS.noGL||SYS.software));
   var head="⚡ 硬體加速："+hwModeLabel()+
-    (soft?"（⚠️ 瀏覽器軟體渲染，硬體加速未啟用）":
+    (HWACCEL.mode==="off"?"（不指定高性能GPU、不用低延遲呈現與GPU合成層，同步呈現＋解析度固定，畫面不跳動）":
+     soft?"（⚠️ 瀏覽器軟體渲染，硬體加速未啟用）":
      "（"+(HWACCEL.power==="high-performance"?"高性能GPU":HWACCEL.power==="low-power"?"省電GPU":"瀏覽器選GPU")+
      (HWACCEL.desync?"＋低延遲呈現":"")+(HWACCEL.compositing?"＋GPU合成層":"")+
      (HWACCEL.precompiled?"＋著色器預編譯✓":"")+"）");
@@ -75,7 +78,7 @@ function hwStatusText(){
   var meas=HWACCEL.gpuSamples>20?
     "\nGPU 實測 "+HWACCEL.gpuMs.toFixed(1)+"ms/幀 · 繪圖呼叫 "+HWACCEL.drawCalls+
     " · 三角形 "+Number(HWACCEL.triangles||0).toLocaleString():"";
-  var hint=soft?
+  var hint=(soft&&HWACCEL.mode!=="off")?
     "\n開啟方法：瀏覽器「設定 → 系統」開啟「使用硬體加速」後重新整理本頁；目前已自動退省電畫質，照常玩不黑屏。":"";
   return head+gpu+meas+hint;
 }
@@ -85,8 +88,7 @@ function hwSyncUI(){
   var btn=document.getElementById("setHwBtn");
   var st0=document.getElementById("hwStatus");
   if(btn&&st0&&btn.offsetParent===null&&st0.offsetParent===null)return; /* 設定視窗沒開：不做DOM查詢與狀態字串，後臺不搶幀 */
-  if(btn){var t="⚡ 硬體加速："+hwModeLabel()+"（點切換 "+
-    (HWACCEL.mode==="auto"?"全開":HWACCEL.mode==="full"?"省電":"自動")+"）";
+  if(btn){var t="⚡ 硬體加速："+hwModeLabel()+"（點切換 "+hwNextLabel(HWACCEL.mode)+"）";
     if(btn.textContent!==t)btn.textContent=t;}
   var st=document.getElementById("hwStatus");
   if(st){var txt=hwStatusText();if(st.textContent!==txt)st.textContent=txt;}
@@ -99,13 +101,14 @@ function hwSyncUI(){
 }
 var hwBtn=document.getElementById("setHwBtn");
 if(hwBtn)hwBtn.addEventListener("click",function(){
-  HWACCEL.mode=HWACCEL.mode==="auto"?"full":HWACCEL.mode==="full"?"eco":"auto";
+  HWACCEL.mode=hwNextMode(HWACCEL.mode); /* 關→自動→全開→省電→關 */
   try{localStorage.setItem("lwHwAccelV1",HWACCEL.mode);}catch(e){}
   if(window.__settingsChanged)window.__settingsChanged(); /* 硬體加速設定同步到瀏覽器/卡片 */
   hwApplyCompositing(); /* 合成層立即生效 */
   hwSyncUI();
   if(typeof feed==="function")feed("⚡ 硬體加速："+hwModeLabel()+
-    (HWACCEL.mode==="eco"?"（低功耗GPU＋關合成層，不耗電不發燙）":
+    (HWACCEL.mode==="off"?"（不指定高性能GPU、同步呈現、解析度固定，畫面不跳動）":
+     HWACCEL.mode==="eco"?"（低功耗GPU＋關合成層，不耗電不發燙）":
      HWACCEL.mode==="full"?"（強制高性能GPU＋GPU合成層）":
      "（高性能GPU優先、低電量自動退省電）")+
     "；GPU 指定下次重新整理生效，合成層已立即生效");

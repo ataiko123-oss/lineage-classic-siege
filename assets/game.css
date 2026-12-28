@@ -568,7 +568,7 @@ h1{background:linear-gradient(180deg,#fff3c4,#ffd75e 55%,#d99a26);-webkit-backgr
 
 /* ===== 本次改造：只留中間一個視窗＋計時小字＋血條，鏡頭拉遠 ===== */
 #centerWin{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:10px;background:radial-gradient(ellipse at 50% 30%,rgba(120,30,24,.14),rgba(3,5,12,.52) 85%)}
-#centerWin .card{width:min(442px,95vw);max-height:min(93dvh,780px);overflow-y:auto;padding:14px 16px 13px;scrollbar-width:thin}
+#centerWin .card{width:min(442px,95vw);max-height:min(93svh,780px);overflow-y:auto;padding:14px 16px 13px;scrollbar-width:thin}
 .winSec{display:none}.winSec.on{display:block}
 #centerWin h1{font-size:clamp(20px,5.4vw,27px);letter-spacing:3px}
 #centerWin .subtitle{font-size:12px;line-height:1.55}
@@ -781,7 +781,7 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
 .lchip b{color:#ffd75e}
 .lchip.cd{opacity:.55}
 #shopGold{text-align:center;font-size:15px;font-weight:900;color:#ffd75e;margin:4px 0 7px;text-shadow:0 1px 3px #000}
-#shopList{max-height:min(52dvh,470px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+#shopList{max-height:min(52svh,470px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
 .shopGroup{font-size:12px;font-weight:900;color:#ffd75e;letter-spacing:2px;margin:9px 0 4px;text-align:left}
 .shopItem{display:flex;align-items:center;gap:7px;background:rgba(20,16,12,.78);border:1px solid rgba(216,178,90,.4);border-radius:7px;padding:6px 8px;margin-bottom:5px;text-align:left}
 .shopItem .sic{font-size:20px;line-height:1}
@@ -990,7 +990,7 @@ border:1px solid rgba(216,178,90,.45);box-shadow:inset 0 0 12px rgba(0,0,0,.65),
 #worldMap{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;
  background:radial-gradient(ellipse at 50% 36%,rgba(70,24,60,.45),rgba(3,4,10,.92) 80%);pointer-events:auto}
 #worldMap[hidden]{display:none}
-.wmCard{width:min(780px,96vw);max-height:94dvh;overflow-y:auto;background:linear-gradient(180deg,rgba(32,24,36,.97),rgba(11,10,17,.97));
+.wmCard{width:min(780px,96vw);max-height:94svh;overflow-y:auto;background:linear-gradient(180deg,rgba(32,24,36,.97),rgba(11,10,17,.97));
  border:1px solid #c9a24d;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(216,178,90,.3),0 24px 70px rgba(0,0,0,.85)}
 .wmHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .wmHead b{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-size:18px;letter-spacing:3px;color:#ffe9a8;text-shadow:0 2px 6px #000}
@@ -1355,7 +1355,7 @@ tr.winner td{background:rgba(138,20,32,.35)}
 /* ===== 天堂W系統面板：變身卡／娃娃／收藏／強化 ===== */
 #lwPanel{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(ellipse at 50% 118%,rgba(122,16,32,.45),transparent 55%),rgba(2,3,6,.88)}
 #lwPanel.on{display:flex}
-#lwCard{width:min(760px,100%);max-height:94dvh;overflow-y:auto;background:linear-gradient(180deg,rgba(24,20,24,.98),rgba(9,8,11,.98));border:1px solid #8a6d35;outline:1px solid #000;border-radius:3px;box-shadow:inset 0 0 60px rgba(90,10,16,.25),0 24px 70px rgba(0,0,0,.85);padding:14px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#lwCard{width:min(760px,100%);max-height:94svh;overflow-y:auto;background:linear-gradient(180deg,rgba(24,20,24,.98),rgba(9,8,11,.98));border:1px solid #8a6d35;outline:1px solid #000;border-radius:3px;box-shadow:inset 0 0 60px rgba(90,10,16,.25),0 24px 70px rgba(0,0,0,.85);padding:14px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #lwCard h1{font-size:clamp(22px,4.6vw,32px);margin:0}
 .lwSub{text-align:center;color:#cbb98d;font-size:12px;font-weight:700;margin:4px 0 10px}
 .lwGold{text-align:center;color:#ffd75e;font-weight:900;font-size:14px;margin-bottom:8px}
@@ -1546,7 +1546,7 @@ tr.winner td{background:rgba(138,20,32,.35)}
 .eslot.mythic{animation:none!important}
 .lwWeapon.shine{animation:none!important}
 #centerWin{padding:6px}
-#centerWin .card{width:min(352px,92vw);max-height:min(92dvh,680px);padding:9px 11px 8px}
+#centerWin .card{width:min(352px,92vw);max-height:min(92svh,680px);padding:9px 11px 8px}
 #centerWin h1{font-size:clamp(16px,4.2vw,20px);letter-spacing:2px}
 #centerWin .subtitle{font-size:10.5px;line-height:1.45}
 #centerWin h2{font-size:11px;margin:6px 0 3px}
@@ -1644,9 +1644,9 @@ tr.winner td{background:rgba(138,20,32,.35)}
 
 /* ===== 直向／橫向都全螢幕：畫面永遠填滿整個視窗，不留黑邊、不鎖方向 =====
    --app-w/--app-h 由 JS 依 visualViewport 即時更新（旋轉、網址列收合、全螢幕切換都跟上），
-   沒有 JS 時退回 100dvw/100dvh。 */
-:root{--app-w:100dvw;--app-h:100dvh}
-html,body{width:100%;height:100%;width:100dvw;height:100dvh;overscroll-behavior:none}
+   沒有 JS 時退回 100svw/100svh。 */
+:root{--app-w:100svw;--app-h:100svh}
+html,body{width:100%;height:100%;width:100svw;height:100svh;overscroll-behavior:none}
 body{position:fixed;inset:0;touch-action:none}
 #wrap,#intro{position:fixed;inset:0;width:var(--app-w);height:var(--app-h);max-width:none;max-height:none}
 #hud,#centerWin,#worldMap,#danmaku{width:100%;height:100%}
@@ -1656,12 +1656,12 @@ canvas#game,canvas#game3d,#weatherCanvas,#introCanvas{width:100%;height:100%}
 button,input,select,textarea{touch-action:manipulation}
 #centerWin .card,.overlay,#lwCard,#blockList,#chatMsgs,.wmCard{touch-action:pan-y}
 /* 無全螢幕按鈕：直向／橫向都直接滿版，首次觸碰自動進真正全螢幕（見下方程式） */
-body.pseudo-fs #wrap,body.pseudo-fs #intro{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important}
+body.pseudo-fs #wrap,body.pseudo-fs #intro{position:fixed!important;inset:0!important;width:100svw!important;height:100svh!important}
 #weatherChip{bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
 /* 橫向（手機橫拿）：用滿寬度，介面壓扁不擋畫面 */
 @media (orientation:landscape) and (max-height:560px){
  #centerWin{padding:5px}
- #centerWin .card{width:min(760px,97vw);max-height:96dvh;padding:7px 12px 6px}
+ #centerWin .card{width:min(760px,97vw);max-height:96svh;padding:7px 12px 6px}
  #centerWin .fanNotice,#centerWin .lwSub{display:none}
  #centerWin h1{font-size:19px}
  #miniWrap{width:58px}#miniMap{width:58px;height:58px}#miniZone{max-width:58px;font-size:8px}
@@ -1681,7 +1681,7 @@ body.pseudo-fs #wrap,body.pseudo-fs #intro{position:fixed!important;inset:0!impo
 }
 /* 直向（手機直拿）：用滿高度，技能欄與視窗不超出寬度 */
 @media (orientation:portrait){
- #centerWin .card{width:min(430px,96vw);max-height:96dvh}
+ #centerWin .card{width:min(430px,96vw);max-height:96svh}
  #magicBar{max-width:100vw}
  #magicSlots{max-width:100vw}
  #timerLine{max-width:56vw;overflow:hidden;text-overflow:ellipsis}
@@ -2035,7 +2035,7 @@ body.qLow #weatherTint{display:none} /* 低畫質少一層全螢幕色罩合成�
 
 /* 商城＋設定鍵：沿用商店/選單樣式，不新增重型素材、不影響量測過的 HUD 分區 */
 #mallGold{text-align:center;font-size:15px;font-weight:900;color:#ffd75e;margin:4px 0 7px;text-shadow:0 1px 3px #000}
-#mallList{max-height:min(52dvh,470px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+#mallList{max-height:min(52svh,470px);overflow-y:auto;scrollbar-width:thin;padding-right:2px}
 #mallBtn{border-color:#c084fc!important;color:#f5d0fe!important}
 #settingsBtn{border-color:#7dd3fc!important;color:#bae6fd!important}
 #setHomeBtn{flex:1 1 100%}

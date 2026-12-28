@@ -1,11 +1,9 @@
 /* game-fullscreen.js：由 index.html 抽出並以 defer 載入，登入第一關先顯示、主程式隨後解析，避免黑屏。內容與抽出前逐字相同。 */
 
-/* ===== 直向／橫向直接全螢幕（無按鈕） =====
-   畫面永遠以 visualViewport 尺寸填滿整個視窗（直拿、橫拿、旋轉、網址列收合都即時跟上）；
-   瀏覽器規定要有使用者手勢才能進真正全螢幕，所以第一次觸碰／按鍵就自動進入，不用按任何按鈕。
-   不鎖方向——直向橫向都可以，旋轉手機自動跟上。內嵌視窗（App、itch.io iframe、iPhone Safari）
-   不允許真正全螢幕時，靜默維持滿版填滿，不跳提示、不反覆重試造成黑閃。
-   玩家自己退出全螢幕（Esc／手勢）後尊重選擇，不再強制拉回。 */
+/* ===== 直向／橫向滿版固定（不自動全螢幕、畫面不跳動）=====
+   版面尺寸開機量好一次就鎖定：網址列/宿主工具列伸縮、鍵盤、全螢幕切換都不改版面，
+   視窗介面（任務/地圖/血條/商店/魔法欄）位置固定不跳；只有直橫翻轉或寬度大改才重新套用一次。
+   不再第一次觸碰就自動進全螢幕——那會讓畫面尺寸跳一次、解析度跟著跳（2026-12-28 使用者要求）。 */
 (function(){
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
 var pseudoFs=false,attempts=0,wasFs=false,userExited=false;
@@ -15,10 +13,15 @@ function applyViewport(force){
   var w=Math.round((vv&&vv.width)||window.innerWidth||document.documentElement.clientWidth||0);
   var h=Math.round((vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||0);
   if(!w||!h)return;
-  /* 解析度/視窗固定不跳動（2026-12-28）：網址列/宿主工具列造成的小幅高度變化
-     不改版面尺寸，視窗位置不跟著跳；寬度改變、高度大改（鍵盤/全螢幕）或直橫翻轉才套用 */
+  /* 版面鎖定不跳動（2026-12-28）：高度變化（網址列/工具列/鍵盤/全螢幕）一律不改版面；
+     只有直橫翻轉、或寬度大改 >25%（桌機拉視窗/分割畫面）才重新套用一次。
+     進場前（大廳）寬高小幅跟上宿主尺寸，進場後鎖死。 */
   var flip=lastW&&((lastW>=lastH)!==(w>=h));
-  if(!force&&lastW&&Math.abs(w-lastW)<=2&&Math.abs(h-lastH)<=140&&!flip)return;
+  var inGame=(typeof joined!=="undefined"&&joined);
+  if(lastW&&!flip){
+    if(inGame){if(Math.abs(w-lastW)<=lastW*.25)return;}
+    else if(Math.abs(w-lastW)<=2&&Math.abs(h-lastH)<=8)return;
+  }
   lastW=w;lastH=h;
   var root=document.documentElement;
   root.style.setProperty("--app-w",w+"px");
@@ -75,18 +78,8 @@ function enterDirect(){
     });
   })();
 }
-/* 第一次觸碰／點擊／按鍵（打字欄位除外）就直接全螢幕；只試一次，不黑閃重試 */
-function firstGesture(ev){
-  if(window.__introOpen)return;
-  if(window.__introClosedAt&&Date.now()-window.__introClosedAt<900)return; /* 關開場的那一下不觸發全螢幕，避免黑屏進不去 */ /* 開場期間不搶全螢幕：避免畫面位移讓「關閉開場」點不到／黑屏進不去 */
-  var t=ev&&ev.target;
-  if(t&&t.closest&&t.closest("button,input,textarea,select,a,details,summary,label,#centerWin,#intro"))return; /* 按鈕/大廳點擊不觸發全螢幕，進遊戲後第一次碰畫面才進 */
-  enterDirect();
-}
-document.addEventListener("pointerdown",firstGesture,true);
-document.addEventListener("touchend",firstGesture,true);
-document.addEventListener("click",firstGesture,true);
-document.addEventListener("keydown",firstGesture,true);
+/* 不自動進全螢幕（2026-12-28）：第一次觸碰進全螢幕會讓版面與解析度跳一次；
+   改為滿版固定顯示，畫面不跳動。enterDirect 保留但不再自動觸發。 */
 ["fullscreenchange","webkitfullscreenchange"].forEach(function(n){
   document.addEventListener(n,function(){
     if(fsEl()){wasFs=true;unlockOrientation();}
