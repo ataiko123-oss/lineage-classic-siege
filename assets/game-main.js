@@ -2941,7 +2941,7 @@ else if(slot==="armor"){item.def=score*.0009;item.hp=Math.round(score*1.2);}
 else if(slot==="offhand"){item.def=score*.0006;item.hp=Math.round(score*.6);item.atk=score*.0004;}
 else{item.atk=score*.0006;item.def=score*.0004;item.hp=Math.round(score*.8);}
 if(quality>=5){item.atk*=1.45;item.def*=1.45;item.hp=Math.round(item.hp*1.45);} /* 🐉世界王能力最強 */
-return applyStartEnhance(rollItemBonus(item)); /* 抽獎箱裝備附加隨機新能力值＋武器+7／防具+6起步 */
+return applyStartEnhance(applyFixedItemBonus(item)); /* 抽獎箱裝備附加固定能力值＋武器+7／防具+6起步 */
 }
 function makeGodItem(u,slot){ /* 商店神武/神裝/神副手/神飾品：必出神話品質、依職業、保證比身上強、保留原強化等級 */
   var label={weapon:"神武",armor:"神裝",offhand:"神副手",accessory:"神飾品"}[slot]||"神裝";
@@ -2964,7 +2964,7 @@ function makeGodItem(u,slot){ /* 商店神武/神裝/神副手/神飾品：必�
     item.def+=(slot==="armor"?.008:slot==="offhand"?.006:slot==="accessory"?.005:.003)*d;
     item.hp+=Math.round((slot==="armor"?18:slot==="accessory"?12:slot==="offhand"?10:6)*d);
     item.score+=3*d;}
-  return rollItemBonus(item); /* 神武附加隨機新能力值（神話3條） */
+  return applyFixedItemBonus(item); /* 神武附加固定能力值（神話3條） */
 }
 function applyEnhance(u,slot){ /* 強化卷軸：+1（最高+100，每升1級成功率一直變低；+7後失敗有機率爆掉） */
   var cur=u.equip[slot];
@@ -5141,28 +5141,34 @@ rogue:["皮手套","力量手套","毒刃鞘","夜行者護腕","暗影之握","
 accessory:["力量戒指","守護項鍊","疾風耳環","生命寶石","君主徽章","命運寶石"]};
 var ITEM_ICONS={weapon:{prince:"⚔️",knight:"🗡️",mage:"🪄",elf:"🏹",rogue:"🗡️"},armor:"🛡️",
 offhand:{prince:"🛡️",knight:"🛡️",mage:"📖",elf:"🎯",rogue:"🧤"},accessory:"💍"};
-var BONUS_DEFS={crit:{label:"暴擊率",pct:true},dodge:{label:"閃避",pct:true},spd:{label:"移動速度",pct:true},aspd:{label:"攻擊速度",pct:true},mp:{label:"魔力上限",pct:false}}; /* 武器裝備附加的新能力值（隨機） */
-function rollItemBonus(item){ /* 每件武器/裝備附加隨機新能力值：品質越高條數越多（普通~優秀1條、稀有~史詩2條、傳說~神話3條）、數值越高，每件都不同 */
+var BONUS_DEFS={crit:{label:"暴擊率",pct:true},dodge:{label:"閃避",pct:true},spd:{label:"移動速度",pct:true},aspd:{label:"攻擊速度",pct:true},mp:{label:"魔力上限",pct:false}}; /* 武器裝備附加能力值（固定，不隨機） */
+/* 固定附加表：同部位＋同品質永遠相同種類與數值，不再隨機抽。
+   武器=暴擊率/攻擊速度/移動速度、盔甲=閃避/魔力上限/移動速度、
+   副手=閃避/暴擊率/魔力上限、飾品=魔力上限/暴擊率/攻擊速度。
+   條數：普通~優秀1條、稀有~史詩2條、傳說~神話3條（依上列順序取）。
+   數值依品質固定：百分比 2%/3%/5%/6%/7%/9%，魔力上限 +20/+40/+60/+80/+95/+115。 */
+var FIXED_BONUS_KEYS={weapon:["crit","aspd","spd"],armor:["dodge","mp","spd"],offhand:["dodge","crit","mp"],accessory:["mp","crit","aspd"]};
+var FIXED_BONUS_PCT=[.02,.03,.05,.06,.07,.09];
+var FIXED_BONUS_MP=[20,40,60,80,95,115];
+function applyFixedItemBonus(item){ /* 武器/裝備附加固定能力值：依部位與品質查固定表，舊存檔的隨機附加也一律換成固定 */
   if(!item)return item;
-  if(Array.isArray(item.bonus)&&item.bonus.length)return item;
-  var q=item.quality||0,lines=q>=4?3:q>=2?2:1;
-  var keys=Object.keys(BONUS_DEFS);
-  for(var i=keys.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=keys[i];keys[i]=keys[j];keys[j]=t;}
+  var hadBonus=Array.isArray(item.bonus)&&item.bonus.length>0;
+  var q=Math.max(0,Math.min(5,Math.floor(item.quality||0))),lines=q>=4?3:q>=2?2:1;
+  var keys=FIXED_BONUS_KEYS[item.slot]||["crit","aspd","mp"];
   item.bonus=keys.slice(0,lines).map(function(k){
-    if(k==="mp")return[k,Math.round(12+q*10+Math.random()*(20+q*16))];
-    return[k,Math.round((.012+q*.008+Math.random()*(.018+q*.010))*1000)/1000];});
-  item.score=(item.score||0)+lines*(4+q*2); /* 附加能力計入分數：自動穿裝備會比較附加值 */
+    return[k,k==="mp"?FIXED_BONUS_MP[q]:FIXED_BONUS_PCT[q]];});
+  if(!hadBonus)item.score=(item.score||0)+lines*(4+q*2); /* 附加能力計入分數（只加一次，舊裝備換固定不重覆加分） */
   return item;}
 function bonusText(item){if(!item||!Array.isArray(item.bonus)||!item.bonus.length)return"";
   return item.bonus.map(function(b){var d=BONUS_DEFS[b[0]];if(!d)return"";
     return"✨"+d.label+"+"+(d.pct?Math.round(b[1]*100)+"%":b[1]);}).filter(Boolean).join(" ");}
-function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔力上限（含附加隨機能力值）。
+function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔力上限（含附加固定能力值）。
    成長曲線以「總進度」為準：玩家50級後、電腦50級後經驗需求明顯提高；
    前期成長快、後期漸緩，100級與高轉數都不會失控爆表。 */
   var c=CLASSES[u.cls],atk=0,def=0,hp=0,score=0,bCrit=0,bDodge=0,bSpd=0,bAspd=0,bMp=0;
   EQUIP_SLOTS.forEach(function(sl){var it=u.equip&&u.equip[sl.key];
     if(it){atk+=it.atk||0;def+=it.def||0;hp+=it.hp||0;score+=it.score||0;
-      if(Array.isArray(it.bonus))it.bonus.forEach(function(b){ /* 附加隨機能力值累計（有上限不失控） */
+      if(Array.isArray(it.bonus))it.bonus.forEach(function(b){ /* 附加固定能力值累計（有上限不失控） */
         if(b[0]==="crit")bCrit+=b[1]||0;else if(b[0]==="dodge")bDodge+=b[1]||0;
         else if(b[0]==="spd")bSpd+=b[1]||0;else if(b[0]==="aspd")bAspd+=b[1]||0;
         else if(b[0]==="mp")bMp+=b[1]||0;});}});
@@ -5264,7 +5270,7 @@ function itemStatText(item){
   if(item.atk)parts.push("攻擊+"+Math.round(item.atk*100)+"%");
   if(item.def)parts.push("防禦+"+Math.round(item.def*100)+"%");
   if(item.hp)parts.push("生命+"+item.hp);
-  var bt=bonusText(item);if(bt)parts.push(bt); /* 附加隨機新能力值顯示 */
+  var bt=bonusText(item);if(bt)parts.push(bt); /* 附加固定能力值顯示 */
   return parts.join(" ");
 }
 function equipDetailText(u){
@@ -5326,7 +5332,7 @@ name:QUALITIES[quality].prefix+base,
   else if(slot==="offhand"){item.def=score*.0006;item.hp=Math.round(score*.6);item.atk=score*.0004;}
   else{item.atk=score*.0006;item.def=score*.0004;item.hp=Math.round(score*.8);}
 if(quality>=5){item.atk*=1.45;item.def*=1.45;item.hp=Math.round(item.hp*1.45);} /* 🐉世界王能力最強 */
-applyStartEnhance(rollItemBonus(item)); /* 掉落武器裝備附加隨機新能力值＋武器+7／防具+6起步 */
+applyStartEnhance(applyFixedItemBonus(item)); /* 掉落武器裝備附加固定能力值＋武器+7／防具+6起步 */
 var drop={id:dropUid++,x:m.x+rand(-26,26),y:m.y+rand(-18,18),item:item,
     ownerFaction:src.faction,t:0,life:45,claimedBy:null,claimT:0};
    /* 自動撿取指派：擊殺者優先，其次同血盟中能穿上更好的、或能用重覆裝備強化+1的最近隊友 */
@@ -5475,7 +5481,7 @@ function encodeItem(item){
 return item?[item.slot,item.quality,item.score,Math.round((item.atk||0)*1000),
 Math.round((item.def||0)*1000),item.hp||0,item.name,item.icon,item.clsReq||"",
 item.enhance||0,itemBaseName(item),item.perm?1:0,item.god?1:0,
-Array.isArray(item.bonus)?item.bonus.map(function(b){return[b[0],b[0]==="mp"?Math.round(b[1]||0):Math.round((b[1]||0)*1000)];}):null]:null; /* 含強化/本名/永久神武旗標/附加隨機能力值 */
+Array.isArray(item.bonus)?item.bonus.map(function(b){return[b[0],b[0]==="mp"?Math.round(b[1]||0):Math.round((b[1]||0)*1000)];}):null]:null; /* 含強化/本名/永久神武旗標/附加固定能力值 */
 }
 function decodeItem(a){
   if(!a||!EQUIP_SLOTS.some(function(sl){return sl.key===a[0];}))return null;
@@ -5491,7 +5497,7 @@ baseName:String(a[10]||"").replace(/[<>&"']/g,"").slice(0,14)||undefined,
 perm:!!a[11],cash:!!a[11],god:!!a[12],
 bonus:Array.isArray(a[13])?a[13].filter(function(b){return Array.isArray(b)&&BONUS_DEFS[b[0]];}).slice(0,3)
   .map(function(b){return[b[0],b[0]==="mp"?clamp(Math.floor(Number(b[1])||0),0,200):clamp((Number(b[1])||0)/1000,0,.15)];}):null};
-  if(!_it.bonus||!_it.bonus.length)rollItemBonus(_it); /* 舊裝備補附加隨機新能力值 */
+  applyFixedItemBonus(_it); /* 舊存檔/同步來的隨機附加一律換成固定附加 */
   return _it;
 }
 function encodeEquip(u){return EQUIP_SLOTS.map(function(sl){return encodeItem(u.equip[sl.key]);});}
@@ -7676,7 +7682,7 @@ el.innerHTML='<span class="eic">'+it.icon+'</span><span class="ename" style="col
   setTextCached("equipSum","🪙金幣 "+(player.gold||0)+(bestEquipQuality(player)>=5?" · 🐉世界王裝備":"")+" · 🎁裝備 攻擊+"+Math.round(player.equipAtk*100)+"% 防禦+"+
 Math.round(player.equipDef*100)+"% 生命+"+player.equipHp+
 (bestEnhance(player)>0?" · 🔨最高強化 +"+bestEnhance(player)+"/+100":" · 🔨重覆裝備強化+1")+
-" · ✨附加 暴擊+"+Math.round((player.bonusCrit||0)*100)+"% 閃避+"+Math.round((player.bonusDodge||0)*100)+"% 移速+"+Math.round((player.bonusSpd||0)*100)+"% 攻速+"+Math.round((player.bonusAspd||0)*100)+"% 魔力+"+(player.bonusMp||0)+
+" · ✨固定附加 暴擊+"+Math.round((player.bonusCrit||0)*100)+"% 閃避+"+Math.round((player.bonusDodge||0)*100)+"% 移速+"+Math.round((player.bonusSpd||0)*100)+"% 攻速+"+Math.round((player.bonusAspd||0)*100)+"% 魔力+"+(player.bonusMp||0)+
 " · 🤝BUFF全隊共享 · 共享經驗 "+(player.sharedXpTotal||0));
 }
 function renderMenuStandings(force){
@@ -14937,7 +14943,7 @@ function gmAnswer(text){
   if(/斷線|連線|重連|掉線|主機/.test(t))return "斷線不用重整：我會自動重連回你原位置，主機離線依加入順序接管，電腦先補位守護你的位置。";
   if(/半血|撤退|逃跑|會跑|回血/.test(t))return "半血會跑：血剩50%電腦和玩家都自動撤退邊跑邊補血喝藥，回到72%再戰；手動移動隨時接管，H回捲瞬間滿血。";
   if(/轉生|1轉|一轉|循環|等級|200|滿級/.test(t))return "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。";
-  if(/強化|裝備|\+100|武器|防具/.test(t))return "武器+7、防具+6起步；撿到重覆裝備自動強化到+100，每升一級成功率一直變低，+7後失敗有機率爆掉不掉級。每件武器裝備都附加隨機新能力值（暴擊率/閃避/移動速度/攻擊速度/魔力上限），品質越高條數越多、數值越高。";
+  if(/強化|裝備|\+100|武器|防具/.test(t))return "武器+7、防具+6起步；撿到重覆裝備自動強化到+100，每升一級成功率一直變低，+7後失敗有機率爆掉不掉級。每件武器裝備都附加固定能力值（不隨機）：武器=暴擊率/攻擊速度/移動速度、盔甲=閃避/魔力上限/移動速度、副手=閃避/暴擊率/魔力上限、飾品=魔力上限/暴擊率/攻擊速度；普通~優秀1條、稀有~史詩2條、傳說~神話3條，數值依品質固定2%/3%/5%/6%/7%/9%（魔力上限+20/+40/+60/+80/+95/+115），同部位同品質永遠一樣。";
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";
   if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；小攻城兩台攻城車、兩名真人觸發大攻城四台攻城車，分攻外城左門與右門。";
   if(/任務|簽到|成就|領獎/.test(t))return "按 K 開日週月任務，一鍵領取全部獎勵；每日簽到、成就稱號、排行榜都在裡面。";
