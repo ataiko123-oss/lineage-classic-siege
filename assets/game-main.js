@@ -48,7 +48,7 @@ var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分�
 var SIEGE_TIME=4*60;          /* 第二階段小攻城四分鐘（兩台攻城車）；大攻城5分鐘見 BIG_SIEGE_TIME */
 var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：另一名玩家進來後，等打怪時間到直接變大攻城（四台攻城車），結束銜接攻城結束後3分鐘自由打怪 */
 var MAX_GAME_TIME=HUNT_TIME+BIG_SIEGE_TIME+3*60; /* 大攻城整輪11分鐘：同步/還原計時上限 */
-var POST_TIME=3*60;           /* 第三階段：攻城結束後三分鐘自由打怪（怪物與世界王重生、全員自由打怪升級；奪城血盟僱傭兵六名帶在身邊一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂） */
+var POST_TIME=3*60;           /* 第三階段：攻城結束後三分鐘自由打怪（怪物與世界王重生、全員自由打怪升級；奪城血盟警衛六名跟隨玩家一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂） */
 var postSiege=false;          /* true=攻城結束後自由打怪階段（最後3分鐘） */
 function isHuntPhase(){return phase===1||postSiege;} /* 打怪階段或奪城後自由打怪：怪物/撿裝/技能都照野外規則 */
 /* 八個安全區村莊：八支血盟各有一個自己的石造城鎮，沿城門南方大弧線等角分佈八處（每輪固定位置、離城門等距），
@@ -1097,7 +1097,7 @@ var running=false,paused=false,speed=1,timeLeft=GAME_TIME,elapsed=0;
 var phase=1,monsters=[],mobKills=FACTIONS.map(function(){return 0;}); /* phase 1=打怪升級 2=攻城 */
 var drops=[],dropUid=0; /* 怪物掉落的武器裝備（地上發光，自動撿起穿上） */
 var sharedXpPending=0,sharedXpMobs=0,sharedXpKills=0,sharedXpLastFlush=0; /* 血盟共享經驗提示累計（節流顯示） */
-var MERCENARIES=[],mercFaction=-1; /* 奪城血盟傭兵六名（攻城結束後3分鐘跟隨君主） */
+var MERCENARIES=[],mercFaction=-1; /* 奪冠後六名警衛（攻城結束後3分鐘跟隨君主） */
 var crownHolder=-1,holdTime=FACTIONS.map(function(){return 0;}),kills=FACTIONS.map(function(){return 0;}),captures=FACTIONS.map(function(){return 0;});
 /* ===== 城堡稅收：奪城血盟收稅——其他血盟商店買抽獎箱付含稅價（自己血盟免稅）、另收八村稅收，
    全部進城堡金庫，每30秒結算分給奪城血盟全員（君主雙份）；稅率預設10%，奪城君主可調0/5/10/15/20% ===== */
@@ -4093,7 +4093,7 @@ function questInfo(){
         " · 攻城倒數 "+fmtTime(Math.max(0,timeLeft-SIEGE_TIME-POST_TIME))+"<br>"+recallTxt+" · 🧸 T 變身 · 🗺 M 地圖"};}
   if(postSiege){var b2=getBoss();
     return{title:"攻城結束後 · 自由打怪 3 分鐘",
-      sub:"🐺 怪物與世界王已重生，自由打怪升級＋PK、撿裝備強化"+(crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"奪城"+(player&&crownHolder===player.faction?"，傭兵六名跟隨君主一起打怪":""):" · 本輪無人奪城")+
+      sub:"🐺 怪物與世界王已重生，自由打怪升級＋PK、撿裝備強化"+(crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"奪城"+(player&&crownHolder===player.faction?"，警衛六名跟隨玩家一起打怪":""):" · 本輪無人奪城")+
         (b2&&b2.alive?" · 🌌 "+b2.name+" 在"+(b2.spotLabel||"野外")+" 血量 "+Math.ceil(b2.hp)+"/"+b2.maxHp:" · 🌌 世界王約 "+Math.max(0,Math.ceil(bossTimer))+" 秒後出現")+
         " · 剩餘 "+fmtTime(timeLeft)+"<br>"+recallTxt+" · 🧸 T 變身 · 🗺 M 地圖"};}
   if(crownHolder>=0&&player&&crownHolder===player.faction)
@@ -7223,18 +7223,21 @@ else if(phase===2&&!postSiege&&u.objTarget&&u.objTarget.alive&&dist(u,u.objTarge
 
 /* ================= 王冠 / 奪冠（王座＋反王傑羅亨） ================= */
 
-/* ===== 🛡️ 奪城血盟傭兵六名＋🏰 攻城結束後3分鐘 =====
+/* ===== 🛡️ 奪冠後六名警衛＋🏰 攻城結束後3分鐘 =====
    打怪3分鐘（野外音樂）→攻城4分鐘（攻城音樂、三個門各兩名弓箭手）→攻城結束後3分鐘：
-   攻城結束後怪物與世界王重生、全員自由打怪，奪城血盟僱傭兵六名帶在身邊跟隨君主一起打怪
+   攻城結束後怪物與世界王重生、全員自由打怪，奪城血盟警衛六名跟隨玩家一起打怪
    （騎士/妖精/魔法師各二名，自動打靠近的怪物與敵人，陣亡12秒後重新僱傭歸隊維持六名），皇冠鎖定不再易主。
    奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂（phaseMusicMode 已判定）。
    不LAG：傭兵索敵0.25秒錯峰降頻、只掃20名單位、特效走既有粒子上限，不每幀重建陣列。 */
 var MERC_CLASSES=["knight","knight","elf","elf","mage","mage"];
-var MERC_NAMES=["傭兵·鐵盾","傭兵·重劍","傭兵·長弓","傭兵·疾風","傭兵·烈焰","傭兵·寒霜"];
+var MERC_NAMES=["警衛·鐵盾","警衛·重劍","警衛·長弓","警衛·疾風","警衛·烈焰","警衛·寒霜"]; /* 奪冠後六名警衛 */
+function mercLeader(f){ /* 跟隨目標：奪冠血盟有真人玩家就跟隨玩家打怪，否則跟隨君主 */
+  if(typeof joined!=="undefined"&&joined&&typeof player!=="undefined"&&player&&player.faction===f)return player;
+  return princeOf(f);}
 function clearMercenaries(){MERCENARIES=[];mercFaction=-1;}
 function hireMercenaries(f,announceIt){
   if(f<0||f>=FACTIONS.length)return;
-  var prince=princeOf(f);if(!prince)return;
+  var prince=mercLeader(f);if(!prince)return; /* 奪冠後六名警衛跟隨玩家（無真人時跟隨君主） */
   mercFaction=f;MERCENARIES=[];
   for(var i=0;i<6;i++){
     var cls=MERC_CLASSES[i],c=CLASSES[cls];
@@ -7251,8 +7254,8 @@ function hireMercenaries(f,announceIt){
       skills:[],skillCds:{},sharedXpTotal:0,equipAtk:0,equipDef:0,equipHp:0,equipScore:0});
     burst(MERCENARIES[i].x,MERCENARIES[i].y,"#ffd75e",10,150,{vz:150,r:3.6});
   }
-  feed("🛡️ "+FACTIONS[f].name+"僱傭兵六名帶在身邊：騎士二名、妖精二名、魔法師二名跟隨君主「"+prince.name+"」一起自由打怪，自動攻擊靠近的怪物與敵人（陣亡12秒後重新僱傭歸隊，維持六名）");
-  if(announceIt)announce("🛡️ "+FACTIONS[f].name+"僱傭兵六名！","奪城血盟傭兵六名帶在身邊跟隨君主一起自由打怪",true);
+  feed("🛡️ 奪冠警衛六名跟隨"+(prince.isPlayer?"玩家":"君主")+"「"+prince.name+"」：騎士二名、妖精二名、魔法師二名帶在身邊一起打怪，自動攻擊玩家身邊的怪物與敵人（陣亡12秒後重新歸隊，維持六名）");
+  if(announceIt)announce("🛡️ 奪冠警衛六名！","六名警衛跟隨"+(prince.isPlayer?"玩家":"君主")+"「"+prince.name+"」一起打怪",true);
   updateHUD(true);
 }
 function ensureMercenaries(f,announceIt){if(mercFaction!==f||MERCENARIES.length!==6)hireMercenaries(f,announceIt);}
@@ -7265,14 +7268,14 @@ function damageMerc(src,tgt,amount,kind){
   sfx(kind==="arrow"?"arrowHit":kind==="magic"||kind==="bolt"?"magicHit":"hit",tgt.x,tgt.y,.85);
   if(tgt.hp<=0){tgt.hp=0;tgt.alive=false;tgt.respawn=12;tgt.target=null;
     burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,20,180,{vz:130});
-    feed("🛡️ "+FACTIONS[tgt.faction].name+"「"+tgt.name+"」陣亡 — 12 秒後重新僱傭歸隊（傭兵維持六名）");}
+    feed("🛡️ 「"+tgt.name+"」陣亡 — 12 秒後重新歸隊（警衛維持六名）");}
 }
 function updateMercenaries(dt){
   if(!MERCENARIES.length||mercFaction<0)return;
-  if(crownHolder!==mercFaction){ /* 皇冠易主：傭兵改跟新奪城血盟；無人持冠先解散 */
-    if(postSiege&&crownHolder>=0)ensureMercenaries(crownHolder,true);else clearMercenaries();
+  if(crownHolder!==mercFaction){ /* 皇冠易主：六名警衛立刻改跟新奪冠血盟的玩家；無人持冠先解散 */
+    if(crownHolder>=0)ensureMercenaries(crownHolder,true);else clearMercenaries();
     return;}
-  var prince=princeOf(mercFaction);if(!prince)return;
+  var prince=mercLeader(mercFaction);if(!prince)return; /* 跟隨玩家打怪（玩家不在奪冠盟時跟隨君主） */
   for(var i=0;i<MERCENARIES.length;i++){
     var m=MERCENARIES[i];
     if(m.flash>0)m.flash-=dt;
@@ -7283,19 +7286,25 @@ function updateMercenaries(dt){
         m.alive=true;m.hp=m.maxHp;m.mp=m.maxMp;
         m.x=prince.x+Math.cos(ra)*92;m.y=prince.y+Math.sin(ra)*92;m.target=null;
         burst(m.x,m.y,"#ffd75e",12,150,{vz:150});
-        addFloater(m.x,m.y,"🛡️ 傭兵歸隊","#ffe9a8",14,40);}
+        addFloater(m.x,m.y,"🛡️ 警衛歸隊","#ffe9a8",14,40);}
       continue;}
+    if(Math.hypot(prince.x-m.x,prince.y-m.y)>760){ /* 玩家回捲/傳送後警衛瞬間歸隊，不卡在城牆另一邊 */
+      var ca=m.slot/6*Math.PI*2;m.x=prince.x+Math.cos(ca)*92;m.y=prince.y+Math.sin(ca)*92;m.target=null;
+      burst(m.x,m.y,"#ffd75e",8,130,{vz:130});}
     m._scan-=dt;
-    if(m._scan<=0){m._scan=.25+i*.03; /* 索敵降頻錯峰，不LAG */
-      var best=null,bd2=430*430;
+    if(m._scan<=0){m._scan=.25+i*.03; /* 索敵降頻錯峰，不LAG；以玩家為中心索敵，一起打怪 */
+      var best=null,bd2=520*520;
+      if(prince.target&&prince.target.alive&&prince.target.faction!==m.faction)best=prince.target; /* 優先集火玩家正在打的目標 */
+      else{
+      for(var mj=0;mj<monsters.length;mj++){var mo=monsters[mj]; /* 先打玩家身邊的怪物 */
+        if(!mo.alive)continue;
+        var mdx=mo.x-prince.x,mdy=mo.y-prince.y,md2=mdx*mdx+mdy*mdy;
+        if(md2<bd2){bd2=md2;best=mo;}}
       for(var j=0;j<units.length;j++){var o=units[j];
         if(!o.alive||o.faction===m.faction||safeOf(o)||!canSeeUnit(m,o))continue;
-        var dx=o.x-m.x,dy=o.y-m.y,d2=dx*dx+dy*dy;
+        var dx=o.x-prince.x,dy=o.y-prince.y,d2=dx*dx+dy*dy;
         if(d2<bd2){bd2=d2;best=o;}}
-      for(var mj=0;mj<monsters.length;mj++){var mo=monsters[mj]; /* 自由打怪：傭兵也打身邊的怪物 */
-        if(!mo.alive)continue;
-        var mdx=mo.x-m.x,mdy=mo.y-m.y,md2=mdx*mdx+mdy*mdy;
-        if(md2<bd2){bd2=md2;best=mo;}}
+      }
       m.target=best;}
     var range=m.cls==="knight"?88:m.cls==="elf"?360:330;
     if(m.target&&m.target.alive&&dist(m,m.target)<=range){
@@ -7316,14 +7325,14 @@ function startPostSiegePhase(){ /* 攻城4分鐘結束 → 攻城結束後3分�
   spawnMonsters(); /* 怪物與世界王在野外重生（世界王約30秒後登場），全員自由打怪 */
   units.forEach(function(u){u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;u.retreat=false;u.fleeing=false;});
   announce("🏰 攻城結束！自由打怪 3 分鐘",
-    holder>=0?FACTIONS[holder].name+"奪城成功 — 皇冠鎖定，僱傭兵六名帶在身邊跟隨君主一起自由打怪；怪物與世界王已在野外重生，全員自由打怪升級＋PK、撿裝備強化"
+    holder>=0?FACTIONS[holder].name+"奪城成功 — 皇冠鎖定，僱警衛六名跟隨玩家一起打怪；怪物與世界王已在野外重生，全員自由打怪升級＋PK、撿裝備強化"
              :"本輪尚無血盟奪城 — 怪物與世界王已在野外重生，最後 3 分鐘全員自由打怪升級＋PK、撿裝備強化",true);
   feed("🐺 攻城結束後 3 分鐘自由打怪：怪物重生、世界王約 30 秒後登場，全員自由打怪升級；🎵 奪冠後音樂《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
-  addBlock("攻城結束後自由打怪","攻城4分鐘結束，進入攻城結束後3分鐘自由打怪｜"+(holder>=0?FACTIONS[holder].name+"奪城，傭兵六名跟隨君主一起打怪":"尚無血盟奪城，全員自由打怪"),false);
+  addBlock("攻城結束後自由打怪","攻城4分鐘結束，進入攻城結束後3分鐘自由打怪｜"+(holder>=0?FACTIONS[holder].name+"奪城，警衛六名跟隨玩家一起打怪":"尚無血盟奪城，全員自由打怪"),false);
   if(holder>=0)ensureMercenaries(holder,false);
   syncPhaseMusic(); /* 奪冠血盟→奪冠後音樂《城牆凱旋》、其他→野外音樂 */
   playTransition("post","🐺 攻城結束 · 自由打怪3分鐘",
-    holder>=0?FACTIONS[holder].name+"奪城 — 傭兵六名跟隨君主一起打怪，奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂":"怪物與世界王重生，全員自由打怪升級","🐺");
+    holder>=0?FACTIONS[holder].name+"奪城 — 警衛六名跟隨玩家一起打怪，奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂":"怪物與世界王重生，全員自由打怪升級","🐺");
   updateHUD(true);
 }
 function updateCrown(dt){ if(typeof towerFlash!=="undefined"&&towerFlash>0)towerFlash-=dt;
@@ -7374,7 +7383,7 @@ castleTaxTimer=30; /* 城堡稅收從奪城起算：30秒後第一次收八村�
 if(!holderPrince.isPlayer&&!holderPrince.human)castleTaxRate=.10; /* 電腦君主稅率固定10%；真人君主沿用目前稅率、可在血盟選單調0–20% */
 if(joined&&player&&player.faction===holderFaction&&(holderPrince.isPlayer||(opts.killer&&opts.killer.isPlayer)))myCareer.captures++;
 playCrownMusic(); /* 奪冠音樂只有奪冠的隊伍才聽得到，其他隊伍聽激烈攻城樂 */
-if(postSiege)ensureMercenaries(holderFaction,true); /* 攻城結束後3分鐘：奪城血盟僱傭兵六名帶在身邊 */
+ensureMercenaries(holderFaction,true); /* 奪冠後立刻：六名警衛跟隨奪冠玩家打怪（攻城守城與攻城結束自由打怪都跟） */
   sfx("crown",THRONE.x,THRONE.y,2); /* 奪冠音效（全場） */
 playTransition("crown","👑 "+FACTIONS[holderFaction].name+" 奪冠！","打破中庭守護塔，皇冠掉落奪冠，不需再殺君主 — 持冠血盟入主奇岩城守城，城內非奪冠血盟全部傳回村莊或盟屋，城外敵軍重新破左／右門、內城門、打守護塔再奪冠","👑");
 resetGates();resetGuardTower(); /* 奪冠後修復外城左／右門與內城門、重建中庭守護塔；再打破守護塔掉皇冠即可再奪冠，不需殺君主 */
@@ -7639,7 +7648,7 @@ updateKing(dt);
 updateWitch(dt); /* 魔女賽尼斯幫助反王 */
 updateTowers(dt);
 updateWallGuards(dt);
-  updateMercenaries(dt); /* 奪城血盟傭兵六名跟隨君主（索敵降頻，不LAG） */
+  updateMercenaries(dt); /* 奪冠後六名警衛跟隨君主（索敵降頻，不LAG） */
   updateSiegeCars(dt); /* 攻城車：小攻城兩台／大攻城（兩名真人）四台分攻外城左門與右門 */
   updateShells(dt); /* 投石火球互擲＋焦土彈坑老化（俯視戰場爆炸） */
   updateGM(dt); /* 🛡️ 線上GM本人巡邏守護 */
@@ -7683,11 +7692,11 @@ function updateLiveStatus(){ /* 選角視窗即時戰況：電腦24H自動對戰
   var txt=matchState==="settlement"
     ?"🏁 ♾️ 唯一一局結算中 · 本局下一輪 "+Math.max(0,Math.ceil(settleLeft))+" 秒後自動開始 · "+mapTxt+" · 選職業立即加入本局（結算中加入點職業可直接進下一輪，不用等倒數）"
     :((humans>0?"🔴 ♾️ 唯一一局進行中（真人 "+humans+"/"+TOTAL_UNITS+" · 其餘電腦補位，玩家隨時加入）： "
-               :"🤖 電腦24H自動循環唯一一局（八組共40名電腦全自動，玩家隨時加入）： ")+mapTxt+" · "+(phase===1?"打怪＋PK（3分鐘）":postSiege?"攻城結束後自由打怪（傭兵六名跟隨）":"攻城奪冠（3分鐘）")+" · 剩餘 "+
+               :"🤖 電腦24H自動循環唯一一局（八組共40名電腦全自動，玩家隨時加入）： ")+mapTxt+" · "+(phase===1?"打怪＋PK（3分鐘）":postSiege?"攻城結束後自由打怪（警衛六名跟隨玩家）":"攻城奪冠（3分鐘）")+" · 剩餘 "+
       fmtTime(phase===1?Math.max(0,timeLeft-SIEGE_TIME-POST_TIME):timeLeft)+
       (crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"守城":phase===2&&!KING.alive&&crownDropped?" · 👑 皇冠已從守護塔掉落，直接奪冠":phase===2&&!KING.alive?" · 🗼 反王已倒下，打守護塔掉王冠":phase===1&&bossRef&&bossRef.alive?" · 🌌 世界王「"+bossRef.name+"」圍攻中":"")+
       " · 選職業隨時中途加入換掉一個電腦、接續同一局");
-  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後3分鐘自由打怪（奪城血盟傭兵六名跟隨打怪）":"攻城奪冠中（4分鐘）")+" · "+mapTxt+" · 選職業隨時中途加入（換掉一個電腦位）· 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
+  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後3分鐘自由打怪（奪冠後六名警衛跟隨打怪）":"攻城奪冠中（4分鐘）")+" · "+mapTxt+" · 選職業隨時中途加入（換掉一個電腦位）· 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
     if(ws&&ws.textContent!==wsTxt){ws.textContent=wsTxt;perfWrite(1);}
     var cs=$("connStatus");
     if(cs&&(typeof lobbyInfoText==="undefined"||!lobbyInfoText)&&cs.textContent!=="👥 上線人數：真人 0 人"){cs.textContent="👥 上線人數：真人 0 人";perfWrite(1);}}
@@ -7886,7 +7895,7 @@ function renderMenuStandings(force){
   var ms=$("menuStatus");
   if(ms){
     var musicTxt=MUSIC_LABEL[musicMode]||"🎵 音樂";
-    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後 3分鐘自由打怪（怪物重生全員自由打怪、奪城血盟僱傭兵六名帶在身邊一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 攻城 3分鐘（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠）")+
+    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後 3分鐘自由打怪（怪物重生全員自由打怪、奪城血盟警衛六名跟隨玩家一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 攻城 3分鐘（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠）")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 40 人")+(typeof netRosterNames==="function"&&netRosterNames()?"<br>👥 線上真人："+netRosterNames():"")+
       (netRole!=="solo"?"（伺服器對局持續進行，開選單不暫停全場）":"（選單開啟時對局暫停）")+
       "<br>🏰 外城左右兩門 "+(phase===1?"關閉（攻城開放）":gateText(false)+"（各"+GATE_MAX+"）")+
@@ -8050,7 +8059,7 @@ function startNextMatch(force){ /* 🤖 電腦24H自動循環：結算倒數結�
   setupGame();running=true;paused=false; /* 三城門/反王傑羅亨/魔女/王冠重置，全員回自己血盟村莊；每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留 */
   if(joined){syncPhaseMusic();playTransition("next","🌹 唯一一局本輪開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK，3 分鐘後攻城 4 分鐘、攻城結束後 3 分鐘自由打怪","🌹");}
   updateLiveStatus();
-  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），攻城 4 分鐘拼命搶城、攻城結束後 3 分鐘自由打怪（奪城血盟僱傭兵六名跟隨打怪）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
+  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），攻城 4 分鐘拼命搶城、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
   feed("⚔️ 唯一一局本輪開始 — 每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留、真人經驗金幣2倍，全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練（你 "+(player?progLabel(player):"Lv.1")+"，🪙"+(player?(player.gold||0):0)+"），出村打怪掉金幣（共享經驗、裝備自動撿穿、重覆強化到+100），血盟總金幣達8000自動買盟屋，低血按📜回捲瞬間滿血（買了盟屋回主村、沒盟屋回村、持冠回城，不讀秒）！");
   if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋攻城4分鐘＋攻城結束後3分鐘自由打怪）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
   updateHUD(true);
@@ -10451,7 +10460,7 @@ setPos3(rig.g,gd.x,gd.y,gd.z||92); /* 站在三城門左右兩層塔樓平台上
 rig.g.rotation.y=Math.atan2(Math.cos(gd.face||Math.PI/2),Math.sin(gd.face||Math.PI/2));
 _fakeRigU.moving=false;_fakeRigU.walk=gd.walk||0;_fakeRigU.swing=gd.swing||0;_fakeRigU.swingDur=gd.swingDur;_fakeRigU.swingKind="atk";_fakeRigU.swingCombo=gd.swingCombo||0;_fakeRigU.flash=gd.flash;_fakeRigU.cls="elf";_fakeRigU.id=50+i;animCharRig(rig,_fakeRigU,now,1,.55);
 });
-/* 奪城血盟傭兵六名（3D） */
+/* 奪冠後六名警衛（3D） */
 if(!G3.mercRigs)G3.mercRigs=[];
 MERCENARIES.forEach(function(m,i){
 var rig=G3.mercRigs[i];
@@ -10856,21 +10865,19 @@ if(GM.bubbleT>0&&GM.bubble)label(GM.x,GM.y,232,GM.bubble,"#fff7dd",12.5,"700");
 /* 主村盟屋不顯示任何血盟圖示/名牌（八間都不畫字，不頓） */
 /* 反王傑羅亨＋警衛 */
 if(KING.alive&&nearCam(KING.x,KING.y,1400)){
-label(KING.x,KING.y,215,"👑 反王傑羅亨 "+Math.ceil(KING.hp/KING_MAX*100)+"%","#ffd75e",15);
-bar(KING.x,KING.y,196,120,KING.hp/KING_MAX,"#b01e24",8);
+label(KING.x,KING.y,215,"反王傑羅亨","#ffd75e",15); /* 電腦只顯示名字：不顯示血量%與血條 */
 }
 if(WITCH.alive&&nearCam(WITCH.x,WITCH.y,1400)){
-label(WITCH.x,WITCH.y,205,"🔮 魔女賽尼斯 "+Math.ceil(WITCH.hp/WITCH_MAX*100)+"%","#e9d5ff",14);
-bar(WITCH.x,WITCH.y,187,104,WITCH.hp/WITCH_MAX,"#a21caf",7);
+label(WITCH.x,WITCH.y,205,"魔女賽尼斯","#e9d5ff",14); /* 電腦只顯示名字 */
 }
 if(!lowLab)WALL_GUARDS.forEach(function(gd){
 if(!gd.alive||!nearCam(gd.x,gd.y,1700))return;
-label(gd.x,gd.y,(gd.z||92)+152,"🏹 "+gd.gatePost+(gd.side<0?"左":"右")+"塔"+gd.tier+"層警衛","#fca5a5",11.5,"700"); /* 只顯示玩家血條：警衛(電腦)不畫血條 */
+label(gd.x,gd.y,(gd.z||92)+152,"警衛弓箭手","#fca5a5",11.5,"700"); /* 電腦只顯示名字 */
 });
 /* 奪城血盟傭兵名牌 */
 if(!lowLab)MERCENARIES.forEach(function(m){
 if(!m.alive||!nearCam(m.x,m.y,1200))return;
-label(m.x,m.y,168,"🛡️ "+m.name+"（"+FACTIONS[m.faction].name+"傭兵）","#ffe9a8",12,"700"); /* 只顯示玩家血條：傭兵(電腦)不畫血條 */
+label(m.x,m.y,168,m.name,"#ffe9a8",12,"700"); /* 電腦只顯示名字：奪冠警衛只留名字 */
 });
 /* 怪物 */
 monsters.forEach(function(m){
@@ -10899,13 +10906,14 @@ if(hidden)return;
 var f=FACTIONS[u.faction];
 var p=project3(u.x,u.y,150);if(!p)return;
 var w=u.isPlayer?86:74;
-var showBar=!!(u.isPlayer||u.human); /* 只顯示玩家血條：電腦角色不畫血條/魔條，只留名字與血盟色點 */
-var barOff=showBar?0:12; /* 無血條時名牌標記下移貼近角色，不留空位 */
-/* 血盟色點＋血條/魔條（血條魔條只有玩家/真人） */
+var showBar=!!(u.isPlayer||u.human); /* 電腦只顯示名字：不畫血條/魔條/等級/BUFF/狀態圖示/血盟色點，只留名字 */
+var barOff=showBar?0:12; /* 無血條時名字下移貼近角色，不留空位 */
+if(showBar){ /* 血盟色點＋血條/魔條（只有玩家/真人） */
 ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.4;
 ctx.beginPath();ctx.arc(p.x-w/2-11,p.y+4,8.5,0,7);ctx.fill();ctx.stroke();
-ctx.fillStyle="rgba(255,255,255,.92)"; /* 血盟色點＋白芯（不用 emoji 字型逐幀繪製，不卡頓） */
+ctx.fillStyle="rgba(255,255,255,.92)";
 ctx.beginPath();ctx.arc(p.x-w/2-11,p.y+4,3.2,0,7);ctx.fill();
+}
 if(showBar){
 ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,p.x-w/2-1.5,p.y-1.5,w+3,15,4);ctx.fill();
 ctx.fillStyle="#7f1d1d";rrPath(ctx,p.x-w/2,p.y,w,7.5,3);ctx.fill();
@@ -10916,13 +10924,13 @@ if(u.mp>0){ctx.fillStyle="#2e5e8a";
 rrPath(ctx,p.x-w/2,p.y+9,Math.max(4,w*clamp(u.mp/u.maxMp,0,1)),4.2,2);ctx.fill();}
 }
 var nameKey=u.level+"|"+(u.rebirth||0)+"|"+(u.loop||0)+"|"+u.name+"|"+((u.isPlayer||u.human)?1:0)+"|"+vipTag(u);
-if(u._nameKey!==nameKey){u._nameKey=nameKey; /* 名牌字串快取，不每幀重組 */
-  u._nameTxt=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");}
+if(u._nameKey!==nameKey){u._nameKey=nameKey; /* 名牌字串快取，不每幀重組；電腦只顯示名字（無等級/稱號） */
+  u._nameTxt=(u.isPlayer||u.human)?(vipTag(u)+progLabel(u)+" "+u.name+"（真人）"):u.name;}
 var name=u._nameTxt;
 drawCachedText(name,p.x,p.y-7+barOff,(u.cls==="prince"||u.isPlayer?"900 15px":"700 13px")+" 'Noto Sans TC',sans-serif",
 (u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5",
 QUALITY.tier<2||u.isPlayer||u.human||u.cls==="prince"); /* 名牌離屏快取：10人不再逐幀描字 */
-if(u.cls==="prince"){ /* 君主標記用圖形畫（持冠金王冠／未持冠菱形），不用 emoji 逐幀繪製不卡頓 */
+if(showBar&&u.cls==="prince"){ /* 君主標記只給真人君主；電腦君主只顯示名字 */
 var cy2=p.y-26+barOff;
 if(crownHolder===u.faction){
   var crownSpin=Math.cos(now*2.4),crownW=17*Math.max(.28,Math.abs(crownSpin)),crownY=cy2-8+Math.sin(now*3)*2;
@@ -10936,7 +10944,7 @@ if(crownHolder===u.faction){
   ctx.beginPath();ctx.moveTo(p.x,cy2-7);ctx.lineTo(p.x+6,cy2);ctx.lineTo(p.x,cy2+7);ctx.lineTo(p.x-6,cy2);
   ctx.closePath();ctx.fill();ctx.stroke();
 }
-}else if(player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
+}else if(showBar&&player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
 ctx.fillStyle="#b01e24";
 var my=p.y-24+barOff+Math.sin(now*5+u.id)*2;
 ctx.beginPath();ctx.moveTo(p.x-6,my);ctx.lineTo(p.x+6,my);ctx.lineTo(p.x,my+8);ctx.closePath();ctx.fill();
@@ -10959,10 +10967,12 @@ ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";ctx.fill();
 if(bubbleTextWidth(u,bubFont)<=bw-12)drawCachedText(u.bubble,p.x,by2+15.5,bubFont,gen?"#191919":"#fff7dd",false);
 else{ctx.font=bubFont;ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);}
 }
-if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24+barOff,"16px sans-serif","#ffffff",false); /* 半血撤退中 */
+if(showBar){ /* 狀態圖示與BUFF條只顯示玩家/真人；電腦只顯示名字 */
+if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24+barOff,"16px sans-serif","#ffffff",false);
 if(u.stun>0)drawCachedText("💫",p.x+24,p.y-10+barOff,"17px sans-serif","#ffffff",false);
 if(u.poisonT>0)drawCachedText("☠️",p.x-24,p.y-10+barOff,"15px sans-serif","#ffffff",false);
-drawBuffStrip(u,p.x,p.y+16-(showBar?0:5),1); /* 十種BUFF圖示一列快取貼圖（電腦無血條，BUFF條上移貼名牌） */
+drawBuffStrip(u,p.x,p.y+16,1);
+}
 });
 /* 飄字 */
 floaters.forEach(function(fl){
@@ -11454,7 +11464,7 @@ function drawWallGuard(g,now){
   var w=66,topY=feetY-138;
   ctx.font="900 14px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4;
-  var glab2="🏹 "+g.gatePost+(g.side<0?"左":"右")+"塔"+g.tier+"層警衛";
+  var glab2="警衛弓箭手"; /* 電腦只顯示名字 */
   ctx.strokeText(glab2,c.x,topY-6);
   ctx.fillStyle="#ffe9a8";ctx.fillText(glab2,c.x,topY-6);
   /* 只顯示玩家血條：警衛(電腦)不畫血條，只留名牌 */
@@ -12003,23 +12013,11 @@ if(ksp)drawSprite(ksp,c.x,c.y-bob,KING.dir<0,1.42);
 else drawCharacter(ctx,{cls:"prince",faction:1,x:c.x,y:c.y,s:1.6,
 flip:KING.dir<0,flash:KING.flash>0,bob:bob,walk:KING.walk,moving:KING.moving,swing:swing,guard:true});
 if(KING.flash>0)drawGlow("white",c.x,c.y-bob-88,74,.45);
-var ls=labelScale(),w=118*ls,topY=c.y-212-bob-18*(ls-1);
+var ls=labelScale(),topY=c.y-212-bob-18*(ls-1); /* 電腦只顯示名字 */
 ctx.font="900 "+Math.round(18*ls)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
 ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4.4;
-ctx.strokeText("👑 反王傑羅亨 · 王座守護者",c.x,topY-10*ls);
-ctx.fillStyle="#ffd75e";ctx.fillText("👑 反王傑羅亨 · 王座守護者",c.x,topY-10*ls);
-ctx.fillStyle="rgba(0,0,0,.8)";rrPath(ctx,c.x-w/2-2,topY-2,w+4,15*ls,4);ctx.fill();
-ctx.fillStyle="#450a0a";rrPath(ctx,c.x-w/2,topY,w,11*ls,3);ctx.fill();
-var kw=w*clamp(KING.hp/KING_MAX,0,1);
-if(kw>0){var kg=ctx.createLinearGradient(c.x-w/2,0,c.x+w/2,0);
-kg.addColorStop(0,"#8a141c");kg.addColorStop(.6,"#b87714");kg.addColorStop(1,"#fde68a");
-ctx.fillStyle=kg;rrPath(ctx,c.x-w/2,topY,Math.max(7,kw),11*ls,3);ctx.fill();}
-ctx.font="900 "+Math.round(11.5*ls)+"px 'Noto Sans TC',sans-serif";
-ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=2.6;
-var klab=Math.ceil(KING.hp)+" / "+KING_MAX;
-ctx.strokeText(klab,c.x,topY+10*ls);
-ctx.fillStyle="#fff7dd";ctx.fillText(klab,c.x,topY+10*ls);
-if(KING.stun>0){ctx.font=Math.round(20*ls)+"px sans-serif";ctx.fillText("💫",c.x+42*ls,topY-18*ls);}
+ctx.strokeText("反王傑羅亨",c.x,topY-10*ls);
+ctx.fillStyle="#ffd75e";ctx.fillText("反王傑羅亨",c.x,topY-10*ls);
 }
 function drawWitch(now){ /* 王座旁的魔女賽尼斯：紫袍魔法師、黑魔法懸浮、幫助反王 */
 if(!WITCH.alive)return;
@@ -12035,20 +12033,11 @@ if(wsp)drawSprite(wsp,c.x,c.y-10-bob,WITCH.dir<0,1.22);
 else drawCharacter(ctx,{cls:"mage",faction:3,x:c.x,y:c.y-10,s:1.35,
 flip:WITCH.dir<0,flash:WITCH.flash>0,bob:bob,walk:WITCH.walk,moving:WITCH.moving,swing:swing});
 if(WITCH.flash>0)drawGlow("white",c.x,c.y-bob-80,64,.45);
-var ls=labelScale(),w=104*ls,topY=c.y-196-bob-16*(ls-1);
+var ls=labelScale(),topY=c.y-196-bob-16*(ls-1); /* 電腦只顯示名字 */
 ctx.font="900 "+Math.round(16*ls)+"px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
 ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4.2;
-ctx.strokeText("🔮 魔女賽尼斯 · 反王的黑魔法師",c.x,topY-10*ls);
-ctx.fillStyle="#e9d5ff";ctx.fillText("🔮 魔女賽尼斯 · 反王的黑魔法師",c.x,topY-10*ls);
-ctx.fillStyle="rgba(0,0,0,.8)";rrPath(ctx,c.x-w/2-2,topY-2,w+4,14*ls,4);ctx.fill();
-ctx.fillStyle="#2e1065";rrPath(ctx,c.x-w/2,topY,w,10*ls,3);ctx.fill();
-var ww=w*clamp(WITCH.hp/WITCH_MAX,0,1);
-if(ww>0){ctx.fillStyle="#a21caf";rrPath(ctx,c.x-w/2,topY,Math.max(7,ww),10*ls,3);ctx.fill();}
-ctx.font="900 "+Math.round(11*ls)+"px 'Noto Sans TC',sans-serif";
-ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=2.6;
-var wlab=Math.ceil(WITCH.hp)+" / "+WITCH_MAX;
-ctx.strokeText(wlab,c.x,topY+9.5*ls);
-ctx.fillStyle="#fff7dd";ctx.fillText(wlab,c.x,topY+9.5*ls);
+ctx.strokeText("魔女賽尼斯",c.x,topY-10*ls);
+ctx.fillStyle="#e9d5ff";ctx.fillText("魔女賽尼斯",c.x,topY-10*ls);
 }
 function drawMainVillageSign(){
   var v=MAIN_VILLAGE,c=iso(v.x,v.y-v.ry-16);
@@ -12574,10 +12563,12 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   if(u.flash>0)drawGlow("white",c.x,c.y-bob-62,58,.45);
   /* 名牌：血條 + 名字（鏡頭拉遠後等比補償，仍清楚可辨）；只顯示玩家血條，電腦只留名字與血盟色點 */
   var ls=labelScale(),w=78*ls,topY=c.y-150-bob-16*(ls-1);
-  var showBar=!!(u.isPlayer||u.human),barOff=showBar?0:12*ls;
+  var showBar=!!(u.isPlayer||u.human),barOff=showBar?0:12*ls; /* 電腦只顯示名字：無血盟圖示/等級/狀態 */
+  if(showBar){
   ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(c.x-w/2-11*ls,topY+7*ls,9*ls,0,7);ctx.fill();ctx.stroke();
   drawCachedText(f.icon,c.x-w/2-11*ls,topY+11*ls,Math.round(11*ls)+"px sans-serif","#ffffff",false);
+  }
   if(showBar){
   ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,16*ls,4);ctx.fill();
   ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8*ls,3);ctx.fill();
@@ -12588,15 +12579,15 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   if(u.mp>0){rrPath(ctx,c.x-w/2,topY+9.5*ls,Math.max(5,w*clamp(u.mp/u.maxMp,0,1)),4.6*ls,2);ctx.fill();}
   }
   var nameKey2=u.level+"|"+(u.rebirth||0)+"|"+(u.loop||0)+"|"+u.name+"|"+((u.isPlayer||u.human)?1:0)+"|"+vipTag(u);
-  if(u._nameKey!==nameKey2){u._nameKey=nameKey2;
-    u._nameTxt=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");}
+  if(u._nameKey!==nameKey2){u._nameKey=nameKey2; /* 電腦只顯示名字 */
+    u._nameTxt=(u.isPlayer||u.human)?(vipTag(u)+progLabel(u)+" "+u.name+"（真人）"):u.name;}
   drawCachedText(u._nameTxt,c.x,topY-7*ls+barOff,
     (u.cls==="prince"||u.isPlayer?"900 ":"700 ")+Math.round((u.cls==="prince"||u.isPlayer?17:15)*ls)+"px 'Noto Sans TC',sans-serif",
     (u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5",true); /* 名牌快取貼圖 */
-  if(u.cls==="prince"){
+  if(showBar&&u.cls==="prince"){
     drawGlow("gold",c.x,topY-34*ls+barOff,30*ls,.8);
     drawCachedText("👑",c.x,topY-28*ls+barOff,Math.round(23*ls)+"px sans-serif","#ffffff",false);
-  }else if(player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
+  }else if(showBar&&player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
     ctx.fillStyle="#b01e24";
     var my=topY-25*ls+barOff+Math.sin(now*5+u.id)*2;
     ctx.beginPath();ctx.moveTo(c.x-6.5*ls,my);ctx.lineTo(c.x+6.5*ls,my);ctx.lineTo(c.x,my+9*ls);ctx.closePath();ctx.fill();
@@ -12621,10 +12612,12 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     else{ctx.font=bubFont2;ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
       ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);}
   }
+  if(showBar){ /* 狀態/BUFF只顯示玩家/真人；電腦只顯示名字 */
   if(u.stun>0)drawCachedText("💫",c.x+24*ls,topY-12*ls+barOff,Math.round(19*ls)+"px sans-serif","#ffffff",false);
-  if(u.poisonT>0)drawCachedText("☠️",c.x-25*ls,topY-12*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 中毒標記 */
-  if(u.stealth>0)drawCachedText("👤",c.x+25*ls,topY-30*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 暗影隱身標記（同盟視角） */
-  drawBuffStrip(u,c.x,topY+17*ls-(showBar?0:5*ls),ls*1.05); /* 十種BUFF圖示一列快取貼圖 */
+  if(u.poisonT>0)drawCachedText("☠️",c.x-25*ls,topY-12*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false);
+  if(u.stealth>0)drawCachedText("👤",c.x+25*ls,topY-30*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false);
+  drawBuffStrip(u,c.x,topY+17*ls,ls*1.05);
+  }
 }
 
 
@@ -13390,6 +13383,42 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
 $("setAutoBtn").addEventListener("click",function(){toggleAuto();});
 $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練功圖示點按切換手動/自動 */
+/* ===== 按鈕不能按修復（2026-12-28）=====
+   手機手指按下後稍微滑動，瀏覽器把 click 派給共同祖先、按鈕就收不到，看起來像按不下去；
+   主執行緒忙（打怪/特效）時 click 也容易被吃掉。改為：HUD 按鈕在 pointerup 判定
+   （按下與放開都在按鈕範圍附近、時間<800ms）就直接觸發，並攔截隨後重複的原生 click 防連按兩次。 */
+(function(){
+  var down=null,swallow={el:null,at:0};
+  function btnOf(e){
+    var t=e.target;
+    if(!t||!t.closest)return null;
+    var b=t.closest("#hud button,#hnBadge,#miniWrap");
+    if(!b||b.disabled)return null;
+    if(b.id==="chatSend")return null; /* 表單送出走原生 submit */
+    return b;
+  }
+  document.addEventListener("pointerdown",function(e){
+    var b=btnOf(e);
+    down=b?{el:b,x:e.clientX,y:e.clientY,at:Date.now(),id:e.pointerId}:null;
+  },true);
+  document.addEventListener("pointerup",function(e){
+    if(!down||e.pointerId!==down.id)return;
+    var b=down.el,dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.at;
+    down=null;
+    if(dt>800||dx*dx+dy*dy>40*40)return; /* 長按/拖曳不觸發 */
+    var r=b.getBoundingClientRect();
+    if(e.clientX<r.left-14||e.clientX>r.right+14||e.clientY<r.top-14||e.clientY>r.bottom+14)return;
+    swallow={el:b,at:Date.now()};
+    b.click(); /* 直接觸發，不等瀏覽器 click（滑動/忙碌都不漏按） */
+  },true);
+  document.addEventListener("pointercancel",function(){down=null;},true);
+  document.addEventListener("click",function(e){
+    if(swallow.el&&Date.now()-swallow.at<500){
+      var b=e.target&&e.target.closest?e.target.closest("#hud button,#hnBadge,#miniWrap"):null;
+      if(b===swallow.el&&e.isTrusted){e.stopPropagation();e.preventDefault();swallow={el:null,at:0};}
+    }
+  },true);
+})();
 $("recallBtn").addEventListener("click",function(){recallPlayer();}); /* 回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村 */
 $("castleBtn").addEventListener("click",function(){flyPlayerToCastle();}); /* 回城（奪城後持冠血盟才顯示，瞬間滿血滿魔） */
 /* 左邊兩個視窗可關閉：✕ 隱藏視窗、原位置留小按鈕重新打開（各自獨立，遊戲進行不受影響） */
@@ -13937,7 +13966,7 @@ function applyMatchSnapshot(snap){ /* 還原保留的對局：全員先是電腦
   timeLeft=clamp(Number(snap.timeLeft)||0,0,MAX_GAME_TIME);
   elapsed=clamp(Number(snap.elapsed)||0,0,MAX_GAME_TIME);
   crownHolder=(snap.holder>=0&&snap.holder<FACTIONS.length)?Math.floor(snap.holder):-1;
-  postSiege=(phase===2&&timeLeft<=POST_TIME);if(postSiege&&crownHolder>=0)ensureMercenaries(crownHolder,false);else if(!postSiege)clearMercenaries();
+  postSiege=(phase===2&&timeLeft<=POST_TIME);if(crownHolder>=0)ensureMercenaries(crownHolder,false);else clearMercenaries(); /* 奪冠警衛跟隨玩家 */
   if(phase===2&&!postSiege){spawnSiegeCars(Array.isArray(snap.sc)&&snap.sc.length?snap.sc.length:(snap.big?4:2));bigSiegePendingAnnounced=true; /* 還原攻城車：大攻城四台／小攻城兩台（時間已含延長） */
     if(Array.isArray(snap.sc))snap.sc.forEach(function(a,i){var c=SIEGE_CARS[i];if(c&&Array.isArray(a)){c.x=Number(a[0])||c.x;c.y=Number(a[1])||c.y;c.hp=Math.max(0,Number(a[2])||0);c.alive=!!a[3]&&c.hp>0;}});}
   holdTime=FACTIONS.map(function(_,i){return Math.max(0,Number(snap.hold&&snap.hold[i])||0);});
@@ -14700,7 +14729,7 @@ function netApplyState(st,force){
     $("hud").style.display="block";
     running=true;
     if(joined){syncPhaseMusic();playTransition("next","🌹 唯一一局本輪開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK，3 分鐘後攻城 4 分鐘、攻城結束後 3 分鐘自由打怪","🌹");}
-    announce("⚔️ 唯一一局本輪開始！","全員回自己血盟村莊、全員歸1級重升、最高100級封頂不再轉生循環（真人經驗金幣2倍） — 前 3 分鐘打怪＋PK，攻城 4 分鐘拼命搶城、攻城結束後 3 分鐘自由打怪（奪城血盟僱傭兵六名跟隨打怪），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
+    announce("⚔️ 唯一一局本輪開始！","全員回自己血盟村莊、全員歸1級重升、最高100級封頂不再轉生循環（真人經驗金幣2倍） — 前 3 分鐘打怪＋PK，攻城 4 分鐘拼命搶城、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
     feed("🌐 唯一一局本輪自動開始，已同步進入戰場（每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣與累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -14738,7 +14767,7 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
   if(Array.isArray(st.tax)){castleTaxRate=clamp(Number(st.tax[0])||0,0,.2);castleTreasury=Math.max(0,Math.floor(Number(st.tax[1])||0));} /* 城堡稅收同步 */
   if(Array.isArray(st.taxTot))castleTaxTotal=numArr(st.taxTot,FACTIONS.length);
   if(typeof renderTaxPanel==="function")renderTaxPanel(); /* 稅率/金庫同步後即時更新稅收面板 */
-  postSiege=(phase===2&&timeLeft<=POST_TIME);if(postSiege&&crownHolder>=0)ensureMercenaries(crownHolder,false);else if(!postSiege&&MERCENARIES.length)clearMercenaries();
+  postSiege=(phase===2&&timeLeft<=POST_TIME);if(crownHolder>=0)ensureMercenaries(crownHolder,false);else if(MERCENARIES.length)clearMercenaries(); /* 奪冠警衛：持冠就跟隨玩家 */
   if(st.big)bigSiegeTriggered=true; /* 房主大攻城5分鐘同步（時間已含延長） */
   if(Array.isArray(st.hold))holdTime=FACTIONS.map(function(_,i){return Math.max(0,Number(st.hold[i])||0);});
   if(Array.isArray(st.cap))captures=numArr(st.cap,FACTIONS.length);
@@ -14869,8 +14898,8 @@ t:0,life:45,claimedBy:null,claimT:0};
 }).filter(Boolean);
   if(!prevPost&&postSiege&&phase===2){
 syncPhaseMusic(); /* 攻城 → 自由打怪：奪冠盟奪冠音樂、其他野外音樂 */
-playTransition("hunt","🐺 攻城結束 · 自由打怪3分鐘","怪物與世界王重生，全員自由打怪升級 — 奪城血盟傭兵六名跟隨君主一起打怪","🐺");
-announce("🏰 攻城結束！自由打怪 3 分鐘",(crownHolder>=0?FACTIONS[crownHolder].name+"奪城成功，傭兵六名跟隨君主一起打怪；":"")+"怪物已在野外重生，全員自由打怪升級＋PK！");
+playTransition("hunt","🐺 攻城結束 · 自由打怪3分鐘","怪物與世界王重生，全員自由打怪升級 — 奪城血盟警衛六名跟隨玩家一起打怪","🐺");
+announce("🏰 攻城結束！自由打怪 3 分鐘",(crownHolder>=0?FACTIONS[crownHolder].name+"奪城成功，警衛六名跟隨玩家一起打怪；":"")+"怪物已在野外重生，全員自由打怪升級＋PK！");
 }
   if(prevPhase===1&&phase===2){
 syncPhaseMusic(); /* 野外 → 攻城音樂 */
@@ -15477,6 +15506,7 @@ function joinGame(){
   joined=true;hasPlayed=true;window.__isJoined=true;window.__pendingJoin=false;
   if(typeof window.__ensure3D==="function")setTimeout(window.__ensure3D,1600); /* 先進畫面、HUD先出來，3D場景稍後空閒時在背景建，不卡進場那一下 */
   player=unit;unit.isPlayer=true;unit.human=true;unit.name=getPlayerName();
+  if(typeof crownHolder!=="undefined"&&crownHolder===unit.faction)ensureMercenaries(crownHolder,true); /* 中途加入奪冠血盟：六名警衛改跟隨玩家打怪 */
   unit.kills=0;unit.mobKills=0;unit.sharedXpTotal=0; /* 個人戰績與共享經驗從加入這一刻起算（裝備保留該角色已穿的） */
   selectedFaction=unit.faction; /* 職業與血盟以使用者選擇為準，不被電腦位覆蓋 */
   if(unit.faction!==wantFaction)setTimeout(function(){feed("🛡️ 你自選的"+FACTIONS[wantFaction].name+"真人已滿（5/5），本次改加入"+FACTIONS[unit.faction].name+"；結算時可再自選血盟換盟");},600);
@@ -15506,14 +15536,14 @@ function joinGame(){
     feed("🌐 已隨時加入唯一一局結算 — 點職業立即進本局下一輪，不用等倒數；不點也會自動循環帶你進場");
   }else{
     announce("⚔️ 隨時加入唯一一局（接續同一局）",
-      FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" "+progLabel(player)+"（每輪Lv.1開始、最高100級封頂不再轉生循環；真人經驗金幣2倍，只有金幣跨輪保留，技能/裝備每輪歸0）— 目前"+(postSiege?"攻城結束後自由打怪階段（怪物重生、自由打怪升級、奪城血盟傭兵六名跟隨打怪）":phase===1?"打怪＋PK＋圍攻BOSS階段（共享經驗、掉金幣、裝備自動穿、重覆強化+1）":"攻城拼命搶城階段（持冠血盟奇岩城重生、內城門自由進出，打破中庭守護塔掉皇冠即可易主，不需殺君主；買盟屋後死亡在主村亞丁城鎮復活、回捲直接回主村）")+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶、二十格魔法欄含BUFF與已學技能全自動施放不用按鍵，🛒商店只有抽獎箱、神武商城現金永久，📜回捲不讀秒：買了盟屋回主村、沒盟屋回村、持冠直接回城王座大廳，瞬間滿血滿魔；🗺M世界地圖、🧸T變身卡");
+      FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" "+progLabel(player)+"（每輪Lv.1開始、最高100級封頂不再轉生循環；真人經驗金幣2倍，只有金幣跨輪保留，技能/裝備每輪歸0）— 目前"+(postSiege?"攻城結束後自由打怪階段（怪物重生、自由打怪升級、奪冠後六名警衛跟隨打怪）":phase===1?"打怪＋PK＋圍攻BOSS階段（共享經驗、掉金幣、裝備自動穿、重覆強化+1）":"攻城拼命搶城階段（持冠血盟奇岩城重生、內城門自由進出，打破中庭守護塔掉皇冠即可易主，不需殺君主；買盟屋後死亡在主村亞丁城鎮復活、回捲直接回主村）")+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶、二十格魔法欄含BUFF與已學技能全自動施放不用按鍵，🛒商店只有抽獎箱、神武商城現金永久，📜回捲不讀秒：買了盟屋回主村、沒盟屋回村、持冠直接回城王座大廳，瞬間滿血滿魔；🗺M世界地圖、🧸T變身卡");
     feed("🪟 視窗介面全回來（任務/地圖/血條/商店/魔法欄）＋🔍解析度固定不跳動（設定O鍵可改）＋⚡硬體加速關（同步呈現不閃爍）");feed("👥 已中途加入換掉一個電腦位接續同一局：不用按鍵，角色自動戰鬥、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、🧪100瓶藥水半血撤退邊跑邊喝 — 掛機看戰鬥即可");
     setTimeout(gmWelcome,1400); /* 🛡️ 線上GM本人到場迎接 */
   }
   }catch(e){if(matchState!=="settlement"){try{hideWin();}catch(e2){}}} /* 公告出錯也確保已離開大廳 */
   try{
   if(matchState==="settlement")playTransition("settle","🏆 唯一一局結算","下一輪即將自動開始 — 可重選職業","🏆");
-  else if(postSiege)playTransition("hunt","🐺 自由打怪進行中","中途加入 — 攻城已結束，怪物重生自由打怪升級，奪城血盟傭兵六名跟隨打怪","🐺");
+  else if(postSiege)playTransition("hunt","🐺 自由打怪進行中","中途加入 — 攻城已結束，怪物重生自由打怪升級，奪冠後六名警衛跟隨打怪","🐺");
   else if(crownHolder>=0)playTransition("crown","👑 "+FACTIONS[crownHolder].name+" 持冠守城中","中途加入攻城 — 打破中庭守護塔掉皇冠即可奪冠，不需殺君主","👑");
   else if(phase===2)playTransition("siege","⚔️ 攻城進行中","中途加入 — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
   else playTransition("hunt","🌿 野外階段","中途加入 — 出村打怪升級＋PK，3 分鐘後攻城 4 分鐘、攻城結束後 3 分鐘自由打怪","🌿");

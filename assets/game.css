@@ -2296,3 +2296,25 @@ body #hnToast{top:calc(334px + env(safe-area-inset-top,0px));bottom:auto;width:m
  .dm.sys{font-size:14px}
  .dm.myth{font-size:15px}
 }
+
+
+/* ===== 按鈕不能按修復（2026-12-28）=====
+   裝飾覆蓋層（彈幕/公告/過場/暗角/提示）一律不吃觸控；HUD 所有按鈕強制可按、
+   層級高於覆蓋層；獎勵徽章/提示框不再蓋住商店等視窗；選單按鈕加大點擊區。 */
+#danmaku,#phaseTransition,#vignette,#nightTint,#weatherTint,#edgeGlow,#flash,
+#announce,#zoneBanner,#ticker,#netChip,#maintBanner,#camHint,#weatherChip{
+ pointer-events:none!important}
+#hud button,#hud input,#chatBar,#miniWrap,#mmoMenu,#perfChip{
+ pointer-events:auto!important;touch-action:manipulation}
+#hud #shopBtn,#hud #recallBtn,#hud #castleBtn,#hud #chatBar,#hud #autoBadge{
+ z-index:16!important}
+#hud #mmoMenu{z-index:16!important}
+#hud #miniWrap{z-index:16!important}
+body #hnBadge{z-index:14!important;pointer-events:auto!important;touch-action:manipulation}
+body #hnToast{z-index:15!important;pointer-events:none!important}
+body #hnToast button{pointer-events:auto!important;touch-action:manipulation}
+#mmoMenu button{min-height:34px}
+@media (max-width:760px){
+ #mmoMenu button{min-height:32px}
+ #recallBtn,#shopBtn,#castleBtn,#chatMini{min-height:40px}
+}
