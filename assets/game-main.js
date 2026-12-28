@@ -10865,14 +10865,12 @@ bar(WITCH.x,WITCH.y,187,104,WITCH.hp/WITCH_MAX,"#a21caf",7);
 }
 if(!lowLab)WALL_GUARDS.forEach(function(gd){
 if(!gd.alive||!nearCam(gd.x,gd.y,1700))return;
-label(gd.x,gd.y,(gd.z||92)+152,"🏹 "+gd.gatePost+(gd.side<0?"左":"右")+"塔"+gd.tier+"層警衛","#fca5a5",11.5,"700");
-bar(gd.x,gd.y,(gd.z||92)+134,64,gd.hp/gd.maxHp,"#b01e24",5);
+label(gd.x,gd.y,(gd.z||92)+152,"🏹 "+gd.gatePost+(gd.side<0?"左":"右")+"塔"+gd.tier+"層警衛","#fca5a5",11.5,"700"); /* 只顯示玩家血條：警衛(電腦)不畫血條 */
 });
 /* 奪城血盟傭兵名牌 */
 if(!lowLab)MERCENARIES.forEach(function(m){
 if(!m.alive||!nearCam(m.x,m.y,1200))return;
-label(m.x,m.y,168,"🛡️ "+m.name+"（"+FACTIONS[m.faction].name+"傭兵）","#ffe9a8",12,"700");
-bar(m.x,m.y,150,62,m.hp/m.maxHp,"#b87714",5);
+label(m.x,m.y,168,"🛡️ "+m.name+"（"+FACTIONS[m.faction].name+"傭兵）","#ffe9a8",12,"700"); /* 只顯示玩家血條：傭兵(電腦)不畫血條 */
 });
 /* 怪物 */
 monsters.forEach(function(m){
@@ -10901,11 +10899,14 @@ if(hidden)return;
 var f=FACTIONS[u.faction];
 var p=project3(u.x,u.y,150);if(!p)return;
 var w=u.isPlayer?86:74;
-/* 血盟色點＋血條/魔條 */
+var showBar=!!(u.isPlayer||u.human); /* 只顯示玩家血條：電腦角色不畫血條/魔條，只留名字與血盟色點 */
+var barOff=showBar?0:12; /* 無血條時名牌標記下移貼近角色，不留空位 */
+/* 血盟色點＋血條/魔條（血條魔條只有玩家/真人） */
 ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.4;
 ctx.beginPath();ctx.arc(p.x-w/2-11,p.y+4,8.5,0,7);ctx.fill();ctx.stroke();
 ctx.fillStyle="rgba(255,255,255,.92)"; /* 血盟色點＋白芯（不用 emoji 字型逐幀繪製，不卡頓） */
 ctx.beginPath();ctx.arc(p.x-w/2-11,p.y+4,3.2,0,7);ctx.fill();
+if(showBar){
 ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,p.x-w/2-1.5,p.y-1.5,w+3,15,4);ctx.fill();
 ctx.fillStyle="#7f1d1d";rrPath(ctx,p.x-w/2,p.y,w,7.5,3);ctx.fill();
 if(u.hp>0){ctx.fillStyle=u.hp/u.maxHp>.32?"#b01e24":"#f97316";
@@ -10913,15 +10914,16 @@ rrPath(ctx,p.x-w/2,p.y,Math.max(5,w*clamp(u.hp/u.maxHp,0,1)),7.5,3);ctx.fill();}
 ctx.fillStyle="#172554";rrPath(ctx,p.x-w/2,p.y+9,w,4.2,2);ctx.fill();
 if(u.mp>0){ctx.fillStyle="#2e5e8a";
 rrPath(ctx,p.x-w/2,p.y+9,Math.max(4,w*clamp(u.mp/u.maxMp,0,1)),4.2,2);ctx.fill();}
+}
 var nameKey=u.level+"|"+(u.rebirth||0)+"|"+(u.loop||0)+"|"+u.name+"|"+((u.isPlayer||u.human)?1:0)+"|"+vipTag(u);
 if(u._nameKey!==nameKey){u._nameKey=nameKey; /* 名牌字串快取，不每幀重組 */
   u._nameTxt=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");}
 var name=u._nameTxt;
-drawCachedText(name,p.x,p.y-7,(u.cls==="prince"||u.isPlayer?"900 15px":"700 13px")+" 'Noto Sans TC',sans-serif",
+drawCachedText(name,p.x,p.y-7+barOff,(u.cls==="prince"||u.isPlayer?"900 15px":"700 13px")+" 'Noto Sans TC',sans-serif",
 (u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5",
 QUALITY.tier<2||u.isPlayer||u.human||u.cls==="prince"); /* 名牌離屏快取：10人不再逐幀描字 */
 if(u.cls==="prince"){ /* 君主標記用圖形畫（持冠金王冠／未持冠菱形），不用 emoji 逐幀繪製不卡頓 */
-var cy2=p.y-26;
+var cy2=p.y-26+barOff;
 if(crownHolder===u.faction){
   var crownSpin=Math.cos(now*2.4),crownW=17*Math.max(.28,Math.abs(crownSpin)),crownY=cy2-8+Math.sin(now*3)*2;
   ctx.fillStyle="#ffd75e";ctx.strokeStyle="rgba(90,58,0,.9)";ctx.lineWidth=1.6;
@@ -10936,7 +10938,7 @@ if(crownHolder===u.faction){
 }
 }else if(player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
 ctx.fillStyle="#b01e24";
-var my=p.y-24+Math.sin(now*5+u.id)*2;
+var my=p.y-24+barOff+Math.sin(now*5+u.id)*2;
 ctx.beginPath();ctx.moveTo(p.x-6,my);ctx.lineTo(p.x+6,my);ctx.lineTo(p.x,my+8);ctx.closePath();ctx.fill();
 }
 if(u.isPlayer&&joined){
@@ -10949,7 +10951,7 @@ if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟�
 var gen=u.bubbleKind==="general";
 var bubFont=(gen?"700 12.5px":"700 12px")+" 'Noto Sans TC',sans-serif";
 var bw=Math.min(220,bubbleTextWidth(u,bubFont)+20);
-var bx2=p.x-bw/2,by2=p.y-60;
+var bx2=p.x-bw/2,by2=p.y-60+barOff;
 ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";rrPath(ctx,bx2,by2,bw,22,10);ctx.fill();
 ctx.strokeStyle=gen?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.5;rrPath(ctx,bx2,by2,bw,22,10);ctx.stroke();
 ctx.beginPath();ctx.moveTo(p.x-5,by2+22);ctx.lineTo(p.x+5,by2+22);ctx.lineTo(p.x,by2+29);ctx.closePath();
@@ -10957,10 +10959,10 @@ ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";ctx.fill();
 if(bubbleTextWidth(u,bubFont)<=bw-12)drawCachedText(u.bubble,p.x,by2+15.5,bubFont,gen?"#191919":"#fff7dd",false);
 else{ctx.font=bubFont;ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);}
 }
-if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24,"16px sans-serif","#ffffff",false); /* 半血撤退中 */
-if(u.stun>0)drawCachedText("💫",p.x+24,p.y-10,"17px sans-serif","#ffffff",false);
-if(u.poisonT>0)drawCachedText("☠️",p.x-24,p.y-10,"15px sans-serif","#ffffff",false);
-drawBuffStrip(u,p.x,p.y+16,1); /* 十種BUFF圖示一列快取貼圖 */
+if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24+barOff,"16px sans-serif","#ffffff",false); /* 半血撤退中 */
+if(u.stun>0)drawCachedText("💫",p.x+24,p.y-10+barOff,"17px sans-serif","#ffffff",false);
+if(u.poisonT>0)drawCachedText("☠️",p.x-24,p.y-10+barOff,"15px sans-serif","#ffffff",false);
+drawBuffStrip(u,p.x,p.y+16-(showBar?0:5),1); /* 十種BUFF圖示一列快取貼圖（電腦無血條，BUFF條上移貼名牌） */
 });
 /* 飄字 */
 floaters.forEach(function(fl){
@@ -11455,10 +11457,7 @@ function drawWallGuard(g,now){
   var glab2="🏹 "+g.gatePost+(g.side<0?"左":"右")+"塔"+g.tier+"層警衛";
   ctx.strokeText(glab2,c.x,topY-6);
   ctx.fillStyle="#ffe9a8";ctx.fillText(glab2,c.x,topY-6);
-  ctx.fillStyle="rgba(0,0,0,.78)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,12,4);ctx.fill();
-  ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8,3);ctx.fill();
-  ctx.fillStyle="#b87714";
-  if(g.hp>0){rrPath(ctx,c.x-w/2,topY,Math.max(5,w*clamp(g.hp/g.maxHp,0,1)),8,3);ctx.fill();}
+  /* 只顯示玩家血條：警衛(電腦)不畫血條，只留名牌 */
 }
 function drawGate(now,gt){ /* 外城左門與右門各自繪製 */
   gt=gt||GATE_OBJS[0];
@@ -12573,11 +12572,13 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     flip:u.dir<0,flash:u.flash>0,bob:bob,walk:u.walk,moving:u.moving,swing:swing});
   if(u.stealth>0)ctx.restore();
   if(u.flash>0)drawGlow("white",c.x,c.y-bob-62,58,.45);
-  /* 名牌：血條 + 名字（鏡頭拉遠後等比補償，仍清楚可辨） */
+  /* 名牌：血條 + 名字（鏡頭拉遠後等比補償，仍清楚可辨）；只顯示玩家血條，電腦只留名字與血盟色點 */
   var ls=labelScale(),w=78*ls,topY=c.y-150-bob-16*(ls-1);
+  var showBar=!!(u.isPlayer||u.human),barOff=showBar?0:12*ls;
   ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(c.x-w/2-11*ls,topY+7*ls,9*ls,0,7);ctx.fill();ctx.stroke();
   drawCachedText(f.icon,c.x-w/2-11*ls,topY+11*ls,Math.round(11*ls)+"px sans-serif","#ffffff",false);
+  if(showBar){
   ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,16*ls,4);ctx.fill();
   ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8*ls,3);ctx.fill();
   ctx.fillStyle=u.hp/u.maxHp>.32?"#b01e24":"#f97316";
@@ -12585,18 +12586,19 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   ctx.fillStyle="#172554";rrPath(ctx,c.x-w/2,topY+9.5*ls,w,4.6*ls,2);ctx.fill();
   ctx.fillStyle="#2e5e8a";
   if(u.mp>0){rrPath(ctx,c.x-w/2,topY+9.5*ls,Math.max(5,w*clamp(u.mp/u.maxMp,0,1)),4.6*ls,2);ctx.fill();}
+  }
   var nameKey2=u.level+"|"+(u.rebirth||0)+"|"+(u.loop||0)+"|"+u.name+"|"+((u.isPlayer||u.human)?1:0)+"|"+vipTag(u);
   if(u._nameKey!==nameKey2){u._nameKey=nameKey2;
     u._nameTxt=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");}
-  drawCachedText(u._nameTxt,c.x,topY-7*ls,
+  drawCachedText(u._nameTxt,c.x,topY-7*ls+barOff,
     (u.cls==="prince"||u.isPlayer?"900 ":"700 ")+Math.round((u.cls==="prince"||u.isPlayer?17:15)*ls)+"px 'Noto Sans TC',sans-serif",
     (u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5",true); /* 名牌快取貼圖 */
   if(u.cls==="prince"){
-    drawGlow("gold",c.x,topY-34*ls,30*ls,.8);
-    drawCachedText("👑",c.x,topY-28*ls,Math.round(23*ls)+"px sans-serif","#ffffff",false);
+    drawGlow("gold",c.x,topY-34*ls+barOff,30*ls,.8);
+    drawCachedText("👑",c.x,topY-28*ls+barOff,Math.round(23*ls)+"px sans-serif","#ffffff",false);
   }else if(player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
     ctx.fillStyle="#b01e24";
-    var my=topY-25*ls+Math.sin(now*5+u.id)*2;
+    var my=topY-25*ls+barOff+Math.sin(now*5+u.id)*2;
     ctx.beginPath();ctx.moveTo(c.x-6.5*ls,my);ctx.lineTo(c.x+6.5*ls,my);ctx.lineTo(c.x,my+9*ls);ctx.closePath();ctx.fill();
   }
   if(u.isPlayer){
@@ -12609,7 +12611,7 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     var gen2=u.bubbleKind==="general";
     var bubFont2="700 "+Math.round((gen2?13:12.5)*ls)+"px 'Noto Sans TC',sans-serif";
     var bw2=Math.min(224*ls,bubbleTextWidth(u,bubFont2)+20*ls);
-    var bx2=c.x-bw2/2,by2=topY-64*ls;
+    var bx2=c.x-bw2/2,by2=topY-64*ls+barOff;
     ctx.fillStyle=gen2?"rgba(255,255,255,.96)":"rgba(12,10,14,.85)";rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.fill();
     ctx.strokeStyle=gen2?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.6;rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-5*ls,by2+22*ls);ctx.lineTo(c.x+5*ls,by2+22*ls);ctx.lineTo(c.x,by2+29*ls);ctx.closePath();
@@ -12619,10 +12621,10 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     else{ctx.font=bubFont2;ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
       ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);}
   }
-  if(u.stun>0)drawCachedText("💫",c.x+24*ls,topY-12*ls,Math.round(19*ls)+"px sans-serif","#ffffff",false);
-  if(u.poisonT>0)drawCachedText("☠️",c.x-25*ls,topY-12*ls,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 中毒標記 */
-  if(u.stealth>0)drawCachedText("👤",c.x+25*ls,topY-30*ls,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 暗影隱身標記（同盟視角） */
-  drawBuffStrip(u,c.x,topY+17*ls,ls*1.05); /* 十種BUFF圖示一列快取貼圖 */
+  if(u.stun>0)drawCachedText("💫",c.x+24*ls,topY-12*ls+barOff,Math.round(19*ls)+"px sans-serif","#ffffff",false);
+  if(u.poisonT>0)drawCachedText("☠️",c.x-25*ls,topY-12*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 中毒標記 */
+  if(u.stealth>0)drawCachedText("👤",c.x+25*ls,topY-30*ls+barOff,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 暗影隱身標記（同盟視角） */
+  drawBuffStrip(u,c.x,topY+17*ls-(showBar?0:5*ls),ls*1.05); /* 十種BUFF圖示一列快取貼圖 */
 }
 
 
