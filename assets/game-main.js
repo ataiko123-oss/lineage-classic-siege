@@ -893,7 +893,7 @@ window.__bgBusy=function(){ /* 目前幀已吃緊：後臺工作先讓路，下�
   return (typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)||
     (typeof PERF!=="undefined"&&PERF.frames>45&&PERF.frameEma>24); /* 修進場卡住：更早判定吃緊 */};
 function lagFxMul(){return [1,.5,.28,.14][LAGGOV.level];}        /* 粒子/軌跡密度（GPU軟體加速） */
-function lagDprMul(){return [1,.85,.72,.6][LAGGOV.level];}      /* 渲染像素預算再收斂（GPU） */
+function lagDprMul(){return 1;}      /* 修閃畫面：防LAG不改解析度，改畫布尺寸會閃；只收粒子/視野/思考頻率 */
 function lagViewMul(){return [1,.9,.82,.72][LAGGOV.level];}      /* 同屏繪製範圍（GPU+CPU） */
 function lagThinkMul(){return [1,1.35,1.7,2.1][LAGGOV.level];} /* AI思考/怪物索敵間隔（CPU） */
 function lagOffList(level){
@@ -1003,14 +1003,13 @@ function slowNet(){ /* 不管用什麼網路開啟都不LAG：慢網路/省流�
 function qPixDpr(base,budget){ /* 智慧解析度：以總像素預算封頂，大螢幕不硬撐、小螢幕給足清晰度 */
   var area=Math.max(1,innerWidth*innerHeight);
   return Math.max(.7,Math.min(base,Math.sqrt(budget/area)));}
-function qDpr(){ /* 3D 渲染解析度再清楚（2026-12-28）：各級倍率與像素預算全面提高，桌機超採樣抗鋸齒；像素預算封頂＋防LAG自動收斂，清晰與不卡兼顧 */
-  return Math.min(qPixDpr([1.4,1.25,1.05,.88][QUALITY.tier],[1800000,1250000,800000,600000][QUALITY.tier]),
-    Math.max(window.devicePixelRatio||1,1.5))*lagDprMul();}
-function qOverlayDpr(){ /* 2D主畫面/名牌血條解析度再清楚：簡約版（預設）由省電0.8倍提高到1.55倍、像素預算125萬，文字角色明顯銳利；完整版各級同步提高、桌機超採樣；防LAG偵測到卡頓仍自動收斂保幀 */
-  if(window.__SIMPLE_MODE)return Math.min(qPixDpr(1.55,1250000),
-    Math.max(window.devicePixelRatio||1,1.25))*lagDprMul();
-  return Math.min(qPixDpr([1.65,1.4,1.18,1.02][QUALITY.tier],[2500000,1700000,1100000,850000][QUALITY.tier]),
-    Math.max(window.devicePixelRatio||1,1.3))*lagDprMul();}
+function qDpr(){ /* 解析度不要太強（2026-12-28 修閃畫面）：3D倍率封頂1.0、不超採樣、像素預算下修，穩定不閃優先 */
+  return Math.min(qPixDpr([1,0.95,0.85,0.75][QUALITY.tier],[900000,750000,550000,420000][QUALITY.tier]),
+    Math.min(window.devicePixelRatio||1,1));}
+function qOverlayDpr(){ /* 2D主畫面/名牌血條解析度穩定版：封頂1.0、不超採樣，解析度太強會一直閃畫面，穩定優先 */
+  if(window.__SIMPLE_MODE)return Math.min(qPixDpr(0.9,550000),Math.min(window.devicePixelRatio||1,1));
+  return Math.min(qPixDpr([1,0.95,0.88,0.8][QUALITY.tier],[900000,750000,600000,480000][QUALITY.tier]),
+    Math.min(window.devicePixelRatio||1,1));}
 function qParticleCap(){return Math.max(4,Math.round([32,16,9,5][QUALITY.tier]*lagFxMul()));} /* 不LAG：混戰粒子封頂，法術光效仍華麗 */ /* 10人不LAG粒子收斂 */ /* 不LAG：粒子上限再收斂，混戰不爆量 */ /* 10人同場粒子總量收斂不卡頓 */ /* 粒子總量（解析度提高後粒子略收，總負載平衡） */
 function qBurstScale(){return [.16,.09,.045,.025][QUALITY.tier]*lagFxMul();}           /* 爆發粒子密度 */
 function qTrail(){return [.10,.035,.015,.008][QUALITY.tier]*lagFxMul();} /* 不LAG：投射物軌跡再降頻 */                /* 投射物軌跡密度 */
@@ -1040,9 +1039,7 @@ function qualityTick(workMs,frameMs){ /* 以實際幀間隔（包含GPU/合成�
     QUALITY.tier=QUALITY.fps<20?3:Math.min(3,QUALITY.tier+((avg>budget*1.9||slowFrac>.65)?2:1)); /* 真掉到20FPS以下直接省電級穩幀 */
     QUALITY.bestTier=Math.max(QUALITY.bestTier,QUALITY.tier); /* 本次遊玩鎖定：降過的等級不再升回去，杜絕升→卡→降→升的週期性頓挫 */
     QUALITY.upStreak=0;QUALITY.coolUntil=now+5000;QUALITY.upBlockUntil=now+60000;applyQuality();} /* 降級後一分鐘內不考慮升級、改解析度本身會頓一下，不反覆切換 */
-  else if(avg<budget*.24&&slowFrac<.02&&QUALITY.fps>qTargetFps()*.95&&QUALITY.tier>QUALITY.bestTier){ /* 真的很輕鬆才慢慢升清晰度：連續約25秒輕鬆才升一級 */
-    if(++QUALITY.upStreak>=360&&now>QUALITY.coolUntil&&now>QUALITY.upBlockUntil){
-      QUALITY.tier--;QUALITY.upStreak=0;QUALITY.coolUntil=now+10000;applyQuality();}}
+  else if(false){ /* 修閃畫面：遊玩中不自動升解析度，避免升→閃→降循環；解析度固定穩定 */}
   else QUALITY.upStreak=0;
 }
 var units=[],projectiles=[],particles=[],floaters=[],effects=[];
@@ -8458,7 +8455,7 @@ function resize(){
   if(!(typeof G3!=="undefined"&&G3&&G3.ready))buildSkyCache(); /* 3D 模式不用 2D 夜空快取 */
 }
 function buildSkyCache(){ /* 夜空/血色殘陽/星塵/遠山預先畫好快取，每幀只貼一張圖 */
-  var W=innerWidth,H=innerHeight,sc=Math.min(2,window.devicePixelRatio||1); /* 天空快取解析度提高，背景更清楚 */
+  var W=innerWidth,H=innerHeight,sc=1; /* 天空快取解析度穩定版：1倍不超採樣 */
   var cv=document.createElement("canvas");
   cv.width=Math.max(2,Math.round(W*sc));cv.height=Math.max(2,Math.round(H*sc));
   var c=cv.getContext("2d");c.setTransform(sc,0,0,sc,0,0);
@@ -8533,7 +8530,7 @@ function visible(x,y,pad){ /* 等角座標直接算，不建物件（每幀呼�
 }
 
 /* ===== 降低 LAG：sprite 快取（角色/怪物/樹/房屋預先畫好，每幀只貼圖） ===== */
-var SPRITE_SS=window.__SIMPLE_MODE?1.45:[1.6,1.45,1.3,1.15][QUALITY.tier]; /* 角色/怪物sprite超採樣提高，2D角色更清楚 */
+var SPRITE_SS=1; /* 解析度穩定版：sprite不超採樣，避免閃畫面與記憶體暴漲 */
 var spriteCache=new Map(),spriteBuilds=0;
 function getSprite(key,w,h,ox,oy,drawFn){
   var sp=spriteCache.get(key);
@@ -13068,7 +13065,7 @@ $("setHomeBtn").addEventListener("click",goStartScreen);
 $("closeSettingsBtn").addEventListener("click",closeSettings);
 (function(){var b=$("setSimpleBtn");if(!b)return; /* 簡約版開關：存本機後重新載入套用 */
   b.textContent=window.__SIMPLE_MODE?"🪶 簡約版：開（點切換完整版）":"🪶 簡約版：關（完整版，點切換簡約版）";
-  b.addEventListener("click",function(){try{localStorage.setItem("lwSimpleModeV1",window.__SIMPLE_MODE?"0":"1");}catch(e){}
+  b.addEventListener("click",function(){try{localStorage.setItem("lwSimpleModeV2",window.__SIMPLE_MODE?"0":"1");}catch(e){}
     b.textContent="⏳ 切換中，重新載入…";location.reload();});})();
 
 function leaveGame(){ /* 本機玩家離開：電腦補回你的位置，電腦24H繼續自動對戰、自動開下一輪 */

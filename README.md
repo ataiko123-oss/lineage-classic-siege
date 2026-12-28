@@ -12,4 +12,4 @@ Dark-fantasy cinematic castle siege: 5 clans × 2 heroes = 10 fighters, random d
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
 
-解析度提高更清楚；除抽獎箱外所有隨機改固定（地圖/傷害/暴擊/掉落/強化/天氣/音樂固定輪替），抽獎箱維持隨機。
+以前的功能視窗用回來（預設完整版，設定可切簡約版）；解析度穩定不過強、不閃畫面；除抽獎箱外所有隨機改固定（地圖/傷害/暴擊/掉落/強化/天氣/音樂固定輪替），抽獎箱維持隨機。
