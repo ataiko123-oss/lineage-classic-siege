@@ -32,12 +32,12 @@ var TARGETS=[
  ["magicBar",90],["playerBars",88],["phaseClock",86],["miniWrap",84],["mmoMenu",82],
  ["shopBtn",80],["recallBtn",80],["castleBtn",80],["autoBadge",80],["goldChip",78],
  ["chatBar",75],["questTrack",45],["hnBadge",40],["netChip",35],["weatherChip",35],
- ["perfChip",30],["camHint",25],["ticker",20]
+ ["perfChip",30],["timerLine",28],["maintBanner",26],["hnToast",24],["ticker",20]
 ];
 var NAMES={magicBar:"魔法欄",playerBars:"血魔條",phaseClock:"三段時間",miniWrap:"小地圖",
  mmoMenu:"右上選單",shopBtn:"商店鈕",recallBtn:"回捲鈕",castleBtn:"回城鈕",autoBadge:"自動圖示",
  goldChip:"金幣鈕",chatBar:"彈幕鈕",questTrack:"任務窗",hnBadge:"獎勵徽章",netChip:"上線人數",
- weatherChip:"天氣牌",perfChip:"量測牌",camHint:"操作提示",ticker:"提示文字"};
+ weatherChip:"天氣牌",perfChip:"量測牌",timerLine:"選單計時",maintBanner:"維修橫幅",hnToast:"提示框",ticker:"提示文字"};
 function collect(){
   var out=[];
   TARGETS.forEach(function(t){
@@ -153,7 +153,7 @@ function measure(force){
   S.last=issues.filter(function(v,idx){return issues.indexOf(v)===idx;});S.rest=restNames;
   S.ms=performance.now()-t0;S.at=Date.now();
   var chip=$("perfChip");
-  if(chip)chip.title="📐 自動測量UI＋自動修復UI：每5秒量重疊／超出畫面／觸控大小／面板溢出，量到自動修；點我立刻重測。"+
+  if(chip)chip.title="📐 UI量測：低頻量重疊／超出畫面，版面分區固定不搬視窗；點我立刻重測。"+
     "上次量測 "+S.ms.toFixed(1)+"ms，發現 "+S.found+" 處、已修復 "+fixedNow+" 處"+
     (S.last.length?"（"+S.last.join("、")+"）":"")+"，剩餘 "+remaining+" 處"+(restNames.length?"（"+restNames.join("、")+"）":"")+"。"+
     "效能量測：同場景／同裝置／同解析度／同鏡頭角度比 Frame Time，不同裝置不能直接比。"+

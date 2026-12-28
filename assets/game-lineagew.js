@@ -249,7 +249,7 @@ function build(){
   document.addEventListener("pointercancel",stopLwHold);
   panel.addEventListener("click",function(ev){
     var t=ev.target;
-    if(t===panel||t.id==="lwClose"){panel.classList.remove("on");return;}
+    if(t===panel||t.id==="lwClose"){closePanel();return;}
     var tabBtn=t.closest(".lwTab");if(tabBtn){tab=tabBtn.getAttribute("data-tab");msg("");render();return;}
     var dr=t.closest("[data-draw]");if(dr){var p=dr.getAttribute("data-draw").split(":");draw(p[0],+p[1]);return;}
     var sy=t.closest("[data-synth]");if(sy){var q=sy.getAttribute("data-synth").split(":");synth(q[0],+q[1]);return;}
@@ -266,11 +266,16 @@ function build(){
     b2.title="天堂W系統：變身卡／娃娃／收藏／強化（G 鍵）";b2.addEventListener("click",open);mmo.appendChild(b2);}
   document.addEventListener("keydown",function(ev){
     if(ev.key&&ev.key.toLowerCase()==="g"&&!/input|textarea/i.test(document.activeElement&&document.activeElement.tagName||"")){
-      if(panel.classList.contains("on"))panel.classList.remove("on");else open();}
-    if(ev.key==="Escape"&&panel.classList.contains("on"))panel.classList.remove("on");
+      if(panel.classList.contains("on"))closePanel();else open();}
+    if(ev.key==="Escape"&&panel.classList.contains("on"))closePanel();
   });
 }
-function open(){if(!panel)build();panel.classList.add("on");render();}
+function closePanel(){if(panel)panel.classList.remove("on");
+  if(window.__modalReturnRestore)window.__modalReturnRestore();}
+function open(){if(!panel)build();
+  if(window.__closeOtherModals)window.__closeOtherModals("lw");
+  if(window.__modalReturnSave)window.__modalReturnSave();
+  panel.classList.add("on");render();}
 applyBonus();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 window.LW_OPEN=open;

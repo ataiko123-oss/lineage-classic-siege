@@ -6,8 +6,12 @@
    新手引導、連殺播報、回歸報告、操作說明與全域錯誤守護。只讀取既有遊戲狀態、
    獎勵走既有 gainGold／playerSave，不改動核心玩法與平衡。 */
 var KEY="lineageW_honor_v1";
-function todayTW(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});}
-  catch(e){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}}
+var _todayCache={min:-1,val:""};
+function todayTW(){var min=Math.floor(Date.now()/60000); /* 日期每分鐘才重算，不每秒做 locale 格式化 */
+  if(_todayCache.min===min)return _todayCache.val;
+  var v;try{v=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Taipei"});}
+  catch(e){var d=new Date();v=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  _todayCache={min:min,val:v};return v;}
 function yesterdayTW(){var p=todayTW().split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2])-864e5);
   return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2);}
 function weekKeyTW(){var p=todayTW().split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
@@ -23,7 +27,10 @@ try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);
 st.daily=st.daily||{};st.claimedDaily=st.claimedDaily||{};st.claimedAch=st.claimedAch||{};st.guide=st.guide||{};
 st.weekly=st.weekly||{};st.claimedWeekly=st.claimedWeekly||{};
 st.monthly=st.monthly||{};st.claimedMonthly=st.claimedMonthly||{};
-function rollDay(){var t=todayTW();if(st.day!==t){st.day=t;
+var _rollMin=-1;
+function rollDay(){var min=Math.floor(Date.now()/60000);
+  if(_rollMin===min)return;_rollMin=min; /* 同一分鐘不重算日/週/月 */
+  var t=todayTW();if(st.day!==t){st.day=t;
   st.daily={mob:0,pk:0,gold:0,play:0,matches:0};st.claimedDaily={};}
   var w=weekKeyTW();if(st.week!==w){st.week=w;
     st.weekly={mob:0,pk:0,gold:0,play:0,matches:0};st.claimedWeekly={};}
@@ -92,10 +99,16 @@ function periodQuests(period,scale,label){
 var WEEKLY=periodQuests("weekly",1,"本週");
 var MONTHLY=periodQuests("monthly",4,"本月");
 /* ---------- 成就定義（讀既有累計戰績／等級／劇情／收藏） ---------- */
-function storyDone(){try{var s=JSON.parse(localStorage.getItem("redLionStoryV1")||"null");
-  return s&&Array.isArray(s.done)?s.done.filter(Boolean).length:0;}catch(e){return 0;}}
-function lwState(){try{return JSON.parse(localStorage.getItem("lineageW_systems_v1")||"null")||{};}
-  catch(e){return{};}}
+var _storyCache={at:0,val:0},_lwCache={at:0,val:{}};
+function storyDone(){var now=Date.now(); /* 存檔解析快取2秒，不每秒讀 localStorage */
+  if(now-_storyCache.at<2000)return _storyCache.val;
+  var v=0;try{var s=JSON.parse(localStorage.getItem("redLionStoryV1")||"null");
+    v=s&&Array.isArray(s.done)?s.done.filter(Boolean).length:0;}catch(e){}
+  _storyCache={at:now,val:v};return v;}
+function lwState(){var now=Date.now();
+  if(now-_lwCache.at<2000)return _lwCache.val;
+  var v={};try{v=JSON.parse(localStorage.getItem("lineageW_systems_v1")||"null")||{};}catch(e){}
+  _lwCache={at:now,val:v};return v;}
 function collectCount(){var s=lwState();
   return Object.keys(s.cards||{}).length+Object.keys(s.dolls||{}).length;}
 function careerVal(k){var v=(typeof myCareer!=="undefined"&&myCareer)?num(myCareer[k]):0;
@@ -332,8 +345,12 @@ function claimAll(){ /* 一鍵領取：日＋週＋月任務＋成就＋新手�
   if(typeof feed==="function")feed("🎁 一鍵領取日週月任務等 "+count+" 份獎勵，共 🪙 "+total.toLocaleString()+" 金幣");
   render();updateBadge();
 }
-function open(){if(!panel)build();panel.classList.add("on");msg("");render();}
-function close(){if(panel)panel.classList.remove("on");}
+function open(){if(!panel)build();
+  if(window.__closeOtherModals)window.__closeOtherModals("hn");
+  if(window.__modalReturnSave)window.__modalReturnSave();
+  panel.classList.add("on");msg("");render();updateBadge();}
+function close(){if(panel)panel.classList.remove("on");
+  if(window.__modalReturnRestore)window.__modalReturnRestore();updateBadge();}
 function build(){
   panel=document.createElement("div");panel.id="hnPanel";
   panel.setAttribute("role","dialog");
@@ -370,13 +387,17 @@ var badge=document.createElement("button");badge.id="hnBadge";badge.type="button
 badge.title="有日週月任務／成就獎勵可領取，點開一鍵領取（K 鍵）";
 badge.addEventListener("click",open);document.body.appendChild(badge);
 var lobbyBtn=null;
+var _badgeCache={txt:"",on:null,lobby:""};
 function updateBadge(){
   var n=claimableTotal();
   var inGame=(typeof joined!=="undefined"&&joined);
-  badge.textContent="🎁 有 "+n+" 份獎勵可領取";
-  badge.classList.toggle("on",n>0&&inGame&&!(panel&&panel.classList.contains("on")));
-  if(lobbyBtn)lobbyBtn.textContent="🏆 日週月任務／成就／排行榜（K 鍵）"+
-    (n>0?"　🎁 "+n+" 份獎勵可領":"");
+  var txt="🎁 有 "+n+" 份獎勵可領取";
+  if(_badgeCache.txt!==txt){_badgeCache.txt=txt;badge.textContent=txt;}
+  var on=n>0&&inGame&&!(panel&&panel.classList.contains("on"));
+  if(_badgeCache.on!==on){_badgeCache.on=on;badge.classList.toggle("on",on);}
+  if(lobbyBtn){var lt="🏆 日週月任務／成就／排行榜（K 鍵）"+(n>0?"　🎁 "+n+" 份獎勵可領":"");
+    if(_badgeCache.lobby!==lt){_badgeCache.lobby=lt;lobbyBtn.textContent=lt;}}
+  return n;
 }
 /* 入口：大廳＋戰況選單＋K 鍵＋可領獎勵浮動徽章 */
 (function entries(){
@@ -475,10 +496,13 @@ function tick(){
   if((typeof winOpen!=="undefined"&&winOpen==="winShop")||
      (document.getElementById("lwPanel")&&
       document.getElementById("lwPanel").classList.contains("on")))st.guide.shop=true;
-  st.lastSeen=Date.now();tickCount++;if(tickCount%5===0)save();updateBadge();
+  st.lastSeen=Date.now();tickCount++;
+  var _lagLv=(typeof LAGGOV!=="undefined")?LAGGOV.level:0;
+  if(tickCount%(_lagLv>=2?15:5)===0)save(); /* 卡頓時存檔降頻，離開頁面仍立即存 */
+  var _claimN=updateBadge();
   if(panel&&panel.classList.contains("on")){
     var sig=tab+"|"+st.daily.mob+"|"+st.daily.pk+"|"+st.daily.gold+"|"+
-      Math.floor(num(st.daily.play)/5)+"|"+claimableTotal()+"|"+myGold();
+      Math.floor(num(st.daily.play)/5)+"|"+_claimN+"|"+myGold();
     if(sig!==lastSig){lastSig=sig;render();}
   }
 }

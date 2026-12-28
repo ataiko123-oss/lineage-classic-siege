@@ -135,37 +135,37 @@ var BUFF_SKILLS={
  7:{name:"疾風BUFF",full:"疾風祝福",ic:"💨",cd:20,mp:12,dur:7,kind:"speed",color:"#a7f3d0"},
  8:{name:"再生BUFF",full:"再生術",ic:"🌿",cd:22,mp:16,dur:12,kind:"regen",color:"#2e7a44"}
 };
-var BUFF_DEFS=[ /* BUFF 狀態定義：頭上圖示＋魔法欄上方剩餘秒數 */
- {field:"buffAtk",ic:"⚔️",label:"攻擊+35%",color:"#ffd75e"},
- {field:"buffDef",ic:"🔰",label:"防禦提升",color:"#93c5fd"},
- {field:"speedBuff",ic:"💨",label:"加速",color:"#a7f3d0"},
- {field:"buffRegen",ic:"🌿",label:"再生回血",color:"#2e7a44"},
-{field:"stealth",ic:"👤",label:"暗影隱身",color:"#c4b5fd"},
-{field:"poisonBlade",ic:"☠️",label:"毒刃",color:"#a3e635"}
+/* BUFF 共十種（2026-12-28）：相關效果合併成同一種，全隊共享；
+   頭頂與 BUFF 欄最多十個圖示。隱身／毒刃是黑暗妖精職業狀態，不列入十種。 */
+var BUFF_DEFS=[
+ {field:"buffAtk",ic:"⚔️",label:"戰意（攻擊+35%·全傷害+20%·魔法+30%）",full:"戰意",color:"#ffd75e",dur:12,fields:["buffAtk","bDmg","bMagic"]},
+ {field:"buffDef",ic:"🔰",label:"守護（防禦·護盾減傷15%·法力護盾·反傷15%）",full:"守護",color:"#93c5fd",dur:9,fields:["buffDef","bShield","bManaShield","bReflect"]},
+ {field:"speedBuff",ic:"💨",label:"疾風（移速·攻速+30%·閃避+15%·射程+20%）",full:"疾風",color:"#a7f3d0",dur:7,fields:["speedBuff","bAtkSpd","bDodge","bRange"]},
+ {field:"buffRegen",ic:"🌿",label:"再生（回血·治療+40%·吸血8%）",full:"再生",color:"#4ade80",dur:12,fields:["buffRegen","bHeal","bLifesteal"]},
+ {field:"bCrit",ic:"🎯",label:"暴擊（暴擊率+15%·暴擊傷害+50%）",full:"暴擊",color:"#f87171",dur:24,fields:["bCrit","bCritDmg"]},
+ {field:"bMpRegen",ic:"🔮",label:"回魔（回魔加速·冷卻-20%）",full:"回魔",color:"#c4b5fd",dur:26,fields:["bMpRegen","bCdr"]},
+ {field:"bXp",ic:"📚",label:"經驗+30%",full:"經驗",color:"#93c5fd",dur:30,fields:["bXp"]},
+ {field:"bGold",ic:"🪙",label:"金幣+30%",full:"金幣",color:"#ffd75e",dur:30,fields:["bGold"]},
+ {field:"bTenacity",ic:"🗿",label:"抗控50%",full:"抗控",color:"#cbd5e1",dur:26,fields:["bTenacity"]},
+ {field:"bLuck",ic:"🍀",label:"幸運掉寶",full:"幸運",color:"#86efac",dur:30,fields:["bLuck"]}
 ];
-/* ===== BUFF 共22種：核心4種（戰意/守護/疾風/再生，魔法欄第5~8格）＋新增18種自動輪流施放、全隊共享不限距離 ===== */
-var BUFF22_DEFS=[
- {field:"bCrit",ic:"💥",label:"暴擊率+15%",full:"暴擊祝福",color:"#fca5a5",dur:24},
- {field:"bCritDmg",ic:"🎯",label:"暴擊傷害+50%",full:"弱點洞悉",color:"#f87171",dur:24},
- {field:"bDodge",ic:"🌀",label:"閃避+15%",full:"幻影步",color:"#a7f3d0",dur:22},
- {field:"bAtkSpd",ic:"⚡",label:"攻擊速度+30%",full:"疾攻",color:"#fde68a",dur:22},
- {field:"bMpRegen",ic:"🔮",label:"回魔加速",full:"魔力湧泉",color:"#c4b5fd",dur:26},
- {field:"bLifesteal",ic:"🩸",label:"吸血8%",full:"血之契約",color:"#fb7185",dur:22},
- {field:"bReflect",ic:"🌵",label:"反傷15%",full:"荊棘甲",color:"#a3e635",dur:24},
- {field:"bShield",ic:"🧱",label:"護盾減傷15%",full:"大地護盾",color:"#d6c9a8",dur:24},
- {field:"bXp",ic:"📚",label:"經驗+30%",full:"智慧祝福",color:"#93c5fd",dur:30},
- {field:"bGold",ic:"🪙",label:"金幣+30%",full:"財運亨通",color:"#ffd75e",dur:30},
- {field:"bDmg",ic:"🔥",label:"全傷害+20%",full:"烈焰戰意",color:"#fb923c",dur:22},
- {field:"bMagic",ic:"🔯",label:"魔法傷害+30%",full:"奧術增幅",color:"#e879f9",dur:22},
- {field:"bHeal",ic:"💚",label:"治療+40%",full:"生命祝福",color:"#4ade80",dur:26},
- {field:"bCdr",ic:"⏱️",label:"冷卻-20%",full:"時光加速",color:"#7dd3fc",dur:26},
- {field:"bTenacity",ic:"🗿",label:"抗控50%",full:"不屈意志",color:"#cbd5e1",dur:26},
- {field:"bManaShield",ic:"💠",label:"法力護盾",full:"魔力屏障",color:"#67e8f9",dur:24},
- {field:"bRange",ic:"👁️",label:"射程+20%",full:"鷹眼",color:"#fde68a",dur:26},
- {field:"bLuck",ic:"🍀",label:"幸運掉寶",full:"幸運星",color:"#86efac",dur:30}
+var BUFF_EXTRA_DEFS=BUFF_DEFS.slice(4); /* 後六種自動輪流補上 */
+var CLASS_STATE_DEFS=[
+ {field:"stealth",ic:"👤",label:"暗影隱身（職業狀態）",color:"#c4b5fd"},
+ {field:"poisonBlade",ic:"☠️",label:"毒刃（職業狀態）",color:"#a3e635"}
 ];
-BUFF22_DEFS.forEach(function(d){BUFF_DEFS.push(d);}); /* 22種BUFF全部顯示在頭上圖示與魔法欄上方狀態列 */
-var BUFF_TOTAL=22; /* 核心4＋新增18＝22種 */
+var BUFF_FIELD_TO_DEF={};var BUFF_ALL_FIELDS=[];
+BUFF_DEFS.forEach(function(d){d.fields.forEach(function(f){
+  BUFF_FIELD_TO_DEF[f]=d;if(BUFF_ALL_FIELDS.indexOf(f)<0)BUFF_ALL_FIELDS.push(f);});});
+function buffDefOf(field){return BUFF_FIELD_TO_DEF[field]||null;}
+function buffRemain(u,d){var m=0;for(var i=0;i<d.fields.length;i++)m=Math.max(m,u[d.fields[i]]||0);return m;}
+function buffActive(u,d){return buffRemain(u,d)>0;}
+function buffMask(u){var m=0;for(var i=0;i<BUFF_DEFS.length;i++)if(buffActive(u,BUFF_DEFS[i]))m|=1<<i;
+  if(u.stealth>0)m|=1<<10;if(u.poisonBlade>0)m|=1<<11;return m;}
+function applyBuffDef(u,d,dur){var was=buffActive(u,d);
+  for(var i=0;i<d.fields.length;i++)u[d.fields[i]]=Math.max(u[d.fields[i]]||0,dur);
+  return was;}
+var BUFF_TOTAL=10;
 /* ===== 🌌 世界王：野外定時出現，體型巨大、血厚攻高、紫金光圈專屬名稱與大血條，各血盟組隊圍攻 ===== */
 var BOSS_TYPES=[ /* 🌌 世界王：戰爭進化傳說級，體型更大、血更厚攻更高，掉史詩～傳說（低機率神話）裝備 */
 {type:"troll",name:"世界王·巴風特",lv:14,hp:16800,dmg:80,xp:760,speed:88,range:88,cd:1.15,scale:2.18},
@@ -1066,7 +1066,7 @@ function qBurstScale(){return [.16,.09,.045,.025][QUALITY.tier]*lagFxMul();}    
 function qTrail(){return [.10,.035,.015,.008][QUALITY.tier]*lagFxMul();} /* 不LAG：投射物軌跡再降頻 */                /* 投射物軌跡密度 */
 function qTargetFps(){return (QUALITY.batterySaver||QUALITY.idleSaver||(QUALITY.mobile&&QUALITY.tier>=2))?30:[60,60,60,30][QUALITY.tier];} /* 正常遊戲修復：手機穩30幀不抖 */ /* 幀率上限：低畫質也拚60幀（45幀上限在60Hz螢幕會被量化成30幀、看起來頓）；真的撐不住自動降省電級穩30幀 */
 function qThinkInterval(){return [.34,.42,.55,.7][QUALITY.tier]*lagThinkMul();} /* 10人AI思考錯峰降頻 */ /* 不LAG：AI思考降頻，移動攻擊仍每幀流暢 */      /* AI思考間隔：流暢銜接技能（出手不拖泥帶水），低畫質仍降頻省電 */
-function qDanmakuCap(){var c=[6,5,3,2][QUALITY.tier];return LAGGOV.level>=3?Math.min(c,1):LAGGOV.level>=2?Math.min(c,2):c;} /* 防LAG：電腦彈幕收斂，真人公頻不丟 */
+function qDanmakuCap(){var c=[4,4,3,2][QUALITY.tier];return LAGGOV.level>=3?Math.min(c,1):LAGGOV.level>=2?Math.min(c,2):c;} /* 防LAG：電腦彈幕收斂，真人公頻不丟 */
 function qViewR(){return [1000,930,780,700][QUALITY.tier]*lagViewMul();} /* 不LAG人數設定：5組10人同場不變，同屏只畫鏡頭附近（低畫質範圍收斂穩幀） */ /* 不LAG：彈幕同屏上限收斂 */           /* 彈幕同屏上限 */
 function applyQuality(){
   if(!window.__SIMPLE_MODE)try{localStorage.setItem("lwQualityTierV3",String(QUALITY.tier));}catch(e){} /* 記住等級，下次開啟直接用調好的畫質（簡約版鎖省電不覆寫） */
@@ -1182,7 +1182,7 @@ function maintEffectiveSeconds(seconds){ return seconds; /* ♾️ 永遠只有�
   if(lastEnd)return Math.max(0,(now-lastEnd)/1000); /* 跨過維修循環開始：新世界從 06:00 起算 */
   return Math.max(0,seconds-overlap);
 }
-setInterval(maintTick,500);maintTick();
+setInterval(maintTick,1000);maintTick(); /* 每秒檢查就夠，少一半背景喚醒 */
 var career={matches:0,wins:FACTIONS.map(function(){return 0;}),captures:FACTIONS.map(function(){return 0;}),kills:FACTIONS.map(function(){return 0;})}; /* 五支血盟累計戰績（跨輪保留） */
 var myCareer={matches:0,wins:0,captures:0,kills:0}; /* 玩家個人累計戰績（跨輪保留） */
 /* ===== 全部一級開始、最高100級封頂：不再有1轉、也不再循環 =====
@@ -3426,13 +3426,13 @@ function castLearned(u,sk){
   }else if(sk.id==="holyHeal"){
     units.forEach(function(o){ /* BUFF共享：全隊兩人一起補血＋再生 */
       if(o.alive&&o.faction===u.faction){
-        heal(o,185*(u.atkMul||1));o.buffRegen=Math.max(o.buffRegen||0,9);}});
+        heal(o,185*(u.atkMul||1));}});shareAllyBuff(u,"buffRegen",9,0,true);
     fx({type:"ring",x:u.x,y:u.y,r:150,life:.8,color:"#2e7a44"});
   }else if(sk.id==="warCry"){
     units.forEach(function(o){ /* BUFF共享：戰吼全隊兩人共享 */
       if(o.alive&&o.faction===u.faction){
-        o.buffAtk=Math.max(o.buffAtk,11);o.buffDef=Math.max(o.buffDef,8);
         burst(o.x,o.y,"#ffd75e",7,80,{vz:130});}});
+      shareAllyBuff(u,"buffAtk",11,0,true);shareAllyBuff(u,"buffDef",8,0,true);
     fx({type:"ring",x:u.x,y:u.y,r:170,life:.8,color:"#ffd75e"});
   }else if(kind){ /* 通用魔法效果：十階/屬性/王族/騎士共用引擎，階級越高越強 */
     var col={"火":"#f97316","水":"#38bdf8","風":"#a3e635","地":"#d97706","暗":"#a855f7","光":"#fde68a","王族":"#ffd75e","騎士":"#e2e8f0"}[sk.element]||"#c084fc";
@@ -3464,19 +3464,19 @@ function castLearned(u,sk){
     }else if(kind==="heal"||kind==="shieldHeal"){
       units.forEach(function(o){ /* BUFF共享：治癒/守護/再生全隊兩人共享 */
         if(o.alive&&o.faction===u.faction){
-          heal(o,sk.power*(u.atkMul||1));
-          if(kind==="shieldHeal")o.buffDef=Math.max(o.buffDef,6+tier);
-          o.buffRegen=Math.max(o.buffRegen||0,6+tier*.5);}});
+          heal(o,sk.power*(u.atkMul||1));}});
+      if(kind==="shieldHeal")shareAllyBuff(u,"buffDef",6+tier,0,true);
+      shareAllyBuff(u,"buffRegen",6+tier*.5,0,true);
       fx({type:"ring",x:u.x,y:u.y,r:145,life:.8,color:col});
     }else if(kind==="allyBuff"){
       units.forEach(function(o){ /* BUFF共享：全隊增益三人共享、不限距離 */
         if(o.alive&&o.faction===u.faction){
-          o.buffAtk=Math.max(o.buffAtk,sk.power);o.buffDef=Math.max(o.buffDef,sk.power*.8);
           burst(o.x,o.y,col,6,75,{vz:120});}});
+      shareAllyBuff(u,"buffAtk",sk.power,0,true);shareAllyBuff(u,"buffDef",sk.power*.8,0,true);
       fx({type:"ring",x:u.x,y:u.y,r:180,life:.8,color:col});
     }else if(kind==="stealth"){
       u.stealth=Math.max(u.stealth||0,3.5+tier*.45);
-      u.speedBuff=Math.max(u.speedBuff||0,5+tier*.5);
+      applyBuffDef(u,buffDefOf("speedBuff"),5+tier*.5); /* 隱身疾風只給自己 */
       burst(u.x,u.y,col,18,150,{vz:150});
     }else{ /* buffAtk/buffDef/buffSpeed/buffRegen：BUFF全隊共享 */
       var field={buffAtk:"buffAtk",buffDef:"buffDef",buffSpeed:"speedBuff",buffRegen:"buffRegen"}[kind];
@@ -4040,9 +4040,7 @@ function applyDoll(u,idx,quiet){ /* 變身 45 秒：BUFF 全開、翅膀與光�
   if(now<(u.dollCdUntil||0))return false;
   u.dollForm=((idx%DOLLS.length)+DOLLS.length)%DOLLS.length;
   u.dollUntil=now+45000;u.dollCdUntil=now+60000;
-  u.buffAtk=Math.max(u.buffAtk||0,45);u.buffDef=Math.max(u.buffDef||0,45);
-  u.speedBuff=Math.max(u.speedBuff||0,45);u.buffRegen=Math.max(u.buffRegen||0,45);
-  BUFF22_DEFS.forEach(function(d){u[d.field]=Math.max(u[d.field]||0,45);}); /* 變身：22種BUFF全開45秒 */
+  BUFF_DEFS.forEach(function(d){applyBuffDef(u,d,45);}); /* 變身：十種BUFF全開45秒（只給自己） */
   var d=DOLLS[u.dollForm];
   burst(u.x,u.y,d.color,36,240,{vz:280,r:4.4});
   fx({type:"ring",x:u.x,y:u.y,r:86,life:1.1,color:d.color});
@@ -4192,8 +4190,8 @@ function drawWorldMap(){
     " · 白點是你、綠點是血盟成員、👑 是持冠君主、🌌 是世界王";
   if(info._h!==infoHtml){info._h=infoHtml;info.innerHTML=infoHtml;perfWrite(1);}
 }
-function openWorldMap(){var w=$("worldMap");if(!w)return;w.hidden=false;drawWorldMap();}
-function closeWorldMap(){var w=$("worldMap");if(w)w.hidden=true;}
+function openWorldMap(){var w=$("worldMap");if(!w)return;if(window.__closeOtherModals)window.__closeOtherModals("world");if(window.__modalReturnSave)window.__modalReturnSave();w.hidden=false;drawWorldMap();}
+function closeWorldMap(){var w=$("worldMap");if(w&&!w.hidden){w.hidden=true;if(window.__modalReturnRestore)window.__modalReturnRestore();}}
 function travelUnit(u,kind){ /* 世界地圖傳送：練功階段探索亞丁／獵場／BOSS，攻城不開放以免繞過城門 */
   if(!u||!u.alive)return false;
   if(kind==="village")return recallToVillage(u,true);
@@ -5854,9 +5852,7 @@ function damageMonster(src,m,amount,kind){
       rollDrop(src,m,4); /* 再掉一件傳說以上裝備（低機率神話） */
       units.forEach(function(o){ /* BOSS 祝福：擊殺血盟全員 BUFF */
         if(o.faction===src.faction&&o.alive){
-          o.buffAtk=Math.max(o.buffAtk,20);o.buffDef=Math.max(o.buffDef,20);
-          o.buffRegen=Math.max(o.buffRegen||0,20);o.speedBuff=Math.max(o.speedBuff,12);
-          BUFF22_DEFS.forEach(function(d){o[d.field]=Math.max(o[d.field]||0,20);}); /* 世界王祝福：22種BUFF全開20秒 */
+          BUFF_DEFS.forEach(function(d){applyBuffDef(o,d,20);}); /* 世界王祝福：十種BUFF全開20秒 */
           burst(o.x,o.y,"#ffd75e",10,110,{vz:150});
         }
       });
@@ -6139,7 +6135,7 @@ function kill(src,tgt){
   sfx("death",tgt.x,tgt.y,tgt.isPlayer?1.4:1); /* 陣亡音效 */
   tgt.kd=0;tgt.air=0;tgt.airH=0;tgt.kbx=0;tgt.kby=0;
   tgt.hp=0;tgt.alive=false;tgt.respawn=8;tgt.channel=0;
-  tgt.buffAtk=0;tgt.buffDef=0;tgt.speedBuff=0;tgt.buffRegen=0;BUFF22_DEFS.forEach(function(d){tgt[d.field]=0;});tgt.stealth=0; /* 陣亡22種BUFF全消失 */tgt.poisonBlade=0;tgt.poisonT=0;tgt.poisonDps=0;tgt.poisonSrc=null; /* 陣亡 BUFF/暗影隱身/毒刃/中毒消失 */
+  BUFF_ALL_FIELDS.forEach(function(f){tgt[f]=0;});tgt.stealth=0; /* 陣亡十種BUFF全消失 */tgt.poisonBlade=0;tgt.poisonT=0;tgt.poisonDps=0;tgt.poisonSrc=null; /* 陣亡 BUFF/暗影隱身/毒刃/中毒消失 */
   burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,24,190,{vz:120});
   burst(tgt.x,tgt.y,"#ffffff",22,210,{vz:170,r:5}); /* 白色光爆 */
   smoke(tgt.x,tgt.y,9);
@@ -6340,7 +6336,7 @@ else if(innerBroken&&zoneOf(u.x,u.y)===2)foes=foes.concat([TOWER_OBJ,KING,WITCH]
     elf1:"bow",elf2:"buff",rogue1:"stealth",rogue2:"poison"}[u.cls+which]||"buff",u.x,u.y,u.isPlayer?1.2:1); /* 職業技能音效 */
   if(u.isPlayer){castFlash[which===1?"s1":"s2"]=performance.now();} /* 魔法欄對應格子亮起＋施法 */
   if(u.cls==="prince"&&which===1){
-    allies.forEach(function(o){o.buffAtk=Math.max(o.buffAtk,8);o.buffDef=Math.max(o.buffDef,6);burst(o.x,o.y,"#ffd75e",6,70,{vz:110});}); /* 君主光環BUFF全隊共享（不限距離） */
+    shareAllyBuff(u,"buffAtk",8,0,true);shareAllyBuff(u,"buffDef",6,0,true);allies.forEach(function(o){burst(o.x,o.y,"#ffd75e",6,70,{vz:110});}); /* 君主光環BUFF全隊共享（不限距離） */
     fx({type:"ring",x:u.x,y:u.y,r:150,life:.8,color:"#ffd75e"});
     addFloater(u.x,u.y,"君主光環！","#ffd75e",16);
   }else if(u.cls==="prince"&&which===2){
@@ -6373,7 +6369,7 @@ else if(innerBroken&&zoneOf(u.x,u.y)===2)foes=foes.concat([TOWER_OBJ,KING,WITCH]
     shareAllyBuff(u,"speedBuff",4,300);burst(u.x,u.y,"#a7f3d0",16,130);
     addFloater(u.x,u.y,"疾風步（全隊共享）","#a7f3d0",16);
   }else if(u.cls==="rogue"&&which===1){ /* 👤 暗影隱身：半透明、加速、敵人難以索敵，現身背刺必暴擊 */
-    u.stealth=6;u.speedBuff=Math.max(u.speedBuff,2.5);
+    u.stealth=6;applyBuffDef(u,buffDefOf("speedBuff"),2.5);
     burst(u.x,u.y,"#c084fc",20,130,{vz:130});smoke(u.x,u.y,6);
     fx({type:"ring",x:u.x,y:u.y,r:52,life:.7,color:"#c084fc"});
     addFloater(u.x,u.y,"👤 暗影隱身！","#c4b5fd",16,26);
@@ -6388,48 +6384,46 @@ else if(innerBroken&&zoneOf(u.x,u.y)===2)foes=foes.concat([TOWER_OBJ,KING,WITCH]
   if(u.isPlayer&&netRole==="client")netSend({t:"skill",which:which});
   return true;
 }
-/* ===== BUFF 狀態系統共22種：核心4種＋新增18種，施放魔法、打怪、升級、BOSS 祝福觸發 ===== */
-function shareAllyBuff(u,field,dur,radius){ /* BUFF共享：同組三人全隊共享、不限距離，一人放BUFF全隊一起得到（radius保留相容舊呼叫、不再限制） */
+/* ===== BUFF 狀態系統共十種：核心4種＋後6種，施放魔法、打怪、升級、BOSS 祝福觸發 ===== */
+function shareAllyBuff(u,field,dur,radius,quiet){ /* BUFF共享：同血盟全隊共享、不限距離；合併效果一起給（radius保留相容舊呼叫） */
+  var d=buffDefOf(field);if(!d)return;
   units.forEach(function(o){if(o.alive&&o.faction===u.faction){
-    o[field]=Math.max(o[field]||0,dur);if(o!==u)burst(o.x,o.y,"#ffd75e",6,70,{vz:110});}});}
-function allyMissingBuff(u,field){return units.some(function(o){return o.alive&&o.faction===u.faction&&!(o[field]>0);});} /* BUFF共享：全隊任一人缺BUFF就補放 */
+    var was=applyBuffDef(o,d,dur);
+    if(!quiet&&o!==u&&!was)burst(o.x,o.y,d.color,6,70,{vz:110});}});}
+function allyMissingBuff(u,field){var d=buffDefOf(field);if(!d)return false;
+  return units.some(function(o){return o.alive&&o.faction===u.faction&&!(o[d.field]>0);});} /* 全隊任一人缺BUFF就補放 */
 function grantBuff(u,kind,dur,quiet){
   if(!u||!u.alive)return;
-  var def=null;
-  BUFF_DEFS.forEach(function(d){if(d.field===({atk:"buffAtk",def:"buffDef",speed:"speedBuff",regen:"buffRegen"})[kind])def=d;});
-  var _bf={atk:"buffAtk",def:"buffDef",speed:"speedBuff",regen:"buffRegen"}[kind];
-  if(_bf)shareAllyBuff(u,_bf,dur); /* BUFF共享：打怪觸發/增益魔法一律全隊兩人共享 */
+  var field={atk:"buffAtk",def:"buffDef",speed:"speedBuff",regen:"buffRegen"}[kind];
+  var def=field?buffDefOf(field):null;
+  if(def)shareAllyBuff(u,field,dur,0,true); /* BUFF共享：打怪觸發/增益魔法一律全隊共享 */
   if(def){burst(u.x,u.y,def.color,12,105,{vz:150});
     if(!quiet)addFloater(u.x,u.y,def.ic+" "+def.label+" BUFF "+dur+"秒",def.color,14,30);}
 }
-function grantRandomBuff(u,dur){ /* 打怪觸發BUFF：22種固定依序輪替、全隊共享 */
-  var all=[{field:"buffAtk",ic:"⚔️",label:"攻擊+35%",color:"#ffd75e"},
-    {field:"buffDef",ic:"🔰",label:"防禦提升",color:"#93c5fd"},
-    {field:"speedBuff",ic:"💨",label:"加速",color:"#a7f3d0"},
-    {field:"buffRegen",ic:"🌿",label:"再生回血",color:"#2e7a44"}].concat(BUFF22_DEFS);
-  u._buffRot=(u._buffRot||0)+1;var d=all[(u._buffRot-1)%all.length]; /* BUFF固定依序輪替22種 */
-  shareAllyBuff(u,d.field,dur);
+function grantRandomBuff(u,dur){ /* 打怪觸發BUFF：十種固定依序輪替、全隊共享 */
+  u._buffRot=(u._buffRot||0)+1;var d=BUFF_DEFS[(u._buffRot-1)%BUFF_DEFS.length];
+  shareAllyBuff(u,d.field,dur,0,true);
   burst(u.x,u.y,d.color,12,105,{vz:150});
   addFloater(u.x,u.y,d.ic+" "+d.label+" BUFF "+dur+"秒",d.color,14,30);
-  if(u.isPlayer)feed("✨ 打怪觸發 BUFF（共22種）！頭上與魔法欄上方顯示增益圖示與剩餘秒數");
+  if(u.isPlayer)feed("✨ 打怪觸發 BUFF（十種）！頭上與魔法欄上方顯示增益圖示與剩餘秒數");
 }
-function castBuff22(u,def){ /* 新增18種BUFF施放：全隊共享不限距離、耗少量魔力 */
+function castBuff10(u,def){ /* 後六種BUFF施放：全隊共享不限距離、耗少量魔力 */
   if(!u||!u.alive||u.stun>0||u.mp<6)return false;
   u.mp-=6;
-  shareAllyBuff(u,def.field,def.dur);
-  if(u.isPlayer){addFloater(u.x,u.y,def.ic+" "+def.full+"（全隊共享）",def.color,14,26);
+  shareAllyBuff(u,def.field,def.dur,0,true);
+  if(u.isPlayer){addFloater(u.x,u.y,def.ic+" "+def.full+"BUFF（全隊共享）",def.color,14,26);
     fx({type:"ring",x:u.x,y:u.y,r:105,life:.55,color:def.color});sfx("buff",u.x,u.y,.9);
-    if(netRole==="client")netSend({t:"buff22",f:def.field});}
+    if(netRole==="client")netSend({t:"buff10",f:def.field});}
   else if(fixed01()<.35)burst(u.x,u.y,def.color,7,80,{vz:110});
   return true;
 }
-function autoBuff22(u){ /* 自動輪流補齊新增18種BUFF：每約2.4秒補一種全隊缺的，22種常駐輪轉不卡頓 */
+function autoBuff10(u){ /* 自動輪流補齊後六種BUFF：每3秒補一種全隊缺的，少掃描少特效不LAG */
   if(!u||!u.alive||u.stun>0||u.buffCastT>0)return;
-  u.buffCastT=2.4;
+  u.buffCastT=3;
   var start=u.buffIdx||0;
-  for(var i=0;i<BUFF22_DEFS.length;i++){
-    var d=BUFF22_DEFS[(start+i)%BUFF22_DEFS.length];
-    if(allyMissingBuff(u,d.field)){u.buffIdx=(start+i+1)%BUFF22_DEFS.length;castBuff22(u,d);return;}
+  for(var i=0;i<BUFF_EXTRA_DEFS.length;i++){
+    var d=BUFF_EXTRA_DEFS[(start+i)%BUFF_EXTRA_DEFS.length];
+    if(allyMissingBuff(u,d.field)){u.buffIdx=(start+i+1)%BUFF_EXTRA_DEFS.length;castBuff10(u,d);return;}
   }
 }
 function skillDefOf(u,which){return which<=4?CLASSES[u.cls]["s"+which]:BUFF_SKILLS[which];}
@@ -6457,7 +6451,7 @@ function nearestFoe(u,maxD){ /* 只打最近的敵人：怪物/BOSS、敵對血�
   }
   return best;
 }
-/* ===== 魔法欄第 3~8 格：強襲、範圍魔法、核心BUFF（共22種），全部自動施放不用按 ===== */
+/* ===== 魔法欄第 3~8 格：強襲、範圍魔法、核心BUFF（共十種），全部自動施放不用按 ===== */
 function castExtra(u,which){
   if(!u||!u.alive||u.stun>0)return false;
   var def=skillDefOf(u,which),cdField="s"+which+"Cd";
@@ -6523,8 +6517,7 @@ function castExtra(u,which){
     
   }else{ /* BUFF 增益魔法 */
     fx({type:"pillar",x:u.x,y:u.y,life:.8,color:def.color});
-    grantBuff(u,def.kind,def.dur);
-    shareAllyBuff(u,{atk:"buffAtk",def:"buffDef",speed:"speedBuff",regen:"buffRegen"}[def.kind],def.dur,320); /* BUFF全隊共享 */
+    grantBuff(u,def.kind,def.dur); /* grantBuff 已全隊共享，不重複分享刷特效 */
     addFloater(u.x,u.y,def.ic+" "+def.full+"（全隊共享）",def.color,15,26);
     fx({type:"ring",x:u.x,y:u.y,r:120,life:.65,color:def.color});
     if(which===8)units.forEach(function(o){if(o.alive&&o.faction===u.faction)heal(o,80*u.atkMul);}); /* 再生BUFF全隊共享＋全隊補血 */
@@ -6545,7 +6538,7 @@ function autoExtraSkills(u,foeNear){ /* 自動施放二十格魔法欄的強襲/
   if((u.hp<u.maxHp*.8||units.some(function(o){return o.alive&&o.faction===u.faction&&o.hp<o.maxHp*.7;}))&&allyMissingBuff(u,"buffRegen"))castExtra(u,8); /* 再生 BUFF＋幫盟友補血 */
   var travel=Math.hypot(u.tx-u.x,u.ty-u.y);
   if((travel>430||u.hp<u.maxHp*.32)&&allyMissingBuff(u,"speedBuff"))castExtra(u,7); /* 疾風 BUFF 全隊共享 */
-  autoBuff22(u); /* 新增18種BUFF自動輪流補齊（共22種） */
+  autoBuff10(u); /* 後六種BUFF自動輪流補齊（共十種） */
 }
 function usePotion(){ /* 低血自動喝藥：開場 100 瓶，冷卻 2.5 秒，魔法欄顯示剩餘數量 */
   if(!player||!player.alive||potions<=0||player.hp>=player.maxHp||(player.potCd||0)>0)return;
@@ -6991,8 +6984,8 @@ function updateUnit(u,dt){
   }
   u.atkTimer-=dt;u.s1Cd-=dt;u.s2Cd-=dt;u.s3Cd-=dt;u.s4Cd-=dt;u.s5Cd-=dt;u.s6Cd-=dt;u.s7Cd-=dt;u.s8Cd-=dt;
   u.stun-=dt;u.slow-=dt;u.recallCd=Math.max(0,(u.recallCd||0)-dt);u.potCd=Math.max(0,(u.potCd||0)-dt);
-  u.buffAtk-=dt;u.buffDef-=dt;u.speedBuff-=dt;u.buffRegen=(u.buffRegen||0)-dt;u.flash-=dt;
-  for(var _bi=0;_bi<BUFF22_DEFS.length;_bi++){var _bf2=BUFF22_DEFS[_bi].field;if(u[_bf2]>0)u[_bf2]-=dt;} /* 新增18種BUFF倒數 */
+  u.flash-=dt;
+  for(var _bi=0;_bi<BUFF_ALL_FIELDS.length;_bi++){var _bf2=BUFF_ALL_FIELDS[_bi];if(u[_bf2]>0)u[_bf2]-=dt;} /* 十種BUFF合併效果倒數 */
   if(u.buffCastT>0)u.buffCastT-=dt;
   u.stealth=Math.max(0,(u.stealth||0)-dt);u.poisonBlade=Math.max(0,(u.poisonBlade||0)-dt);
   tickPoison(u,dt);if(!u.alive)return; /* 中毒掉血可能陣亡 */
@@ -7376,8 +7369,9 @@ holderPrince.channel=0;
 if(holderPrince.alive)holderPrince.hp=Math.min(holderPrince.maxHp,holderPrince.hp+260);
 var princeGold=gainGold(holderPrince,520,"奪得王冠"); /* 奪冠金幣獎勵，跨輪保留（真人 2 倍） */
 units.forEach(function(o){if(o.faction===holderFaction&&o.id!==holderPrince.id)gainGold(o,130);});
-var fl=$("flash");fl.style.transition="none";fl.style.opacity=.75;
-requestAnimationFrame(function(){fl.style.transition="opacity .7s";fl.style.opacity=0;});
+var fl=$("flash");fl._at=Date.now();fl.style.visibility="visible";fl.style.transition="none";fl.style.opacity=.75;
+requestAnimationFrame(function(){fl.style.transition="opacity .7s";fl.style.opacity=0;
+  setTimeout(function(){fl.style.visibility="hidden";},760);}); /* 閃光結束整層隱藏，不參與合成 */
 fx({type:"pillar",x:THRONE.x,y:THRONE.y,life:2.6,color:"#ffd75e"});
 fx({type:"ring",x:THRONE.x,y:THRONE.y,r:230,life:1.1,color:"#ffd75e"});
 magicCircle(THRONE.x,THRONE.y,150,"#b87714");
@@ -7657,9 +7651,11 @@ updateWallGuards(dt);
 }
 var hudTick=0,hudCache={};
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
-function setTextCached(id,txt){ /* DOM 文字只在改變時寫入，降低重排（降低 LAG） */
+var _hudEls={};
+function setTextCached(id,txt){ /* DOM 文字只在改變時寫入、節點快取，降低重排（降低 LAG） */
   if(hudCache[id]===txt)return;hudCache[id]=txt;
-  var el=$(id);if(el){el.textContent=txt;perfWrite(1);}
+  var el=_hudEls[id]||(_hudEls[id]=$(id));
+  if(el){el.textContent=txt;perfWrite(1);}
 }
 function updateLiveStatus(){ /* 選角視窗即時戰況：電腦24H自動對戰中，玩家隨時中途加入；🛠️ 維修中顯示倒數 */
   var el=$("liveStatus");if(!el)return;
@@ -7735,18 +7731,21 @@ rb.classList.toggle("cd",!player.alive||(!toCastle&&(toHouse?inMainVillage(playe
     updateMagicBar(force); /* 魔法欄跟HUD同頻（冷卻秒數/施放亮起要即時） */
     if(force||hudTick%((typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)?4:2)===0)updateMmoHud(); /* 🚦防LAG L2：小地圖/任務再降頻 */ /* 慢路：區域/小地圖/變身鈕隔次更新，UI 更新耗時減半 */
   }
-  if(_uiT0-PERF.chipAt>=1000){PERF.chipAt=_uiT0; /* 量測牌每秒更新一次（走快取寫入，不高頻碰 DOM） */
-    setTextCached("perfChip",innerWidth<760 /* 手機量測牌縮短，不被右下操作鈕擋住截斷 */
-      ?"📐 "+Math.round(1000/Math.max(1,PERF.frameEma))+"FPS "+PERF.frameEma.toFixed(0)+"ms 模"+PERF.stepEma.toFixed(0)+" 畫"+PERF.drawEma.toFixed(0)+" UI"+PERF.uiEma.toFixed(0)+" ×"+speed+" 角"+PERF.parts.units.toFixed(0)+((typeof LAGGOV!=="undefined"&&LAGGOV.level>0)?" 🚦L"+LAGGOV.level:"") /* 手機量測牌只留關鍵數字，不被右下按鈕截斷；詳情點牌/選單看 */
-      :"📐 "+innerWidth+"×"+innerHeight+" · FPS "+Math.round(1000/Math.max(1,PERF.frameEma))+
-      " · Frame "+PERF.frameEma.toFixed(1)+"ms · 模擬 "+PERF.stepEma.toFixed(1)+" · 繪圖 "+PERF.drawEma.toFixed(1)+" · 呼叫 "+(HWACCEL.drawCalls||0)+" · UI "+PERF.uiEma.toFixed(2)+"ms"+
-      (PERF.base?" · 基準 Frame "+PERF.base.frame.toFixed(1)+"／UI "+PERF.base.ui.toFixed(2)+"ms":" · 基準量測中")+
-      (window.__UI_FIX?window.__UI_FIX.text(false):"")+sysShort(false)+HWACCEL.text(false)+(window.__LAG?window.__LAG.text(false):"")+(window.__REPAIR?window.__REPAIR.text(false):""));}
+  if(_uiT0-PERF.chipAt>=1000){PERF.chipAt=_uiT0; /* 量測牌每秒更新、只留短數字不擋視窗；詳情在標題/選單 */
+    setTextCached("perfChip","📐 "+Math.round(1000/Math.max(1,PERF.frameEma))+"FPS "+
+      PERF.frameEma.toFixed(0)+"ms 模"+PERF.stepEma.toFixed(0)+" 畫"+PERF.drawEma.toFixed(0)+
+      " UI"+PERF.uiEma.toFixed(0)+" ×"+speed+((typeof LAGGOV!=="undefined"&&LAGGOV.level>0)?" 🚦L"+LAGGOV.level:""));
+    if(_uiT0-(PERF.chipTitleAt||0)>=5000){PERF.chipTitleAt=_uiT0;
+      var _chip=$("perfChip");
+      if(_chip)_chip.title=perfText()+" · "+perfBaseText()+" · "+
+        (window.__UI_FIX?window.__UI_FIX.text(false):"")+sysShort(false)+HWACCEL.text(false)+
+        (window.__LAG?window.__LAG.text(false):"")+(window.__REPAIR?window.__REPAIR.text(false):"")+
+        "（點我立刻重測）";}}
   perfUi(performance.now()-_uiT0);
 }
 var magicBarCls="",equipBarSig="",buffBarSig="";
 var _slotCache={}; /* 魔法格節點快取：不再每格 querySelector、無條件寫樣式/切 class（UI 更新瓶頸優化） */
-function setSlot(id,cdLeft,cdMax,flashAt,nomp,secText){
+function setSlot(id,cdLeft,cdMax,flashAt,nomp,secText,nowMs){
   var st=_slotCache[id];
   if(!st){var el=$(id);if(!el)return;
     st=_slotCache[id]={el:el,sec:el.querySelector(".msec"),cd:-1,txt:null,cast:null,ready:null,nomp:null};}
@@ -7754,7 +7753,7 @@ function setSlot(id,cdLeft,cdMax,flashAt,nomp,secText){
   if(st.cd!==pct){st.cd=pct;st.el.style.setProperty("--cd",pct);perfWrite(1);}
   var txt=secText!=null?String(secText):(cdLeft>0.05?String(Math.ceil(cdLeft)):"");
   if(st.txt!==txt){st.txt=txt;if(st.sec)st.sec.textContent=txt;perfWrite(1);}
-  var cast=performance.now()-flashAt<420,ready=cdLeft<=0.05&&!nomp,nm=!!nomp;
+  var cast=(nowMs||performance.now())-flashAt<420,ready=cdLeft<=0.05&&!nomp,nm=!!nomp;
   if(st.cast!==cast){st.cast=cast;st.el.classList.toggle("cast",cast);perfWrite(1);}
   if(st.ready!==ready){st.ready=ready;st.el.classList.toggle("ready",ready);perfWrite(1);}
   if(st.nomp!==nm){st.nomp=nm;st.el.classList.toggle("nomp",nm);perfWrite(1);}
@@ -7768,7 +7767,7 @@ function updateLearnedBar(){ /* 魔法欄第11~20格：已學職業魔法（依�
       .filter(function(sk){return !sk.cls||sk.cls===player.cls;})
       .sort(function(a,b){return (b.tier||0)-(a.tier||0);});}
   var skills=_learnedSkills;
-  var sig=player.cls+"|"+skills.map(function(sk){return sk.id;}).join(",");
+  var sig=_learnedKey; /* key 已含職業與技能清單，不再重組簽名字串 */
   if(sig!==learnedBarSig){learnedBarSig=sig;
     for(var i=1;i<=10;i++){
       var el=$("msL"+i);if(!el)continue;
@@ -7781,28 +7780,38 @@ function updateLearnedBar(){ /* 魔法欄第11~20格：已學職業魔法（依�
     }
     var lb=$("learnedBar");if(lb)lb.style.display="none"; /* 已學魔法併入20格魔法欄，不再另佔一列擠畫面 */
   }
+  var _nowL=performance.now();
   for(var j=1;j<=10;j++){
     var sk2=skills[j-1];
-    if(!sk2){setSlot("msL"+j,0,1,0,true,"");continue;}
-    if(sk2.passive){setSlot("msL"+j,0,1,0,false,"被動");continue;}
+    if(!sk2){setSlot("msL"+j,0,1,0,true,"",_nowL);continue;}
+    if(sk2.passive){setSlot("msL"+j,0,1,0,false,"被動",_nowL);continue;}
     var cd=player.skillCds?Math.max(0,player.skillCds[sk2.id]||0):0;
-    setSlot("msL"+j,cd,sk2.cd,castFlash.learned[sk2.id]||0,player.mp<sk2.mp);
+    setSlot("msL"+j,cd,sk2.cd,castFlash.learned[sk2.id]||0,player.mp<sk2.mp,null,_nowL);
   }
 }
-var _buffSecs=[];
-function updateBuffBar(){ /* BUFF 狀態列：增益組合沒變只更新秒數文字，不每秒 innerHTML 重建（UI 更新優化） */
+var _buffSecs=[],_buffBarAct=[];
+function updateBuffBar(){ /* BUFF 狀態列：十種＋職業狀態；組合沒變只更新秒數，不重建 DOM */
   var el=$("buffBar");if(!el||!player)return;
-  var act=BUFF_DEFS.filter(function(d){return player[d.field]>0;});
-  var sig=act.map(function(d){return d.field;}).join("|")||"none";
-  if(sig!==buffBarSig){buffBarSig=sig;perfWrite(1);
-    el.innerHTML=act.length?('<span class="bchip" style="border-color:#ffd75e">✨ BUFF '+act.length+'/22種</span>'+act.map(function(d){
-      return '<span class="bchip" title="'+d.label+'" style="border-color:'+d.color+'">'+d.ic+" <b>"+Math.ceil(player[d.field])+"秒</b></span>";
-    }).join("")):'<span class="bchip empty">✨ BUFF 0/22種 · 自動施放增益魔法</span>';
+  var mask=buffMask(player);
+  if(mask!==buffBarSig){buffBarSig=mask;perfWrite(1);
+    _buffBarAct=[];
+    for(var i=0;i<BUFF_DEFS.length;i++)if(mask&(1<<i))_buffBarAct.push(BUFF_DEFS[i]);
+    var cnt=_buffBarAct.length,html="";
+    if(cnt)html='<span class="bchip" style="border-color:#ffd75e">✨ BUFF '+cnt+'/10種</span>'+
+      _buffBarAct.map(function(d){
+        return '<span class="bchip" title="'+d.label+'（全隊共享）" style="border-color:'+d.color+'">'+d.ic+" <b></b></span>";}).join("");
+    else html='<span class="bchip empty">✨ BUFF 0/10種 · 自動施放增益魔法</span>';
+    CLASS_STATE_DEFS.forEach(function(d){
+      if(player[d.field]>0){_buffBarAct.push(d);
+        html+='<span class="bchip" title="'+d.label+'" style="border-color:'+d.color+'">'+d.ic+" <b></b></span>";}});
+    el.innerHTML=html;
     _buffSecs=Array.prototype.slice.call(el.querySelectorAll("b"));}
-  for(var i=0;i<act.length;i++){var t=Math.ceil(player[act[i].field])+"秒";
-    if(_buffSecs[i]&&_buffSecs[i].textContent!==t){_buffSecs[i].textContent=t;perfWrite(1);}}
+  for(var j=0;j<_buffBarAct.length;j++){var d2=_buffBarAct[j];
+    var rem=buffDefOf(d2.field)?buffRemain(player,d2):(player[d2.field]||0);
+    var t=Math.ceil(rem)+"秒";
+    if(_buffSecs[j]&&_buffSecs[j].textContent!==t){_buffSecs[j].textContent=t;perfWrite(1);}}
 }
-function updateMagicBar(force){ /* 二二十格魔法欄：普攻＋職業魔法×2＋強襲＋範圍＋BUFF共22種＋藥水，冷卻/亮起/藥水數量 */
+function updateMagicBar(force){ /* 二十格魔法欄：普攻＋職業魔法×2＋強襲＋範圍＋BUFF共十種＋藥水，冷卻/亮起/藥水數量 */
   if(!player)return;
   var _t0=performance.now();
   var c=CLASSES[player.cls];
@@ -7813,12 +7822,13 @@ function updateMagicBar(force){ /* 二二十格魔法欄：普攻＋職業魔法
       if(el){el.querySelector(".mic").textContent=c["s"+n].ic;el.querySelector(".mname").textContent=c["s"+n].name;}
     });
   }
-  setSlot("msAtk",Math.max(0,player.atkTimer),c.atkCd,castFlash.atk,false,"");
+  var _nowM=performance.now();
+  setSlot("msAtk",Math.max(0,player.atkTimer),c.atkCd,castFlash.atk,false,"",_nowM);
   [1,2,3,4,5,6,7,8].forEach(function(n){
     var def=skillDefOf(player,n);
-    setSlot("msS"+n,Math.max(0,player["s"+n+"Cd"]),def.cd,castFlash["s"+n],player.mp<def.mp);
+    setSlot("msS"+n,Math.max(0,player["s"+n+"Cd"]),def.cd,castFlash["s"+n],player.mp<def.mp,null,_nowM);
   });
-  setSlot("msPot",Math.max(0,player.potCd||0),POT_CD,castFlash.pot,potions<=0,"×"+potions);
+  setSlot("msPot",Math.max(0,player.potCd||0),POT_CD,castFlash.pot,potions<=0,"×"+potions,_nowM);
   if(force||hudTick%(QUALITY.tier>=2?4:2)===0){updateLearnedBar(); /* 修進場卡住：低畫質已學/BUFF/裝備欄再降頻，冷卻主格仍即時 */
   updateBuffBar();
   updateEquipBar();}
@@ -7846,11 +7856,16 @@ el.innerHTML='<span class="eic">'+it.icon+'</span><span class="ename" style="col
       el.innerHTML='<span class="eic">'+sl.icon+'</span><span class="ename">'+sl.label+"（空）</span>";
     }
   });}
-  setTextCached("equipSum","🪙金幣 "+(player.gold||0)+(bestEquipQuality(player)>=5?" · 🐉世界王裝備":"")+" · 🎁裝備 攻擊+"+Math.round(player.equipAtk*100)+"% 防禦+"+
+  var _bq=bestEquipQuality(player),_be=bestEnhance(player);
+  var _sumKey=(player.gold||0)+"|"+_bq+"|"+Math.round(player.equipAtk*100)+"|"+Math.round(player.equipDef*100)+"|"+
+    player.equipHp+"|"+_be+"|"+Math.round((player.bonusCrit||0)*100)+"|"+Math.round((player.bonusDodge||0)*100)+"|"+
+    Math.round((player.bonusSpd||0)*100)+"|"+Math.round((player.bonusAspd||0)*100)+"|"+(player.bonusMp||0)+"|"+(player.sharedXpTotal||0);
+  if(_sumKey!==updateEquipBar._sumKey){updateEquipBar._sumKey=_sumKey; /* 摘要沒變不重組長字串 */
+  setTextCached("equipSum","🪙金幣 "+(player.gold||0)+(_bq>=5?" · 🐉世界王裝備":"")+" · 🎁裝備 攻擊+"+Math.round(player.equipAtk*100)+"% 防禦+"+
 Math.round(player.equipDef*100)+"% 生命+"+player.equipHp+
-(bestEnhance(player)>0?" · 🔨最高強化 +"+bestEnhance(player)+"/+100":" · 🔨重覆裝備強化+1")+
+(_be>0?" · 🔨最高強化 +"+_be+"/+100":" · 🔨重覆裝備強化+1")+
 " · ✨固定附加 暴擊+"+Math.round((player.bonusCrit||0)*100)+"% 閃避+"+Math.round((player.bonusDodge||0)*100)+"% 移速+"+Math.round((player.bonusSpd||0)*100)+"% 攻速+"+Math.round((player.bonusAspd||0)*100)+"% 魔力+"+(player.bonusMp||0)+
-" · 🤝BUFF全隊共享 · 共享經驗 "+(player.sharedXpTotal||0));
+" · 🤝BUFF全隊共享 · 共享經驗 "+(player.sharedXpTotal||0));}
 }
 function renderMenuStandings(force){
   if(winOpen!=="winMenu"&&!force)return; /* 選單沒開就不重建 DOM（降低 LAG） */
@@ -7870,7 +7885,7 @@ function renderMenuStandings(force){
 "<br>"+(crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"持有王冠守城中：成員在奇岩城裡重生、內城門自由進出；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主":phase===2&&!KING.alive&&crownDropped?"👑 皇冠已從守護塔掉落 — 直接奪冠":phase===2&&!KING.alive?"🗼 反王傑羅亨已倒下 — 打破中庭守護塔掉皇冠可奪，不需再殺君主":"👑 皇冠在中庭守護塔頂，反王傑羅亨與魔女賽尼斯在王座旁守塔干擾；打破中庭守護塔掉皇冠可奪，不需再殺君主")+
 "<br>"+castleTaxText()+
 "<br>"+(phase===1?(bossRef&&bossRef.alive?"🌌 世界王「"+bossRef.name+"」在"+(bossRef.spotLabel||"野外")+"圍攻中，血量 "+Math.ceil(bossRef.hp)+" / "+bossRef.maxHp+"（打死掉史詩～傳說裝備、低機率神話＋大量經驗共享＋祝福BUFF）":"👹 怪物 BOSS 約 "+Math.max(0,Math.ceil(bossTimer))+" 秒後在野外出現，各血盟自動組隊圍攻"):"🌌 世界王 已退回荒原（攻城階段）")+
-"<br>✨ 二十格魔法欄＋BUFF："+(player?BUFF_DEFS.filter(function(d){return player[d.field]>0;}).map(function(d){return d.ic+d.label+" "+Math.ceil(player[d.field])+"秒";}).join(" · ")||"目前無 BUFF（自動施放增益魔法）":"")+
+"<br>✨ 二十格魔法欄＋BUFF："+(player?BUFF_DEFS.filter(function(d){return buffActive(player,d);}).map(function(d){return d.ic+d.label+" "+Math.ceil(buffRemain(player,d))+"秒";}).join(" · ")||"目前無 BUFF（自動施放增益魔法）":"")+
 " · 🧪 藥水 "+potions+" / "+POTION_START+" 瓶（開場 100 瓶低血自動喝）"+
 "<br>📜 回捲：畫面右側按鈕或 H 鍵，不讀秒、瞬間滿血滿魔"+(player&&crownHolder===player.faction?" · 👑 你的血盟持有王冠：按回捲直接回奇岩城王座大廳（回城），回城按鈕／C 鍵同效":" · 買了盟屋按回捲直接回主村、沒盟屋回自己村莊；奪城持有王冠後按回捲改為直接回城")+" · 🗺 M 世界地圖探索傳送 · 🧸 T 變身卡"+
       " · "+musicTxt+(musicOn?"":"（已靜音）")+" · 🔊 音效"+(sfxOn?"開（音量 "+Math.round(sfxVol*100)+"%，大廳/選單可調）":"關")+
@@ -10541,7 +10556,7 @@ pos.needsUpdate=true;G3.channelBeam.visible=true;
 G3._shF=(G3._shF||0)+1;if(QUALITY.tier<=1&&!QUALITY.mobile&&G3._shF%(QUALITY.tier===0?5:8)===0)G3.renderer.shadowMap.needsUpdate=true; /* 陰影隔幀拉長不LAG */ /* 真實陰影隔幀更新：高畫質每2幀、中畫質每3幀（不卡頓） */
 G3.renderer.render(G3.scene,G3.camera);
 G3._labF=(G3._labF||0)+1;
-if(!((QUALITY.tier>=2||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2))&&G3._labF%2===0))drawLabels3(now); /* 正常遊戲修復：手機名牌隔幀畫 */ /* 修進場卡住：省電畫質名牌隔幀畫，CPU留給移動戰鬥 */
+if(!((QUALITY.tier>=2||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)||(typeof PERF!=="undefined"&&PERF.frames>45&&PERF.frameEma>24))&&G3._labF%2===0))drawLabels3(now); /* 慢幀名牌隔幀畫，CPU留給戰鬥 */ /* 正常遊戲修復：手機名牌隔幀畫 */ /* 修進場卡住：省電畫質名牌隔幀畫，CPU留給移動戰鬥 */
 }
 function syncGate3(gate,broken,dt){
 var target=broken?1:0;
@@ -10734,6 +10749,34 @@ function drawCachedText(text,x,y,font,color,stroke){ /* 🌐 MDN canvas 優化�
   }
   ctx.drawImage(sp.cv,Math.round(x-sp.w/2),Math.round(y-sp.base),sp.w,sp.h); /* 整數座標避免次像素重採樣（MDN） */
 }
+var _buffStripCache=(typeof Map!=="undefined")?new Map():null;
+function drawBuffStrip(u,cx,top,scale){ /* 十種BUFF圖示條離屏快取：同組合只畫一次、每幀貼圖（名牌文字繪製是LAG來源之一） */
+  var mask=buffMask(u)&1023;if(!mask)return;
+  var n=0;for(var i=0;i<10;i++)if(mask&(1<<i))n++;
+  var qs=Math.max(.5,Math.round(scale*20)/20);
+  var cell=18*qs,h=16*qs,w=n*cell;
+  var key=mask+"|"+qs,sp=_buffStripCache?_buffStripCache.get(key):null;
+  if(!sp){
+    var SS=2,cv=document.createElement("canvas");
+    cv.width=Math.ceil((w+6*qs)*SS);cv.height=Math.ceil((h+4*qs)*SS);
+    var c=cv.getContext("2d");c.scale(SS,SS);
+    c.fillStyle="rgba(10,10,16,.78)";rrPath(c,0,0,w+6*qs,h+4*qs,8*qs);c.fill();
+    c.strokeStyle="rgba(216,178,90,.8)";c.lineWidth=1.3*qs;rrPath(c,.7*qs,.7*qs,w+4.6*qs,h+2.6*qs,8*qs);c.stroke();
+    c.font=(11.5*qs)+"px sans-serif";c.textAlign="center";c.textBaseline="middle";
+    var idx=0;
+    for(var j=0;j<10;j++)if(mask&(1<<j)){c.fillText(BUFF_DEFS[j].ic,3*qs+(idx+.5)*cell,2*qs+h/2);idx++;}
+    sp={cv:cv,w:w+6*qs,h:h+4*qs};
+    if(_buffStripCache){if(_buffStripCache.size>160){var _it=_buffStripCache.keys();
+      for(var _di=0;_di<40;_di++){var _dk=_it.next();if(_dk.done)break;_buffStripCache.delete(_dk.value);}}
+      _buffStripCache.set(key,sp);}
+  }
+  ctx.drawImage(sp.cv,Math.round(cx-sp.w*scale/qs/2),Math.round(top-2*scale),sp.w*scale/qs,sp.h*scale/qs);
+}
+function bubbleTextWidth(u,font){ /* 泡泡寬度快取：同一句話不每幀 measureText */
+  var key=font+"|"+u.bubble;
+  if(u._bubKey!==key){u._bubKey=key;ctx.font=font;u._bubW=ctx.measureText(u.bubble).width;}
+  return u._bubW;
+}
 function drawLabels3(now){
 var lowLab=QUALITY.tier>=3||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3); /* 修進場卡住：省電/L3只畫角色/怪物/城門/王冠等關鍵名牌，地名/NPC/警衛/傭兵名牌暫停 */
 ctx.clearRect(0,0,innerWidth,innerHeight);
@@ -10766,7 +10809,7 @@ label(z.x,z.y-z.r*.7,60,"🐺 "+z.name,"#cfe8a8",12.5,"700");
 if(phase===2){
 GATE_OBJS.concat(INNER_OBJS).forEach(function(o){ /* 三城門各自血條 */
   if(!nearCam(o.x,o.y,2400))return;
-  label(o.x,o.y,168,o.broken?"💥 "+o.name+"已攻破":"🏰 "+o.name+" "+Math.ceil(Math.max(0,o.hp))+" / "+o.maxHp,
+  label(o.x,o.y,168,o.broken?"💥 "+o.name+"已攻破":"🏰 "+o.name+" "+Math.ceil(Math.max(0,o.hp)/o.maxHp*100)+"%",
     o.broken?"#2e7a44":"#fca5a5",15);
   if(!o.broken)bar(o.x,o.y,150,150,o.hp/o.maxHp,o.inner?"#b87714":"#b01e24",8);
 });
@@ -10774,7 +10817,7 @@ if(nearCam(THRONE.x,THRONE.y,2400))
 label(CROWN.x,CROWN.y-120,230,crownDropped?"👑 皇冠已掉落中庭 · 可奪":"🗼 中庭守護塔 · 打破掉皇冠可奪","#ffe9a8",15);
 if(nearCam(GUARD_TOWER.x,GUARD_TOWER.y,2600)){
 label(GUARD_TOWER.x,GUARD_TOWER.y,468,crownDropped?"💥 守護塔已倒下 · 王冠掉落":
-"🗼 中庭守護塔 "+Math.ceil(Math.max(0,towerHp))+" / "+TOWER_MAX+"（打破掉皇冠可奪，不需再殺君主）",
+"🗼 中庭守護塔 "+Math.ceil(Math.max(0,towerHp)/TOWER_MAX*100)+"%（打破掉皇冠可奪，不需再殺君主）",
 crownDropped?"#4ade80":"#fde68a",15);
 if(!crownDropped)bar(GUARD_TOWER.x,GUARD_TOWER.y,448,170,towerHp/TOWER_MAX,"#a21caf",8);
 }
@@ -10782,7 +10825,7 @@ if(!crownDropped)bar(GUARD_TOWER.x,GUARD_TOWER.y,448,170,towerHp/TOWER_MAX,"#a21
 /* 大攻城攻城車名牌血條 */
 SIEGE_CARS.forEach(function(car){
   if(!nearCam(car.x,car.y,2000))return;
-  label(car.x,car.y,205,car.alive?"🏰 "+car.name+" "+Math.ceil(car.hp)+" / "+car.maxHp:"💥 "+car.name+"已擊毀",
+  label(car.x,car.y,205,car.alive?"🏰 "+car.name+" "+Math.ceil(car.hp/car.maxHp*100)+"%":"💥 "+car.name+"已擊毀",
     car.alive?"#ffd75e":"#fca5a5",14);
   if(car.alive)bar(car.x,car.y,186,110,car.hp/car.maxHp,"#b87714",7);
 });
@@ -10800,11 +10843,11 @@ if(GM.bubbleT>0&&GM.bubble)label(GM.x,GM.y,232,GM.bubble,"#fff7dd",12.5,"700");
 /* 主村盟屋不顯示任何血盟圖示/名牌（五間都不畫字，不頓） */
 /* 反王傑羅亨＋警衛 */
 if(KING.alive&&nearCam(KING.x,KING.y,1400)){
-label(KING.x,KING.y,215,"👑 反王傑羅亨 "+Math.ceil(KING.hp)+" / "+KING_MAX,"#ffd75e",15);
+label(KING.x,KING.y,215,"👑 反王傑羅亨 "+Math.ceil(KING.hp/KING_MAX*100)+"%","#ffd75e",15);
 bar(KING.x,KING.y,196,120,KING.hp/KING_MAX,"#b01e24",8);
 }
 if(WITCH.alive&&nearCam(WITCH.x,WITCH.y,1400)){
-label(WITCH.x,WITCH.y,205,"🔮 魔女賽尼斯 "+Math.ceil(WITCH.hp)+" / "+WITCH_MAX,"#e9d5ff",14);
+label(WITCH.x,WITCH.y,205,"🔮 魔女賽尼斯 "+Math.ceil(WITCH.hp/WITCH_MAX*100)+"%","#e9d5ff",14);
 bar(WITCH.x,WITCH.y,187,104,WITCH.hp/WITCH_MAX,"#a21caf",7);
 }
 if(!lowLab)WALL_GUARDS.forEach(function(gd){
@@ -10891,27 +10934,20 @@ ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.4;ctx.stroke();
 }
 if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
 var gen=u.bubbleKind==="general";
-ctx.font=(gen?"700 12.5px":"700 12px")+" 'Noto Sans TC',sans-serif";
-var bw=Math.min(220,ctx.measureText(u.bubble).width+20);
+var bubFont=(gen?"700 12.5px":"700 12px")+" 'Noto Sans TC',sans-serif";
+var bw=Math.min(220,bubbleTextWidth(u,bubFont)+20);
 var bx2=p.x-bw/2,by2=p.y-60;
 ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";rrPath(ctx,bx2,by2,bw,22,10);ctx.fill();
 ctx.strokeStyle=gen?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.5;rrPath(ctx,bx2,by2,bw,22,10);ctx.stroke();
 ctx.beginPath();ctx.moveTo(p.x-5,by2+22);ctx.lineTo(p.x+5,by2+22);ctx.lineTo(p.x,by2+29);ctx.closePath();
 ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";ctx.fill();
-ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);
+if(bubbleTextWidth(u,bubFont)<=bw-12)drawCachedText(u.bubble,p.x,by2+15.5,bubFont,gen?"#191919":"#fff7dd",false);
+else{ctx.font=bubFont;ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);}
 }
-if(u.fleeing){ctx.font="16px sans-serif";ctx.fillText("💨",p.x+26,p.y-24);} /* 半血撤退中 */
-if(u.stun>0){ctx.font="17px sans-serif";ctx.fillText("💫",p.x+24,p.y-10);}
-if(u.poisonT>0){ctx.font="15px sans-serif";ctx.fillText("☠️",p.x-24,p.y-10);}
-var buffN=0;for(var bdi=0;bdi<BUFF_DEFS.length;bdi++)if(u[BUFF_DEFS[bdi].field]>0)buffN++; /* 不產生陣列（不卡頓） */
-if(buffN){ /* 22種BUFF圖示每列11個、最多兩列，不擠爆名牌 */
-var bCols=Math.min(11,buffN),bRows=Math.ceil(buffN/11);
-var biw=bCols*18,bix=p.x-biw/2,biy=p.y+16;
-ctx.fillStyle="rgba(10,10,16,.78)";rrPath(ctx,bix-3,biy-2,biw+6,16*bRows,8);ctx.fill();
-ctx.strokeStyle="rgba(216,178,90,.8)";ctx.lineWidth=1.3;rrPath(ctx,bix-3,biy-2,biw+6,16*bRows,8);ctx.stroke();
-ctx.font="11.5px sans-serif";
-var bii=0;for(var bdj=0;bdj<BUFF_DEFS.length;bdj++){var bd=BUFF_DEFS[bdj];if(u[bd.field]>0){ctx.fillText(bd.ic,bix+((bii%11)+.5)*18,biy+10.5+Math.floor(bii/11)*16);bii++;}}
-}
+if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24,"16px sans-serif","#ffffff",false); /* 半血撤退中 */
+if(u.stun>0)drawCachedText("💫",p.x+24,p.y-10,"17px sans-serif","#ffffff",false);
+if(u.poisonT>0)drawCachedText("☠️",p.x-24,p.y-10,"15px sans-serif","#ffffff",false);
+drawBuffStrip(u,p.x,p.y+16,1); /* 十種BUFF圖示一列快取貼圖 */
 });
 /* 飄字 */
 floaters.forEach(function(fl){
@@ -10919,7 +10955,7 @@ if(!nearCam(fl.x,fl.y,1250))return;
 var p=project3(fl.x,fl.y,165+(fl.dy||0)+fl.t*46);if(!p)return;
 ctx.globalAlpha=1-fl.t/.95;
 ctx.font="900 "+Math.round(fl.size*1.18)+"px 'Noto Sans TC',sans-serif";
-if(QUALITY.tier<2){ctx.strokeStyle="rgba(0,0,0,.82)";ctx.lineWidth=2.6;
+if(QUALITY.tier<2&&floaters.length<=24&&!(typeof LAGGOV!=="undefined"&&LAGGOV.level>=1)){ctx.strokeStyle="rgba(0,0,0,.82)";ctx.lineWidth=2.6;
 ctx.strokeText(fl.text,p.x,p.y);} /* 低畫質飄字不描邊，省文字繪製 */
 ctx.fillStyle=fl.color;ctx.fillText(fl.text,p.x,p.y);
 });
@@ -12528,8 +12564,7 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   var ls=labelScale(),w=78*ls,topY=c.y-150-bob-16*(ls-1);
   ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(c.x-w/2-11*ls,topY+7*ls,9*ls,0,7);ctx.fill();ctx.stroke();
-  ctx.font=Math.round(11*ls)+"px sans-serif";ctx.textAlign="center";
-  ctx.fillText(f.icon,c.x-w/2-11*ls,topY+11*ls);
+  drawCachedText(f.icon,c.x-w/2-11*ls,topY+11*ls,Math.round(11*ls)+"px sans-serif","#ffffff",false);
   ctx.fillStyle="rgba(0,0,0,.74)";rrPath(ctx,c.x-w/2-1.5,topY-1.5,w+3,16*ls,4);ctx.fill();
   ctx.fillStyle="#7f1d1d";rrPath(ctx,c.x-w/2,topY,w,8*ls,3);ctx.fill();
   ctx.fillStyle=u.hp/u.maxHp>.32?"#b01e24":"#f97316";
@@ -12537,17 +12572,15 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   ctx.fillStyle="#172554";rrPath(ctx,c.x-w/2,topY+9.5*ls,w,4.6*ls,2);ctx.fill();
   ctx.fillStyle="#2e5e8a";
   if(u.mp>0){rrPath(ctx,c.x-w/2,topY+9.5*ls,Math.max(5,w*clamp(u.mp/u.maxMp,0,1)),4.6*ls,2);ctx.fill();}
-  ctx.font=(u.cls==="prince"||u.isPlayer?"900 ":"700 ")+Math.round((u.cls==="prince"||u.isPlayer?17:15)*ls)+"px 'Noto Sans TC',sans-serif";
-  ctx.textAlign="center";
-  var label=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":""); /* VIP 稱號＋等級＋名字 */
-  ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=4;
-  ctx.strokeText(label,c.x,topY-7*ls);
-  ctx.fillStyle=(u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5"; /* 敵方紅名 */
-  ctx.fillText(label,c.x,topY-7*ls);
+  var nameKey2=u.level+"|"+(u.rebirth||0)+"|"+(u.loop||0)+"|"+u.name+"|"+((u.isPlayer||u.human)?1:0)+"|"+vipTag(u);
+  if(u._nameKey!==nameKey2){u._nameKey=nameKey2;
+    u._nameTxt=vipTag(u)+progLabel(u)+" "+u.name+((u.isPlayer||u.human)?"（真人）":"");}
+  drawCachedText(u._nameTxt,c.x,topY-7*ls,
+    (u.cls==="prince"||u.isPlayer?"900 ":"700 ")+Math.round((u.cls==="prince"||u.isPlayer?17:15)*ls)+"px 'Noto Sans TC',sans-serif",
+    (u.isPlayer||u.human)?"#ffe9a8":(player&&joined&&u.faction===player.faction)?"#bfdbfe":"#fca5a5",true); /* 名牌快取貼圖 */
   if(u.cls==="prince"){
     drawGlow("gold",c.x,topY-34*ls,30*ls,.8);
-    ctx.font=Math.round(23*ls)+"px sans-serif";
-    ctx.fillText("👑",c.x,topY-28*ls);
+    drawCachedText("👑",c.x,topY-28*ls,Math.round(23*ls)+"px sans-serif","#ffffff",false);
   }else if(player&&joined&&u.faction!==player.faction&&!inSafe(u.x,u.y)){
     ctx.fillStyle="#b01e24";
     var my=topY-25*ls+Math.sin(now*5+u.id)*2;
@@ -12561,28 +12594,22 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   }
   if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
     var gen2=u.bubbleKind==="general";
-    ctx.font="700 "+Math.round((gen2?13:12.5)*ls)+"px 'Noto Sans TC',sans-serif";
-    var bw2=Math.min(224*ls,ctx.measureText(u.bubble).width+20*ls);
+    var bubFont2="700 "+Math.round((gen2?13:12.5)*ls)+"px 'Noto Sans TC',sans-serif";
+    var bw2=Math.min(224*ls,bubbleTextWidth(u,bubFont2)+20*ls);
     var bx2=c.x-bw2/2,by2=topY-64*ls;
     ctx.fillStyle=gen2?"rgba(255,255,255,.96)":"rgba(12,10,14,.85)";rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.fill();
     ctx.strokeStyle=gen2?"rgba(30,30,30,.6)":f.color;ctx.lineWidth=1.6;rrPath(ctx,bx2,by2,bw2,22*ls,11*ls);ctx.stroke();
     ctx.beginPath();ctx.moveTo(c.x-5*ls,by2+22*ls);ctx.lineTo(c.x+5*ls,by2+22*ls);ctx.lineTo(c.x,by2+29*ls);ctx.closePath();
     ctx.fillStyle=gen2?"rgba(255,255,255,.96)":"rgba(12,10,14,.85)";ctx.fill();
-    ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
-    ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);
+    if(bubbleTextWidth(u,bubFont2)<=bw2-12*ls)
+      drawCachedText(u.bubble,c.x,by2+15*ls,bubFont2,gen2?"#191919":"#fff7dd",false);
+    else{ctx.font=bubFont2;ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
+      ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);}
   }
-  if(u.stun>0){ctx.font=Math.round(19*ls)+"px sans-serif";ctx.fillText("💫",c.x+24*ls,topY-12*ls);}
-  if(u.poisonT>0){ctx.font=Math.round(17*ls)+"px sans-serif";ctx.fillText("☠️",c.x-25*ls,topY-12*ls);} /* 中毒標記 */
-  if(u.stealth>0){ctx.font=Math.round(17*ls)+"px sans-serif";ctx.fillText("👤",c.x+25*ls,topY-30*ls);} /* 暗影隱身標記（同盟視角） */
-  var buffIcons=BUFF_DEFS.filter(function(d){return u[d.field]>0;}); /* BUFF 圖示顯示在頭上名牌下方（22種每列11個） */
-  if(buffIcons.length){
-    var bCols2=Math.min(11,buffIcons.length),bRows2=Math.ceil(buffIcons.length/11);
-    var biw=bCols2*19*ls,bix=c.x-biw/2,biy=topY+17*ls;
-    ctx.fillStyle="rgba(10,10,16,.78)";rrPath(ctx,bix-3*ls,biy-2*ls,biw+6*ls,17*bRows2*ls,8*ls);ctx.fill();
-    ctx.strokeStyle="rgba(216,178,90,.8)";ctx.lineWidth=1.4;rrPath(ctx,bix-3*ls,biy-2*ls,biw+6*ls,17*bRows2*ls,8*ls);ctx.stroke();
-    ctx.font=Math.round(12.5*ls)+"px sans-serif";ctx.textAlign="center";
-    buffIcons.forEach(function(d,i){ctx.fillText(d.ic,bix+((i%11)+.5)*19*ls,biy+(11+Math.floor(i/11)*17)*ls);});
-  }
+  if(u.stun>0)drawCachedText("💫",c.x+24*ls,topY-12*ls,Math.round(19*ls)+"px sans-serif","#ffffff",false);
+  if(u.poisonT>0)drawCachedText("☠️",c.x-25*ls,topY-12*ls,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 中毒標記 */
+  if(u.stealth>0)drawCachedText("👤",c.x+25*ls,topY-30*ls,Math.round(17*ls)+"px sans-serif","#ffffff",false); /* 暗影隱身標記（同盟視角） */
+  drawBuffStrip(u,c.x,topY+17*ls,ls*1.05); /* 十種BUFF圖示一列快取貼圖 */
 }
 
 
@@ -12745,7 +12772,7 @@ function updateWeather(dt){
   WEATHER.uiT-=dt;
   if(WEATHER.uiT<=0){WEATHER.uiT=.3;
     var tint=$("weatherTint"),tintBg=wk.tint||"transparent";
-    if(tint&&WEATHER._tintBg!==tintBg){WEATHER._tintBg=tintBg;tint.style.background=tintBg;} /* 沒變不重設：避免全螢幕色罩反覆重繪/重啟轉場 */
+    if(tint&&WEATHER._tintBg!==tintBg){WEATHER._tintBg=tintBg;tint.style.background=tintBg;tint.style.visibility=tintBg==="transparent"?"hidden":"visible";} /* 晴天色罩整層隱藏 */ /* 沒變不重設：避免全螢幕色罩反覆重繪/重啟轉場 */
     var nt=$("nightTint"),ntOp=Math.round((.35+(WEATHER.cur?WEATHER.cur.moon:0)*.65)*20)/20;
     if(nt&&WEATHER._ntOp!==ntOp){WEATHER._ntOp=ntOp;nt.style.opacity=ntOp;}
     var label=WEATHER.timeIcon+" "+WEATHER.timeName+" · "+WEATHER.kindIcon+" "+WEATHER.kindName;
@@ -12822,7 +12849,7 @@ setInterval(function(){try{
   var bad=false;
   if(canvas&&innerWidth&&innerHeight&&(canvas.width<2||canvas.height<2))bad=true;
   var fl=document.getElementById("flash");
-  if(fl&&parseFloat(fl.style.opacity||"0")>0.05){fl.style.opacity="0";bad=true;}
+  if(fl&&parseFloat(fl.style.opacity||"0")>0.05&&Date.now()-(fl._at||0)>1200){fl.style.opacity="0";fl.style.visibility="hidden";bad=true;}
   var pt=document.getElementById("phaseTransition");
   if(pt&&pt.classList.contains("show")&&window.__ptSince&&Date.now()-window.__ptSince>6000){
     pt.classList.remove("show");bad=true;} /* 過場黑邊卡住自動收起 */
@@ -12994,7 +13021,17 @@ canvas.addEventListener("wheel",function(e){ /* 滾輪縮放 3D 鏡頭 */
 if("ontouchstart" in window)document.body.classList.add("touch");
 /* ===== 中間唯一視窗管理：觀戰選角／結算重選／戰況選單／上鏈紀錄 ===== */
 var winOpen="winWait",winReturn="winWait";
+var _modalReturn=null;
+function closeOtherModals(except){ /* 一次只開一個大視窗，不互相疊住 */
+  if(except!=="world"){var w=$("worldMap");if(w)w.hidden=true;}
+  if(except!=="lw"){var lw=$("lwPanel");if(lw)lw.classList.remove("on");}
+  if(except!=="hn"){var hn=$("hnPanel");if(hn)hn.classList.remove("on");}
+}
+window.__closeOtherModals=closeOtherModals;
+window.__modalReturnSave=function(){if(winOpen){_modalReturn=winOpen;$("centerWin").style.display="none";}};
+window.__modalReturnRestore=function(){if(_modalReturn){var r=_modalReturn;_modalReturn=null;showWin(r);}};
 function showWin(name){
+  closeOtherModals("center");_modalReturn=null;
   winOpen=name;
   $("centerWin").style.display="flex";
   ["winWait","winSettle","winMenu","winChain","winShop","winMall","winSettings","winSync","winCoCreate","winSponsor","winStory"].forEach(function(id){
@@ -13370,39 +13407,40 @@ var chatChannel="world";var dmLanesTop=[],dmLanesBottom=[],dmBaseCache=0,dmBaseA
 var SHOUT_REPLY=["收到！跟緊我，拼命搶城！","好！我掩護你，一起衝！","了解！打最近的敵人，別落單！","收到，君主優先，保護好君主！","好，低血就回村滿血再回來！"];
 function chatLine(tag,tagCls,name,nameColor,text,cls,prio){ /* 原版彈幕：右飛到左；公告在上、公頻對話在下。prio=真人公頻：所有人都要看得到，不被電腦彈幕擠掉 */
   var layer=$("danmaku");if(!layer||!text)return;
-  var chan=(tagCls==="myth"||cls==="myth")?"myth":(tagCls==="sys"||cls==="sys")?"sys":(tagCls==="chain"||cls==="chain")?"chain":"world"; /* 彈幕是公頻：玩家/電腦對話一律公頻全員可見，不再有血盟頻道 */
-  var isTop=(chan==="sys"||chan==="chain"||chan==="myth"); /* 系統公告／奪冠／神話／上鏈→上方；玩家對話／電腦彈幕（world/clan）→下方 */
-  var dmCap=qDanmakuCap();
-  if(layer.children.length>=dmCap&&chan!=="sys"&&chan!=="myth"){
-    if(!prio)return; /* 電腦彈幕太多先略過，保流暢 */
-    /* 真人公頻所有人都要看得到：滿了先移除最舊的非真人彈幕，絕不丟真人訊息 */
-    var dmRemoved=false;
-    for(var dci=0;dci<layer.children.length;dci++){
-      if(!layer.children[dci].dataset.prio){layer.removeChild(layer.children[dci]);dmRemoved=true;break;}}
-    if(!dmRemoved&&layer.children.length>=dmCap+4)return; /* 全是真人公頻時仍封頂，防洗版爆量 */
-  }
-  var d=document.createElement("div");d.className="dm "+chan+(isTop?" dmTop":" dmBottom");
-  d.dataset.prio=(prio||isTop)?"1":"";
-  if(tag){var tg=document.createElement("span");tg.className="dtag";tg.textContent=tag;d.appendChild(tg);}
-  if(name){var w=document.createElement("span");w.className="who";w.textContent=name+"：";d.appendChild(w);}
-  d.appendChild(document.createTextNode(text));
-  layer.appendChild(d);
-  var nowMs=Date.now();
   var vw=window.innerWidth||document.documentElement.clientWidth||800;
   var vh=window.innerHeight||document.documentElement.clientHeight||600;
-  var wpx=Math.min(720,90+text.length*17+(name?name.length*17:0)); /* 寬度估算，不讀 offsetWidth 觸發版面重排 */
-  var speed=vw<760?118:150; /* px/秒：手機慢一點看得清 */
-  var dur=(vw+wpx+30)/speed;
-  var laneH=vw<760?25:31;
-  var lanes=isTop?dmLanesTop:dmLanesBottom, laneCount, base;
-  if(isTop){ /* 上方區：公告跑道由上往下排，只佔畫面上段 */
-    base=vw<760?104:92; /* 避開上方中央上線人數標籤不遮擋 */
-    laneCount=Math.max(2,Math.min(5,Math.floor((vh*.42-base)/laneH)));
-  }else{ /* 下方區：對話跑道貼在魔法欄上方由下往上排，只佔畫面下段，與公告不混 */
-    if(!dmBaseCache||nowMs-dmBaseAt>2000){var mb=$("magicBar"),mr=mb?mb.getBoundingClientRect():null;
-      dmBaseCache=(mr&&mr.height>0&&mr.top>vh*.4)?Math.round(vh-mr.top)+8:(vw<760?176:198);dmBaseAt=nowMs;}
-    base=dmBaseCache; /* 魔法欄位置快取2秒，不每則彈幕量版面 */
-    laneCount=Math.max(2,Math.min(4,Math.floor((vh-base-vh*.55)/laneH)+1));
+  var chan=(tagCls==="myth"||cls==="myth")?"myth":(tagCls==="sys"||cls==="sys")?"sys":(tagCls==="chain"||cls==="chain")?"chain":"world";
+  var isTop=(chan==="sys"||chan==="chain"||chan==="myth");
+  var dmCap=qDanmakuCap();
+  if(layer.children.length>=dmCap){ /* 所有頻道都封頂：系統訊息不再無限堆疊壓住視窗、拖慢合成 */
+    var removed=false;
+    for(var dci=0;dci<layer.children.length;dci++){
+      var ch=layer.children[dci];
+      if(prio&&!ch.dataset.prio){layer.removeChild(ch);removed=true;break;}
+      if(!prio&&isTop&&(ch.dataset.chan==="sys"||ch.dataset.chan==="chain")){
+        layer.removeChild(ch);removed=true;break;}}
+    if(!removed&&!(prio&&layer.children.length<dmCap+4))return; /* 公告橫幅與提示列已顯示同資訊，彈幕略過不堆疊 */
+  }
+  var disp=String(text),lim=vw<760?48:72;
+  if(disp.length>lim)disp=disp.slice(0,lim)+"…"; /* 長訊息截短顯示，完整內容在公告/提示列 */
+  var d=document.createElement("div");d.className="dm "+chan+(isTop?" dmTop":" dmBottom");
+  d.dataset.prio=prio?"1":"";d.dataset.chan=chan;
+  if(tag){var tg=document.createElement("span");tg.className="dtag";tg.textContent=tag;d.appendChild(tg);}
+  if(name){var w=document.createElement("span");w.className="who";w.textContent=name+"：";d.appendChild(w);}
+  d.appendChild(document.createTextNode(disp));
+  layer.appendChild(d);
+  var nowMs=Date.now();
+  var wpx=Math.min(720,90+disp.length*17+(name?name.length*17:0)); /* 寬度估算，不讀 offsetWidth 觸發版面重排 */
+  var speed=vw<760?118:150;
+  var corridor=Math.max(220,vw-(vh<=560&&vw>vh?284:vw<760?96:372));
+  var dur=(corridor+wpx+30)/speed;
+  var shortLand=vh<=560&&vw>vh;
+  var laneH=shortLand?24:vw<760?25:31;
+  var lanes=isTop?dmLanesTop:dmLanesBottom,laneCount=shortLand?1:2,base;
+  if(isTop){ /* 上方跑道固定在公告下方，不飛過任務/地圖/選單 */
+    base=shortLand?196:vw<760?362:268;
+  }else{ /* 下方跑道固定在魔法欄與左下量測牌上方 */
+    base=shortLand?Math.max(120,vh-248):vw<760?232:238;
   }
   var now=nowMs,lane=-1,earliest=Infinity,earlyLane=0;
   for(var i=0;i<laneCount;i++){
@@ -13411,7 +13449,7 @@ function chatLine(tag,tagCls,name,nameColor,text,cls,prio){ /* 原版彈幕：�
     if(freeAt<earliest){earliest=freeAt;earlyLane=i;}
   }
   var delay=0;
-  if(lane<0){lane=earlyLane;delay=Math.min(2600,Math.max(0,earliest-now));}
+  if(lane<0){lane=earlyLane;delay=Math.min(6000,Math.max(0,earliest-now));}
   lanes[lane]=now+delay+((wpx+46)/speed)*1000; /* 前一則尾巴進畫面後這條跑道才再用，不重疊 */
   if(isTop)d.style.top=(base+lane*laneH)+"px";
   else d.style.bottom=(base+lane*laneH)+"px";
@@ -14441,9 +14479,9 @@ function netHostAccept(conn){
       }else if(msg.t==="skill"){
         if(unit.alive){var wn=Math.floor(Number(msg.which)||1);
           if(wn>=3&&wn<=8)castExtra(unit,wn);else castSkill(unit,wn===2?2:1);}
-      }else if(msg.t==="buff22"){ /* 真人新增18種BUFF：房主驗證種類後全隊共享 */
-        var _bd=null;for(var _bdi=0;_bdi<BUFF22_DEFS.length;_bdi++)if(BUFF22_DEFS[_bdi].field===String(msg.f||""))_bd=BUFF22_DEFS[_bdi];
-        if(_bd&&unit.alive)shareAllyBuff(unit,_bd.field,_bd.dur);
+      }else if(msg.t==="buff10"||msg.t==="buff22"){ /* 真人後六種BUFF：房主驗證種類後全隊共享（相容舊版 buff22） */
+        var _bd=buffDefOf(String(msg.f||""));
+        if(_bd&&unit.alive&&BUFF_EXTRA_DEFS.indexOf(_bd)>=0)shareAllyBuff(unit,_bd.field,_bd.dur);
       }else if(msg.t==="potion"){
 if(unit.alive&&unit.hp<unit.maxHp&&(unit.potCd||0)<=0){unit.potCd=POT_CD;heal(unit,Math.max(320,unit.maxHp*.32));}
 }else if(msg.t==="recall"){ /* 真人按回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村莊，全部滿血 */
@@ -15129,8 +15167,8 @@ function gmBless(cx,cy,label){ /* 聖光祝福：範圍內所有血盟一起補�
   units.forEach(function(o){
     if(!o.alive||Math.hypot(o.x-cx,o.y-cy)>340)return;
     heal(o,Math.max(240,o.maxHp*.30));
-    o.buffDef=Math.max(o.buffDef,8);o.buffRegen=Math.max(o.buffRegen||0,10);
-    o.speedBuff=Math.max(o.speedBuff||0,6);n++;
+    applyBuffDef(o,buffDefOf("buffDef"),8);applyBuffDef(o,buffDefOf("buffRegen"),10);
+    applyBuffDef(o,buffDefOf("speedBuff"),6);n++;
   });
   if(n)feed("🛡️ 線上GM聖光祝福"+(label?"（"+label+"）":"")+"：周圍 "+n+" 名角色一起補血＋守護/再生/疾風 BUFF");
   return n>0;

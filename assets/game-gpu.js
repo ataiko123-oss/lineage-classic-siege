@@ -83,20 +83,22 @@ function hwStatusText(){
   return head+gpu+meas+hint;
 }
 HWACCEL.statusText=hwStatusText;
+var _hwEls=null;
 function hwSyncUI(){
+  if(typeof winOpen!=="undefined"&&winOpen!=="winSettings")return; /* 設定視窗沒開：不查 DOM、不組狀態字串，後臺不搶幀 */
   hwApplyCompositing();
-  var btn=document.getElementById("setHwBtn");
-  var st0=document.getElementById("hwStatus");
-  if(btn&&st0&&btn.offsetParent===null&&st0.offsetParent===null)return; /* 設定視窗沒開：不做DOM查詢與狀態字串，後臺不搶幀 */
+  if(!_hwEls)_hwEls={btn:document.getElementById("setHwBtn"),st:document.getElementById("hwStatus"),
+    lb:document.getElementById("setLagBtn"),ls:document.getElementById("lagStatus")};
+  var btn=_hwEls.btn;
   if(btn){var t="⚡ 硬體加速："+hwModeLabel()+"（點切換 "+hwNextLabel(HWACCEL.mode)+"）";
     if(btn.textContent!==t)btn.textContent=t;}
-  var st=document.getElementById("hwStatus");
+  var st=_hwEls.st;
   if(st){var txt=hwStatusText();if(st.textContent!==txt)st.textContent=txt;}
-  var lb=document.getElementById("setLagBtn"),lg=window.__LAG;
+  var lb=_hwEls.lb,lg=window.__LAG;
   if(lb&&lg){var lt="🚦 自動防LAG："+(lg.enabled?"開":"關")+"（點切換"+(lg.enabled?"關":"開")+"）"+
     (lg.level>0?" · L"+lg.level+" "+lg.cause:" · 流暢✓");
     if(lb.textContent!==lt)lb.textContent=lt;}
-  var ls=document.getElementById("lagStatus");
+  var ls=_hwEls.ls;
   if(ls&&lg){var ltxt=lg.statusText();if(ls.textContent!==ltxt)ls.textContent=ltxt;}
 }
 var hwBtn=document.getElementById("setHwBtn");
