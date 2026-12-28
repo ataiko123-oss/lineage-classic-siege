@@ -5,9 +5,9 @@ No download, no sign-up — play free on phone or desktop, portrait & landscape 
 不用下載、不用註冊，手機電腦打開就能玩，全部免費、素材音樂用免費授權／原創，無官方圖檔音樂。直向橫向全螢幕，記錄自動保存、不用同步碼。非官方同人作品，與各原作官方及相關權利人無關。
 
 ## 🏰 Red Lion Siege: Crown War / 天堂經典版攻城遊戲
-Dark-fantasy cinematic castle siege: 5 clans × 2 heroes = 10 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, hunt 3 min → small siege 4 min (big siege 5 min with two real players) → post-siege 3 min, one endless looping match only — real players join anytime, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
+Dark-fantasy cinematic castle siege: 10 clans × 2 heroes = 20 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, hunt 3 min → small siege 4 min (big siege 5 min with two real players) → post-siege 3 min, one endless looping match only — real players join anytime, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
 
-暗黑電影級攻城：兩人一組共五組10人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、打怪3分鐘→小攻城4分鐘（兩名真人觸發大攻城5分鐘）→攻城結束後3分鐘、永遠只有一局循環、玩家隨時加入、一個伺服器（凌晨5–6點後臺維修）。
+暗黑電影級攻城：兩人一組共十組20人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、打怪3分鐘→小攻城4分鐘（兩名真人觸發大攻城5分鐘）→攻城結束後3分鐘、永遠只有一局循環、玩家隨時加入、一個伺服器（凌晨5–6點後臺維修）。
 
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
@@ -20,3 +20,4 @@ Dark-fantasy cinematic castle siege: 5 clans × 2 heroes = 10 fighters, random d
 遊戲內更改原本的解析度和畫面：預設原本解析度＋原本畫面，設定（O鍵）可切解析度 原本/清晰/流暢/省電、畫面 原本/明亮/電影，立即生效一次後固定不跳動並同步到瀏覽器。
 硬體別加速了：關閉硬體加速；解析度固定、遊戲畫面不跳動；之前有視窗的介面用回來。
 BUFF改成十種全隊共享；視窗不要互相擋（自動避讓）；找出會LAG的原因並修好（背景工作/同步/量測降頻、面板開啟降載）。
+改成十組共二十人（兩人一組）；彈幕、商店、回捲都在右下方，不要擋住視窗。
