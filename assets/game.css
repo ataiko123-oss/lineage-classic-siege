@@ -2318,3 +2318,18 @@ body #hnToast button{pointer-events:auto!important;touch-action:manipulation}
  #mmoMenu button{min-height:32px}
  #recallBtn,#shopBtn,#castleBtn,#chatMini{min-height:40px}
 }
+
+/* ===== 視窗不能按修復＋頭上只顯示名字（2026-12-28）=====
+   電腦只顯示名字不顯示BUFF、玩家血條只顯示左上（頭上名牌由程式只畫名字）；
+   所有視窗（中間視窗/世界地圖/天堂W/線上GM）層級高於HUD與裝飾覆蓋層且強制可按，
+   裝飾層（彈幕/過場/暗角/搖桿/天氣/公告）一律不吃觸控，任務窗/左上血條窗本身可按不穿透到畫布。 */
+#centerWin,#worldMap{z-index:60!important;pointer-events:auto!important}
+#centerWin .card,#worldMap .wmCard{pointer-events:auto!important}
+#centerWin button,#centerWin summary,#worldMap button,#lwPanel button,#hnPanel button{
+ pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+#lwPanel,#hnPanel{pointer-events:auto!important}
+#joy,#weatherCanvas,#camHint,#danmaku,#phaseTransition,#vignette,#nightTint,
+#weatherTint,#edgeGlow,#flash,#announce,#zoneBanner,#ticker,#netChip,
+#maintBanner,#weatherChip{pointer-events:none!important}
+#hud #questTrack,#hud #playerBars{pointer-events:auto!important} /* 視窗本身可按，點了不穿透觸發浮動搖桿 */
+#questTrack .hudClose{width:32px;height:32px;pointer-events:auto!important;touch-action:manipulation}

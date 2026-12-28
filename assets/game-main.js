@@ -4544,8 +4544,8 @@ function musTrack(mode){
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
     var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})(); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
-    a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});
+    a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
       try{a.currentTime=0;}catch(e){}startMusic();});
@@ -6411,14 +6411,14 @@ function grantBuff(u,kind,dur,quiet){
   var def=field?buffDefOf(field):null;
   if(def)shareAllyBuff(u,field,dur,0,true); /* BUFF共享：打怪觸發/增益魔法一律全隊共享 */
   if(def){burst(u.x,u.y,def.color,12,105,{vz:150});
-    if(!quiet)addFloater(u.x,u.y,def.ic+" "+def.label+" BUFF "+dur+"秒",def.color,14,30);}
+    if(!quiet&&u.isPlayer)addFloater(u.x,u.y,def.ic+" "+def.label+" BUFF "+dur+"秒",def.color,14,30);} /* 電腦只顯示名字：BUFF飄字只給玩家 */
 }
 function grantRandomBuff(u,dur){ /* 打怪觸發BUFF：十種固定依序輪替、全隊共享 */
   u._buffRot=(u._buffRot||0)+1;var d=BUFF_DEFS[(u._buffRot-1)%BUFF_DEFS.length];
   shareAllyBuff(u,d.field,dur,0,true);
   burst(u.x,u.y,d.color,12,105,{vz:150});
-  addFloater(u.x,u.y,d.ic+" "+d.label+" BUFF "+dur+"秒",d.color,14,30);
-  if(u.isPlayer)feed("✨ 打怪觸發 BUFF（十種）！頭上與魔法欄上方顯示增益圖示與剩餘秒數");
+  if(u.isPlayer)addFloater(u.x,u.y,d.ic+" "+d.label+" BUFF "+dur+"秒",d.color,14,30); /* 電腦只顯示名字不顯示BUFF */
+  if(u.isPlayer)feed("✨ 打怪觸發 BUFF（十種）！魔法欄上方顯示增益圖示與剩餘秒數（頭上只顯示名字、血條只在左上）");
 }
 function castBuff10(u,def){ /* 後六種BUFF施放：全隊共享不限距離、耗少量魔力 */
   if(!u||!u.alive||u.stun>0||u.mp<6)return false;
@@ -10906,7 +10906,7 @@ if(hidden)return;
 var f=FACTIONS[u.faction];
 var p=project3(u.x,u.y,150);if(!p)return;
 var w=u.isPlayer?86:74;
-var showBar=!!(u.isPlayer||u.human); /* 電腦只顯示名字：不畫血條/魔條/等級/BUFF/狀態圖示/血盟色點，只留名字 */
+var showBar=false; /* 電腦只顯示名字不顯示BUFF；玩家血條只顯示左上（頭上只留名字，不畫血條/魔條/BUFF/狀態圖示/血盟色點） */
 var barOff=showBar?0:12; /* 無血條時名字下移貼近角色，不留空位 */
 if(showBar){ /* 血盟色點＋血條/魔條（只有玩家/真人） */
 ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.4;
@@ -12515,11 +12515,12 @@ function drawUnit(u,now){
       ctx.globalAlpha=Math.min(.65,.3+u.rebirth*.01);
       ctx.drawImage(glowSprite("gold"),c.x-62,c.y-48,124,78);ctx.restore();}
   }
-  if(u.buffAtk>0)groundEllipse(u.x,u.y,38+Math.sin(now*7)*2.5,null,"rgba(255,215,94,.85)",3);
-  if(u.buffDef>0){ctx.strokeStyle="rgba(147,197,253,.9)";ctx.lineWidth=3;
+  var _showBuffFx=!!(u.isPlayer||u.human); /* 電腦只顯示名字：腳下BUFF光環也不顯示，只給玩家/真人 */
+  if(_showBuffFx&&u.buffAtk>0)groundEllipse(u.x,u.y,38+Math.sin(now*7)*2.5,null,"rgba(255,215,94,.85)",3);
+  if(_showBuffFx&&u.buffDef>0){ctx.strokeStyle="rgba(147,197,253,.9)";ctx.lineWidth=3;
 ctx.beginPath();ctx.arc(c.x,c.y-58,42,0,7);ctx.stroke();}
-  if(u.speedBuff>0)groundEllipse(u.x,u.y,34+Math.sin(now*9+u.id)*2,null,"rgba(167,243,208,.9)",2.6);
-  if(u.buffRegen>0)groundEllipse(u.x,u.y,30+Math.sin(now*5+u.id)*2.5,"rgba(74,222,128,.14)","rgba(74,222,128,.85)",2.4);
+  if(_showBuffFx&&u.speedBuff>0)groundEllipse(u.x,u.y,34+Math.sin(now*9+u.id)*2,null,"rgba(167,243,208,.9)",2.6);
+  if(_showBuffFx&&u.buffRegen>0)groundEllipse(u.x,u.y,30+Math.sin(now*5+u.id)*2.5,"rgba(74,222,128,.14)","rgba(74,222,128,.85)",2.4);
 var bestQ=bestEquipQuality(u); /* 稀有以上裝備在腳下透出品質光圈；🐉世界王紫金雙環專屬光效 */
 if(bestQ>=5){
   groundEllipse(u.x,u.y,42+Math.sin(now*5+u.id)*3,null,"rgba(232,121,249,.95)",3.4);
@@ -12527,8 +12528,8 @@ if(bestQ>=5){
   ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.5;
   ctx.drawImage(glowSprite("gold"),c.x-66,c.y-52,132,82);ctx.restore();
 }else if(bestQ>=2)groundEllipse(u.x,u.y,35+Math.sin(now*4+u.id)*2.5,null,QUALITIES[bestQ].color,2.2);
-if(u.stealth>0)groundEllipse(u.x,u.y,36+Math.sin(now*8+u.id)*2.5,null,"rgba(192,132,252,.9)",2.8); /* 暗影隱身紫環 */
-if(u.poisonBlade>0)groundEllipse(u.x,u.y,31+Math.sin(now*9+u.id)*2,null,"rgba(163,230,53,.85)",2.4); /* 毒刃綠環 */
+if(_showBuffFx&&u.stealth>0)groundEllipse(u.x,u.y,36+Math.sin(now*8+u.id)*2.5,null,"rgba(192,132,252,.9)",2.8); /* 暗影隱身紫環（電腦不顯示狀態） */
+if(_showBuffFx&&u.poisonBlade>0)groundEllipse(u.x,u.y,31+Math.sin(now*9+u.id)*2,null,"rgba(163,230,53,.85)",2.4); /* 毒刃綠環（電腦不顯示狀態） */
 var bestEnh=bestEnhance(u); /* 強化裝備金色光圈：+越高越亮，+10 滿級強光 */
 if(bestEnh>0){
 groundEllipse(u.x,u.y,40+Math.sin(now*5+u.id)*3,null,
@@ -12563,7 +12564,7 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
   if(u.flash>0)drawGlow("white",c.x,c.y-bob-62,58,.45);
   /* 名牌：血條 + 名字（鏡頭拉遠後等比補償，仍清楚可辨）；只顯示玩家血條，電腦只留名字與血盟色點 */
   var ls=labelScale(),w=78*ls,topY=c.y-150-bob-16*(ls-1);
-  var showBar=!!(u.isPlayer||u.human),barOff=showBar?0:12*ls; /* 電腦只顯示名字：無血盟圖示/等級/狀態 */
+  var showBar=false,barOff=12*ls; /* 電腦只顯示名字不顯示BUFF；玩家血條只顯示左上，頭上只留名字 */
   if(showBar){
   ctx.fillStyle=f.color;ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.arc(c.x-w/2-11*ls,topY+7*ls,9*ls,0,7);ctx.fill();ctx.stroke();
@@ -13383,16 +13384,18 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
 $("setAutoBtn").addEventListener("click",function(){toggleAuto();});
 $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練功圖示點按切換手動/自動 */
-/* ===== 按鈕不能按修復（2026-12-28）=====
+/* ===== 按鈕/視窗不能按修復（2026-12-28）=====
    手機手指按下後稍微滑動，瀏覽器把 click 派給共同祖先、按鈕就收不到，看起來像按不下去；
-   主執行緒忙（打怪/特效）時 click 也容易被吃掉。改為：HUD 按鈕在 pointerup 判定
-   （按下與放開都在按鈕範圍附近、時間<800ms）就直接觸發，並攔截隨後重複的原生 click 防連按兩次。 */
+   主執行緒忙（打怪/特效）時 click 也容易被吃掉。改為：HUD 與所有視窗（中間視窗商店/商城/
+   設定/選單/劇情/共創/贊助、世界地圖、天堂W、線上GM、提示框）內的按鈕都在 pointerup 判定
+   （按下與放開都在按鈕範圍附近、時間<800ms）就直接觸發，並攔截隨後重複的原生 click 防連按兩次；
+   視窗內捲動距離門檻較嚴（28px），滑動捲視窗不會誤觸按鈕。 */
 (function(){
   var down=null,swallow={el:null,at:0};
   function btnOf(e){
     var t=e.target;
     if(!t||!t.closest)return null;
-    var b=t.closest("#hud button,#hnBadge,#miniWrap");
+    var b=t.closest("#hud button,#hnBadge,#miniWrap,#centerWin button,#centerWin summary,#worldMap button,#lwPanel button,#hnPanel button,#hnToast button"); /* 視窗內按鈕一樣放開即觸發，不被捲動/忙碌吃掉click */
     if(!b||b.disabled)return null;
     if(b.id==="chatSend")return null; /* 表單送出走原生 submit */
     return b;
@@ -13405,7 +13408,8 @@ $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練
     if(!down||e.pointerId!==down.id)return;
     var b=down.el,dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.at;
     down=null;
-    if(dt>800||dx*dx+dy*dy>40*40)return; /* 長按/拖曳不觸發 */
+    var _lim=b.closest("#centerWin,#worldMap,#lwPanel,#hnPanel")?28:40; /* 視窗內捲動不誤觸：門檻較嚴 */
+    if(dt>800||dx*dx+dy*dy>_lim*_lim)return; /* 長按/拖曳不觸發 */
     var r=b.getBoundingClientRect();
     if(e.clientX<r.left-14||e.clientX>r.right+14||e.clientY<r.top-14||e.clientY>r.bottom+14)return;
     swallow={el:b,at:Date.now()};
@@ -13413,9 +13417,11 @@ $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練
   },true);
   document.addEventListener("pointercancel",function(){down=null;},true);
   document.addEventListener("click",function(e){
-    if(swallow.el&&Date.now()-swallow.at<500){
-      var b=e.target&&e.target.closest?e.target.closest("#hud button,#hnBadge,#miniWrap"):null;
-      if(b===swallow.el&&e.isTrusted){e.stopPropagation();e.preventDefault();swallow={el:null,at:0};}
+    /* 放開已觸發過：隨後的原生 click 一律攔截，不只攔同一顆按鈕——
+       觸發後視窗切換（商店→設定/選角→進場），原生 click 會改落到新視窗
+       同位置的按鈕（例如設定裡的「回到開始介面」），看起來像視窗亂跳/不能按 */
+    if(swallow.el&&Date.now()-swallow.at<400&&e.isTrusted){
+      e.stopPropagation();e.preventDefault();swallow={el:null,at:0};
     }
   },true);
 })();
