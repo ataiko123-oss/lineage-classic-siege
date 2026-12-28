@@ -43,11 +43,12 @@ var WITCH_HOME0={x:CX-205,y:870};                 // 魔女賽尼斯站在王座
 var GATE_DIRS={s:{x:0,y:1},n:{x:0,y:-1},w:{x:-1,y:0},e:{x:1,y:0}}; /* 城門朝外方向：南門朝南、北門朝北… */
 function gateApproach(gt,distOut){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x+d.x*distOut,y:gt.y+d.y*distOut};} /* 門外接近點 */
 function gateInside(gt,distIn){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x-d.x*distIn,y:gt.y-d.y*distIn};} /* 門內落點 */
-var GAME_TIME=9*60;           /* 整輪九分鐘：打怪3分鐘＋大攻城3分鐘＋攻城結束後3分鐘自由打怪（沒有小攻城、只有大攻城） */
+var GAME_TIME=9*60;           /* 一般整輪九分鐘：打怪3分鐘＋一般攻城3分鐘＋攻城結束後3分鐘自由打怪（大攻城整輪11分鐘） */
 var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分鐘（野外音樂；有新玩家加入就從打怪時間重新開始） */
-var SIEGE_TIME=3*60;          /* 第二階段大攻城三分鐘（四台攻城車；沒有小攻城，不分玩家人數） */
-var BIG_SIEGE_TIME=3*60;      /* 大攻城三分鐘：永遠大攻城、四台攻城車，結束銜接攻城結束後3分鐘自由打怪 */
-var MAX_GAME_TIME=HUNT_TIME+BIG_SIEGE_TIME+3*60; /* 整輪9分鐘：同步/還原計時上限（舊版5分鐘大攻城存檔還原時自動截到9分鐘內） */
+var SIEGE_TIME=3*60;          /* 第二階段一般攻城三分鐘（兩台攻城車：左門一台、右門一台） */
+var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：有三名玩家變大攻城（四台攻城車：左門兩台、右門兩台），結束銜接攻城結束後3分鐘自由打怪 */
+var BIG_SIEGE_HUMANS=3;       /* 真人玩家滿三名就變大攻城五分鐘，未滿三名是一般攻城三分鐘 */
+var MAX_GAME_TIME=HUNT_TIME+BIG_SIEGE_TIME+3*60; /* 大攻城整輪11分鐘：同步/還原計時上限 */
 var POST_TIME=3*60;           /* 第三階段：攻城結束後三分鐘自由打怪（怪物與世界王重生、全員自由打怪升級；奪城血盟警衛六名跟隨玩家一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂） */
 var postSiege=false;          /* true=攻城結束後自由打怪階段（最後3分鐘） */
 function isHuntPhase(){return phase===1||postSiege;} /* 打怪階段或奪城後自由打怪：怪物/撿裝/技能都照野外規則 */
@@ -4098,8 +4099,8 @@ function questInfo(){
     return{title:"守城：守住中庭守護塔",sub:"👑 敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主 · 剩餘 "+fmtTime(timeLeft)+"<br>"+recallTxt};
   if(crownHolder>=0){var hp2=princeOf(crownHolder);
     return{title:"奪冠：打破中庭守護塔掉皇冠",sub:"👑 "+FACTIONS[crownHolder].name+"持有王冠 · 破外城左／右門→內城一門→打中庭守護塔掉皇冠可奪，不需殺君主 · 剩餘 "+fmtTime(timeLeft)+"<br>"+recallTxt};}
-  return{title:"大攻城 3 分鐘：四台攻城車分攻外城左門與右門（沒有小攻城）",
-    sub:("🏰 攻城車存活 "+SIEGE_CARS.filter(function(c){return c.alive;}).length+"/4（左門兩台、右門兩台撞門）· 電腦會自己打怪打人 · ")+
+  return{title:siegeScaleText()+"：攻城車分攻外城左門與右門",
+    sub:("🏰 攻城車存活 "+SIEGE_CARS.filter(function(c){return c.alive;}).length+"/"+siegeCarTotal()+(isBigSiege()?"（左門兩台、右門兩台撞門）":"（左門一台、右門一台撞門；有三名玩家變大攻城5分鐘）")+" · 電腦會自己打怪打人 · ")+
       "🏰 外城左右兩門 "+gateText(false)+" → 🚪 內城一門 "+gateText(true)+
       " → 🗼 中庭守護塔 "+(crownDropped?"已打破，皇冠掉落可奪":Math.ceil(towerHp))+
       "（王座旁反王傑羅亨 "+(KING.alive?Math.ceil(KING.hp):"已倒下")+" 守塔干擾）<br>"+recallTxt};
@@ -4233,7 +4234,7 @@ function worldTravel(kind){
 function updatePhaseClock(){ /* 左上只顯示打怪／攻城／攻城結束時間：目前階段倒數亮起、未到顯示3:00、已過變淡 */
   var seg,huntT,siegeT,postT;
   if(matchState==="settlement"){seg="done";huntT=0;siegeT=0;postT=0;}
-  else if(phase===1){seg="hunt";huntT=Math.max(0,timeLeft-SIEGE_TIME-POST_TIME);siegeT=BIG_SIEGE_TIME;postT=POST_TIME;} /* 只有大攻城：攻城段永遠顯示3:00 */
+  else if(phase===1){seg="hunt";huntT=Math.max(0,timeLeft-SIEGE_TIME-POST_TIME);siegeT=siegeDuration();postT=POST_TIME;} /* 攻城段預覽：未滿三名玩家顯示3:00、滿三名顯示5:00 */
   else if(postSiege){seg="post";huntT=0;siegeT=0;postT=Math.max(0,timeLeft);}
   else{seg="siege";huntT=0;siegeT=Math.max(0,timeLeft-POST_TIME);postT=POST_TIME;}
   setTextCached("pcHuntT",fmtTime(huntT));setTextCached("pcSiegeT",fmtTime(siegeT));setTextCached("pcPostT",fmtTime(postT));
@@ -4254,7 +4255,7 @@ function updateMmoHud(){ /* 任務追蹤＋區域橫幅＋小地圖＋變身按�
     _qs="攻城倒數 "+fmtTime(Math.max(0,timeLeft-SIEGE_TIME-POST_TIME))+" · 目前在 "+zi.name;}
   else if(postSiege){_qt="🏰 攻城結束，自由打怪升級";
     _qs=(crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"持有王冠":"王冠未定")+" · 目前在 "+zi.name;}
-  else{_qt="⚔️ 攻城：破外門→內門→守護塔奪冠";
+  else{_qt="⚔️ "+siegeName()+"：破外門→內門→守護塔奪冠";
     _qs=(crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"守城中":"王冠還沒被奪下")+" · 目前在 "+zi.name;}
   setTextCached("questText",_qt);setTextCached("questSub",_qs);
   setTextCached("miniZone",zi.name);
@@ -4309,15 +4310,22 @@ function guardReachable(u,g){ /* 警衛駐守範圍：外城門警衛只與城�
   return g.innerPost?z>=1:z<=1;
 }
 resetWallGuards();
-/* ===== 只有大攻城（2026-12-28）：沒有小攻城，不分玩家人數、純電腦局也一樣——
-   攻城時間三分鐘、四台攻城車（左門兩台、右門兩台）推進撞門（破外門→撞內門）。
+/* ===== 一般攻城／大攻城（2026-12-28 更正）：
+   一般攻城時間三分鐘（兩台攻城車：左門一台、右門一台）；
+   有三名玩家（真人滿三名）變大攻城五分鐘（四台攻城車：左門兩台、右門兩台）。
+   判定時點：攻城開始時依當下真人數決定；攻城中重連補滿三名也會升級大攻城，
+   剩餘攻城時間補足到總共五分鐘、再補兩台攻城車。升級後不因有人離開降回一般攻城。
    有新玩家加入就從打怪時間重新開始（整輪重開、全員回村、Lv.1重升、只留金幣與永久神武），
    斷線重連／主機接管重連不算新加入、不重開。電腦會自己打怪打人（見 huntThink／aiThink 主動索敵）。 ===== */
 var SIEGE_CARS=[],bigSiegeTriggered=false,bigSiegeAnnounced=false,bigSiegePendingAnnounced=false;
-var SMALL_SIEGE_HUMANS=0,BIG_SIEGE_HUMANS=0; /* 已取消小攻城：不分人數永遠大攻城（保留變數供舊同步/文案相容，判定一律走大攻城） */
+var siegeCarsSpawned=false,bigSiegePendingBig=null; /* siegeCarsSpawned=本輪攻城車已出車；bigSiegeTriggered=本輪已是大攻城 */
 function siegeHumanCount(){var n=0;for(var i=0;i<units.length;i++)if(units[i].isPlayer||units[i].human)n++;return n;} /* 本機玩家＋遠端真人總數（setupGame後本機玩家human旗標也要算） */
-function siegeScaleText(n){return "大攻城（3分鐘、四台攻城車）";} /* 沒有小攻城：不分人數永遠大攻城3分鐘 */
-function siegeRuleText(){return "只有大攻城3分鐘、電腦會自己打怪打人";}
+function isBigSiege(n){return bigSiegeTriggered||(n==null?siegeHumanCount():n)>=BIG_SIEGE_HUMANS;} /* 已升級大攻城，或真人滿三名 */
+function siegeDuration(n){return isBigSiege(n)?BIG_SIEGE_TIME:SIEGE_TIME;} /* 一般攻城3分鐘、大攻城5分鐘 */
+function siegeCarTotal(n){return isBigSiege(n)?4:2;} /* 一般攻城兩台、大攻城四台 */
+function siegeName(n){return isBigSiege(n)?"大攻城":"一般攻城";}
+function siegeScaleText(n){return isBigSiege(n)?"大攻城（5分鐘、四台攻城車）":"一般攻城（3分鐘、兩台攻城車）";}
+function siegeRuleText(){return "一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人";}
 function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新開始。房主／單機權威執行，客戶端由房主同步新一輪（mid變更自動重置） */
   if(typeof netRole!=="undefined"&&netRole==="client")return false;
   var goldBySlot={}; /* 只留金幣：本機與所有遠端真人的金幣先記下，重開後逐位還原（永久神武/VIP由setupGame帶回） */
@@ -4327,7 +4335,7 @@ function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新
   units.forEach(function(u){if((u.isPlayer||u.human)&&goldBySlot[u.id]!=null)u.gold=goldBySlot[u.id];});
   if(player&&playerSave)playerSave.gold=player.gold||0;
   var n=siegeHumanCount();
-  bigSiegePendingAnnounced=true; /* 已在下方公告大攻城，不重複跳checkBigSiegePending */
+  bigSiegePendingAnnounced=true;bigSiegePendingBig=isBigSiege(n); /* 已在下方公告攻城規模，不重複跳checkBigSiegePending */
   if(joined){try{hideWin();$("hud").style.display="block";}catch(e){}}
   try{syncPhaseMusic();}catch(e){} /* 回野外田野風 */
   announce("🐺 玩家加入，從打怪時間開始！",
@@ -4338,33 +4346,60 @@ function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新
   if(typeof netRole!=="undefined"&&netRole==="host"&&typeof netBroadcast==="function")netBroadcast(); /* 立即同步所有真人回打怪時間 */
   return true;
 }
-function spawnSiegeCars(count){ /* 攻城車：只有大攻城、永遠4台（左門兩台、右門兩台）；已有的車保留不重置，只補新車 */
-  var total=count||4;
+function spawnSiegeCars(count){ /* 攻城車：一般攻城2台（左門一台、右門一台）、大攻城4台（左門兩台、右門兩台）；已有的車保留不重置，只補新車 */
+  var total=count||2;
   for(var i=SIEGE_CARS.length;i<total;i++){
-    var gate=GATE_OBJS[i%2]; /* 大攻城左門右門各兩台 */
+    var gate=GATE_OBJS[i%2]; /* 左門右門輪流出車：一般攻城左右各一台，大攻城左右各兩台 */
     var ap=gateApproach(gate,760); /* 大地圖攻城車從更遠推進 */
     SIEGE_CARS.push({id:i,isSiegeCar:true,name:gate.name+"攻城車"+(i<2?"一":"二"),faction:-98,side:i,outerIdx:i%2,innerIdx:0,lane:i%2?1:-1,
       x:ap.x,y:ap.y+(i<2?-138:138),
       hp:2600,maxHp:2600,alive:true,
       face:Math.atan2(gate.y-ap.y,gate.x-ap.x),dir:1,walk:0,moving:false,ramCd:1.2+i*.35,flash:0,swing:0});
   }
-  if(total>=4)bigSiegeTriggered=true;
+  if(total>0)siegeCarsSpawned=true;
 }
-function checkBigSiegePending(){ /* 只有大攻城：打怪階段先預告一次，等打怪時間到直接大攻城3分鐘（不分玩家人數） */
-  if(phase!==1||bigSiegeTriggered||bigSiegePendingAnnounced||matchState!=="playing")return;
-  bigSiegePendingAnnounced=true;
-  feed("🏰 本輪只有大攻城：等打怪時間到，大攻城 3 分鐘（四台攻城車、沒有小攻城），結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
+function checkBigSiegePending(){ /* 打怪階段先預告本輪攻城規模；真人數跨過三名門檻時再預告一次 */
+  if(phase!==1||matchState!=="playing")return;
+  var big=isBigSiege();
+  if(bigSiegePendingAnnounced&&bigSiegePendingBig===big)return;
+  bigSiegePendingAnnounced=true;bigSiegePendingBig=big;
+  feed(big?"🏰 本輪有三名玩家（真人 "+siegeHumanCount()+" 名）：等打怪時間到變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人！"
+          :"🏰 本輪一般攻城：等打怪時間到，一般攻城 3 分鐘（兩台攻城車）；有三名玩家就變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
 }
-function maybeTriggerBigSiege(){ /* 只有大攻城：不分玩家人數、純電腦局也一樣，四台攻城車、攻城共3分鐘（房主/單機判定，客戶端由房主同步攻城車） */
-  if(phase!==2||postSiege||bigSiegeTriggered||matchState!=="playing")return;
-  if(typeof netRole!=="undefined"&&netRole==="client")return;
-  spawnSiegeCars(4); /* 大攻城：四台攻城車左門兩台、右門兩台（攻城時間三分鐘，不再延長） */
-  bigSiegeAnnounced=true;
-  announce("🔥 大攻城開始！敢來的都是勇者！","只有大攻城、攻城時間三分鐘 — 左門兩台、右門兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
-  feed("🏰 大攻城開始（3 分鐘、沒有小攻城）：四台攻城車左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後 3 分鐘自由打怪！");
-  try{addBlock("大攻城","只有大攻城3分鐘：四台攻城車左門兩台、右門兩台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
+function announceBigSiege(midSiege){
+  announce("🔥 大攻城開始！敢來的都是勇者！",
+    (midSiege?"有三名玩家，變大攻城 — 攻城時間補足到五分鐘（攻城剩餘 "+fmtTime(Math.max(0,timeLeft-POST_TIME))+"），再補兩台攻城車共四台（左門兩台、右門兩台）推進撞門"
+             :"有三名玩家，變大攻城五分鐘 — 左門兩台、右門兩台共四台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門")
+    +"；結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+  feed("🏰 大攻城開始（5 分鐘、四台攻城車）：左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後 3 分鐘自由打怪！");
+  try{addBlock("大攻城","有三名玩家變大攻城5分鐘：四台攻城車左門兩台、右門兩台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
   SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
   sfx("gateBreak",GATE.x,GATE.y,1.2);
+}
+function upgradeToBigSiege(midSiege,alreadyExtended){ /* 變大攻城：攻城總時間補足到五分鐘（alreadyExtended=還原/追趕時時間已含延長，不重複補） */
+  if(bigSiegeTriggered&&!alreadyExtended)return false;
+  bigSiegeTriggered=true;
+  if(!alreadyExtended)timeLeft+=BIG_SIEGE_TIME-SIEGE_TIME;
+  spawnSiegeCars(4); /* 大攻城四台攻城車：左門兩台、右門兩台 */
+  announceBigSiege(midSiege);
+  return true;
+}
+function maybeStartOrUpgradeSiege(){ /* 攻城開始依真人數出車：未滿三名一般攻城3分鐘兩台車、滿三名大攻城5分鐘四台車；攻城中補滿三名升級大攻城（房主/單機判定，客戶端由房主同步攻城車） */
+  if(phase!==2||postSiege||matchState!=="playing")return;
+  if(typeof netRole!=="undefined"&&netRole==="client")return;
+  if(!siegeCarsSpawned){
+    siegeCarsSpawned=true;bigSiegeAnnounced=true;
+    if(bigSiegeTriggered){upgradeToBigSiege(false,true);return;} /* 還原/離線追趕已是大攻城且時間已延長：只補齊四台車 */
+    if(siegeHumanCount()>=BIG_SIEGE_HUMANS){upgradeToBigSiege(false,false);return;}
+    spawnSiegeCars(2); /* 一般攻城兩台攻城車：左門一台、右門一台 */
+    announce("⚔️ 一般攻城開始！敢來的都是勇者！","一般攻城時間三分鐘 — 左門一台、右門一台共兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；有三名玩家就變大攻城五分鐘（四台攻城車）；結束銜接攻城結束後 3 分鐘自由打怪；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+    feed("🏰 一般攻城開始（3 分鐘、兩台攻城車）：左門一台、右門一台撞門中，警衛弓箭手會集火攻城車；有三名玩家變大攻城 5 分鐘（四台攻城車）；電腦會自己打怪打人；結束銜接攻城結束後 3 分鐘自由打怪！");
+    try{addBlock("一般攻城","一般攻城3分鐘：兩台攻城車左門一台、右門一台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
+    SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
+    sfx("gateBreak",GATE.x,GATE.y,1.2);
+    return;
+  }
+  if(!bigSiegeTriggered&&siegeHumanCount()>=BIG_SIEGE_HUMANS)upgradeToBigSiege(true,false); /* 攻城中重連補滿三名：變大攻城五分鐘 */
 }
 function damageSiegeCar(src,car,amount){
   if(!car||!car.alive||phase===1)return;
@@ -4381,7 +4416,7 @@ function damageSiegeCar(src,car,amount){
 }
 function updateSiegeCars(dt){
   if(phase!==2||postSiege)return;
-  maybeTriggerBigSiege();
+  maybeStartOrUpgradeSiege();
   SIEGE_CARS.forEach(function(car){
     if(car.flash>0)car.flash-=dt;
     if(!car.alive){car.moving=false;return;}
@@ -4501,7 +4536,7 @@ function showTransition(item){
   var el=$("phaseTransition");if(!el)return;
   if(typeof voiceSay==="function"){ /* 人聲播報重要階段 */
     var say={siege:"攻城開始！破城門，奪王冠！",crown:"王冠已被奪取！城內的非奪冠血盟，全部傳回村莊或盟屋！",
-      settle:"本輪結算，下一輪即將開始。",next:"下一輪開始！先打怪三分鐘，再大攻城三分鐘（沒有小攻城），攻城結束後自由打怪三分鐘！電腦會自己打怪打人！"}[item.kind];
+      settle:"本輪結算，下一輪即將開始。",next:"下一輪開始！先打怪三分鐘，再一般攻城三分鐘，有三名玩家變大攻城五分鐘，攻城結束後自由打怪三分鐘！電腦會自己打怪打人！"}[item.kind];
     if(/自由打怪/.test(item.title))say="攻城結束！自由打怪三分鐘，怪物重生，全員打怪升級！";
     if(say)voiceSay(say,item.kind==="siege"||item.kind==="crown");
   }
@@ -5199,7 +5234,7 @@ function setupGame(){ /* 開下一輪循環：每輪電腦金幣歸0、等級歸
   if(window.LW_SYNC&&window.LW_SYNC.reset)window.LW_SYNC.reset(matchNo); /* 舊單位已清除後才重置天堂W設施，避免自動存檔把舊裝備/技能寫回下一輪 */
   crownHolder=-1;holdTime=FACTIONS.map(function(){return 0;});kills=FACTIONS.map(function(){return 0;});captures=FACTIONS.map(function(){return 0;});
   castleTaxRate=.10;castleTreasury=0;castleTaxTimer=30;castleTaxTotal=FACTIONS.map(function(){return 0;}); /* 下一輪循環：城堡稅收歸0、稅率回預設10%，奪城後開始收稅 */
-  phase=1;SIEGE_CARS=[];bigSiegeTriggered=false;bigSiegeAnnounced=false;bigSiegePendingAnnounced=false;mobKills=FACTIONS.map(function(){return 0;});randomizeMap();spawnMonsters(); /* 🎲 每輪隨機經典地圖：獵場/世界王/樹林/天氣每輪不同 */
+  phase=1;SIEGE_CARS=[];bigSiegeTriggered=false;bigSiegeAnnounced=false;bigSiegePendingAnnounced=false;siegeCarsSpawned=false;bigSiegePendingBig=null;mobKills=FACTIONS.map(function(){return 0;});randomizeMap();spawnMonsters(); /* 🎲 每輪隨機經典地圖：獵場/世界王/樹林/天氣每輪不同 */
   KING.deadThisMatch=false; /* 下一輪循環：反王傑羅亨重新出現守護王座（上一輪死後不復活的狀態清除） */
   resetCastleDefenses();resetWallGuards();
 timeLeft=GAME_TIME;elapsed=0;potions=POTION_START;matchState="playing"; /* 每輪開始藥水 100 瓶 */settleLeft=0;syncAutoBtn();syncSettingBtns();
@@ -5269,7 +5304,7 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*74;
   if(joined){player.name=getPlayerName();applyMyTitles(player);
     if(restorePermWeapon(player))feed("🌌 下一輪循環：一般裝備已消失重打，現金購買的【永久神武】自動穿回（"+player.equip.weapon.name+" +"+(player.equip.weapon.enhance||0)+"）");} /* 真人名字維持原樣；觀戰時該位置是電腦，用英文名 */
   if(!joined)player.isPlayer=false; /* 還沒加入不標真人：三十人全是電腦，24H自動對戰中，玩家加入換掉一個電腦位並從打怪時間重新開始 */
-  else player.human=true; /* 已加入：本機玩家也是真人，真人人數顯示算得到（攻城不分人數、只有大攻城） */
+  else player.human=true; /* 已加入：本機玩家也是真人，真人人數顯示算得到（滿三名玩家變大攻城五分鐘） */
   if(netRole==="host"){ /* 下一輪：真人保留原位置繼續取代電腦，重選職業已生效 */
     netMatchId++;
     Object.keys(netPeers).forEach(function(pid){
@@ -7252,7 +7287,7 @@ else if(phase===2&&!postSiege&&u.objTarget&&u.objTarget.alive&&dist(u,u.objTarge
 /* ================= 王冠 / 奪冠（王座＋反王傑羅亨） ================= */
 
 /* ===== 🛡️ 奪冠後六名警衛＋🏰 攻城結束後3分鐘 =====
-   打怪3分鐘（野外音樂）→大攻城3分鐘（攻城音樂、三個門各兩名弓箭手）→攻城結束後3分鐘：
+   打怪3分鐘（野外音樂）→一般攻城3分鐘／大攻城5分鐘（攻城音樂、三個門各兩名弓箭手）→攻城結束後3分鐘：
    攻城結束後怪物與世界王重生、全員自由打怪，奪城血盟警衛六名跟隨玩家一起打怪
    （騎士/妖精/魔法師各二名，自動打靠近的怪物與敵人，陣亡12秒後重新僱傭歸隊維持六名），皇冠鎖定不再易主。
    奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂（phaseMusicMode 已判定）。
@@ -7345,7 +7380,7 @@ function updateMercenaries(dt){
     }
   }
 }
-function startPostSiegePhase(){ /* 大攻城3分鐘結束 → 攻城結束後3分鐘自由打怪 */
+function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分鐘）→ 攻城結束後3分鐘自由打怪 */
   if(postSiege)return;
   postSiege=true;
   var holder=crownHolder;
@@ -7356,7 +7391,7 @@ function startPostSiegePhase(){ /* 大攻城3分鐘結束 → 攻城結束後3�
     holder>=0?FACTIONS[holder].name+"奪城成功 — 皇冠鎖定，僱警衛六名跟隨玩家一起打怪；怪物與世界王已在野外重生，全員自由打怪升級＋PK、撿裝備強化"
              :"本輪尚無血盟奪城 — 怪物與世界王已在野外重生，最後 3 分鐘全員自由打怪升級＋PK、撿裝備強化",true);
   feed("🐺 攻城結束後 3 分鐘自由打怪：怪物重生、世界王約 30 秒後登場，全員自由打怪升級；🎵 奪冠後音樂《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
-  addBlock("攻城結束後自由打怪","大攻城三分鐘結束，進入攻城結束後3分鐘自由打怪｜"+(holder>=0?FACTIONS[holder].name+"奪城，警衛六名跟隨玩家一起打怪":"尚無血盟奪城，全員自由打怪"),false);
+  addBlock("攻城結束後自由打怪",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入攻城結束後3分鐘自由打怪｜"+(holder>=0?FACTIONS[holder].name+"奪城，警衛六名跟隨玩家一起打怪":"尚無血盟奪城，全員自由打怪"),false);
   if(holder>=0)ensureMercenaries(holder,false);
   syncPhaseMusic(); /* 奪冠血盟→奪冠後音樂《城牆凱旋》、其他→野外音樂 */
   playTransition("post","🐺 攻城結束 · 自由打怪3分鐘",
@@ -7512,7 +7547,7 @@ function startSiegePhase(){
   }).join("；");
   mythBurst(GATE.x,GATE.y+40); /* 🌌 血盟攻城戰爭開場特效 */
   announce("🔥 敢來的都是勇者！攻城開始！","城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭 — 破外城任一門、破內城任一門、打破中庭守護塔掉皇冠可奪，不需再殺君主；拿到皇冠後再打破中庭守護塔掉皇冠即可易主，不需殺君主，持冠血盟在奇岩城裡重生、內城門自由進出！三城門兩側箭塔共有六名警衛弓箭手，王座旁反王傑羅亨與魔女賽尼斯守塔干擾！🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(player?(player.gold||0):0),true);
-  feed("🌌⚔️ 打怪時間到，直接大攻城（3 分鐘、四台攻城車、沒有小攻城，電腦會自己打怪打人，結束銜接攻城結束後 3 分鐘自由打怪）！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
+  feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後 3 分鐘自由打怪）！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破掉皇冠直接奪冠）— 左門或右門進攻；三城門箭塔共六名警衛弓箭手！");
   feed("🔮 魔女賽尼斯站在王座左側以黑魔法幫助反王：她會治癒反王、詛咒闖入者、放黑魔法彈 — 不需先打倒她或反王，全軍直接打中庭守護塔掉皇冠可奪，不需再殺君主！");
   feed("🎵 野外音樂田野風《亞丁原野》 → 攻城音樂重金屬《中世紀重金屬》；奪冠隊伍史詩風《王冠凱旋》只有奪冠的隊伍才聽得到！");
@@ -7520,8 +7555,8 @@ function startSiegePhase(){
   feed("🔥 敢來的都是勇者！六支血盟全軍衝鋒壓城 — 進去被鎖定也要衝，倒下復活再衝，人海一波接一波，攻城中每25秒勇者衝鋒集結喊話、全軍加速！");
   addBlock("攻城階段","打怪升級結束，攻城開始（"+siegeScaleText()+"＋攻城結束後 3 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   syncPhaseMusic(); /* 野外音樂 → 攻城音樂自動切換 */
-  playTransition("siege","🔥 大攻城開始！敢來的都是勇者！","只有大攻城、攻城時間三分鐘（沒有小攻城），結束銜接攻城結束後3分自由打怪 — 四台攻城車分攻外城左門與右門，電腦會自己打怪打人，破外城左／右門與內城一門、打中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
-  maybeTriggerBigSiege();
+  playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"，結束銜接攻城結束後3分自由打怪 — "+(isBigSiege()?"四台攻城車（左門兩台、右門兩台）":"兩台攻城車（左門一台、右門一台）")+"分攻外城左門與右門，電腦會自己打怪打人，破外城左／右門與內城一門、打中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
+  maybeStartOrUpgradeSiege();
   feed("🎵 音樂切換：野外田野風 → 攻城重金屬《中世紀重金屬》（四段固定一首不再改變）；奪冠血盟專屬史詩風只有奪冠隊伍聽得到！");
   updateHUD(true);
   var ally0=units.filter(function(o){return o.alive&&!o.isPlayer&&player&&o.faction===player.faction&&o.cls==="knight";})[0];
@@ -7556,9 +7591,9 @@ function updateCamera(dt){
 function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（計時/打怪/攻城/結算），玩家隨時中途加入 */
   if(matchState==="settlement"){settleTick(dt);return;} /* 結算倒數中：到時電腦自動開始下一輪（沒真人也倒數） */
   elapsed+=dt;timeLeft-=dt;
-  checkBigSiegePending(); /* 只有大攻城：等打怪時間到直接大攻城3分鐘（沒有小攻城） */
+  checkBigSiegePending(); /* 預告本輪攻城規模：一般攻城3分鐘、有三名玩家變大攻城5分鐘 */
   if(phase===1&&timeLeft<=SIEGE_TIME+POST_TIME&&timeLeft>0)startSiegePhase();
-  if(phase===2&&!postSiege&&timeLeft<=POST_TIME&&timeLeft>0)startPostSiegePhase(); /* 大攻城3分結束→攻城結束後3分 */
+  if(phase===2&&!postSiege&&timeLeft<=POST_TIME&&timeLeft>0)startPostSiegePhase(); /* 攻城結束（一般3分／大攻城5分）→攻城結束後3分 */
   chatAiTimer-=dt;
   if(chatAiTimer<=0){var _lagDm=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2);chatAiTimer=_lagDm?rand(20,30):rand(7,13);if(!_lagDm)battleShout();} /* 🚦防LAG L2：關電腦彈幕，真人公頻與公告保留 */ /* 世界頻道彈幕 */
   if(phase===2&&!postSiege){braveRallyTimer-=dt;if(braveRallyTimer<=0){braveRallyTimer=25;braveRally();}} /* 🔥 勇者衝鋒集結 */
@@ -7677,7 +7712,7 @@ updateWitch(dt); /* 魔女賽尼斯幫助反王 */
 updateTowers(dt);
 updateWallGuards(dt);
   updateMercenaries(dt); /* 奪冠後六名警衛跟隨君主（索敵降頻，不LAG） */
-  updateSiegeCars(dt); /* 攻城車：只有大攻城四台分攻外城左門與右門 */
+  updateSiegeCars(dt); /* 攻城車：一般攻城兩台、大攻城四台分攻外城左門與右門 */
   updateShells(dt); /* 投石火球互擲＋焦土彈坑老化（俯視戰場爆炸） */
   updateGM(dt); /* 🛡️ 線上GM本人巡邏守護 */
   /* 粒子/飄字/特效原地壓縮：不每幀建立新陣列，長時間掛機不累積垃圾回收卡頓 */
@@ -7720,11 +7755,11 @@ function updateLiveStatus(){ /* 選角視窗即時戰況：電腦24H自動對戰
   var txt=matchState==="settlement"
     ?"🏁 ♾️ 唯一一局結算中 · 本局下一輪 "+Math.max(0,Math.ceil(settleLeft))+" 秒後自動開始 · "+mapTxt+" · 選職業立即加入本局（結算中加入點職業可直接進下一輪，不用等倒數）"
     :((humans>0?"🔴 ♾️ 唯一一局進行中（真人 "+humans+"/"+TOTAL_UNITS+" · 其餘電腦補位，玩家隨時加入）： "
-               :"🤖 電腦24H自動循環唯一一局（六組共30名電腦全自動，玩家隨時加入）： ")+mapTxt+" · "+(phase===1?"打怪＋PK（3分鐘）":postSiege?"攻城結束後自由打怪（警衛六名跟隨玩家）":"大攻城奪冠（3分鐘）")+" · 剩餘 "+
+               :"🤖 電腦24H自動循環唯一一局（六組共30名電腦全自動，玩家隨時加入）： ")+mapTxt+" · "+(phase===1?"打怪＋PK（3分鐘）":postSiege?"攻城結束後自由打怪（警衛六名跟隨玩家）":siegeName()+"奪冠（"+(isBigSiege()?"5":"3")+"分鐘）")+" · 剩餘 "+
       fmtTime(phase===1?Math.max(0,timeLeft-SIEGE_TIME-POST_TIME):timeLeft)+
       (crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"守城":phase===2&&!KING.alive&&crownDropped?" · 👑 皇冠已從守護塔掉落，直接奪冠":phase===2&&!KING.alive?" · 🗼 反王已倒下，打守護塔掉王冠":phase===1&&bossRef&&bossRef.alive?" · 🌌 世界王「"+bossRef.name+"」圍攻中":"")+
-      " · 選職業加入換掉一個電腦位，有玩家加入就從打怪時間開始（只有大攻城3分鐘、電腦會自己打怪打人）");
-  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後3分鐘自由打怪（奪冠後六名警衛跟隨打怪）":"大攻城奪冠中（3分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，只有大攻城3分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
+      " · 選職業加入換掉一個電腦位，有玩家加入就從打怪時間開始（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）");
+  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後3分鐘自由打怪（奪冠後六名警衛跟隨打怪）":siegeName()+"奪冠中（"+(isBigSiege()?"5":"3")+"分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
     if(ws&&ws.textContent!==wsTxt){ws.textContent=wsTxt;perfWrite(1);}
     var cs=$("connStatus");
     if(cs&&(typeof lobbyInfoText==="undefined"||!lobbyInfoText)&&cs.textContent!=="👥 上線人數：真人 0 人"){cs.textContent="👥 上線人數：真人 0 人";perfWrite(1);}}
@@ -7923,7 +7958,7 @@ function renderMenuStandings(force){
   var ms=$("menuStatus");
   if(ms){
     var musicTxt=MUSIC_LABEL[musicMode]||"🎵 音樂";
-    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後 3分鐘自由打怪（怪物重生全員自由打怪、奪城血盟警衛六名跟隨玩家一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 大攻城 3分鐘（沒有小攻城、攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
+    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後 3分鐘自由打怪（怪物重生全員自由打怪、奪城血盟警衛六名跟隨玩家一起打怪、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 30 人")+(typeof netRosterNames==="function"&&netRosterNames()?"<br>👥 線上真人："+netRosterNames():"")+
       (netRole!=="solo"?"（伺服器對局持續進行，開選單不暫停全場）":"（選單開啟時對局暫停）")+
       "<br>🏰 外城左右兩門 "+(phase===1?"關閉（攻城開放）":gateText(false)+"（各"+GATE_MAX+"）")+
@@ -8026,7 +8061,7 @@ function enterSettlement(){
     playTransition("settle","🏆 唯一一局結算",FACTIONS[winner].name+" 贏得奇岩城 — "+SETTLE_TIME+" 秒後自動開始下一輪，可重選職業","🏆");
     var winPrince=princeOf(winner);
     addSystemChat("🏁 唯一一局結算："+FACTIONS[winner].name+" 獲勝，"+SETTLE_TIME+" 秒後自動開始下一輪（可重選職業），結算紀錄上鏈中…");
-    var _settleBlk="唯一一局結束（三分鐘打怪＋大攻城三分鐘＋攻城結束後三分鐘自由打怪）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
+    var _settleBlk="唯一一局結束（三分鐘打怪＋"+(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"＋攻城結束後三分鐘自由打怪）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
         var avg=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+u.level;},0)/teamSize(i);
         var avgRb=units.filter(function(u){return u.faction===i;}).reduce(function(a,u){return a+(u.rebirth||0);},0)/teamSize(i);
         return f.name+" 平均Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i]+"／守城 "+fmtTime(holdTime[i])+"／奪冠 "+captures[i]+"／擊殺 "+kills[i]+"／累計勝場 "+career.wins[i];
@@ -8041,7 +8076,7 @@ function showSettlement(winner){
   if(typeof renderEndProof==="function")setTimeout(renderEndProof,0); /* 結算視窗打開才畫上鏈證明 */
   if(winner===undefined||winner<0)winner=lastWinner;
   $("endTitle").textContent=(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"唯一一局攻城結束";
-  $("endSub").textContent="唯一一局結束（三分鐘打怪＋大攻城三分鐘＋攻城結束後三分鐘自由打怪）· "+FACTIONS[winner].name+" 贏得奇岩城"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 "+progLabel(player)+"（經驗金幣2倍，最高100級封頂不再轉生循環；下一輪全員歸1級）／🪙金幣"+(player.gold||0)+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0)+"／🎁裝備"+player.equipScore+"／🤝共享經驗"+(player.sharedXpTotal||0):"");
+  $("endSub").textContent="唯一一局結束（三分鐘打怪＋"+(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"＋攻城結束後三分鐘自由打怪）· "+FACTIONS[winner].name+" 贏得奇岩城"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）")+(player?" · 你 "+progLabel(player)+"（經驗金幣2倍，最高100級封頂不再轉生循環；下一輪全員歸1級）／🪙金幣"+(player.gold||0)+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0)+"／🎁裝備"+player.equipScore+"／🤝共享經驗"+(player.sharedXpTotal||0):"");
   $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>🪙金幣</th><th>🏠盟屋</th><th>🏰稅收</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
 FACTIONS.map(function(f,i){
 var us2=units.filter(function(u){return u.faction===i;});
@@ -8085,9 +8120,9 @@ function startNextMatch(force){ /* 🤖 電腦24H自動循環：結算倒數結�
   if(pendingClass){selectedClass=pendingClass;pendingClass=null;} /* 重選職業生效；沒選沿用上一輪，不卡住 */
   if(joined)hideWin(); /* 觀戰時選角視窗留著，背景對局照樣循環下一輪 */
   setupGame();running=true;paused=false; /* 三城門/反王傑羅亨/魔女/王冠重置，全員回自己血盟村莊；每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留 */
-  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（只有大攻城3分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪","🐺");}
+  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪","🐺");}
   updateLiveStatus();
-  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（只有大攻城3分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
+  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
   feed("⚔️ 唯一一局本輪開始 — 每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留、真人經驗金幣2倍，全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練（你 "+(player?progLabel(player):"Lv.1")+"，🪙"+(player?(player.gold||0):0)+"），出村打怪掉金幣（共享經驗、裝備自動撿穿、重覆強化到+100），血盟總金幣達8000自動買盟屋，低血按📜回捲瞬間滿血（買了盟屋回主村、沒盟屋回村、持冠回城，不讀秒）！");
   if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋"+siegeScaleText()+"＋攻城結束後3分鐘自由打怪）｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
   updateHUD(true);
@@ -8097,25 +8132,29 @@ function catchUpWorld(seconds){ /* 🤖 24H世界追趕：永遠只有一局循�
   seconds=Math.min(seconds,7*24*3600);
   seconds=maintEffectiveSeconds(seconds);
   if(!(seconds>8))return 0;
-  if(matchState!=="settlement"&&seconds<timeLeft){ /* 還在同一局（大攻城3分鐘）：直接扣時間、照階段銜接 */
+  if(matchState!=="settlement"&&seconds<timeLeft){ /* 還在同一局：直接扣時間、照階段銜接（攻城開始時依真人數判定一般／大攻城） */
     timeLeft-=seconds;elapsed+=seconds;
     if(phase===1&&timeLeft<=SIEGE_TIME+POST_TIME&&timeLeft>0)startSiegePhase();
     if(phase===2&&!postSiege&&timeLeft<=POST_TIME&&timeLeft>0)startPostSiegePhase();
     updateLiveStatus();updateHUD(true);saveProgress(true);
     if(typeof saveMatchSnapshotNow==="function")saveMatchSnapshotNow(false);
     return 0;}
-  var cycle=GAME_TIME+SETTLE_TIME;
+  var bigRound=siegeHumanCount()>=BIG_SIEGE_HUMANS; /* 後續輪次以目前真人數估算：滿三名大攻城整輪11分鐘、未滿一般整輪9分鐘 */
+  var roundTime=GAME_TIME+(bigRound?BIG_SIEGE_TIME-SIEGE_TIME:0);
+  var cycle=roundTime+SETTLE_TIME;
   var wasSettle=matchState==="settlement";
-  var pos=wasSettle?GAME_TIME+(SETTLE_TIME-settleLeft):((GAME_TIME+(bigSiegeTriggered?BIG_SIEGE_TIME-SIEGE_TIME:0))-timeLeft);
+  var pos=wasSettle?roundTime+(SETTLE_TIME-settleLeft):((GAME_TIME+(bigSiegeTriggered?BIG_SIEGE_TIME-SIEGE_TIME:0))-timeLeft);
   var total=pos+seconds,skipped=Math.floor(total/cycle),newPos=total%cycle;
   if(skipped>0){matchNo+=skipped;career.matches+=Math.max(0,skipped-(wasSettle?1:0));
     setupGame();} /* 跳過的場次電腦已打完：下一輪循環隨機地圖、全員回村、電腦歸1級重升 */
-  if(newPos>=GAME_TIME){
+  if(newPos>=roundTime){
     if(matchState!=="settlement")enterSettlement();
     settleLeft=Math.max(1,cycle-newPos);
   }else{
-    matchState="playing";timeLeft=GAME_TIME-newPos;elapsed=newPos;
-    if(phase===1&&timeLeft<=SIEGE_TIME+POST_TIME)startSiegePhase();
+    matchState="playing";
+    timeLeft=(bigRound&&newPos>=HUNT_TIME)?roundTime-newPos:GAME_TIME-newPos; /* 打怪段以一般整輪計；已進攻城段含大攻城延長的2分鐘 */
+    elapsed=newPos;
+    if(phase===1&&newPos>=HUNT_TIME){if(bigRound)bigSiegeTriggered=true; /* 時間已含大攻城延長，startSiegePhase只補齊四台車、不重複補時間 */startSiegePhase();}
     if(phase===2&&!postSiege&&timeLeft<=POST_TIME)startPostSiegePhase();
     if(seconds>90){ /* 你不在時電腦也練功賺金幣：依本輪已進行時間補等級/金幣，世界有活過的痕跡 */
       var prog=Math.min(48,Math.round(newPos/11));
@@ -10306,7 +10345,7 @@ return projOut;
 }
 function nearCam(x,y,r){var dx=x-camTarget3.x,dy=y-camTarget3.y;return dx*dx+dy*dy<r*r;}
 var lastDraw3T=0,torchLightT=0;
-function makeSiegeCarRig(side){ /* 大攻城攻城車 3D：木造車體＋尖頂＋撞門槌＋四輪＋旗幟 */
+function makeSiegeCarRig(side){ /* 攻城車 3D：木造車體＋尖頂＋撞門槌＋四輪＋旗幟 */
   var g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
   var b=new Batch3(),wood=0x6b4423,wood2=0x4a2f18,iron=0x3a3f4a,gold=0xb8912f,
       roof=side<0?0x8a1420:0x2e4a7a;
@@ -10502,7 +10541,7 @@ animCharRig(rig,m,now,1,.9);
 rig.crown.visible=false;
 });
 for(var _mi=MERCENARIES.length;_mi<G3.mercRigs.length;_mi++)if(G3.mercRigs[_mi])G3.mercRigs[_mi].g.visible=false;
-/* 大攻城四台攻城車 */
+/* 攻城車：一般攻城兩台、大攻城四台 */
 SIEGE_CARS.forEach(function(car,i){
   if(!G3.carRigs)G3.carRigs=[];
   var rig=G3.carRigs[i];
@@ -10872,7 +10911,7 @@ crownDropped?"#4ade80":"#fde68a",15);
 if(!crownDropped)bar(GUARD_TOWER.x,GUARD_TOWER.y,448,170,towerHp/TOWER_MAX,"#a21caf",8);
 }
 }
-/* 大攻城攻城車名牌血條 */
+/* 攻城車名牌血條 */
 SIEGE_CARS.forEach(function(car){
   if(!nearCam(car.x,car.y,2000))return;
   label(car.x,car.y,205,car.alive?"🏰 "+car.name+" "+Math.ceil(car.hp/car.maxHp*100)+"%":"💥 "+car.name+"已擊毀",
@@ -13314,7 +13353,7 @@ function leaveGame(){ /* 本機玩家離開：電腦補回你的位置，電腦2
   renderLobby();
   showWin("winWait");
   var ws=$("waitStatus");
-  if(ws)ws.textContent="🤖 你已離開 — 電腦補回你的位置，電腦24H繼續自動對戰（唯一一局進行中），選職業加入就從打怪時間重新開始（只有大攻城3分鐘、電腦會自己打怪打人）；🛠️ 凌晨5點後臺維修不中斷循環";
+  if(ws)ws.textContent="🤖 你已離開 — 電腦補回你的位置，電腦24H繼續自動對戰（唯一一局進行中），選職業加入就從打怪時間重新開始（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）；🛠️ 凌晨5點後臺維修不中斷循環";
   updateLiveStatus();
   updateHUD(true);
 }
@@ -13970,7 +14009,7 @@ setInterval(function(){if(document.hidden)return;if(typeof LAGGOV!=="undefined"&
    - 沒人補電腦：空位由電腦補滿 30 人。
    - 玩家補電腦位：真人加入時換掉一個電腦位置（joinGame / netAssignSlot）。
    - 有玩家加入就從打怪時間開始：任何階段（打怪／攻城／結算）有新玩家加入，整輪重開回打怪3分鐘
-     （全員回村Lv.1、只留金幣與永久神武）；只有大攻城（3分鐘四台車、沒有小攻城）。
+     （全員回村Lv.1、只留金幣與永久神武）；一般攻城（3分鐘兩台車）、有三名玩家變大攻城（5分鐘四台車）。
      斷線重連／主機接管重連不算新加入、不重開，接續目前階段。
    - 🤖 電腦24H自動循環：完全沒真人也由六組共 30 名電腦打完整輪（計時/打怪/攻城/結算照常），
      結算完自動開下一輪；🎲 每輪隨機經典地圖（種子=循環序號，同場所有人同一張圖）。
@@ -14026,8 +14065,9 @@ function applyMatchSnapshot(snap){ /* 還原保留的對局：全員先是電腦
   timeLeft=clamp(Number(snap.timeLeft)||0,0,MAX_GAME_TIME);
   elapsed=clamp(Number(snap.elapsed)||0,0,MAX_GAME_TIME);
   crownHolder=(snap.holder>=0&&snap.holder<FACTIONS.length)?Math.floor(snap.holder):-1;
-  postSiege=(phase===2&&timeLeft<=POST_TIME);if(phase===2&&!postSiege&&timeLeft>POST_TIME+BIG_SIEGE_TIME)timeLeft=POST_TIME+BIG_SIEGE_TIME; /* 舊版5分鐘大攻城存檔：攻城剩餘截到3分鐘 */ if(crownHolder>=0)ensureMercenaries(crownHolder,false);else clearMercenaries(); /* 奪冠警衛跟隨玩家 */
-  if(phase===2&&!postSiege){spawnSiegeCars(4);bigSiegePendingAnnounced=true; /* 還原攻城車：只有大攻城、永遠四台（舊小攻城存檔也補滿四台） */
+  bigSiegeTriggered=!!snap.big; /* 還原本輪攻城規模：一般攻城3分鐘兩台車、大攻城5分鐘四台車 */
+  postSiege=(phase===2&&timeLeft<=POST_TIME);if(phase===2&&!postSiege&&timeLeft>POST_TIME+siegeDuration())timeLeft=POST_TIME+siegeDuration(); /* 攻城剩餘不超過本輪攻城總時間 */ if(crownHolder>=0)ensureMercenaries(crownHolder,false);else clearMercenaries(); /* 奪冠警衛跟隨玩家 */
+  if(phase===2&&!postSiege){spawnSiegeCars(Array.isArray(snap.sc)&&snap.sc.length?snap.sc.length:siegeCarTotal());bigSiegePendingAnnounced=true;bigSiegePendingBig=bigSiegeTriggered; /* 還原攻城車台數（一般兩台、大攻城四台） */
     if(Array.isArray(snap.sc))snap.sc.forEach(function(a,i){var c=SIEGE_CARS[i];if(c&&Array.isArray(a)){c.x=Number(a[0])||c.x;c.y=Number(a[1])||c.y;c.hp=Math.max(0,Number(a[2])||0);c.alive=!!a[3]&&c.hp>0;}});}
   holdTime=FACTIONS.map(function(_,i){return Math.max(0,Number(snap.hold&&snap.hold[i])||0);});
   kills=numArr(snap.kills,FACTIONS.length);captures=numArr(snap.cap,FACTIONS.length);
@@ -14523,7 +14563,7 @@ function netHostAccept(conn){
       if(msg.prevSlot!==u.id)boostJoinLevel(u); /* 新加入先滿血上場（隨即重開回打怪）；重連回原位：保留原血量接續 */
       var isReconnect=sidReconnect||msg.rejoin===1; /* 斷線重連／主機接管重連不算新加入 */
       netHumans=1+Object.keys(netPeers).length;
-      if(!isReconnect){ /* 有新玩家加入就從打怪時間開始：整輪重開（全員Lv.1、只留金幣與永久神武），只有大攻城3分鐘 */
+      if(!isReconnect){ /* 有新玩家加入就從打怪時間開始：整輪重開（全員Lv.1、只留金幣與永久神武），一般攻城3分鐘、有三名玩家變大攻城5分鐘 */
         var joinerName=u.name,joinerSlot=u.id;
         restartRoundForJoin(joinerName);
         u=units[joinerSlot]||u; /* setupGame已重建單位：改指新單位，welcome快照就是打怪時間開始 */
@@ -14535,7 +14575,7 @@ function netHostAccept(conn){
       updateNetLabel();
       feed(isReconnect
         ?"🌐 真人玩家「"+u.name+"」重連回「"+netServerName()+"」"+FACTIONS[u.faction].name+"原位置，接續目前階段（真人 "+netHumans+"/"+TOTAL_UNITS+"）"
-        :"🌐 真人玩家「"+u.name+"」加入「"+netServerName()+"」"+FACTIONS[u.faction].name+"，取代電腦位置 — 已從打怪時間重新開始（真人 "+netHumans+" 人，只有大攻城3分鐘、電腦會自己打怪打人）");
+        :"🌐 真人玩家「"+u.name+"」加入「"+netServerName()+"」"+FACTIONS[u.faction].name+"，取代電腦位置 — 已從打怪時間重新開始（真人 "+netHumans+" 人，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）");
       try{conn.send({t:"welcome",server:netServer().id,serverName:netServerName(),
         seq:netPeers[conn.peer].seq,roster:netRosterPayload(),
         slot:u.id,faction:u.faction,cls:u.cls,state:(msg.v>=2?netSnapshotV2(true):netSnapshot())});}catch(e){}
@@ -14797,8 +14837,8 @@ function netApplyState(st,force){
     hideWin();
     $("hud").style.display="block";
     running=true;
-    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（只有大攻城3分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪","🐺");}
-    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（只有大攻城3分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
+    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪","🐺");}
+    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後 3 分鐘自由打怪（奪冠後六名警衛跟隨打怪），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
     feed("🌐 唯一一局本輪自動開始，已同步進入戰場（每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣與累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -14837,7 +14877,7 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
   if(Array.isArray(st.taxTot))castleTaxTotal=numArr(st.taxTot,FACTIONS.length);
   if(typeof renderTaxPanel==="function")renderTaxPanel(); /* 稅率/金庫同步後即時更新稅收面板 */
   postSiege=(phase===2&&timeLeft<=POST_TIME);if(crownHolder>=0)ensureMercenaries(crownHolder,false);else if(MERCENARIES.length)clearMercenaries(); /* 奪冠警衛：持冠就跟隨玩家 */
-  bigSiegeTriggered=(phase===2&&!postSiege); /* 房主同步：只有大攻城3分鐘 */
+  bigSiegeTriggered=!!st.big;siegeCarsSpawned=(phase===2&&!postSiege); /* 房主同步本輪攻城規模：一般攻城3分鐘兩台車、大攻城5分鐘四台車（攻城車由sc同步） */
   if(Array.isArray(st.hold))holdTime=FACTIONS.map(function(_,i){return Math.max(0,Number(st.hold[i])||0);});
   if(Array.isArray(st.cap))captures=numArr(st.cap,FACTIONS.length);
   if(Array.isArray(st.kills))kills=numArr(st.kills,FACTIONS.length);
@@ -14950,7 +14990,7 @@ feed("🎁🔨 你自動撿起裝備（穿上更好的／重覆強化+1）："+e
 var g=WALL_GUARDS[i];if(!g)return;
 g.hp=Number(a[0])||0;g.alive=!!a[1];
 });
-if(Array.isArray(st.sc)&&st.sc.length){ /* 房主同步攻城車：大攻城四台 */
+if(Array.isArray(st.sc)&&st.sc.length){ /* 房主同步攻城車：一般攻城兩台、大攻城四台 */
   if(SIEGE_CARS.length<st.sc.length)spawnSiegeCars(st.sc.length);
   else if(SIEGE_CARS.length>st.sc.length)SIEGE_CARS.length=st.sc.length;
   st.sc.forEach(function(a,i){var car=SIEGE_CARS[i];if(!car||!a)return;
@@ -14972,7 +15012,7 @@ announce("🏰 攻城結束！自由打怪 3 分鐘",(crownHolder>=0?FACTIONS[cr
 }
   if(prevPhase===1&&phase===2){
 syncPhaseMusic(); /* 野外 → 攻城音樂 */
-playTransition("siege","🔥 大攻城開始！敢來的都是勇者！",siegeScaleText()+"＋攻城結束後3分鐘自由打怪（沒有小攻城、電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
+playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"＋攻城結束後3分鐘自由打怪（電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
 announce("🔥 敢來的都是勇者！攻城開始！","破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主；之後再打破中庭守護塔掉皇冠即可易主，不需殺君主，奇岩城外城左右兩門、內城一門、六名警衛弓箭手守城！");
 }
 if(!prevGate&&gateBroken){feed("💥 外城門被攻破！衝進去打破內城門！");sfx("gateBreak",GATE.x,GATE.y,1.7);}
@@ -15060,7 +15100,7 @@ function netClientOnData(msg){
     hideWin();
     $("hud").style.display="block";
     if(typeof syncNow==="function")syncNow("online"); /* 連線加入即跟卡片遊戲記錄同步 */
-    feed("👥 已加入唯一一局："+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"（換掉一個電腦位，"+(phase===1&&matchState!=="settlement"?"有玩家加入就從打怪時間開始，打怪3分鐘後接"+siegeScaleText(netHumans)+"（只有大攻城3分鐘、電腦會自己打怪打人）":matchState==="settlement"?"結算中，本局下一輪即將自動開始":postSiege?"重連接續攻城結束後自由打怪階段":"重連接續攻城階段")+"）");
+    feed("👥 已加入唯一一局："+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"（換掉一個電腦位，"+(phase===1&&matchState!=="settlement"?"有玩家加入就從打怪時間開始，打怪3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）":matchState==="settlement"?"結算中，本局下一輪即將自動開始":postSiege?"重連接續攻城結束後自由打怪階段":"重連接續攻城階段")+"）");
     updateNetLabel();
   }else if(msg.t==="state"){
     if(msg.v===2)netApplyStateV2(msg,false);else{netApplyState(msg,false);netLastStateAt=performance.now();}
@@ -15289,7 +15329,7 @@ function gmAnswer(text){
   if(/轉生|1轉|一轉|循環|等級|200|滿級/.test(t))return "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。";
   if(/強化|裝備|\+100|武器|防具/.test(t))return "武器+7、防具+6起步；撿到重覆裝備自動強化到+100，每升一級固定成功間隔一直變長，+7後失敗固定累積會爆掉不掉級。每件武器裝備都附加固定能力值（不隨機）：武器=暴擊率/攻擊速度/移動速度、盔甲=閃避/魔力上限/移動速度、副手=閃避/暴擊率/魔力上限、飾品=魔力上限/暴擊率/攻擊速度；普通~優秀1條、稀有~史詩2條、傳說~神話3條，數值依品質固定2%/3%/5%/6%/7%/9%（魔力上限+20/+40/+60/+80/+95/+115），同部位同品質永遠一樣。";
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";
-  if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；有玩家加入就從打怪時間開始，只有大攻城四台攻城車（沒有小攻城），分攻外城左門與右門。";
+  if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；有玩家加入就從打怪時間開始，只有一般攻城兩台攻城車、有三名玩家變大攻城四台攻城車，分攻外城左門與右門。";
   if(/任務|簽到|成就|領獎/.test(t))return "按 K 開日週月任務，一鍵領取全部獎勵；每日簽到、成就稱號、排行榜都在裡面。";
   if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（1符元VIP1、累計50符元VIP10），稱號顯示在名牌、公頻與左上狀態。現在是六組隊伍、共30人，BUFF全隊共享。";
   if(/魔法|技能|商店|十階/.test(t))return "B開商店只有抽獎箱：金幣隨機抽裝備／技能書（魔法師一到十階、妖精/黑妖地水火風、王族騎士技能）／藥水／強化，抽不到神武；神武只有商城用現金買、永久保留，買商城得👑VVIP稱號。";
@@ -15558,7 +15598,7 @@ function joinGame(){
   if(!(selectedFaction>=0&&selectedFaction<FACTIONS.length))selectedFaction=0;
   /* ♾️ 有玩家加入就從打怪時間開始：任何時間、任何階段（打怪／攻城／自由打怪／結算，含凌晨後臺維修時段）
      點職業立即加入，整輪重開回打怪3分鐘（全員回村Lv.1、只留金幣與永久神武），不擋、不等。
-     只有大攻城3分鐘、電腦會自己打怪打人；背景配對到已有真人對局時，房主收到新玩家加入也會重開回打怪並同步全員。 */
+     一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人；背景配對到已有真人對局時，房主收到新玩家加入也會重開回打怪並同步全員。 */
   var unit=null;
   function pick(f){return units.filter(function(u){return !u.isPlayer&&!u.human&&f(u);})[0]||null;}
   var wantFaction=selectedFaction;
@@ -15601,7 +15641,7 @@ function joinGame(){
   setTimeout(function(){try{syncPhaseMusic();}catch(e){}try{sfxInit();}catch(e){}},900); /* 依目前階段播音樂＋解鎖音效（進場畫面先出來） */
   var _joinFx=function(){  try{
     feed("🪟 視窗介面全回來（任務/地圖/血條/商店/魔法欄）＋🔍解析度固定不跳動（設定O鍵可改）＋⚡硬體加速關（同步呈現不閃爍）");
-    feed("👥 已加入並從打怪時間開始（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 打怪3分鐘後接"+siegeScaleText()+"（只有大攻城3分鐘、電腦會自己打怪打人），掛機看戰鬥即可；📜回捲不讀秒、🗺M世界地圖、🧸T變身卡");
+    feed("👥 已加入並從打怪時間開始（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 打怪3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人），掛機看戰鬥即可；📜回捲不讀秒、🗺M世界地圖、🧸T變身卡");
     setTimeout(gmWelcome,1400); /* 🛡️ 線上GM本人到場迎接 */
   }catch(e){try{hideWin();}catch(e2){}} /* 公告出錯也確保已離開大廳 */
   try{updateHUD(true);}catch(e){}
@@ -15611,7 +15651,7 @@ function joinGame(){
 window.__joinGameReady=function(){return false;}; /* 不提供自動進場：必須選完角色才正式進入遊戲 */
 $("startBtn2").addEventListener("click",skipSettlement); /* 不按也會在倒數結束自動開始下一輪 */
 /* 多人連線：打開頁面先還原世界進度並依真實時間追趕（電腦24H自動循環，沒真人也照打）；
-   選職業任何時間加入換掉一個電腦位，有玩家加入就從打怪時間開始；只有大攻城3分鐘、電腦會自己打怪打人。 */
+   選職業任何時間加入換掉一個電腦位，有玩家加入就從打怪時間開始；一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人。 */
 /* ===== 🛠 分級維修：小問題在遊戲裡修、大問題在後臺修 =====
    每 4 秒巡檢分流：
    ① 小問題（遊戲內即修、不中斷戰鬥）：角色/怪物位置與血魔異常、等級金幣異常、

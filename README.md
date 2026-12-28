@@ -5,9 +5,9 @@ No download, no sign-up — play free on phone or desktop, portrait & landscape 
 不用下載、不用註冊，手機電腦打開就能玩，全部免費、素材音樂用免費授權／原創，無官方圖檔音樂。直向橫向全螢幕，記錄自動保存、不用同步碼。非官方同人作品，與各原作官方及相關權利人無關。
 
 ## 🏰 Red Lion Siege: Crown War / 天堂經典版攻城遊戲
-Dark-fantasy cinematic castle siege: 6 clans × 5 heroes = 30 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, when a player joins the match starts from the hunt phase: hunt 3 min → big siege 3 min only (no small siege; computer heroes hunt monsters and fight on their own) → post-siege 3 min, one endless looping match only, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
+Dark-fantasy cinematic castle siege: 6 clans × 5 heroes = 30 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, when a player joins the match starts from the hunt phase: hunt 3 min → normal siege 3 min (with three players it becomes a big siege of 5 min; computer heroes hunt monsters and fight on their own) → post-siege 3 min, one endless looping match only, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
 
-暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→大攻城3分鐘（沒有小攻城、只有大攻城，電腦會自己打怪打人）→攻城結束後3分鐘、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
+暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→一般攻城3分鐘（有三名玩家變大攻城5分鐘，電腦會自己打怪打人）→攻城結束後3分鐘、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
 
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
@@ -30,3 +30,4 @@ BUFF改成十種全隊共享；視窗不要互相擋（自動避讓）；找出�
 有玩家加入就從打怪時間開始（玩家二人小攻城3分鐘、三人以上大攻城5分鐘）；網頁版音樂就用卡片的（依階段只載一首）。
 登入遊戲前可以先設定系統：登入畫面「⚙️ 系統設定」可先調整音樂/音效/音量/速度/自動練功/解析度/畫面/硬體加速/軟體加速/簡約版，立即存檔，進入遊戲自動套用並同步。
 攻城時間三分鐘、沒有小攻城、只有大攻城；電腦會自己打怪打人。
+更正：一般攻城時間三分鐘，有三名玩家變大攻城五分鐘；電腦會自己打怪打人。
