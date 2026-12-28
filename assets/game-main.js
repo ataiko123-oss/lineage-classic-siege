@@ -6736,11 +6736,12 @@ if(best&&bd<skillReach(u,360))castSkill(u,1); /* 黑暗妖精接近敵人自動�
   autoLearnedSkills(u,!!(best&&bd<skillReach(u,430))); /* 商店學的新技能自動施放 */
 }
 
-/* ===== 💨 半血會跑：電腦和玩家血量降到一半（50%）就撤退 =====
-   不戀戰、不打城門、不撿裝備：加速往自己村莊／主村／王座方向跑、邊跑邊補血
-   （治癒技能＋撤退回血＋玩家自動喝藥），血量回到 72% 才回頭再戰（遲滯不來回抖）。
-   玩家手動移動（搖桿/WASD/點地）隨時接管取消撤退；君主摸王冠中不跑。 */
-var FLEE_HP=.5,FLEE_EXIT=.72;
+/* ===== 💨 殘血會跑：電腦血剩三分之一（≤33%）才逃跑，玩家半血（50%）撤退 =====
+   電腦不再半血就跑，打到剩三分之一才逃：不戀戰、不打城門、不撿裝備，
+   加速往自己村莊／主村／王座方向跑、邊跑邊補血（治癒技能＋撤退回血），
+   血量回到 72% 才回頭再戰（遲滯不來回抖）；極低血（<16%）直接回捲滿血。
+   玩家維持半血自動撤退＋自動喝藥，手動移動（搖桿/WASD/點地）隨時接管；君主摸王冠中不跑。 */
+var FLEE_HP=.5,FLEE_HP_AI=1/3,FLEE_EXIT=.72;
 function nearestThreat(u){
   var best=null,bd=950,bd2=950*950;
   function consider(o){if(!o||!o.alive)return;var dx=o.x-u.x,dy=o.y-u.y,d2=dx*dx+dy*dy;
@@ -6770,12 +6771,13 @@ function fleeThink(u){ /* 回傳 true=本輪 AI 由撤退接管 */
       if(u.isPlayer&&joined)feed("💚 血量回到 "+Math.round(frac*100)+"% — 撤退結束，回頭再戰！");
       return false;}
   }else{
-    if(frac>FLEE_HP||inSafe(u.x,u.y))return false;
+    var fleeHp=(u.isPlayer||u.human)?FLEE_HP:FLEE_HP_AI; /* 電腦血剩三分之一才逃跑，玩家半血撤退 */
+    if(frac>fleeHp||inSafe(u.x,u.y))return false;
     if(u.channel>0)return false; /* 摸王冠中不跑 */
     if(u.cls==="prince"&&crownDropped&&crownHolder<0&&dist(u,CROWN)<280)return false; /* 君主快摸到王冠不跑 */
     u.fleeing=true;u.retreat=false;
-    addFloater(u.x,u.y,"💨 半血撤退！","#a7f3d0",15,40);
-    if(u.bubbleT<=0){u.bubble="半血了，先撤退回血！";u.bubbleT=3.2;u.bubbleKind="general";}
+    addFloater(u.x,u.y,u.isPlayer?"💨 半血撤退！":"💨 血剩三分之一，逃跑！","#a7f3d0",15,40);
+    if(u.bubbleT<=0){u.bubble=u.isPlayer?"半血了，先撤退回血！":"血剩三分之一了，先逃跑回血！";u.bubbleT=3.2;u.bubbleKind="general";}
     if(u.isPlayer&&joined)feed("💨 半血撤退：血量剩 "+Math.round(frac*100)+"% — 自動往安全區跑、邊跑邊喝藥補血，回到 72% 再回頭打（手動移動可隨時接管）");
   }
   /* 極低血：電腦直接回捲瞬間滿血，玩家提示按回捲 */
@@ -6796,7 +6798,7 @@ function fleeThink(u){ /* 回傳 true=本輪 AI 由撤退接管 */
   return true;
 }
 function aiThink(u){
-if(fleeThink(u))return; /* 💨 半血會跑：電腦和玩家都一樣 */
+if(fleeThink(u))return; /* 💨 殘血會跑：電腦剩三分之一逃跑、玩家半血撤退 */
 if(!u.isPlayer&&phase===2&&u.hp<u.maxHp*.55&&performance.now()>(u.dollCdUntil||0)&&fixedChance(u,"doll",.008))applyDoll(u,(u.dollForm==null?-1:u.dollForm)+1,true); /* 電腦攻城也會變身卡 */
 /* 回村瞬間滿血：電腦低血自動回村（傳送回自己血盟村莊），補好短暫停留就再出戰；
    攻城拼命搶城，只在很低血才回村；守城方與 反王傑羅亨已倒下衝王冠的君主不退 */
@@ -13384,45 +13386,69 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
 $("setAutoBtn").addEventListener("click",function(){toggleAuto();});
 $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練功圖示點按切換手動/自動 */
-/* ===== 按鈕/視窗不能按修復（2026-12-28）=====
+/* ===== 按鈕/視窗不能按修復（2026-12-28 再修）=====
    手機手指按下後稍微滑動，瀏覽器把 click 派給共同祖先、按鈕就收不到，看起來像按不下去；
-   主執行緒忙（打怪/特效）時 click 也容易被吃掉。改為：HUD 與所有視窗（中間視窗商店/商城/
-   設定/選單/劇情/共創/贊助、世界地圖、天堂W、線上GM、提示框）內的按鈕都在 pointerup 判定
-   （按下與放開都在按鈕範圍附近、時間<800ms）就直接觸發，並攔截隨後重複的原生 click 防連按兩次；
-   視窗內捲動距離門檻較嚴（28px），滑動捲視窗不會誤觸按鈕。 */
+   主執行緒忙（打怪/特效）時 click 也容易被吃掉。HUD 與所有視窗（中間視窗商店/商城/
+   設定/選單/劇情/共創/贊助、世界地圖、天堂W、線上GM、提示框）內的按鈕都在 pointerup
+   判定（放開在按鈕附近）就直接觸發，並只攔截同一位置隨後的原生 click 防連按兩次。
+   本次再修四個真機漏按原因：
+   1. 多指：另一指按畫布搖桿不再清掉已記錄的按鈕按下（依 pointerId 分開記）；
+   2. 視窗重繪：按下後商店/清單重繪換掉按鈕，放開時依 id/data 找回同一顆再觸發；
+   3. 誤攔：快速連點兩顆不同位置的視窗按鈕，第二下不再被前一下的防重複攔截吃掉；
+   4. 門檻放寬：按壓時間<1600ms、HUD 位移<52px、視窗內<34px（捲動視窗仍不誤觸）。 */
 (function(){
-  var down=null,swallow={el:null,at:0};
-  function btnOf(e){
-    var t=e.target;
+  var downs={},swallow=null;
+  var SEL="#hud button,#hnBadge,#miniWrap,#perfChip,#centerWin button,#centerWin summary,#centerWin a,"+
+    "#worldMap button,#lwPanel button,#lwPanel a,#lwPanel .lwItem,#hnPanel button,#hnPanel a,#hnToast button";
+  function btnOfTarget(t){
     if(!t||!t.closest)return null;
-    var b=t.closest("#hud button,#hnBadge,#miniWrap,#centerWin button,#centerWin summary,#worldMap button,#lwPanel button,#hnPanel button,#hnToast button"); /* 視窗內按鈕一樣放開即觸發，不被捲動/忙碌吃掉click */
+    var b=t.closest(SEL); /* 視窗內按鈕一樣放開即觸發，不被捲動/忙碌吃掉click */
     if(!b||b.disabled)return null;
     if(b.id==="chatSend")return null; /* 表單送出走原生 submit */
     return b;
   }
+  function sigOf(b){
+    if(b.id)return"#"+b.id;
+    var buy=b.getAttribute&&b.getAttribute("data-buy");
+    if(buy)return'[data-buy="'+buy+'"]';
+    var enh=b.getAttribute&&b.getAttribute("data-enh");
+    if(enh)return'[data-enh="'+enh+'"]';
+    return null;
+  }
   document.addEventListener("pointerdown",function(e){
-    var b=btnOf(e);
-    down=b?{el:b,x:e.clientX,y:e.clientY,at:Date.now(),id:e.pointerId}:null;
+    var b=btnOfTarget(e.target);
+    if(b)downs[e.pointerId]={el:b,x:e.clientX,y:e.clientY,at:Date.now(),sig:sigOf(b),
+      inWin:!!(b.closest&&b.closest("#centerWin,#worldMap,#lwPanel,#hnPanel"))};
+    /* 按在畫布/搖桿的另一指不清除記錄：邊走邊按視窗也按得到 */
   },true);
   document.addEventListener("pointerup",function(e){
-    if(!down||e.pointerId!==down.id)return;
+    var down=downs[e.pointerId];
+    if(!down)return;
+    delete downs[e.pointerId];
     var b=down.el,dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.at;
-    down=null;
-    var _lim=b.closest("#centerWin,#worldMap,#lwPanel,#hnPanel")?28:40; /* 視窗內捲動不誤觸：門檻較嚴 */
-    if(dt>800||dx*dx+dy*dy>_lim*_lim)return; /* 長按/拖曳不觸發 */
-    var r=b.getBoundingClientRect();
-    if(e.clientX<r.left-14||e.clientX>r.right+14||e.clientY<r.top-14||e.clientY>r.bottom+14)return;
-    swallow={el:b,at:Date.now()};
-    b.click(); /* 直接觸發，不等瀏覽器 click（滑動/忙碌都不漏按） */
-  },true);
-  document.addEventListener("pointercancel",function(){down=null;},true);
-  document.addEventListener("click",function(e){
-    /* 放開已觸發過：隨後的原生 click 一律攔截，不只攔同一顆按鈕——
-       觸發後視窗切換（商店→設定/選角→進場），原生 click 會改落到新視窗
-       同位置的按鈕（例如設定裡的「回到開始介面」），看起來像視窗亂跳/不能按 */
-    if(swallow.el&&Date.now()-swallow.at<400&&e.isTrusted){
-      e.stopPropagation();e.preventDefault();swallow={el:null,at:0};
+    var lim=down.inWin?34:52; /* 視窗內捲動不誤觸：門檻較嚴；HUD 按鈕手指滾動也算按到 */
+    if(dt>1600||dx*dx+dy*dy>lim*lim)return; /* 長按/拖曳不觸發（壓住連抽走 pointerdown） */
+    if(!b.isConnected){ /* 按下後視窗重繪換掉按鈕：找回同一顆，找不到用放開位置的按鈕 */
+      var nb=down.sig?document.querySelector(down.sig):null;
+      if(!nb||nb.disabled)nb=btnOfTarget(document.elementFromPoint(e.clientX,e.clientY));
+      if(!nb||nb.disabled)return;
+      b=nb;
     }
+    var r=b.getBoundingClientRect();
+    if(e.clientX<r.left-22||e.clientX>r.right+22||e.clientY<r.top-22||e.clientY>r.bottom+22)return;
+    swallow={el:b,at:Date.now(),x:e.clientX,y:e.clientY};
+    b.click(); /* 直接觸發，不等瀏覽器 click（滑動/忙碌/重繪都不漏按） */
+  },true);
+  document.addEventListener("pointercancel",function(e){delete downs[e.pointerId];},true);
+  document.addEventListener("click",function(e){
+    /* 放開已觸發過：只攔同一顆（或觸發後視窗切換、原生 click 落在同位置新按鈕）的
+       隨後原生 click；不同位置的快速第二下照常生效，連點兩顆視窗按鈕都按得到 */
+    if(!swallow||!e.isTrusted)return;
+    if(Date.now()-swallow.at>=500){swallow=null;return;}
+    var t=e.target,el=swallow.el;
+    var same=t===el||(el.contains&&el.contains(t))||(t.contains&&t.contains(el));
+    var near=Math.abs(e.clientX-swallow.x)<=26&&Math.abs(e.clientY-swallow.y)<=26;
+    if(same||near){e.stopPropagation();e.preventDefault();swallow=null;}
   },true);
 })();
 $("recallBtn").addEventListener("click",function(){recallPlayer();}); /* 回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村 */
@@ -15180,7 +15206,7 @@ var GM={x:0,y:0,tx:0,ty:0,walk:0,face:Math.PI/2,dir:1,moving:false,bubble:"",bub
   think:0,idleT:0,patrolIdx:0,tipIdx:0,tipT:50,blessCd:0,askCd:{},netX:null,netY:null,netMoving:false,welcomed:false};
 (function(){try{GM.x=MAIN_VILLAGE.x;GM.y=MAIN_VILLAGE.y+150;GM.tx=GM.x;GM.ty=GM.y;}catch(e){}})();
 var GM_TIPS=[
- "半血會跑：電腦和玩家血量剩一半就自動撤退邊跑邊補血，回到72%再戰，手動移動可接管。",
+ "殘血會跑：電腦血剩三分之一才逃跑、玩家半血自動撤退，邊跑邊補血，回到72%再戰，手動移動可接管。",
  "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。",
  "有任何問題在公頻喊「GM」，我會瞬移到你身邊回覆＋聖光祝福。",
  "按 K 開日週月任務一鍵領獎；B 商店只有抽獎箱；H 回捲瞬間滿血。",
@@ -15222,7 +15248,7 @@ function gmAnswer(text){
   var t=String(text||"").toLowerCase();
   if(/卡|lag|延遲|fps|頓/.test(t))return "連線與效能我盯著：自適應同步＋抖動緩衝已啟用，解析度固定不跳動，掉幀只收粒子/背景程式保流暢；若還卡，點視窗時背景會自動降幀，先保移動戰鬥。";
   if(/斷線|連線|重連|掉線|主機/.test(t))return "斷線不用重整：我會自動重連回你原位置，主機離線依加入順序接管，電腦先補位守護你的位置。";
-  if(/半血|撤退|逃跑|會跑|回血/.test(t))return "半血會跑：血剩50%電腦和玩家都自動撤退邊跑邊補血喝藥，回到72%再戰；手動移動隨時接管，H回捲瞬間滿血。";
+  if(/半血|撤退|逃跑|會跑|回血/.test(t))return "殘血會跑：電腦血剩三分之一（33%）才逃跑，玩家血剩50%自動撤退，邊跑邊補血喝藥，回到72%再戰；手動移動隨時接管，H回捲瞬間滿血。";
   if(/轉生|1轉|一轉|循環|等級|200|滿級/.test(t))return "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。";
   if(/強化|裝備|\+100|武器|防具/.test(t))return "武器+7、防具+6起步；撿到重覆裝備自動強化到+100，每升一級固定成功間隔一直變長，+7後失敗固定累積會爆掉不掉級。每件武器裝備都附加固定能力值（不隨機）：武器=暴擊率/攻擊速度/移動速度、盔甲=閃避/魔力上限/移動速度、副手=閃避/暴擊率/魔力上限、飾品=魔力上限/暴擊率/攻擊速度；普通~優秀1條、稀有~史詩2條、傳說~神話3條，數值依品質固定2%/3%/5%/6%/7%/9%（魔力上限+20/+40/+60/+80/+95/+115），同部位同品質永遠一樣。";
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";

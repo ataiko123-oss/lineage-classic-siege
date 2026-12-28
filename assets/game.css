@@ -2333,3 +2333,42 @@ body #hnToast button{pointer-events:auto!important;touch-action:manipulation}
 #maintBanner,#weatherChip{pointer-events:none!important}
 #hud #questTrack,#hud #playerBars{pointer-events:auto!important} /* 視窗本身可按，點了不穿透觸發浮動搖桿 */
 #questTrack .hudClose{width:32px;height:32px;pointer-events:auto!important;touch-action:manipulation}
+
+/* ===== 視窗不能按再修（2026-12-28）=====
+   提示框固定在底部中央魔法欄上方，不再蓋住左上血條/右上小地圖選單；
+   獎勵徽章移到右上選單正下方，不壓天堂W按鈕；視窗按鈕點擊區加大；
+   HUD 按鈕 touch-action:none，手指滑動不被瀏覽器手勢接管吃掉點擊，
+   視窗卡片維持 pan-y 可上下捲動；裝飾層一律不吃觸控，關閉的視窗不殘留擋畫面。 */
+body #hnToast{top:auto!important;left:50%!important;transform:translateX(-50%)!important;
+ bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+ width:min(520px,92vw)!important;z-index:15!important;pointer-events:none!important}
+body #hnToast button{pointer-events:auto!important;touch-action:none!important;min-height:36px}
+body #hnBadge{z-index:14!important;pointer-events:auto!important;touch-action:none!important}
+@media (max-width:760px){
+ body #hnBadge{top:calc(304px + env(safe-area-inset-top,0px))!important;right:6px!important}
+ body #hnToast{bottom:calc(190px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+}
+#hud button,#miniWrap,#perfChip{touch-action:none!important}
+#hud button,#hud input,#miniWrap,#mmoMenu,#chatBar,#perfChip{pointer-events:auto!important}
+#magicBar,#buffBar,#learnedBar,#phaseClock,#danmaku,#danmaku .dm{pointer-events:none!important}
+#centerWin .card,#worldMap .wmCard,#lwCard,#hnCard{touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
+#centerWin[hidden],#worldMap[hidden]{display:none!important}
+#lwPanel:not(.on),#hnPanel:not(.on){display:none!important}
+#mmoMenu button{min-height:36px}
+#goldChip{min-height:28px;padding:5px 10px}
+#questTrack .hudClose,#playerBars .hudClose{width:36px;height:36px}
+#wmClose{width:40px;height:36px}
+#hnCloseTop{width:40px!important;height:40px!important}
+#chatChan,#chatCollapse{min-height:36px}
+#centerWin .setBtn,#lwPanel .lwBtn,#hnPanel .hnBtn{min-height:40px}
+#centerWin .factionPick button{min-height:38px}
+.shopItem button{min-height:40px}
+#speedPick button{min-height:40px}
+#playerName{min-height:40px}
+@media (orientation:landscape) and (max-height:560px){
+ #mmoMenu button{min-height:26px} /* 橫向矮畫面選單不壓右下回城/商店鈕 */
+ body #hnToast{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+}
+/* 大視窗開啟時，body 層的獎勵徽章/提示框不浮在視窗上擋按鈕 */
+body:has(#centerWin:not([style*="none"]),#worldMap:not([hidden]),#lwPanel.on,#hnPanel.on) #hnBadge{display:none!important}
+body:has(#centerWin:not([style*="none"]),#worldMap:not([hidden]),#lwPanel.on,#hnPanel.on) #hnToast button{pointer-events:none!important}
