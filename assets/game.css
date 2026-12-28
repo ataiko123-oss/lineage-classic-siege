@@ -2039,3 +2039,47 @@ body.qLow #weatherTint{display:none} /* 低畫質少一層全螢幕色罩合成�
 #mallBtn{border-color:#c084fc!important;color:#f5d0fe!important}
 #settingsBtn{border-color:#7dd3fc!important;color:#bae6fd!important}
 #setHomeBtn{flex:1 1 100%}
+
+/* ===== 以前的地圖/血條/商店/魔法欄還回來（2026-12-28）=====
+   解析度再降低只降遊戲畫布像素，DOM介面照常清晰常駐：
+   右上小地圖、左上頭像血條魔條＋金幣、右下商店鈕、底部魔法欄20格
+   （含裝備欄/BUFF欄/裝備說明/魔法欄標題）一律顯示，不被舊規則藏起來。 */
+#hud #miniWrap,#hud #playerBars,#hud #magicBar{display:block!important;visibility:visible!important;opacity:1!important}
+#hud #shopBtn,#hud #goldChip{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#hud #miniWrap{z-index:12!important;pointer-events:auto!important}
+#hud #playerBars{z-index:12!important}
+#hud #magicBar{z-index:11!important}
+#hud #shopBtn{z-index:13!important}
+#magicBar #equipBar{display:block!important}
+#magicBar #equipSlots{display:flex!important}
+#magicBar #buffBar{display:flex!important}
+#magicBar #magicSlots{display:flex!important}
+#magicBar #equipSum,#magicBar #magicCap{display:block!important;visibility:visible!important}
+#magicBar .mslot .mname{display:block!important}
+#miniMap{display:block!important}
+@media (max-width:760px){
+ #magicBar #equipSum,#magicBar #magicCap{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96vw;margin-left:auto;margin-right:auto}
+}
+/* 魔法欄還回以前的上下兩排：上排普攻/職業魔法/BUFF/藥水、下排抽獎箱技能書，每排10格看得清 */
+#magicBar #magicSlots{flex-wrap:wrap!important;max-width:min(560px,100vw);margin:0 auto}
+#magicBar .mslot{flex:0 0 auto}
+@media (max-width:760px){
+ #magicBar .mslot{width:calc((100vw - 52px)/10);height:36px}
+ #magicBar .mslot .mic{font-size:14px;margin-top:1px}
+ #magicBar .mslot .mname{font-size:7px;letter-spacing:0}
+ /* 魔法欄變兩排後，右下商店/回捲/公頻往上讓位不重疊 */
+ #recallBtn{bottom:calc(208px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #shopBtn{bottom:calc(250px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #chatBar,#chatBar:not(.min){bottom:calc(292px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #castleBtn{bottom:calc(334px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #autoBadge{bottom:calc(376px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (orientation:landscape) and (max-height:560px){
+ /* 橫向矮畫面維持原本右下位置，魔法欄兩排縮小 */
+ #magicBar .mslot{width:32px;height:30px}
+ #recallBtn{bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #shopBtn{bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #chatBar,#chatBar:not(.min){bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #castleBtn{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #autoBadge{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
