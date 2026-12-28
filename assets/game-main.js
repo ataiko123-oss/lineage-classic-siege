@@ -558,6 +558,20 @@ var canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:tru
 /* ===== 降低 LAG：自動依裝置效能調整特效等級（高/中/低），手機也要順暢 =====
    依實際幀時間升降級：解析度上限、粒子數量、投射物軌跡、氛圍特效一起調整。 */
 var QUALITY={tier:1,fps:60,ema:16.7,workAcc:0,workFrames:0,slowFrames:0,upStreak:0,coolUntil:0,upBlockUntil:0,bestTier:0,batterySaver:false,idleSaver:false,mobile:false};
+/* ===== 遊戲內更改原本的解析度和畫面（2026-12-28）=====
+   預設改回原本解析度＋原本畫面；玩家在設定（O鍵）點按切換：
+   解析度 原本→清晰→流暢→省電、畫面 原本→明亮→電影，立即生效一次後固定不跳動，
+   自動存檔並同步到瀏覽器（卡片改了瀏覽器跟上，反之亦然）。 */
+var RES_MODES=["original","clear","smooth","eco"],SCREEN_MODES=["original","bright","cinema"];
+var resMode="original",screenMode="original";
+try{var _rm0=localStorage.getItem("lwResModeV1");if(RES_MODES.indexOf(_rm0)>=0)resMode=_rm0;
+  var _sm0=localStorage.getItem("lwScreenModeV1");if(SCREEN_MODES.indexOf(_sm0)>=0)screenMode=_sm0;}catch(e){}
+function resModeLabel(m){return {original:"原本",clear:"清晰",smooth:"流暢",eco:"省電"}[m||resMode]||"原本";}
+function screenModeLabel(m){return {original:"原本",bright:"明亮",cinema:"電影"}[m||screenMode]||"原本";}
+function resMul(){return {original:1,clear:1.33,smooth:.8,eco:.62}[resMode]||1;}
+function applyScreenMode(){if(document.body){document.body.classList.toggle("screenBright",screenMode==="bright");
+  document.body.classList.toggle("screenCinema",screenMode==="cinema");}}
+applyScreenMode();
 /* ===== 解析度調好、不要一直跳動（2026-12-28）=====
    解析度開機依裝置調好一次（手機低畫質/電腦中畫質、軟體渲染或弱硬體開機先鎖），
    遊玩中永遠不升不降：掉幀只收粒子/視野/AI思考/背景程式（防LAG），不改畫布尺寸。
@@ -1016,14 +1030,15 @@ function slowNet(){ /* 不管用什麼網路開啟都不LAG：慢網路/省流�
 function qPixDpr(base,budget){ /* 解析度回歸正常（2026-12-28）：以總像素預算封頂防爆量，下限0.5只在4K以上大螢幕觸發（4K約以1080p正常解析度渲染） */
   var area=Math.max(1,(VIEW.w||innerWidth)*(VIEW.h||innerHeight)); /* 穩定尺寸算像素預算，解析度不隨網址列跳動 */
   return Math.max(.5,Math.min(base,Math.sqrt(budget/area)));}
-function qNativeDpr(){return Math.min(window.devicePixelRatio||1,1.5);} /* 正常解析度：跟原生DPR走、上限1.5，不超採樣到閃畫面 */
-function qDpr(){ /* 解析度回歸正常（2026-12-28）：3D正常倍率0.85~1.5（手機低畫質級=1.0原生、桌機中畫質Retina=1.25），像素預算80萬~260萬，軟體＋硬體加速一起撐 */
-  return Math.min(qPixDpr([1.5,1.25,1.0,0.85][QUALITY.tier],[2600000,2100000,1400000,800000][QUALITY.tier]),
-    qNativeDpr());}
-function qOverlayDpr(){ /* 解析度回歸正常（2026-12-28）：2D主畫面/名牌血條正常倍率0.9~1.5（手機=1.15名牌清晰），像素預算90萬~260萬 */
-  if(window.__SIMPLE_MODE)return Math.min(qPixDpr(1.0,1000000),qNativeDpr());
-  return Math.min(qPixDpr([1.5,1.35,1.15,0.9][QUALITY.tier],[2600000,2200000,1500000,900000][QUALITY.tier]),
-    qNativeDpr());}
+function qNativeDpr(){var cap={original:1.5,clear:2,smooth:1.15,eco:1}[resMode]||1.5;
+  return Math.min(window.devicePixelRatio||1,cap);} /* 原本解析度：跟原生DPR走、上限1.5；清晰才放寬到2，流暢/省電收上限保幀率 */
+function qDpr(){ /* 原本解析度（2026-12-28）：3D原本倍率0.85~1.5（手機低畫質級=1.0原生、桌機中畫質Retina=1.25），玩家在設定改清晰/流暢/省電才乘倍率，套用一次後固定不跳動 */
+  return Math.max(.5,Math.min(qPixDpr([1.5,1.25,1.0,0.85][QUALITY.tier],[2600000,2100000,1400000,800000][QUALITY.tier])*resMul(),
+    qNativeDpr()));}
+function qOverlayDpr(){ /* 原本解析度：2D主畫面/名牌血條原本倍率0.9~1.5（手機=1.15名牌清晰），跟設定解析度模式一起變 */
+  if(window.__SIMPLE_MODE)return Math.max(.5,Math.min(qPixDpr(1.0,1000000)*resMul(),qNativeDpr()));
+  return Math.max(.5,Math.min(qPixDpr([1.5,1.35,1.15,0.9][QUALITY.tier],[2600000,2200000,1500000,900000][QUALITY.tier])*resMul(),
+    qNativeDpr()));}
 function qParticleCap(){return Math.max(4,Math.round([32,16,9,5][QUALITY.tier]*lagFxMul()));} /* 不LAG：混戰粒子封頂，法術光效仍華麗 */ /* 10人不LAG粒子收斂 */ /* 不LAG：粒子上限再收斂，混戰不爆量 */ /* 10人同場粒子總量收斂不卡頓 */ /* 粒子總量（解析度提高後粒子略收，總負載平衡） */
 function qBurstScale(){return [.16,.09,.045,.025][QUALITY.tier]*lagFxMul();}           /* 爆發粒子密度 */
 function qTrail(){return [.10,.035,.015,.008][QUALITY.tier]*lagFxMul();} /* 不LAG：投射物軌跡再降頻 */                /* 投射物軌跡密度 */
@@ -1389,6 +1404,8 @@ function sanitizeSettingsSync(d){ /* 設定記錄（全部設定）同步用清�
     hwAccel:(d.hwAccel==="full"||d.hwAccel==="eco"||d.hwAccel==="auto")?d.hwAccel:"auto", /* 硬體加速 自動/全開/省電 */
     lagGov:d.lagGov!==false, /* 自動防LAG開/關 */
     simpleMode:d.simpleMode===true, /* 簡約版開/關（完整版） */
+    resMode:RES_MODES.indexOf(d.resMode)>=0?d.resMode:"original", /* 解析度 原本/清晰/流暢/省電 */
+    screenMode:SCREEN_MODES.indexOf(d.screenMode)>=0?d.screenMode:"original", /* 畫面 原本/明亮/電影 */
     updatedAt:Math.max(0,Number(d.updatedAt)||0)};}
 var pendingGoldAt=0,pendingBotGoldAt=0,pendingSaveUpdatedAt=0; /* 主存檔裡的金幣變動時間：讀回來參與合併，金幣不被舊雲端進度回溯 */
 function loadProgress(){try{
@@ -1453,7 +1470,7 @@ loadProgress();
    （音樂/音效/音量/速度/名稱/職業/血盟/面板開關）每 8 秒自動存本機、雲端約每 90 秒同步（變動排程上傳、失敗退避）；
    切到背景、離開對局、關閉/離開頁面（pagehide/beforeunload）立即存並盡快上傳雲端。 */
 var SETTINGS_KEY="lineage-siege-settings-v1";
-var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,autoMode:true,hwAccel:"auto",lagGov:true,simpleMode:false,updatedAt:0};
+var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,autoMode:true,hwAccel:"auto",lagGov:true,simpleMode:false,resMode:"original",screenMode:"original",updatedAt:0};
 try{var _gs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
   if(_gs&&typeof _gs==="object")for(var _gk in GAME_SETTINGS)if(_gk in _gs)GAME_SETTINGS[_gk]=_gs[_gk];
   /* 舊版分開存的開關第一次納入同步：以本機現況為準播種，不覆蓋玩家已選的設定 */
@@ -1462,9 +1479,14 @@ try{var _gs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
     if(_hw0==="full"||_hw0==="eco"||_hw0==="auto")GAME_SETTINGS.hwAccel=_hw0;}
   if(!_gs||!("lagGov" in _gs))GAME_SETTINGS.lagGov=localStorage.getItem("lwLagGovV1")!=="off";
   if(!_gs||!("simpleMode" in _gs))GAME_SETTINGS.simpleMode=!!window.__SIMPLE_MODE;
+  if(!_gs||!("resMode" in _gs))GAME_SETTINGS.resMode=resMode;
+  if(!_gs||!("screenMode" in _gs))GAME_SETTINGS.screenMode=screenMode;
 }catch(e){}
 if(pendingLocalSettings&&(pendingLocalSettings.updatedAt||0)>(GAME_SETTINGS.updatedAt||0))
   Object.assign(GAME_SETTINGS,pendingLocalSettings); /* 本機主存檔的設定較新就用它 */
+if(RES_MODES.indexOf(GAME_SETTINGS.resMode)>=0)resMode=GAME_SETTINGS.resMode;else GAME_SETTINGS.resMode=resMode;
+if(SCREEN_MODES.indexOf(GAME_SETTINGS.screenMode)>=0)screenMode=GAME_SETTINGS.screenMode;else GAME_SETTINGS.screenMode=screenMode;
+applyScreenMode();
 LOCAL_SYNC.settings=GAME_SETTINGS.updatedAt||0;
 /* 網頁版也要有音樂：以前音樂開關會被雲端共用記錄同步關掉，現在音樂以本機為準（見 syncMerge），
    並一次性把被同步關掉的音樂恢復開啟；之後自己按靜音仍會記住、不再被雲端改掉。 */
@@ -1479,6 +1501,13 @@ if(window.__NORMAL_RES_MIGRATE){ /* 解析度回歸正常＋軟體/硬體加速�
   if(typeof LAGGOV!=="undefined")LAGGOV.enabled=true;
   try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(GAME_SETTINGS));
     localStorage.setItem("lwHwAccelV1","full");localStorage.setItem("lwLagGovV1","on");}catch(e){}
+  setTimeout(function(){if(typeof syncSchedulePush==="function")syncSchedulePush(true);},3000);}
+if(window.__ORIG_RES_SCREEN_MIGRATE){ /* 解析度＋畫面改回原本：最新時間戳同步到瀏覽器那邊一起跟上，舊雲端設定不蓋回來；之後玩家在設定更改照常同步 */
+  resMode="original";screenMode="original";applyScreenMode();
+  GAME_SETTINGS.resMode="original";GAME_SETTINGS.screenMode="original";
+  GAME_SETTINGS.updatedAt=Date.now();LOCAL_SYNC.settings=GAME_SETTINGS.updatedAt;
+  try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(GAME_SETTINGS));
+    localStorage.setItem("lwResModeV1","original");localStorage.setItem("lwScreenModeV1","original");}catch(e){}
   setTimeout(function(){if(typeof syncSchedulePush==="function")syncSchedulePush(true);},3000);}
 if(window.__WIN_BACK_MIGRATE){ /* 以前那些視窗用回來：完整版＋任務/血條視窗全開，最新時間戳同步到瀏覽器那邊一起跟上 */
   GAME_SETTINGS.simpleMode=false;GAME_SETTINGS.questOpen=true;GAME_SETTINGS.barsOpen=true;
@@ -1506,6 +1535,7 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
     if(typeof HWACCEL!=="undefined")GAME_SETTINGS.hwAccel=HWACCEL.mode;
     if(typeof LAGGOV!=="undefined")GAME_SETTINGS.lagGov=!!LAGGOV.enabled;
     GAME_SETTINGS.simpleMode=(window.__simpleModePending!==undefined)?!!window.__simpleModePending:!!window.__SIMPLE_MODE; /* 切換簡約版重載前先記新值同步出去 */
+    GAME_SETTINGS.resMode=resMode;GAME_SETTINGS.screenMode=screenMode;
     var qp=document.getElementById("questTrack"),bp=document.getElementById("playerBars");
     if(qp)GAME_SETTINGS.questOpen=!qp.classList.contains("hudHidden");
     if(bp)GAME_SETTINGS.barsOpen=!bp.classList.contains("hudHidden");
@@ -1517,7 +1547,9 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
     try{localStorage.setItem("lineage-siege-auto-mode",GAME_SETTINGS.autoMode?"1":"0");
       localStorage.setItem("lwHwAccelV1",GAME_SETTINGS.hwAccel);
       localStorage.setItem("lwLagGovV1",GAME_SETTINGS.lagGov?"on":"off");
-      localStorage.setItem("lwSimpleModeV2",GAME_SETTINGS.simpleMode?"1":"0");}catch(e2){}
+      localStorage.setItem("lwSimpleModeV2",GAME_SETTINGS.simpleMode?"1":"0");
+      localStorage.setItem("lwResModeV1",GAME_SETTINGS.resMode);
+      localStorage.setItem("lwScreenModeV1",GAME_SETTINGS.screenMode);}catch(e2){}
     if(typeof syncSchedulePush==="function")syncSchedulePush(true); /* 設定一改立刻排程上雲端，瀏覽器那邊自動跟上 */
   }catch(e){}
 }
@@ -1544,7 +1576,12 @@ function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來
   try{localStorage.setItem("lineage-siege-auto-mode",clean.autoMode?"1":"0");
     localStorage.setItem("lwHwAccelV1",clean.hwAccel);
     localStorage.setItem("lwLagGovV1",clean.lagGov?"on":"off");
-    localStorage.setItem("lwSimpleModeV2",clean.simpleMode?"1":"0");}catch(e){}
+    localStorage.setItem("lwSimpleModeV2",clean.simpleMode?"1":"0");
+    localStorage.setItem("lwResModeV1",clean.resMode);
+    localStorage.setItem("lwScreenModeV1",clean.screenMode);}catch(e){}
+  if(resMode!==clean.resMode||screenMode!==clean.screenMode){ /* 解析度/畫面同步跟上：套用一次、固定不跳動 */
+    resMode=clean.resMode;screenMode=clean.screenMode;applyScreenMode();
+    if(typeof resize==="function")resize();}
   if(typeof HWACCEL!=="undefined"&&HWACCEL.mode!==clean.hwAccel){HWACCEL.mode=clean.hwAccel;
     if(typeof hwApplyCompositing==="function")hwApplyCompositing();} /* 合成層立即生效，GPU指定下次重整生效 */
   if(typeof LAGGOV!=="undefined"&&LAGGOV.enabled!==clean.lagGov){LAGGOV.enabled=clean.lagGov;
@@ -7804,7 +7841,7 @@ function renderMenuStandings(force){
       (player?"<br>🌟 全部一級開始：你 "+progLabel(player)+"（經驗 "+Math.floor(player.xp)+"/"+xpNext(player.level)+"），最高100級封頂、不再有1轉也不再循環，玩家與電腦每輪都從1級重升":"")+
       (player?"<br>🪙 金幣 "+(player.gold||0)+"（打怪/BOSS/殺人掉落自動撿起，跨輪保留）· 🛒 商店只有抽獎箱（抽不到神武）（已學 "+(player.skills||[]).length+" 招）· 🏠 盟屋 "+clanHouseCount(player.faction)+"/1（主村） 間（血盟兩人總金幣 "+clanGoldTotal(player.faction)+"/2600，達2600自動集資購買；成員盟屋範圍快速回復＋能力加成）· 🏰 買盟屋後攻城在主村亞丁城鎮復活、回捲直接回主村（沒買回自己村莊）；持冠血盟在奇岩城裡重生、內城門自由進出":"")+
 "<br>⬆️ 電腦最高 Lv."+maxBotLv+"／100（每輪歸1級重新衝刺）· 全場平均 Lv"+Math.round(FIELD_T+1)+"（怪物/BOSS/城門/反王傑羅亨隨全場等級固定不變）"+
-"<br>⚙️ 解析度回歸正常·固定不跳動（"+["高","中","低","省電"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 目標 "+qTargetFps()+" FPS"+(QUALITY.batterySaver?" · 🔋低電量省電中":QUALITY.idleSaver?" · 💤掛機省電中（操作即恢復）":"")+"<br>"+perfText()+"<br>"+perfBaseText()+"<br>"+sysText()
+"<br>⚙️ 解析度"+resModeLabel()+"·畫面"+screenModeLabel()+"·固定不跳動（"+["高","中","低","省電"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 目標 "+qTargetFps()+" FPS"+(QUALITY.batterySaver?" · 🔋低電量省電中":QUALITY.idleSaver?" · 💤掛機省電中（操作即恢復）":"")+"<br>"+perfText()+"<br>"+perfBaseText()+"<br>"+sysText()
       +" · 地圖 "+WORLD.w+"×"+WORLD.h+" 🎲本輪隨機地圖「"+MAP.icon+MAP.name+"」（五村分佈四方、獵場/世界王/樹林每輪隨機、電腦24H自動循環、隨時中途加入換掉電腦位）";
     if(ms._h!==msHtml){ms._h=msHtml;ms.innerHTML=msHtml;}
   }
@@ -13176,10 +13213,31 @@ function syncSettingBtns(){
   ["musicBtn","menuMusicBtn","setMusicBtn"].forEach(function(id){var b=$(id);if(b)b.textContent=musicOn?"🎵音樂開":"🔇音樂關";});
   syncSfxUI();
   ["speedBtn","menuSpeedBtn","setSpeedBtn"].forEach(function(id){var b=$(id);if(b)b.textContent="速度 ×"+speed;});
+  var rb=$("setResBtn");if(rb)rb.textContent="🔍 解析度："+resModeLabel()+"（點切換 "+
+    resModeLabel(RES_MODES[(RES_MODES.indexOf(resMode)+1)%RES_MODES.length])+"）";
+  var sb2=$("setScreenBtn");if(sb2)sb2.textContent="🖼️ 畫面："+screenModeLabel()+"（點切換 "+
+    screenModeLabel(SCREEN_MODES[(SCREEN_MODES.indexOf(screenMode)+1)%SCREEN_MODES.length])+"）";
+  var rs=$("resStatus");if(rs)rs.textContent="🔍 解析度："+resModeLabel()+
+    (typeof qDpr==="function"?"（3D "+qDpr().toFixed(2)+" 倍／名牌層 "+qOverlayDpr().toFixed(2)+" 倍）":"")+
+    " · 🖼️ 畫面："+screenModeLabel()+"（固定不跳動，點上方按鈕更改、自動同步）";
   var sp=document.querySelectorAll("#speedPick button[data-speed]");
   for(var i=0;i<sp.length;i++){var on=Number(sp[i].getAttribute("data-speed"))===speed;
     sp[i].classList.toggle("on",on);sp[i].setAttribute("aria-pressed",on?"true":"false");}
 }
+function cycleResMode(){ /* 遊戲內更改解析度：原本→清晰→流暢→省電，立即套用一次後固定不跳動 */
+  resMode=RES_MODES[(RES_MODES.indexOf(resMode)+1)%RES_MODES.length];
+  try{localStorage.setItem("lwResModeV1",resMode);}catch(e){}
+  if(typeof resize==="function")resize();
+  syncSettingBtns();autoSaveAll("設定",true);
+  feed("🔍 解析度："+resModeLabel()+"（3D "+qDpr().toFixed(2)+" 倍／名牌層 "+qOverlayDpr().toFixed(2)+
+    " 倍，固定不跳動，已同步到瀏覽器）");}
+function cycleScreenMode(){ /* 遊戲內更改畫面：原本→明亮→電影，立即生效 */
+  screenMode=SCREEN_MODES[(SCREEN_MODES.indexOf(screenMode)+1)%SCREEN_MODES.length];
+  try{localStorage.setItem("lwScreenModeV1",screenMode);}catch(e){}
+  applyScreenMode();syncSettingBtns();autoSaveAll("設定",true);
+  feed("🖼️ 畫面："+screenModeLabel()+"（已同步到瀏覽器）");}
+(function(){var b=$("setResBtn");if(b)b.addEventListener("click",cycleResMode);
+  var b2=$("setScreenBtn");if(b2)b2.addEventListener("click",cycleScreenMode);})();
 function toggleMusic(){
   musicOn=!musicOn;syncSettingBtns();autoSaveAll("設定",true); /* 設定立即生效＋自動存檔，免確認 */
   if(musicOn){musicUnlocked=true;if(running&&!paused)startMusic();}else stopMusic();
@@ -15361,7 +15419,7 @@ function joinGame(){
   }else{
     announce("⚔️ 隨時加入唯一一局（接續同一局）",
       FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+" "+progLabel(player)+"（每輪Lv.1開始、最高100級封頂不再轉生循環；真人經驗金幣2倍，只有金幣跨輪保留，技能/裝備每輪歸0）— 目前"+(postSiege?"攻城結束後自由打怪階段（怪物重生、自由打怪升級、奪城血盟傭兵六名跟隨打怪）":phase===1?"打怪＋PK＋圍攻BOSS階段（共享經驗、掉金幣、裝備自動穿、重覆強化+1）":"攻城拼命搶城階段（持冠血盟奇岩城重生、內城門自由進出，打破中庭守護塔掉皇冠即可易主，不需殺君主；買盟屋後死亡在主村亞丁城鎮復活、回捲直接回主村）")+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶、二十格魔法欄含BUFF與已學技能全自動施放不用按鍵，🛒商店只有抽獎箱、神武商城現金永久，📜回捲不讀秒：買了盟屋回主村、沒盟屋回村、持冠直接回城王座大廳，瞬間滿血滿魔；🗺M世界地圖、🧸T變身卡");
-    feed("⚡ 解析度回歸正常＋軟體/硬體加速全開，網頁版電腦版都不LAG（解析度固定不跳動）");feed("👥 已中途加入換掉一個電腦位接續同一局：不用按鍵，角色自動戰鬥、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、🧪100瓶藥水半血撤退邊跑邊喝 — 掛機看戰鬥即可");
+    feed("🔍 解析度／畫面回到原本（設定O鍵可改清晰/流暢/省電與明亮/電影）＋⚡軟體/硬體加速全開，網頁版電腦版都不LAG（解析度固定不跳動）");feed("👥 已中途加入換掉一個電腦位接續同一局：不用按鍵，角色自動戰鬥、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、🧪100瓶藥水半血撤退邊跑邊喝 — 掛機看戰鬥即可");
     setTimeout(gmWelcome,1400); /* 🛡️ 線上GM本人到場迎接 */
   }
   }catch(e){if(matchState!=="settlement"){try{hideWin();}catch(e2){}}} /* 公告出錯也確保已離開大廳 */

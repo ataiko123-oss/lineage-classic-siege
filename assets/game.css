@@ -2105,3 +2105,11 @@ body.pseudo-fs #wrap,body.pseudo-fs #intro{width:var(--app-w)!important;height:v
  #hud #questTrack:not(.hudHidden){top:calc(92px + env(safe-area-inset-top,0px));left:6px;width:176px}
  #hud #questShow:not([hidden]){top:calc(92px + env(safe-area-inset-top,0px));left:6px}
 }
+
+/* ===== 遊戲內更改原本的解析度和畫面（2026-12-28）=====
+   畫面模式：原本＝不加任何濾鏡（原本畫面）；明亮＝變亮看得清；電影＝深色電影感。
+   只在玩家在設定主動切換時生效，原本畫面零額外負擔。 */
+body.screenBright canvas#game,body.screenBright canvas#game3d{filter:brightness(1.14) saturate(1.06) contrast(1.02)!important}
+body.screenBright #vignette{opacity:.35}
+body.screenCinema canvas#game,body.screenCinema canvas#game3d{filter:saturate(.6) contrast(1.3) brightness(.78) sepia(.28)!important}
+body.screenCinema #vignette{opacity:1}
