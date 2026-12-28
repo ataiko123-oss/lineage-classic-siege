@@ -10,25 +10,27 @@
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
 var pseudoFs=false,attempts=0,wasFs=false,userExited=false;
 var lastW=0,lastH=0;
-function applyViewport(){
+function applyViewport(force){
   var vv=window.visualViewport;
   var w=Math.round((vv&&vv.width)||window.innerWidth||document.documentElement.clientWidth||0);
   var h=Math.round((vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||0);
   if(!w||!h)return;
+  /* 解析度/視窗固定不跳動（2026-12-28）：網址列/宿主工具列造成的小幅高度變化
+     不改版面尺寸，視窗位置不跟著跳；寬度改變、高度大改（鍵盤/全螢幕）或直橫翻轉才套用 */
+  var flip=lastW&&((lastW>=lastH)!==(w>=h));
+  if(!force&&lastW&&Math.abs(w-lastW)<=2&&Math.abs(h-lastH)<=140&&!flip)return;
+  lastW=w;lastH=h;
   var root=document.documentElement;
   root.style.setProperty("--app-w",w+"px");
   root.style.setProperty("--app-h",h+"px");
   document.body.setAttribute("data-orient",w>=h?"landscape":"portrait");
-  if(Math.abs(w-lastW)>2||Math.abs(h-lastH)>2){
-    lastW=w;lastH=h;
-    try{if(typeof resize==="function")resize();}catch(e){}
-  }
+  try{if(typeof resize==="function")resize(!!force);}catch(e){}
 }
 var schedPending=false;
-function schedule(){
-  if(schedPending)return;schedPending=true;
-  requestAnimationFrame(function(){schedPending=false;applyViewport();});
-  setTimeout(applyViewport,250); /* 旋轉/全螢幕後尺寸穩定再補一次 */
+function schedule(force){
+  if(schedPending&&!force)return;schedPending=true;
+  requestAnimationFrame(function(){schedPending=false;applyViewport(force);});
+  setTimeout(function(){applyViewport(force);},250); /* 旋轉/全螢幕後尺寸穩定再補一次 */
 }
 function unlockOrientation(){
   try{
@@ -89,16 +91,16 @@ document.addEventListener("keydown",firstGesture,true);
   document.addEventListener(n,function(){
     if(fsEl()){wasFs=true;unlockOrientation();}
     else if(wasFs){userExited=true;wasFs=false;} /* 玩家自己退出：不再強制全螢幕 */
-    schedule();
+    schedule(true); /* 進出全螢幕是真尺寸變化，強制套用一次 */
   });
 });
-window.addEventListener("resize",schedule);
-window.addEventListener("orientationchange",schedule);
+window.addEventListener("resize",function(){schedule();});
+window.addEventListener("orientationchange",function(){schedule(true);});
 if(window.visualViewport){
-  window.visualViewport.addEventListener("resize",schedule);
+  window.visualViewport.addEventListener("resize",function(){schedule();});
 }
 if(screen.orientation&&screen.orientation.addEventListener)
-  screen.orientation.addEventListener("change",schedule);
+  screen.orientation.addEventListener("change",function(){schedule(true);});
 unlockOrientation();
 schedule();
 })();

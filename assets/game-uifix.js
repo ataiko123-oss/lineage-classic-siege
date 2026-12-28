@@ -135,26 +135,9 @@ function measure(force){
   if(S.vp&&S.vp!==vp)clearRepairs(); /* 轉向/縮放：還原舊修復，依新尺寸重測 */
   S.vp=vp;
   var issues=[],fixedNow=0;
-  if(document.documentElement.scrollWidth>innerWidth+2&&
-     !document.body.classList.contains("uiFixNoX")){
-    document.body.classList.add("uiFixNoX");issues.push("畫面橫向溢出");fixedNow++;
-  }
-  fixedNow+=fixSmallTouch(issues);
-  fixedNow+=fixPanels(issues);
-  for(var pass=0;pass<2;pass++){ /* 修完重測一輪確認，不無限迴圈 */
-    var items=collect(),moved=false;
-    items.forEach(function(it){if(fixOffscreen(it,issues)){fixedNow++;moved=true;}});
-    items=collect();
-    for(var i=0;i<items.length;i++)for(var j=i+1;j<items.length;j++){
-      var a=items[i],b=items[j];
-      if(a.el.contains(b.el)||b.el.contains(a.el))continue;
-      var ov=overlap(a.r,b.r);
-      if(!ov)continue;
-      if(ov.area<Math.min(a.r.width*a.r.height,b.r.width*b.r.height)*0.08)continue; /* 輕微碰邊不算 */
-      if(fixOverlap(a,b,ov,issues)){fixedNow++;moved=true;a.r=rect(a.el);b.r=rect(b.el);}
-    }
-    if(!moved)break;
-  }
+  /* 視窗固定不跳動（2026-12-28）：只量測回報，永遠不搬移/放大任何視窗；
+     以前每5秒自動移位＋還原巡檢會讓地圖/血條/商店/魔法欄一直跳，版面改由CSS分區固定 */
+  if(document.documentElement.scrollWidth>innerWidth+2)issues.push("畫面橫向溢出");
   /* 修復後重測：還剩幾處 */
   var rest=collect(),remaining=0,restNames=[];
   for(var x=0;x<rest.length;x++){
@@ -197,7 +180,7 @@ function schedule(){
     schedule();
     if(window.__idleRun)window.__idleRun(function(){measure();},6000,0,"ui-measure");
     else measure();
-  },S.ms>8?12000:5000); /* 量測慢就降頻，不卡遊戲 */
+  },15000); /* 只量測回報，低頻巡檢不卡遊戲、不搬視窗 */
 }
 var rz=null;
 addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){measure(true);},250);});

@@ -2083,3 +2083,25 @@ body.qLow #weatherTint{display:none} /* 低畫質少一層全螢幕色罩合成�
  #castleBtn{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #autoBadge{bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ===== 以前那些視窗用回來＋解析度/視窗固定不跳動（2026-12-28）=====
+   主線任務視窗、已學技能欄、大廳功能入口（商店/商城/上鏈/同步/共創/劇情/贊助）
+   全部還回來；版面分區固定，UI量測只回報不搬視窗，解析度開機調好後不升不降。 */
+body.pseudo-fs #wrap,body.pseudo-fs #intro{width:var(--app-w)!important;height:var(--app-h)!important} /* 滿版也跟穩定尺寸走，工具列伸縮不跳 */
+#hud #questTrack:not(.hudHidden){display:block!important;visibility:visible!important;opacity:1!important;
+ top:calc(102px + env(safe-area-inset-top,0px));left:8px;width:224px;z-index:11}
+#hud #questShow:not([hidden]){display:block!important;
+ top:calc(102px + env(safe-area-inset-top,0px));left:8px;z-index:11}
+#questTrack .hudClose{pointer-events:auto}
+#magicBar #learnedBar:not(:empty){display:flex!important;visibility:visible!important}
+#winWait .setRow{display:flex!important}
+#winWait #storyLobbyBtn,#winWait #coLobbyBtn,#winWait #spLobbyBtn{display:block!important;width:100%}
+#winWait .guide,#winWait .rulesShort{display:block!important}
+@media (max-width:760px){
+ #hud #questTrack:not(.hudHidden){top:calc(168px + env(safe-area-inset-top,0px));left:6px;width:min(196px,54vw)}
+ #hud #questShow:not([hidden]){top:calc(168px + env(safe-area-inset-top,0px));left:6px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #hud #questTrack:not(.hudHidden){top:calc(92px + env(safe-area-inset-top,0px));left:6px;width:176px}
+ #hud #questShow:not([hidden]){top:calc(92px + env(safe-area-inset-top,0px));left:6px}
+}
