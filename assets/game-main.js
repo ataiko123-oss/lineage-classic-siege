@@ -1293,18 +1293,18 @@ var playerSave={level:1,xp:0,rebirth:0}; /* 玩家自己的等級/經驗/轉數�
 var playerSaveMatch=0; /* playerSave 所屬循環序號：下一輪循環等級/裝備/技能消失重打，上一輪記錄不帶入下一輪（只保留金幣） */
 /* ===== 永久權益：商城 VVIP＋贊助 VIP1→VIP10＋現金神武永久 =====
    一般裝備下一輪循環消失重打；用儲值現金在商城買神武的玩家得永久👑VVIP稱號（以前買過也補發）；
-   贊助創作者依累計符元從👑VIP1升級到👑VIP10（門檻 1/2/4/7/11/16/22/29/37/50 符元，累計50滿級）。
+   贊助創作者依累計符元從👑VIP1升級到👑VIP10（VIP等級難度增加十倍：門檻 10/20/40/70/110/160/220/290/370/500 符元，累計500滿級；已取得的永久VIP等級不降）。
    VVIP 與 VIP 等級可同時顯示，名牌／公頻／左上狀態所有人都看得到，並同步給連線真人。 */
 var PERM_KEY="lineage-siege-permanent-v1";
 function permLoad(){try{var d=JSON.parse(localStorage.getItem(PERM_KEY)||"{}");
   return (d&&typeof d==="object")?d:{};}catch(e){return{};}}
 function permSave(patch){var d=permLoad();for(var k in patch)d[k]=patch[k];
   d.updatedAt=Date.now();try{localStorage.setItem(PERM_KEY,JSON.stringify(d));}catch(e){}return d;}
-var VIP_THRESHOLDS=[0,1,2,4,7,11,16,22,29,37,50]; /* VIP1..VIP10 累計贊助符元門檻 */
+var VIP_THRESHOLDS=[0,10,20,40,70,110,160,220,290,370,500]; /* VIP1..VIP10 累計贊助符元門檻（難度增加十倍：舊門檻1/2/4/7/11/16/22/29/37/50） */
 function vipLevelForTokens(tokens){tokens=Math.max(0,Math.floor(Number(tokens)||0));var lv=0;
   for(var i=1;i<=10;i++)if(tokens>=VIP_THRESHOLDS[i])lv=i;return lv;}
-function vipNextNeed(tokens){var lv=vipLevelForTokens(tokens);
-  return lv>=10?0:VIP_THRESHOLDS[lv+1]-Math.max(0,Math.floor(Number(tokens)||0));}
+function vipNextNeed(tokens,curLv){var lv=Math.max(vipLevelForTokens(tokens),Math.min(10,Math.floor(Number(curLv)||0)));
+  return lv>=10?0:Math.max(0,VIP_THRESHOLDS[lv+1]-Math.max(0,Math.floor(Number(tokens)||0)));} /* 已取得永久等級不降，下一級依新門檻計算 */
 function mySponsorTokens(){var d=permLoad();
   return Math.max(Math.floor(Number(d.sponsorTokens)||0),
     (typeof coMySponsorTokens!=="undefined"?(coMySponsorTokens||0):0));}
@@ -1338,7 +1338,7 @@ function grantVip(silent,knownPrev){ /* 贊助升級：依累計符元升 VIP1�
   if(typeof player!=="undefined"&&player)applyMyTitles(player);
   if(next>prev&&!silent&&typeof feed==="function"){
     feed("👑 謝謝贊助！你升級為永久【VIP"+next+"】稱號"+(next>=10?"（已滿級 VIP10）"
-      :"，再贊助 "+vipNextNeed(tokens)+" 符元升 VIP"+(next+1))
+      :"，再贊助 "+vipNextNeed(tokens,next)+" 符元升 VIP"+(next+1))
       +" — 名字前顯示 👑VIP"+next+"・，公頻、名牌與左上狀態所有人都看得到");
     if(typeof announce==="function")announce("👑 VIP"+next+" 稱號","贊助創作者升級為 VIP"+next+"（VIP1→VIP10）！",true);}
   if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
@@ -2697,15 +2697,15 @@ function spRender(){
   var myLv=myVipLevel(),myTok=mySponsorTokens();
   if(st)st.textContent="🪙 我的金幣 "+coGold()+"（可兌換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 符元）"+
     " · 💎 我累計贊助創作者 "+myTok+" 符元"+(myLv>0
-      ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok)+" 符元升 VIP"+(myLv+1))
-      :" · 贊助1符元得 👑VIP1，累計50符元升滿 VIP10")+
+      ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok,myLv)+" 符元升 VIP"+(myLv+1))
+      :" · 累計贊助10符元得 👑VIP1，累計500符元升滿 VIP10（VIP難度增加十倍）")+
     (isVvip()?" · 👑VVIP（商城購買）":"")+
     " · 🏆 全玩家累計贊助 "+coSponsorTotal+" 符元／"+coSponsors.length+" 位贊助者";
   if(st)st.className="coStatus "+(coLoaded?"ok":"loading");
   if(wall){
     wall.innerHTML=coSponsors.length?coSponsors.slice(0,20).map(function(x,i){
       var medal=["🥇","🥈","🥉"][i]||((i+1)+".");
-      var title="👑VIP"+vipLevelForTokens(x.tokens)+"・"+(x.tokens>=50?"傳奇贊助者":x.tokens>=10?"血盟金主":x.tokens>=5?"熱心玩家":"支持者"); /* 贊助牆顯示 VIP1~VIP10 等級 */
+      var xLv=vipLevelForTokens(x.tokens);var title=(xLv>0?"👑VIP"+xLv+"・":"")+(x.tokens>=500?"傳奇贊助者":x.tokens>=100?"血盟金主":x.tokens>=50?"熱心玩家":"支持者"); /* 贊助牆顯示 VIP1~VIP10 等級 */
       return '<div class="spWallItem"><span>'+medal+'</span><span class="nm">'+coEsc(x.name)+
         " · "+title+(coMyPk&&x.pk===coMyPk?"（我）":"")+'</span><span class="tk">💎 '+x.tokens+" 符元</span></div>";
     }).join(""):'<div class="coEmpty">🏆 贊助牆還空著，來當第一位贊助創作者的玩家！選上方符元數量即可贊助。</div>';
@@ -2718,7 +2718,7 @@ function spRender(){
     var t3=b.querySelector(".t3");
     if(t3)t3.textContent=armed?"⚠️ 再按一次確認扣 "+(Number(t)*SP_TOKEN_GOLD)+" 金幣":
       "贊助後 👑VIP"+vipLevelForTokens(mySponsorTokens()+Number(t))+"・"+
-      (t==="1"?"小額支持":t==="5"?"熱心玩家":t==="10"?"血盟金主":"傳奇贊助者");
+      (t==="10"?"小額支持":t==="50"?"熱心玩家":t==="100"?"血盟金主":"傳奇贊助者");
   });
 }
 function coPaidVote(id,tokens){ /* 收費投票：扣金幣兌符元、簽名廣播、熱門分即時上升 */
@@ -2763,7 +2763,7 @@ function coSponsor(tokens){ /* 贊助創作者符元：扣金幣、簽名廣播�
     try{feed("👑 贊助創作者："+getPlayerName()+" 贊助 "+tokens+" 符元，累計 "+mySponsorTokens()+" 符元上贊助牆，稱號 👑VIP"+myVipLevel()+"！");}catch(e){}
     coPublish(ev).then(function(ok){
       spRender();
-      spMsg(ok>0?"🎉 謝謝贊助！已扣 "+cost+" 金幣贊助創作者 "+tokens+" 符元，你累計 "+mySponsorTokens()+" 符元、稱號 👑VIP"+myVipLevel()+(myVipLevel()>=10?"（滿級）":"，再贊助 "+vipNextNeed(mySponsorTokens())+" 符元升 VIP"+(myVipLevel()+1))+"，已同步上贊助牆。"
+      spMsg(ok>0?"🎉 謝謝贊助！已扣 "+cost+" 金幣贊助創作者 "+tokens+" 符元，你累計 "+mySponsorTokens()+" 符元、稱號 👑VIP"+myVipLevel()+(myVipLevel()>=10?"（滿級）":"，再贊助 "+vipNextNeed(mySponsorTokens(),myVipLevel())+" 符元升 VIP"+(myVipLevel()+1))+"，已同步上贊助牆。"
                 :"○ 雲端暫時連不上，贊助已存本機排隊，連上自動同步上牆（金幣已扣）。",ok>0?"ok":"");
     });
   }).catch(function(){spMsg("連線程式庫載入失敗，未扣金幣，請檢查網路後再試。","err");spRender();});
@@ -15331,7 +15331,7 @@ function gmAnswer(text){
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";
   if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；有玩家加入就從打怪時間開始，只有一般攻城兩台攻城車、有三名玩家變大攻城四台攻城車，分攻外城左門與右門。";
   if(/任務|簽到|成就|領獎/.test(t))return "按 K 開日週月任務，一鍵領取全部獎勵；每日簽到、成就稱號、排行榜都在裡面。";
-  if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（1符元VIP1、累計50符元VIP10），稱號顯示在名牌、公頻與左上狀態。現在是六組隊伍、共30人，BUFF全隊共享。";
+  if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元VIP10滿級，已取得的永久等級不降），稱號顯示在名牌、公頻與左上狀態。現在是六組隊伍、共30人，BUFF全隊共享。";
   if(/魔法|技能|商店|十階/.test(t))return "B開商店只有抽獎箱：金幣隨機抽裝備／技能書（魔法師一到十階、妖精/黑妖地水火風、王族騎士技能）／藥水／強化，抽不到神武；神武只有商城用現金買、永久保留，買商城得👑VVIP稱號。";
   if(/藥水/.test(t))return "每輪100瓶藥水，半血撤退時邊跑邊自動喝；商店可再買藥水包。";
   if(/建議|bug|異常|維修|問題|修/.test(t))return "收到，我是線上GM本人：小問題我直接在遊戲裡修好，大問題自動送後臺維修佇列（U鍵共創「問題回報」看得到，作者後臺修）；建議也按 U 提，熱門優先製作，有任何問題都可再喊我。";
