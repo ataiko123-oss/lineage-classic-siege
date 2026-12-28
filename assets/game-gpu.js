@@ -69,8 +69,9 @@ function hwStatusText(){
      "（"+(HWACCEL.power==="high-performance"?"高性能GPU":HWACCEL.power==="low-power"?"省電GPU":"瀏覽器選GPU")+
      (HWACCEL.desync?"＋低延遲呈現":"")+(HWACCEL.compositing?"＋GPU合成層":"")+
      (HWACCEL.precompiled?"＋著色器預編譯✓":"")+"）");
-  var gpu=(typeof SYS!=="undefined"&&SYS.probed)?
-    "\nGPU "+SYS.gpu+" · "+(SYS.glVer||"WebGL")+" · 驅動後端 "+SYS.driver:"";
+  var res=(typeof qDpr==="function")?"\n解析度回歸正常：3D "+qDpr().toFixed(2)+" 倍／名牌層 "+qOverlayDpr().toFixed(2)+" 倍（原生DPR上限1.5、固定不跳動）":"";
+  var gpu=res+((typeof SYS!=="undefined"&&SYS.probed)?
+    "\nGPU "+SYS.gpu+" · "+(SYS.glVer||"WebGL")+" · 驅動後端 "+SYS.driver:"");
   var meas=HWACCEL.gpuSamples>20?
     "\nGPU 實測 "+HWACCEL.gpuMs.toFixed(1)+"ms/幀 · 繪圖呼叫 "+HWACCEL.drawCalls+
     " · 三角形 "+Number(HWACCEL.triangles||0).toLocaleString():"";
