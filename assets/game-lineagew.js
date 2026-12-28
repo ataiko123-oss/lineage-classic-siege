@@ -83,13 +83,21 @@ function spend(n){
   }catch(e){}
   return true;
 }
-function rollGrade(){var r=Math.random(),acc=0;for(var g=0;g<6;g++){acc+=RATES[g];if(r<acc)return g;}return 0;}
+/* 固定化（2026-12-28）：變身卡/娃娃抽卡、合成、強化全部改固定（抽獎箱不在此模組、維持隨機）。
+   品質用固定序列（比例照原機率）、種類依序輪替、大成功/強化/爆掉用固定累積觸發，進度存 st 不中斷。 */
+function fixedSeqLW(key){st.fxN=st.fxN||{};var n=(st.fxN[key]=(st.fxN[key]||0)+1);
+  var v=n*0.6180339887498949;return v-Math.floor(v);}
+function fixedChanceLW(key,p){if(!(p>0))return false;if(p>=1)return true;
+  st.fxAcc=st.fxAcc||{};var v=(st.fxAcc[key]==null?.5:st.fxAcc[key])+p;
+  if(v>=1){st.fxAcc[key]=v-1;return true;}st.fxAcc[key]=v;return false;}
+function fixedCycleLW(key,n){st.fxN=st.fxN||{};var c=(st.fxN[key]=(st.fxN[key]||0)+1);return (c-1)%n;}
+function rollGrade(){var r=fixedSeqLW("grade"),acc=0;for(var g=0;g<6;g++){acc+=RATES[g];if(r<acc)return g;}return 0;}
 function draw(kind,count){
   var cost=count===10?2700:300;
   if(!spend(cost)){msg("🪙 金幣不足！需要 "+cost+" 金幣，目前 "+gold()+" — 出村打怪、打世界王賺金幣再來抽。");return;}
   var got=[];
   for(var k=0;k<count;k++){
-    var g=rollGrade(),i=Math.floor(Math.random()*4),id=idOf(g,i);
+    var g=rollGrade(),i=fixedCycleLW("draw:"+kind+":"+g,4),id=idOf(g,i); /* 種類固定依序輪替 */
     bag(kind)[id]=(bag(kind)[id]||0)+1;
     got.push({g:g,it:pool(kind)[g][i]});
   }
@@ -115,8 +123,8 @@ function synth(kind,g){
       if(kind==="doll"&&st.wornDoll===ids[j])st.wornDoll=null;}
   }
   var ng=g+1,big=false;
-  if(ng<5&&Math.random()<0.10){ng++;big=true;} /* 大成功跳級 */
-  var i=Math.floor(Math.random()*4),id=idOf(ng,i);
+  if(ng<5&&fixedChanceLW("synthBig",0.10)){ng++;big=true;} /* 大成功固定累積：每10次合成固定跳級1次 */
+  var i=fixedCycleLW("synth:"+kind+":"+ng,4),id=idOf(ng,i);
   bag(kind)[id]=(bag(kind)[id]||0)+1;
   save();applyBonus();render();
   msg((big?"🌟 合成大成功！跳級！":"🔮 合成成功！")+"獲得【"+GRADES[ng]+"】"+pool(kind)[ng][i].i+pool(kind)[ng][i].n+" — 點卡片穿戴。");
@@ -128,8 +136,8 @@ function wear(kind,id){
   var it=itemOf(kind,id);
   msg(it?("✅ 已穿戴【"+GRADES[gradeOf(id)]+"】"+it.i+it.n+"，天堂W系統總加成攻擊 +"+Math.round(bonus()*100)+"%（生命 +"+Math.round(bonus()*50)+"%），已套用到角色。"):"");
 }
-function enhRate(cur){return Math.max(.18,.985-(cur||0)*.0075);} /* 每升1級成功率一直變低 */
-function enhance(blessed,slotKey){ /* 強化分武器/裝備/副手/飾品，各自到+100、每升1級機率一直變低；+7後失敗有機率爆掉回起步值。壓住按鈕可連續強化 */
+function enhRate(cur){return Math.max(.18,.985-(cur||0)*.0075);} /* 每升1級固定成功間隔變長 */
+function enhance(blessed,slotKey){ /* 強化分武器/裝備/副手/飾品，各自到+100、每升1級固定成功間隔變長；+7後失敗固定累積會爆掉回起步值。壓住按鈕可連續強化 */
   var sl=enhSlot(slotKey),cur=st.enh[sl.key]||0;
   if(cur>=100){msg(sl.icon+" "+sl.label+"已經 +100 滿強化了！");return;}
   if(blessed){if(st.bless<=0){if(!spend(600)){msg("🪙 金幣不足買祝福"+sl.scroll+"（600 金幣）。");return;}st.bless++;}
@@ -137,20 +145,20 @@ function enhance(blessed,slotKey){ /* 強化分武器/裝備/副手/飾品，各
   else{if(st.scrolls<=0){if(!spend(150)){msg("🪙 金幣不足買"+sl.scroll+"（150 金幣）。");return;}st.scrolls++;}
     st.scrolls--;}
   var rate=enhRate(cur);
-  if(Math.random()<rate){
-    var up=blessed?1+Math.floor(Math.random()*3):1;
+  if(fixedChanceLW("enh:"+sl.key,rate)){ /* 強化成功固定累積觸發 */
+    var up=blessed?1+fixedCycleLW("blessUp",3):1; /* 祝福卷軸固定輪替+1/+2/+3 */
     st.enh[sl.key]=Math.min(100,cur+up);st.plus=st.enh.weapon;
     save();applyBonus();render();
     msg("✨ 強化成功！"+sl.icon+sl.label+" +"+st.enh[sl.key]+(blessed&&up>1?"（祝福卷軸一次 +"+up+"！）":"")+
         (st.enh[sl.key]>=100?"<br>🌌 +100滿強化！傳說光芒！":st.enh[sl.key]>=9?"<br>🌟 +9閃！"+sl.label+"發出耀眼光芒！":"")+
         "<br>壓住強化按鈕可連續強化，不用一直按。");
-  }else if(cur>=7&&Math.random()<Math.min(.75,.25+(cur-7)*.012)){
+  }else if(cur>=7&&fixedChanceLW("enhBoom:"+sl.key,Math.min(.75,.25+(cur-7)*.012))){ /* 爆掉固定累積觸發 */
     st.enh[sl.key]=sl.start;st.plus=st.enh.weapon; /* +7後強化失敗爆掉：該部位爆掉，重新取得起步值 */
     save();applyBonus();render();
-    msg("💥💥 爆掉了！+"+cur+" "+sl.icon+sl.label+"強化失敗爆掉消失了（+7後失敗有機率爆掉）……重新取得 +"+sl.start+" "+sl.label+"，再衝一次吧！");
+    msg("💥💥 爆掉了！+"+cur+" "+sl.icon+sl.label+"強化失敗爆掉消失了（+7後失敗固定累積會爆掉）……重新取得 +"+sl.start+" "+sl.label+"，再衝一次吧！");
   }else{
     save();applyBonus();render();
-    msg("💥 強化失敗……"+sl.icon+sl.label+"維持 +"+cur+(cur>=7?"（+7後失敗有機率爆掉，這次沒爆）":"（+7以前不會爆掉）")+"。每升1級成功率一直變低，目前 "+Math.round(rate*100)+"%，壓住按鈕連續衝吧！");
+    msg("💥 強化失敗……"+sl.icon+sl.label+"維持 +"+cur+(cur>=7?"（+7後失敗固定累積會爆掉，這次沒爆）":"（+7以前不會爆掉）")+"。每升1級固定成功間隔變長，目前 "+Math.round(rate*100)+"%，壓住按鈕連續衝吧！");
   }
 }
 /* ---------- 面板 UI ---------- */
@@ -174,7 +182,7 @@ function synthHtml(kind){
   for(var g=0;g<5;g++){
     var total=0;for(var i=0;i<4;i++)total+=bag(kind)[idOf(g,i)]||0;
     out+='<div class="lwSynth"><span><span class="lwGrade g'+g+'t">【'+GRADES[g]+'】</span> ×'+total+
-      ' → 合成 <span class="lwGrade g'+(g+1)+'t">【'+GRADES[g+1]+'】</span>（4合1，10%大成功跳級）</span>'+
+      ' → 合成 <span class="lwGrade g'+(g+1)+'t">【'+GRADES[g+1]+'】</span>（4合1，每10次固定大成功跳級1次）</span>'+
       '<button type="button" class="lwBtn sub" data-synth="'+kind+':'+g+'" '+(total<4?"disabled":"")+'>合成</button></div>';
   }
   return out;
@@ -191,11 +199,11 @@ function render(){
       '<div class="lwNote">機率：一般55%／高級30%／稀有10%／英雄3.5%／傳說1.2%／神話0.3% · 穿戴最高等級的一張，點卡片穿戴／卸下</div>'+
       '<div class="lwGrid">'+gridHtml(kind,false)+'</div>'+synthHtml(kind);
   }else if(tab==="enhance"){ /* 強化分武器/裝備/副手/飾品四部位，壓住按鈕連續強化不用一直按 */
-    h='<div class="lwNote">強化分<b>武器／裝備／副手／飾品</b>四部位，各自強化到 +100（武器從+7、裝備從+6開始），每升1級成功率一直變低（+7約93%…+99約24%），+7後失敗有機率爆掉回起步值。<br>'+
+    h='<div class="lwNote">強化分<b>武器／裝備／副手／飾品</b>四部位，各自強化到 +100（武器從+7、裝備從+6開始），每升1級固定成功間隔變長（+7約93%…+99約24%），+7後失敗固定累積會爆掉回起步值。<br>'+
       '強化卷軸 ×'+st.scrolls+'（沒有時自動花 150 金買）· 祝福卷軸 ×'+st.bless+'（成功一次 +1~+3，沒有時自動花 600 金買）· <b>壓住強化按鈕連續強化，放開停止</b></div>'+
       '<div class="lwEnhGrid">'+ENH_SLOTS.map(function(sl){
         var cur=st.enh[sl.key]||0;
-        var rate="衝 +"+(cur+1)+" 成功率 "+Math.round(enhRate(cur)*100)+"%"+
+        var rate="衝 +"+(cur+1)+" 固定成功比例 "+Math.round(enhRate(cur)*100)+"%"+
           (cur>=7?"，失敗 "+Math.round(Math.min(.75,.25+(cur-7)*.012)*100)+"% 爆掉":"，+7以前不會爆");
         return '<div class="lwEnhCard"><span class="ic">'+sl.icon+'</span>'+
           '<div class="lwPlus">+'+cur+' '+sl.label+(cur>=9?" ✨閃✨":"")+'</div>'+
