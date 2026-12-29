@@ -5,9 +5,9 @@ No download, no sign-up — play free on phone or desktop, portrait & landscape 
 不用下載、不用註冊，手機電腦打開就能玩，全部免費、素材音樂用免費授權／原創，無官方圖檔音樂。直向橫向全螢幕，記錄自動保存、不用同步碼。非官方同人作品，與各原作官方及相關權利人無關。
 
 ## 🏰 Red Lion Siege: Crown War / 天堂經典版攻城遊戲
-Dark-fantasy cinematic castle siege: 6 clans × 5 heroes = 30 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, when a player joins the match starts from the hunt phase: hunt 3 min → normal siege 3 min (with three players it becomes a big siege of 5 min; computer heroes hunt monsters and fight on their own) → post-siege two-castle battle 3 min (north Aden Castle held by Anti-King Ken vs south Elmore Castle held by Senis, Elmore has two outer gates and one inner gate, monsters level 1-100, BOSSes and both castle lords cast skills, other clans freely join the north/south faction; auto mode hunts monsters and kills enemies on its own), one endless looping match only, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
+Dark-fantasy cinematic castle siege: 6 clans × 5 heroes = 30 fighters, random dark maps & villages, daily/weekly/monthly quests (one-tap claim), 20-slot magic bar, 10 shared team BUFFs, fixed (non-random) bonus stats on weapons/equipment, Mage spells tiers 1–10, Elf/Dark Elf elemental magic, 14-chapter story, when a player joins the match starts from the hunt phase: hunt 3 min → normal siege 3 min (with three players it becomes a big siege of 5 min; computer heroes hunt monsters and fight on their own) → post-siege two-castle battle 3 min (north Aden Castle held by Anti-King Ken vs south Elmore Castle held by Senis, Elmore has two outer gates and one inner gate that must be broken to enter, breaking the guardian tower drops the crown, each castle wall has eight archers and eight castle guards who attack, monsters level 1-100, BOSSes and both castle lords cast skills, other clans freely join the north/south faction; auto mode hunts monsters and kills enemies on its own), one endless looping match only, one worldwide server (background maintenance 05:00–06:00 Taiwan time).
 
-暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→一般攻城3分鐘（有三名玩家變大攻城5分鐘，電腦會自己打怪打人）→攻城結束後雙城對戰3分鐘（北城亞丁城反王肯恩對南城艾爾摩城賽尼斯、艾爾摩城兩個外城門一個內城門、怪物1～100級、BOSS與兩位城主都會放技能、其他血盟自由加入北城／南城陣營，自動功能會自動打怪殺人）、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
+暗黑電影級攻城：五人一組共六組30人、隨機地圖村莊、日週月任務一鍵領、魔法欄20格、BUFF共十種全隊共享、武器裝備附加固定能力值（不隨機）、十階魔法、故事連續看、有玩家加入就從打怪時間開始：打怪3分鐘→一般攻城3分鐘（有三名玩家變大攻城5分鐘，電腦會自己打怪打人）→攻城結束後雙城對戰3分鐘（北城亞丁城反王肯恩對南城艾爾摩城賽尼斯、艾爾摩城兩個外城門一個內城門都要打破才能進、守護塔打破掉王冠、兩城城牆上各有八名弓手與八名城堡警衛會打人、怪物1～100級、BOSS與兩位城主都會放技能、其他血盟自由加入北城／南城陣營，自動功能會自動打怪殺人）、永遠只有一局循環、一個伺服器（凌晨5–6點後臺維修）。
 
 - ▶ Play / 遊玩: https://ataiko123-oss.github.io/lineage-classic-siege/
 - itch.io: https://ataiko123.itch.io/lineage-classic-siege
@@ -35,3 +35,4 @@ VIP等級難度增加十倍：贊助VIP門檻改為累計10/20/40/70/110/160/220
 做兩座城：攻城結束後雙城對戰3分鐘（兩座城大小一樣，北城反王肯恩城對南城賽尼斯城、兩城互相打、兩位城主都會攻擊、其他血盟自由加入北城／南城陣營，自動功能會自動打怪殺人）；網頁版音樂就用卡片的（依階段只載一首）。
 遊戲裡兩座城：攻城結束後兩個城互打，其他隊伍自由加入陣營（北城／南城可切換）；自動功能可以自動打怪殺人；網頁版音樂就用卡片的（依階段只載一首）。
 北城叫亞丁城、南城叫艾爾摩城，賽尼斯在南城，南城有兩個外城門和一個內城門；怪物1～100級、BOSS會放技能；反王傑羅亨改名叫反王肯恩，兩位城主都會放技能；網頁版音樂就用卡片的（依階段只載一首）。
+南城艾爾摩城城門也是要打破才能進，守護塔打破掉王冠；兩城城牆上各有八名弓手，還有八名城堡警衛會打人；網頁版音樂就用卡片的（依階段只載一首）。
