@@ -42,13 +42,14 @@ var KING_HOME={x:CX+205,y:870};                   // 反王傑羅亨站在王座
 var WITCH_HOME0={x:CX-205,y:870};                 // 魔女賽尼斯站在王座左側幫助反王（固定強度）
 /* ===== 兩座城（2026-12-29）：北城奇岩城（上）＋南城亞丁城（下），亞丁城鎮在兩城之間 =====
    攻城結束後進入雙城對戰：北城城主（奪冠血盟）守北城、南城城主（其餘最強血盟）入主南城，
-   其他四血盟兩邊站隊（依戰績蛇形分配），六盟分成 15 對 15，兩軍在亞丁城鎮交戰並攻打對方城堡。 */
+   其他四血盟自由加入北城／南城陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊），
+   兩軍在亞丁城鎮交戰並攻打對方城堡。 */
 var CASTLE2={x:CX-700,y:3660,w:1400,h:820};        /* 南城亞丁城外城：地圖南邊中軸，與北城南北對望 */
 var CASTLE2_INNER={x:CX-350,y:3880,w:700,h:420};   /* 南城內城 */
 var CASTLE2_GATE={x:CX,y:3660};                    /* 南城外城北門（面向奇岩城） */
 var CASTLE2_INNER_GATE={x:CX,y:3880};              /* 南城內城北門 */
 var CASTLE2_KEEP={x:CX,y:4090};                    /* 南城主塔／王座 */
-var DUAL=null;                                     /* 雙城對戰狀態：攻城結束瞬間凍結站隊，null=未開戰 */
+var DUAL=null;                                     /* 雙城對戰狀態：攻城結束瞬間陣營歸屬，null=未開戰 */
 var DUAL_CASTLE_HP=6000;                           /* 雙城城堡耐久：3 分鐘內打得下但不秒破 */
 function dualActive(){return !!(DUAL&&typeof postSiege!=="undefined"&&postSiege);}
 function dualSideOf(f){return DUAL&&f>=0&&f<6?DUAL.side[f]:-1;}
@@ -73,13 +74,13 @@ var DUAL_OBJ=[{x:CX,y:1730,alive:true,isDualCastle:true,side:0,name:"北城·奇
 var GATE_DIRS={s:{x:0,y:1},n:{x:0,y:-1},w:{x:-1,y:0},e:{x:1,y:0}}; /* 城門朝外方向：南門朝南、北門朝北… */
 function gateApproach(gt,distOut){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x+d.x*distOut,y:gt.y+d.y*distOut};} /* 門外接近點 */
 function gateInside(gt,distIn){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x-d.x*distIn,y:gt.y-d.y*distIn};} /* 門內落點 */
-var GAME_TIME=9*60;           /* 一般整輪九分鐘：打怪3分鐘＋一般攻城3分鐘＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（大攻城整輪11分鐘） */
+var GAME_TIME=9*60;           /* 一般整輪九分鐘：打怪3分鐘＋一般攻城3分鐘＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（大攻城整輪11分鐘） */
 var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分鐘（野外音樂；有新玩家加入就從打怪時間重新開始） */
 var SIEGE_TIME=3*60;          /* 第二階段一般攻城三分鐘（兩台攻城車：左門一台、右門一台） */
-var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：有三名玩家變大攻城（四台攻城車：左門兩台、右門兩台），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15） */
+var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：有三名玩家變大攻城（四台攻城車：左門兩台、右門兩台），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營） */
 var BIG_SIEGE_HUMANS=3;       /* 真人玩家滿三名就變大攻城五分鐘，未滿三名是一般攻城三分鐘 */
 var MAX_GAME_TIME=HUNT_TIME+BIG_SIEGE_TIME+3*60; /* 大攻城整輪11分鐘：同步/還原計時上限 */
-var POST_TIME=3*60;           /* 第三階段：攻城結束後雙城對戰三分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊 15 對 15；不刷野怪，兩軍互打並攻打對方城堡） */
+var POST_TIME=3*60;           /* 第三階段：攻城結束後雙城對戰三分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營；不刷野怪，兩軍互打並攻打對方城堡） */
 var postSiege=false;          /* true=攻城結束後雙城對戰階段（最後3分鐘） */
 function isHuntPhase(){return phase===1||postSiege;} /* 打怪階段或雙城對戰：撿裝/技能照野外規則（雙城不刷野怪，索敵另走 dualThink） */
 /* 六個安全區村莊：六支血盟各有一個自己的石造城鎮，沿城門南方大弧線等角分佈八處（每輪固定位置、離城門等距），
@@ -147,7 +148,7 @@ desc:"深紫長髮、黑色華麗輕甲、三叉利爪與短刀的黑暗妖精�
 s1:{name:"暗影隱身",key:"Q",cd:16,mp:22,ic:"👤"},s2:{name:"毒刃",key:"E",cd:10,mp:18,ic:"☠️"},
 s3:{name:"背刺",cd:8,mp:14,ic:"🗡️"},s4:{name:"暗影連斬",cd:14,mp:22,ic:"🌑"}}
 };
-/* ===== 戰鬥距離：近戰（君主/騎士/黑暗妖精）不主動攻擊、不追擊遠處敵人，移到敵人旁邊（近戰距離內）才開始打；
+/* ===== 戰鬥距離：近戰（君主/騎士/黑暗妖精）攻擊距離短；自動模式主動追到敵人旁邊開打，手動模式移到敵人旁邊才開始打；
    魔法師射程原本1.5倍（274→411）、妖精射程原本2倍（306→612），職業技能/強襲/範圍/已學技能射程固定不變 ===== */
 function isMeleeCls(cls){return cls==="prince"||cls==="knight"||cls==="rogue";}
 function isMelee(u){return !!u&&isMeleeCls(u.cls);}
@@ -4324,6 +4325,7 @@ function updatePhaseClock(){ /* 左上只顯示打怪／攻城／攻城結束時
   else if(postSiege){seg="post";huntT=0;siegeT=0;postT=Math.max(0,timeLeft);}
   else{seg="siege";huntT=0;siegeT=Math.max(0,timeLeft-POST_TIME);postT=POST_TIME;}
   setTextCached("pcHuntT",fmtTime(huntT));setTextCached("pcSiegeT",fmtTime(siegeT));setTextCached("pcPostT",fmtTime(postT));
+  if(typeof updateDualPick==="function")updateDualPick(); /* 雙城陣營鈕：人數/冷卻即時更新（簽名快取不重繪） */
   if(hudCache.pcSeg!==seg){hudCache.pcSeg=seg;
     [["pcHunt","hunt"],["pcSiege","siege"],["pcPost","post"]].forEach(function(pr){
       var el=$(pr[0]);if(!el)return;
@@ -4426,7 +4428,7 @@ function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新
   if(joined){try{hideWin();$("hud").style.display="block";}catch(e){}}
   try{syncPhaseMusic();}catch(e){} /* 回野外田野風 */
   announce("🐺 玩家加入，從打怪時間開始！",
-    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣與永久神武）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）",true);
+    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣與永久神武）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）",true);
   feed("🐺 有玩家加入就從打怪時間開始：真人 "+n+" 人，打怪3分鐘→"+siegeScaleText(n)+"→攻城結束後雙城對戰3分鐘（"+siegeRuleText()+"；新玩家再加入會再從打怪重新開始）");
   try{playTransition("hunt","🐺 打怪時間開始","玩家加入 — 真人 "+n+" 人，出村打怪升級＋PK 3分鐘後接"+siegeScaleText(n),"🐺");}catch(e){}
   try{updateHUD(true);updateLiveStatus();}catch(e){}
@@ -4450,15 +4452,15 @@ function checkBigSiegePending(){ /* 打怪階段先預告本輪攻城規模；�
   var big=isBigSiege();
   if(bigSiegePendingAnnounced&&bigSiegePendingBig===big)return;
   bigSiegePendingAnnounced=true;bigSiegePendingBig=big;
-  feed(big?"🏰 本輪有三名玩家（真人 "+siegeHumanCount()+" 名）：等打怪時間到變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）；電腦會自己打怪打人！"
-          :"🏰 本輪一般攻城：等打怪時間到，一般攻城 3 分鐘（兩台攻城車）；有三名玩家就變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
+  feed(big?"🏰 本輪有三名玩家（真人 "+siegeHumanCount()+" 名）：等打怪時間到變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"
+          :"🏰 本輪一般攻城：等打怪時間到，一般攻城 3 分鐘（兩台攻城車）；有三名玩家就變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
 }
 function announceBigSiege(midSiege){
   announce("🔥 大攻城開始！敢來的都是勇者！",
     (midSiege?"有三名玩家，變大攻城 — 攻城時間補足到五分鐘（攻城剩餘 "+fmtTime(Math.max(0,timeLeft-POST_TIME))+"），再補兩台攻城車共四台（左門兩台、右門兩台）推進撞門"
              :"有三名玩家，變大攻城五分鐘 — 左門兩台、右門兩台共四台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門")
-    +"；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
-  feed("🏰 大攻城開始（5 分鐘、四台攻城車）：左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）！");
+    +"；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+  feed("🏰 大攻城開始（5 分鐘、四台攻城車）：左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）！");
   try{addBlock("大攻城","有三名玩家變大攻城5分鐘：四台攻城車左門兩台、右門兩台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
   SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
   sfx("gateBreak",GATE.x,GATE.y,1.2);
@@ -4479,8 +4481,8 @@ function maybeStartOrUpgradeSiege(){ /* 攻城開始依真人數出車：未滿�
     if(bigSiegeTriggered){upgradeToBigSiege(false,true);return;} /* 還原/離線追趕已是大攻城且時間已延長：只補齊四台車 */
     if(siegeHumanCount()>=BIG_SIEGE_HUMANS){upgradeToBigSiege(false,false);return;}
     spawnSiegeCars(2); /* 一般攻城兩台攻城車：左門一台、右門一台 */
-    announce("⚔️ 一般攻城開始！敢來的都是勇者！","一般攻城時間三分鐘 — 左門一台、右門一台共兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；有三名玩家就變大攻城五分鐘（四台攻城車）；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
-    feed("🏰 一般攻城開始（3 分鐘、兩台攻城車）：左門一台、右門一台撞門中，警衛弓箭手會集火攻城車；有三名玩家變大攻城 5 分鐘（四台攻城車）；電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）！");
+    announce("⚔️ 一般攻城開始！敢來的都是勇者！","一般攻城時間三分鐘 — 左門一台、右門一台共兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；有三名玩家就變大攻城五分鐘（四台攻城車）；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+    feed("🏰 一般攻城開始（3 分鐘、兩台攻城車）：左門一台、右門一台撞門中，警衛弓箭手會集火攻城車；有三名玩家變大攻城 5 分鐘（四台攻城車）；電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）！");
     try{addBlock("一般攻城","一般攻城3分鐘：兩台攻城車左門一台、右門一台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
     SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
     sfx("gateBreak",GATE.x,GATE.y,1.2);
@@ -4626,7 +4628,7 @@ function showTransition(item){
   if(typeof voiceSay==="function"){ /* 人聲播報重要階段 */
     var say={siege:"攻城開始！破城門，奪王冠！",crown:"王冠已被奪取！城內的非奪冠血盟，全部傳回村莊或盟屋！",
       settle:"本輪結算，下一輪即將開始。",next:"下一輪開始！先打怪三分鐘，再一般攻城三分鐘，有三名玩家變大攻城五分鐘，攻城結束後雙城對戰三分鐘！電腦會自己打怪打人！"}[item.kind];
-    if(/雙城對戰/.test(item.title))say="攻城結束！雙城對戰三分鐘，北城奇岩城對南城亞丁城，其他血盟兩邊站隊，十五對十五！";
+    if(/雙城對戰/.test(item.title))say="攻城結束！雙城對戰三分鐘，北城奇岩城對南城亞丁城，其他血盟自由加入北城或南城陣營，兩城互相打！";
     if(say)voiceSay(say,item.kind==="siege"||item.kind==="crown");
   }
   ptBusy=true;
@@ -5313,7 +5315,7 @@ function setupGame(){ /* 開下一輪循環：每輪電腦金幣歸0、等級歸
   var keepPlayerGold=(playerSave&&playerSave.gold)||0;
   playerSave={level:1,xp:0,rebirth:0,loop:0,gold:keepPlayerGold,skills:[],equip:null};playerSaveMatch=matchNo; /* 下一輪循環：玩家等級裝備消失重打，只保留金幣 */
   botSaves=botSaves.map(function(){return{level:1,xp:0,rebirth:0,loop:0,gold:0,skills:[],equip:null};}); /* 每輪電腦金幣歸0、等級歸1、其它歸0 */
-  postSiege=false;DUAL=null;clearMercenaries(); /* 下一輪循環：傭兵解散、雙城站隊清空重新依該輪結果分配 */
+  postSiege=false;DUAL=null;clearMercenaries(); /* 下一輪循環：傭兵解散、雙城陣營清空、下一輪重新自由加入 */
   clanHouses=FACTIONS.map(function(){return{village:false,main:false};}); /* 盟屋每輪歸0，要用保留的金幣重買 */
   window.__facilitiesResetMatch=matchNo;
   computeWorldPower(); /* 真人跨輪進度對戰場強度的溫和影響 */
@@ -5417,7 +5419,7 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*74;
 /* ================= 戰鬥 ================= */
 function princeOf(f){for(var i=0;i<units.length;i++)if(units[i].faction===f&&units[i].cls==="prince")return units[i];return null;}
 function crownPrinceTarget(u,maxD){ /* 不需再殺君主：奪冠只靠打破中庭守護塔掉皇冠，不再優先獵殺持冠君主 */
-  if(dualActive())return null; /* 雙城對戰：不獵殺持冠君主，兩軍照站隊互打 */
+  if(dualActive())return null; /* 雙城對戰：不獵殺持冠君主，兩軍照陣營互打 */
   return null;
 }
 /* 等級上限 200 級、轉生上限 100 轉與經驗曲線見上方轉生系統 */
@@ -6846,11 +6848,12 @@ function lineBlocked(x1,y1,x2,y2,u){ /* u=攻擊者：王冠血盟可隔著未�
 
 /* ================= AI ================= */
 function huntThink(u){
-  /* 電腦會自己打怪打人（2026-12-28）：電腦（含近戰君主/騎士/黑暗妖精）主動索敵——
-     怪物與敵對血盟一起比距離、鎖定最近的一個並主動追上去打，不再只打貼身的；
-     索敵範圍內沒目標時，前往最近還有怪的獵場找怪打。玩家角色維持原本索敵方式。 */
-  var botH=isBotUnit(u);
-  var meleeH=isMelee(u),searchR=botH?1150:(meleeH?CLASSES[u.cls].range:360); /* 電腦主動索敵1150：看到怪/敵人就自己追上去打 */
+  /* 自動打怪殺人（2026-12-29）：電腦與「自動模式的玩家」都主動索敵——
+     怪物與敵對血盟一起比距離、鎖定最近的一個並主動追上去打（含近戰君主/騎士/黑暗妖精），
+     不再只打貼身的；索敵範圍內沒目標時，前往最近還有怪的獵場找怪打。
+     手動模式玩家維持原本方式：自己走位、敵人到旁邊才開打。 */
+  var botH=isBotUnit(u)||(u.isPlayer&&autoMode); /* 自動功能：玩家跟電腦一樣自己打怪殺人 */
+  var meleeH=isMelee(u),searchR=botH?1150:(meleeH?CLASSES[u.cls].range:360); /* 自動主動索敵1150：看到怪/敵人就自己追上去打 */
   var best=null,bd=searchR,bd2=searchR*searchR;
   for(var mi2=0;mi2<monsters.length;mi2++){var m2=monsters[mi2];
     if(!m2.alive)continue;
@@ -6962,7 +6965,7 @@ function fleeThink(u){ /* 回傳 true=本輪 AI 由撤退接管 */
 }
 function aiThink(u){
 if(fleeThink(u))return;
-if(dualActive()){dualThink(u);return;} /* 雙城對戰：照站隊互打，不走打怪/攻城 AI */ /* 💨 殘血會跑：電腦剩三分之一逃跑、玩家半血撤退 */
+if(dualActive()){dualThink(u);return;} /* 雙城對戰：照陣營互打，不走打怪/攻城 AI */ /* 💨 殘血會跑：電腦剩三分之一逃跑、玩家半血撤退 */
 if(!u.isPlayer&&phase===2&&u.hp<u.maxHp*.55&&performance.now()>(u.dollCdUntil||0)&&fixedChance(u,"doll",.008))applyDoll(u,(u.dollForm==null?-1:u.dollForm)+1,true); /* 電腦攻城也會變身卡 */
 /* 回村瞬間滿血：電腦低血自動回村（傳送回自己血盟村莊），補好短暫停留就再出戰；
    攻城拼命搶城，只在很低血才回村；守城方與 反王傑羅亨已倒下衝王冠的君主不退 */
@@ -6991,8 +6994,8 @@ if(isHuntPhase()){huntThink(u);return;}
 u.lootTarget=null; /* 攻城階段拼命搶城：不打怪、不閒逛、不分心撿裝備（走過掉落仍會自動撿穿／強化） */
 var myPrince=princeOf(u.faction);
 var defending=crownHolder===u.faction;
-var botS=isBotUnit(u);
-var best=null,bd=botS?(defending?780:600):(isMelee(u)?CLASSES[u.cls].range:Math.max(defending?640:(innerBroken&&KING.alive?280:420),CLASSES[u.cls].range)),bd2=bd*bd,uz2=zoneOf(u.x,u.y); /* 電腦會自己打人：攻城時電腦（含近戰）主動索敵600內敵人追上去打、守城780反撲；玩家近戰只打旁邊的敵人 */
+var botS=isBotUnit(u)||(u.isPlayer&&autoMode); /* 自動功能：玩家攻城也自己打人 */
+var best=null,bd=botS?(defending?780:600):(isMelee(u)?CLASSES[u.cls].range:Math.max(defending?640:(innerBroken&&KING.alive?280:420),CLASSES[u.cls].range)),bd2=bd*bd,uz2=zoneOf(u.x,u.y); /* 電腦與自動模式玩家會自己打人：攻城時主動索敵600內敵人追上去打、守城780反撲；手動玩家近戰只打旁邊的敵人 */
 for(var ai=0;ai<units.length;ai++){var o=units[ai];
 if(!o.alive||!dualEnemyF(u.faction,o.faction))continue;
 var adx=o.x-u.x,ady=o.y-u.y,ad2=adx*adx+ady*ady;
@@ -7359,12 +7362,12 @@ combatStrafe(u,(u._innerObj||INNER_GATE).x,(u._innerObj||INNER_GATE).y,dt);attac
         if(u.atkTimer<=0)basicAttack(u,u.guardTarget);
       }else if(u.objTarget&&u.objTarget.alive&&dist(u,u.objTarget)<=c.range+64&&(!at||!at.alive||dist(u,at)>105)){
 combatStrafe(u,u.objTarget.x,u.objTarget.y,dt);attackObjective(u,u.objTarget);
-      }else if(isHuntPhase()&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0){
-moveToward(u,u.lootTarget.x,u.lootTarget.y,dt); /* 自動跑去撿裝備穿上／重覆強化+1 */
+      }else if(isHuntPhase()&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0&&!(at&&at.alive&&dist(u,at)<460)){
+moveToward(u,u.lootTarget.x,u.lootTarget.y,dt); /* 自動跑去撿裝備穿上／重覆強化+1（身邊有怪/敵人先打） */
 }else if(at&&at.alive&&!inSafe(at.x,at.y)){
-if(isMelee(u)&&dist(u,at)>c.range)moveToward(u,u.tx,u.ty,dt); /* 近戰玩家不主動追擊：手動/自動移到敵人旁邊才開始打 */
-else if(phase===2&&!postSiege&&crownHolder!==u.faction&&dist(u,at)>(innerBroken&&KING.alive?235:370))moveToward(u,u.tx,u.ty,dt); /* 拼命搶城不追遠敵，王座大廳優先打反王傑羅亨 */
-else if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
+/* 🤖 自動打怪殺人：自動模式鎖定最近的怪物或敵人就主動追上去打（含近戰），
+   打怪階段追怪＋敵對血盟、攻城追敵人、雙城追敵陣營；城門/守護塔/敵城在射程內仍優先（上方分支） */
+if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
         else combatStrafe(u,at.x,at.y,dt);
       }else moveToward(u,u.tx,u.ty,dt);
     }
@@ -7383,9 +7386,14 @@ else if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
         if(po2.alive&&dualEnemyF(u.faction,po2.faction)&&!safeOf(po2)&&canSeeUnit(u,po2)&&zonesOpen(puz,zoneOf(po2.x,po2.y),u))considerP(po2);}
       if(innerBroken&&WITCH.alive&&puz===2)considerP(WITCH); /* 玩家自動攻擊也會打身邊的魔女賽尼斯 */}
   }
-  var crownPlayerT=crownPrinceTarget(u,c.range); /* 玩家自動攻擊也優先持冠君主：只有殺死他才能奪冠 */
-  if(crownPlayerT)best=crownPlayerT;
-  u.target=best||(isMelee(u)?null:u.target); /* 近戰敵人離開旁邊就解除鎖定，不追擊 */
+  var crownPlayerT=crownPrinceTarget(u,autoMode?760:c.range); /* 自動模式主動追擊持冠君主；手動只打旁邊的 */
+  if(crownPlayerT&&dist(u,crownPlayerT)<=c.range)best=crownPlayerT;
+  /* 🤖 自動打怪殺人：自動模式保留 AI 鎖定的怪/敵人目標追上去打，不因離開攻擊距離就解除；
+     手動模式近戰敵人離開旁邊就解除鎖定、不追擊 */
+  var keepT=u.target;
+  if(!(autoMode&&keepT&&keepT.alive&&!inSafe(keepT.x,keepT.y)&&dist(u,keepT)<1350&&
+       (keepT.isMonster||dualEnemyF(u.faction,keepT.faction))))keepT=null;
+  u.target=best||keepT||(isMelee(u)?null:u.target);
   /* 全自動普通攻擊：敵人/野怪進入攻擊距離就自動打，完全不用按攻擊鍵 */
   if(u.fleeing)best=null; /* 撤退中不回頭打 */
   if(u.atkTimer<=0&&!u.fleeing&&!inSafe(u.x,u.y)){
@@ -7405,7 +7413,7 @@ else if(phase===2&&u.objTarget&&u.objTarget.alive&&dist(u,u.objTarget)<=c.range+
 
 /* ===== 🛡️ 奪冠後六名警衛＋🏰 攻城結束後3分鐘 =====
    打怪3分鐘（野外音樂）→一般攻城3分鐘／大攻城5分鐘（攻城音樂、三個門各兩名弓箭手）→攻城結束後3分鐘：
-   攻城結束後兩城互相打、其他血盟兩邊站隊 15 對 15，奪城血盟警衛上箭塔守城
+   攻城結束後兩城互相打、其他血盟自由加入北城／南城陣營，奪城血盟警衛上箭塔守城
    （騎士/妖精/魔法師各二名，自動打靠近的怪物與敵人，陣亡12秒後重新僱傭歸隊維持六名），皇冠鎖定不再易主。
    奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂（phaseMusicMode 已判定）。
    不LAG：傭兵索敵0.25秒錯峰降頻、只掃20名單位、特效走既有粒子上限，不每幀重建陣列。 */
@@ -7498,32 +7506,110 @@ function updateMercenaries(dt){
   }
 }
 
-/* ===== ⚔️ 雙城對戰核心（2026-12-29）：攻城結束後兩城互相打、其他血盟兩邊站隊 =====
+/* ===== ⚔️ 雙城對戰核心（2026-12-29）：攻城結束後兩城互相打、其他血盟自由加入陣營 =====
    北城城主＝奪冠血盟（無人奪城取戰績最強），南城城主＝其餘最強血盟入主南城亞丁城；
-   其他四盟依戰績蛇形分配，北邊 3 盟、南邊 3 盟共 15 對 15，同邊盟友不互打、治療與 BUFF 共享。
-   兩軍在各自城堡前集結，往亞丁城鎮交戰並攻打對方城堡；擊殺敵邊 +10 分、打城堡得分，
-   城堡耐久歸零陷落判勝，時間到比比分（同分比城堡剩餘耐久）。站隊在攻城結束瞬間凍結並同步。 */
+   其他四盟自由加入北城／南城陣營：開戰時電腦血盟自由選邊加入人數較少的一邊（同人數就近選邊），
+   真人血盟點左下「加入北城／加入南城」隨時換邊（全盟一起換、傳送到新陣營城堡前，
+   換邊冷卻 20 秒防反覆跳邊逃戰；兩位城主守自己的城不能換）。
+   同邊盟友不互打、治療與 BUFF 共享；兩軍在各自城堡前集結，往亞丁城鎮交戰並攻打對方城堡；
+   擊殺敵邊 +10 分、打城堡得分，城堡耐久歸零陷落判勝，時間到比比分（同分比城堡剩餘耐久）。
+   陣營歸屬即時同步給所有真人（dualPayload），人數不強制平均，自由加入優先。 */
 function dualRankScore(f){return holdTime[f]*10+captures[f]*25+kills[f]*3+mobKills[f]*.2;} /* 固定評分、不用隨機 */
+var DUAL_JOIN_CD=[0,0,0,0,0,0]; /* 各血盟換陣營冷卻（時間戳）：自由加入但 20 秒內只能換一次 */
+function dualFreeChoice(f){ /* 電腦血盟自由選邊：村莊離哪座城堡前近就加入哪邊 */
+  var sp=FACTIONS[f].spawn,nf=dualFront(0),sf=dualFront(1);
+  var dn=(sp.x-nf.x)*(sp.x-nf.x)+(sp.y-nf.y)*(sp.y-nf.y);
+  var ds=(sp.x-sf.x)*(sp.x-sf.x)+(sp.y-sf.y)*(sp.y-sf.y);
+  return dn<=ds?0:1;
+}
 function computeDualSides(){
   var ranked=[0,1,2,3,4,5].sort(function(a,b){return dualRankScore(b)-dualRankScore(a)||a-b;});
   var north=crownHolder>=0?crownHolder:ranked[0];
   var south=ranked.filter(function(f){return f!==north;})[0];
-  var rest=ranked.filter(function(f){return f!==north&&f!==south;});
   var side=[0,0,0,0,0,0];side[north]=0;side[south]=1;
-  [1,0,0,1].forEach(function(sd,i){side[rest[i]]=sd;}); /* 蛇形分配：兩邊各 3 盟、15 對 15 */
+  /* 其他隊伍自由加入陣營：電腦血盟依序自由選邊，加入人數較少的一邊（同人數就近選邊），
+     開戰不一面倒；真人隨時可點陣營鈕換邊，不受此初始選擇限制 */
+  var cnt=[1,1];
+  ranked.forEach(function(f){
+    if(f===north||f===south)return;
+    var sd=cnt[0]<cnt[1]?0:cnt[1]<cnt[0]?1:dualFreeChoice(f);
+    side[f]=sd;cnt[sd]++;
+  });
+  DUAL_JOIN_CD=[0,0,0,0,0,0];
   return{north:north,south:south,side:side,score:[0,0],hp:[DUAL_CASTLE_HP,DUAL_CASTLE_HP],
     maxHp:DUAL_CASTLE_HP,winner:-1,cannonT:0,_fxAt:0};
+}
+function dualSideCount(side){return dualSideFactions(side).length*5;} /* 該陣營人數（每盟 5 人） */
+function dualJoinSide(f,side,byUnit){ /* 自由加入陣營：全盟換邊並集結到新陣營城堡前（血量不重置） */
+  if(!dualActive()||f<0||f>=6||(side!==0&&side!==1))return false;
+  var mine=byUnit&&byUnit.isPlayer;
+  if(f===DUAL.north||f===DUAL.south){
+    if(mine)feed("🏰 你的血盟是"+dualCastleName(dualSideOf(f))+"城主 — 守自己的城，不能換陣營；其他血盟可自由加入北城／南城");
+    return false;}
+  if(DUAL.side[f]===side){
+    if(mine)feed("🛡️ 你的血盟已經在"+dualCastleName(side)+"陣營 — 點另一邊按鈕可自由換邊");
+    return false;}
+  var now=Date.now();
+  if(now<DUAL_JOIN_CD[f]){
+    if(mine)feed("⏳ 剛換過陣營 — "+Math.ceil((DUAL_JOIN_CD[f]-now)/1000)+" 秒後可再自由換邊");
+    return false;}
+  DUAL_JOIN_CD[f]=now+20000;
+  DUAL.side[f]=side;
+  units.forEach(function(u){
+    if(u.faction!==f)return;
+    u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;u.retreat=false;u.fleeing=false;
+    if(u.alive){var rp=dualRallyPos(u);u.x=rp.x;u.y=rp.y;u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;
+      burst(u.x,u.y,side===0?"#ffd75e":"#c4b5fd",12,130,{vz:140});}
+  });
+  if(player&&joined&&player.faction===f){var pp=iso(player.x,player.y);cam.x=pp.x;cam.y=pp.y;}
+  feed("🛡️ "+FACTIONS[f].name+" 自由加入"+dualCastleName(side)+"陣營！現在北城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）— 全盟已集結到"+dualCastleName(side)+"前，攻打"+dualCastleName(1-side)+"！");
+  addBlock("自由加入陣營",FACTIONS[f].name+"加入"+dualCastleName(side)+"陣營｜北城 "+dualSideCount(0)+" 人對南城 "+dualSideCount(1)+" 人",false);
+  if(typeof updateDualPick==="function")updateDualPick(true);
+  updateHUD(true);
+  return true;
+}
+function playerDualJoin(side){ /* 真人點陣營鈕：客戶端送房主驗證，房主/單機直接生效 */
+  if(!joined||!player||!dualActive())return;
+  if(typeof netRole!=="undefined"&&netRole==="client"){
+    netSend({t:"dualjoin",side:side});
+    feed("🛡️ 已送出加入"+dualCastleName(side)+"陣營 — 房主確認後全盟換邊集結");
+    return;}
+  dualJoinSide(player.faction,side,player);
+}
+var _dualPickSig="";
+function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯示，自由加入北城／南城 */
+  var bar=$("dualPick");if(!bar)return;
+  var show=!!(joined&&player&&dualActive());
+  var sig=show?DUAL.side.join("")+"|"+DUAL.north+DUAL.south+"|"+player.faction+"|"+
+    Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000)):"hide";
+  if(!force&&sig===_dualPickSig)return;
+  _dualPickSig=sig;
+  bar.hidden=!show;
+  if(!show)return;
+  var mySide=dualSideOf(player.faction),isOwner=player.faction===DUAL.north||player.faction===DUAL.south;
+  var cd=Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000));
+  var lab=$("dualPickLabel");
+  if(lab)lab.textContent=isOwner?"🏰 你是"+dualCastleName(mySide)+"城主 · 其他血盟自由加入陣營"
+    :"🛡️ 自由加入陣營 · 你在"+(mySide===0?"北城":"南城")+"邊"+(cd>0?" · 換邊冷卻 "+cd+" 秒":"");
+  [0,1].forEach(function(sd){
+    var b=$(sd===0?"dualJoinNorth":"dualJoinSouth");if(!b)return;
+    b.textContent=(sd===0?"👑 加入北城·奇岩城":"🏰 加入南城·亞丁城")+"（"+dualSideCount(sd)+"人）"+
+      (mySide===sd?" ✓":"");
+    b.classList.toggle("on",mySide===sd);
+    b.disabled=isOwner||mySide===sd||cd>0;
+    b.setAttribute("aria-pressed",mySide===sd?"true":"false");
+  });
 }
 function dualPayload(){return DUAL?[DUAL.north,DUAL.south,DUAL.side.slice(),
   [Math.round(DUAL.score[0]*10)/10,Math.round(DUAL.score[1]*10)/10],
   [Math.round(DUAL.hp[0]),Math.round(DUAL.hp[1])],DUAL.winner]:null;}
-function applyDualPayload(a){ /* 房主/快照凍結站隊覆蓋本地推導，不傳送、不跳位 */
+function applyDualPayload(a){ /* 房主/快照陣營歸屬覆蓋本地推導（自由加入、人數不強制平均），不傳送、不跳位 */
   if(!Array.isArray(a)||a.length<6)return false;
   var north=Math.floor(Number(a[0])),south=Math.floor(Number(a[1]));
   if(!(north>=0&&north<6&&south>=0&&south<6&&north!==south))return false;
   if(!Array.isArray(a[2])||a[2].length!==6)return false;
   var side=a[2].map(function(v){return Number(v)===1?1:0;});
-  if(side.filter(function(v){return v===0;}).length!==3)return false;
+  if(side[north]!==0||side[south]!==1)return false; /* 兩位城主固定守自己的城，其餘自由加入 */
   DUAL={north:north,south:south,side:side,
     score:[Math.max(0,Number(a[3]&&a[3][0])||0),Math.max(0,Number(a[3]&&a[3][1])||0)],
     hp:[clamp(Number(a[4]&&a[4][0])||0,0,DUAL_CASTLE_HP),clamp(Number(a[4]&&a[4][1])||0,0,DUAL_CASTLE_HP)],
@@ -7580,8 +7666,8 @@ function updateDualCannons(dt){ /* 兩城箭塔守城：北城塔只打南邊、
     if(best)fireProjectile({x:tw.x,y:tw.y,faction:dualOwner(side),name:dualCastleName(side)+"箭塔"},best,16,"tower",0);
   });
 }
-function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進、到敵城前打城堡（電腦自己打人） */
-  var side=dualSideOf(u.faction),foeSide=1-side,bot=isBotUnit(u);
+function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進、到敵城前打城堡（電腦與自動模式玩家都自己追敵陣營殺人） */
+  var side=dualSideOf(u.faction),foeSide=1-side,bot=isBotUnit(u)||(u.isPlayer&&autoMode);
   var searchR=bot?1250:(isMelee(u)?CLASSES[u.cls].range:900);
   var best=null,bd=searchR,bd2=searchR*searchR;
   if(!safeOf(u))for(var i=0;i<units.length;i++){var o=units[i];
@@ -7613,8 +7699,8 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進、
   autoExtraSkills(u,!!((best&&bd<skillReach(u,400))||u.objTarget));
   autoLearnedSkills(u,!!((best&&bd<skillReach(u,430))||u.objTarget));
 }
-function startDualWar(){ /* 開戰：凍結站隊、清野怪與傭兵（警衛上箭塔守城，維持 15 對 15）、兩軍集結滿血 */
-  if(!(netRole==="client"&&DUAL))DUAL=computeDualSides(); /* 客戶端已有房主站隊就不重算 */
+function startDualWar(){ /* 開戰：兩城城主入主、其他血盟自由加入陣營（電腦自由選邊加入人少的一邊）、清野怪與傭兵、兩軍集結滿血 */
+  if(!(netRole==="client"&&DUAL))DUAL=computeDualSides(); /* 客戶端已有房主陣營歸屬就不重算 */
   DUAL_OBJ[0].alive=DUAL.hp[0]>0;DUAL_OBJ[1].alive=DUAL.hp[1]>0;
   monsters.length=0;bossRef=null; /* 雙城不刷野怪、不出世界王，兩軍專心互打 */
   clearMercenaries();
@@ -7628,19 +7714,21 @@ function startDualWar(){ /* 開戰：凍結站隊、清野怪與傭兵（警衛�
   });
   if(player&&joined){var pp=iso(player.x,player.y);cam.x=pp.x;cam.y=pp.y;}
 }
-function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分鐘）→ 雙城對戰3分鐘：兩城互相打、其他血盟兩邊站隊 */
+function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分鐘）→ 雙城對戰3分鐘：兩城互相打、其他血盟自由加入陣營 */
   if(postSiege)return;
   postSiege=true;
   SIEGE_CARS=[]; /* 攻城車退場 */
   startDualWar();
   announce("⚔️ 攻城結束！雙城對戰 3 分鐘",
-    "北城·奇岩城（"+dualSideNames(0)+"）對南城·亞丁城（"+dualSideNames(1)+"）— 其他血盟兩邊站隊，15 對 15！兩軍在亞丁城鎮交戰並攻打對方城堡，城堡陷落或比分高者獲勝",true);
-  feed("⚔️ 雙城對戰開始：北邊 "+dualSideNames(0)+" 守北城奇岩城；南邊 "+dualSideNames(1)+" 入主南城亞丁城。擊殺敵邊 +10 分、打城堡也得分，兩城箭塔守城；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
-  if(player&&joined)feed("🛡️ 你站"+(dualSideOf(player.faction)===0?"北城":"南城")+"邊：盟友 "+dualSideNames(dualSideOf(player.faction))+"，目標攻打"+dualCastleName(1-dualSideOf(player.faction))+"！陣亡與回捲都回自己城堡前滿血");
-  addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城奇岩城（"+dualSideNames(0)+"）對南城亞丁城（"+dualSideNames(1)+"），15 對 15",false);
+    "北城·奇岩城（"+dualSideNames(0)+"）對南城·亞丁城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營！兩軍在亞丁城鎮交戰並攻打對方城堡，城堡陷落或比分高者獲勝",true);
+  feed("⚔️ 雙城對戰開始：北城奇岩城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城亞丁城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。其他血盟自由加入陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊）；擊殺敵邊 +10 分、打城堡也得分，兩城箭塔守城；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
+  if(player&&joined)feed("🛡️ 你在"+(dualSideOf(player.faction)===0?"北城":"南城")+"陣營：盟友 "+dualSideNames(dualSideOf(player.faction))+"，目標攻打"+dualCastleName(1-dualSideOf(player.faction))+"！"+
+    (player.faction===DUAL.north||player.faction===DUAL.south?"你是城主，守自己的城。":"想換邊點左下「加入北城／加入南城」自由加入另一陣營（全盟一起換）。")+"陣亡與回捲都回自己城堡前滿血");
+  addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城奇岩城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城亞丁城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"），其他血盟自由加入陣營",false);
   syncPhaseMusic(); /* 奪冠血盟→攻城結束榮耀風《城牆凱旋》、其他→野外音樂（四段固定不變） */
   playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",
-    "北城奇岩城（"+dualSideNames(0)+"）對南城亞丁城（"+dualSideNames(1)+"）— 其他血盟兩邊站隊 15 對 15，攻打對方城堡！","⚔️");
+    "北城奇岩城（"+dualSideNames(0)+"）對南城亞丁城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營，攻打對方城堡！","⚔️");
+  updateDualPick(true);
   updateHUD(true);
 }
 function updateCrown(dt){ if(typeof towerFlash!=="undefined"&&towerFlash>0)towerFlash-=dt;
@@ -7793,7 +7881,7 @@ function startSiegePhase(){
   }).join("；");
   mythBurst(GATE.x,GATE.y+40); /* 🌌 血盟攻城戰爭開場特效 */
   announce("🔥 敢來的都是勇者！攻城開始！","城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭 — 破外城任一門、破內城任一門、打破中庭守護塔掉皇冠可奪，不需再殺君主；拿到皇冠後再打破中庭守護塔掉皇冠即可易主，不需殺君主，持冠血盟在奇岩城裡重生、內城門自由進出！三城門兩側箭塔共有六名警衛弓箭手，王座旁反王傑羅亨與魔女賽尼斯守塔干擾！🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(player?(player.gold||0):0),true);
-  feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
+  feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破掉皇冠直接奪冠）— 左門或右門進攻；三城門箭塔共六名警衛弓箭手！");
   feed("🔮 魔女賽尼斯站在王座左側以黑魔法幫助反王：她會治癒反王、詛咒闖入者、放黑魔法彈 — 不需先打倒她或反王，全軍直接打中庭守護塔掉皇冠可奪，不需再殺君主！");
   feed("🎵 野外音樂田野風《亞丁原野》 → 攻城音樂重金屬《中世紀重金屬》；奪冠隊伍史詩風《王冠凱旋》只有奪冠的隊伍才聽得到！");
@@ -8006,7 +8094,7 @@ function updateLiveStatus(){ /* 選角視窗即時戰況：電腦24H自動對戰
       fmtTime(phase===1?Math.max(0,timeLeft-SIEGE_TIME-POST_TIME):timeLeft)+
       (crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"守城":phase===2&&!KING.alive&&crownDropped?" · 👑 皇冠已從守護塔掉落，直接奪冠":phase===2&&!KING.alive?" · 🗼 反王已倒下，打守護塔掉王冠":phase===1&&bossRef&&bossRef.alive?" · 🌌 世界王「"+bossRef.name+"」圍攻中":"")+
       " · 選職業加入換掉一個電腦位，有玩家加入就從打怪時間開始（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）");
-  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊）":siegeName()+"奪冠中（"+(isBigSiege()?"5":"3")+"分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
+  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）":siegeName()+"奪冠中（"+(isBigSiege()?"5":"3")+"分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
     if(ws&&ws.textContent!==wsTxt){ws.textContent=wsTxt;perfWrite(1);}
     var cs=$("connStatus");
     if(cs&&(typeof lobbyInfoText==="undefined"||!lobbyInfoText)&&cs.textContent!=="👥 上線人數：真人 0 人"){cs.textContent="👥 上線人數：真人 0 人";perfWrite(1);}}
@@ -8205,7 +8293,7 @@ function renderMenuStandings(force){
   var ms=$("menuStatus");
   if(ms){
     var musicTxt=MUSIC_LABEL[musicMode]||"🎵 音樂";
-    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（兩軍站隊互打攻打對方城堡、兩城箭塔守城、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
+    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（兩軍陣營互打攻打對方城堡、兩城箭塔守城、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 30 人")+(typeof netRosterNames==="function"&&netRosterNames()?"<br>👥 線上真人："+netRosterNames():"")+
       (netRole!=="solo"?"（伺服器對局持續進行，開選單不暫停全場）":"（選單開啟時對局暫停）")+
       "<br>🏰 外城左右兩門 "+(phase===1?"關閉（攻城開放）":gateText(false)+"（各"+GATE_MAX+"）")+
@@ -8375,11 +8463,11 @@ function startNextMatch(force){ /* 🤖 電腦24H自動循環：結算倒數結�
   if(pendingClass){selectedClass=pendingClass;pendingClass=null;} /* 重選職業生效；沒選沿用上一輪，不卡住 */
   if(joined)hideWin(); /* 觀戰時選角視窗留著，背景對局照樣循環下一輪 */
   setupGame();running=true;paused=false; /* 三城門/反王傑羅亨/魔女/王冠重置，全員回自己血盟村莊；每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留 */
-  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）","🐺");}
+  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）","🐺");}
   updateLiveStatus();
-  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
+  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
   feed("⚔️ 唯一一局本輪開始 — 每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留、真人經驗金幣2倍，全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練（你 "+(player?progLabel(player):"Lv.1")+"，🪙"+(player?(player.gold||0):0)+"），出村打怪掉金幣（共享經驗、裝備自動撿穿、重覆強化到+100），血盟總金幣達8000自動買盟屋，低血按📜回捲瞬間滿血（買了盟屋回主村、沒盟屋回村、持冠回城，不讀秒）！");
-  if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋"+siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15））｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
+  if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋"+siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營））｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
   updateHUD(true);
 }
 function catchUpWorld(seconds){ /* 🤖 24H世界追趕：永遠只有一局循環，切背景/關頁面期間電腦照常循環，回來依真實時間推進本局階段/地圖；🛠️ 凌晨5–6點後臺維修不凍結、每一秒都算 */
@@ -13307,7 +13395,7 @@ addEventListener("keydown",function(e){
   if(k==="t"&&!e.repeat){transformPlayer();return;} /* T 變身卡 */
   if(k==="f"&&!e.repeat){toggleAuto();return;} /* F 自動練功圖示：手動/自動切換 */
 if(["q","e","r"," "].indexOf(k)>=0&&!e.repeat)
-feed(autoMode?"🤖 自動練功中 — 攻擊、魔法、喝藥都自動；點右下圖示或 F 鍵切手動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡":"🕹️ 手動練功中 — 自己走位、靠近自動攻擊施法；點右下圖示或 F 鍵切自動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡");
+feed(autoMode?"🤖 自動練功中 — 自動打怪殺人、攻擊、魔法、喝藥都自動；點右下圖示或 F 鍵切手動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡":"🕹️ 手動練功中 — 自己走位、靠近自動攻擊施法；點右下圖示或 F 鍵切自動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡");
   if(k==="p"){if(winOpen==="winMenu")closeMenu();else if(joined&&matchState==="playing")openMenu();}
 });
 addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
@@ -13787,12 +13875,14 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
   if(typeof autoSaveAll==="function")autoSaveAll("設定",true); /* 自動/手動設定同步到瀏覽器/卡片 */
   try{if(typeof sfx==="function"&&player)sfx("ui",player.x,player.y,1);}catch(e){}
   feed(autoMode
-    ?"🤖 自動練功：自己打怪、攻城、撿裝備、半血自動撤退邊跑邊喝藥 — 不用按鍵（點右下圖示或F鍵切手動）"
+    ?"🤖 自動練功：自己打怪殺人（主動索敵追打怪物與敵人）、攻城、撿裝備、半血自動撤退邊跑邊喝藥 — 不用按鍵（點右下圖示或F鍵切手動）"
     :"🕹️ 手動練功：自己走位（按住畫面浮動搖桿／WASD／點地移動），靠近敵人自動攻擊、施放魔法、喝藥；不自動跑圖、不自動撤退（點右下圖示或F鍵切自動）");
 }
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
 $("setAutoBtn").addEventListener("click",function(){toggleAuto();});
 $("autoBadge").addEventListener("click",function(){toggleAuto();}); /* 自動練功圖示點按切換手動/自動 */
+if($("dualJoinNorth"))$("dualJoinNorth").addEventListener("click",function(){playerDualJoin(0);}); /* 自由加入北城陣營 */
+if($("dualJoinSouth"))$("dualJoinSouth").addEventListener("click",function(){playerDualJoin(1);}); /* 自由加入南城陣營 */
 /* ===== 按鈕/視窗不能按修復（2026-12-28 再修）=====
    手機手指按下後稍微滑動，瀏覽器把 click 派給共同祖先、按鈕就收不到，看起來像按不下去；
    主執行緒忙（打怪/特效）時 click 也容易被吃掉。HUD 與所有視窗（中間視窗商店/商城/
@@ -14456,7 +14546,7 @@ function applyMatchSnapshot(snap){ /* 還原保留的對局：全員先是電腦
       bossRef.speed=bt.speed;bossRef.range=bt.range;bossRef.cd=bt.cd;bossRef.scale=bt.scale;
     }
   }
-  if(postSiege){ /* 雙城對戰接續：套用凍結站隊/比分/城堡耐久，清野怪與傭兵，不重複集結傳送 */
+  if(postSiege){ /* 雙城對戰接續：套用陣營歸屬/比分/城堡耐久，清野怪與傭兵，不重複集結傳送 */
     if(!applyDualPayload(snap.dual))DUAL=computeDualSides(); /* 舊快照無 dual：依當下持冠/戰績固定推導 */
     monsters.length=0;bossRef=null;clearMercenaries();
   }
@@ -14735,7 +14825,7 @@ function updateNetLabel(text){
   renderMenuStandings();
 }
 function netSend(msg){
-  if(msg&&(msg.t==="recall"||msg.t==="travel"||msg.t==="castle"))netTeleportGrace=Date.now()+1600; /* 合法傳送：位置校正寬限 */
+  if(msg&&(msg.t==="recall"||msg.t==="travel"||msg.t==="castle"||msg.t==="dualjoin"))netTeleportGrace=Date.now()+1600; /* 合法傳送：位置校正寬限 */
   try{if(netConn&&netConn.open)netConn.send(msg);}catch(e){}
 }
 function netStart(){
@@ -14997,6 +15087,8 @@ if(unit.alive)travelUnit(unit,String(msg.kind||""));
       }else if(msg.t==="tax"){ /* 奪城血盟君主調城堡稅率：房主驗證身分後生效並同步 */
         if(unit.cls==="prince"&&crownHolder===unit.faction&&CASTLE_TAX_RATES.indexOf(Number(msg.rate))>=0)
           setCastleTaxRate(Number(msg.rate),unit);
+      }else if(msg.t==="dualjoin"){ /* 自由加入陣營：房主驗證（城主不能換、20 秒冷卻）後全盟換邊並廣播 */
+        if(dualJoinSide(unit.faction,Number(msg.side)===1?1:0,unit))netBroadcast();
       }else if(msg.t==="repick"){
         if(CLASSES[msg.cls])rec.pendingCls=msg.cls; /* 下一輪以新職業出戰 */
         if(msg.faction>=0&&msg.faction<FACTIONS.length)rec.pendingFaction=Math.floor(msg.faction); /* 結算自選血盟：下一輪換盟 */
@@ -15024,13 +15116,13 @@ if(unit.alive)travelUnit(unit,String(msg.kind||""));
 }
 function netAutoAttack(u){
   var c=CLASSES[u.cls],best=null,bd=c.range;
-  if(isHuntPhase()){ /* 只打最近的敵人：怪物與敵對血盟一起比距離（雙城對戰也一樣） */
-    monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+  if(isHuntPhase()){ /* 自動打怪殺人：怪物與敵人一起比距離（雙城只打敵陣營、同邊盟友不打、雙城不刷怪） */
+    if(!dualActive())monsters.forEach(function(o){if(o.alive){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
     units.forEach(function(o){
-      if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
+      if(o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)){var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
   }else{
     units.forEach(function(o){
-if(o.alive&&o.faction!==u.faction&&!inSafe(o.x,o.y)&&zonesOpen(zoneOf(u.x,u.y),zoneOf(o.x,o.y),u)){
+if(o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)&&zonesOpen(zoneOf(u.x,u.y),zoneOf(o.x,o.y),u)){
 var d=dist(u,o);if(d<bd){bd=d;best=o;}}});
 var crownNetT=crownPrinceTarget(u,c.range); /* 連線真人自動攻擊優先持冠君主 */
 if(crownNetT){best=crownNetT;bd=dist(u,best);}
@@ -15182,8 +15274,8 @@ function netApplyState(st,force){
     hideWin();
     $("hud").style.display="block";
     running=true;
-    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）","🐺");}
-    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
+    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）","🐺");}
+    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
     feed("🌐 唯一一局本輪自動開始，已同步進入戰場（每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣與累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -15222,9 +15314,9 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
   if(Array.isArray(st.taxTot))castleTaxTotal=numArr(st.taxTot,FACTIONS.length);
   if(typeof renderTaxPanel==="function")renderTaxPanel(); /* 稅率/金庫同步後即時更新稅收面板 */
   postSiege=(phase===2&&timeLeft<=POST_TIME);
-  if(st.dual)applyDualPayload(st.dual); /* 房主凍結站隊覆蓋本地推導，兩邊站隊一致 */
+  if(st.dual)applyDualPayload(st.dual); /* 房主陣營歸屬覆蓋本地推導，自由加入結果一致 */
   else if(postSiege&&!DUAL)DUAL=computeDualSides();
-  if(postSiege){if(MERCENARIES.length)clearMercenaries();} /* 雙城警衛上箭塔，不跟隨（15 對 15） */
+  if(postSiege){if(MERCENARIES.length)clearMercenaries();} /* 雙城警衛上箭塔，不跟隨（自由加入陣營） */
   else if(crownHolder>=0)ensureMercenaries(crownHolder,false);
   else if(MERCENARIES.length)clearMercenaries();
   bigSiegeTriggered=!!st.big;siegeCarsSpawned=(phase===2&&!postSiege); /* 房主同步本輪攻城規模：一般攻城3分鐘兩台車、大攻城5分鐘四台車（攻城車由sc同步） */
@@ -15357,12 +15449,12 @@ t:0,life:45,claimedBy:null,claimT:0};
 }).filter(Boolean);
   if(!prevPost&&postSiege&&phase===2){
 syncPhaseMusic(); /* 攻城 → 雙城對戰：奪冠盟榮耀風、其他野外音樂 */
-playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",DUAL?"北城奇岩城（"+dualSideNames(0)+"）對南城亞丁城（"+dualSideNames(1)+"）— 其他血盟兩邊站隊 15 對 15，攻打對方城堡！":"兩城互相打，其他血盟兩邊站隊 15 對 15！","⚔️");
-announce("⚔️ 攻城結束！雙城對戰 3 分鐘",DUAL?"北城·奇岩城（"+dualSideNames(0)+"）對南城·亞丁城（"+dualSideNames(1)+"）— 兩軍在亞丁城鎮交戰，攻打對方城堡！":"兩城互相打，其他血盟兩邊站隊！");
+playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",DUAL?"北城奇岩城（"+dualSideNames(0)+"）對南城亞丁城（"+dualSideNames(1)+"）— 其他血盟自由加入北城／南城陣營，攻打對方城堡！":"兩城互相打，其他血盟自由加入北城／南城陣營！","⚔️");
+announce("⚔️ 攻城結束！雙城對戰 3 分鐘",DUAL?"北城·奇岩城（"+dualSideNames(0)+"）對南城·亞丁城（"+dualSideNames(1)+"）— 兩軍在亞丁城鎮交戰，攻打對方城堡！":"兩城互相打，其他血盟自由加入陣營！");
 }
   if(prevPhase===1&&phase===2){
 syncPhaseMusic(); /* 野外 → 攻城音樂 */
-playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟兩邊站隊15對15）（電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
+playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城奇岩城對南城亞丁城、其他血盟自由加入北城／南城陣營）（電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
 announce("🔥 敢來的都是勇者！攻城開始！","破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主；之後再打破中庭守護塔掉皇冠即可易主，不需殺君主，奇岩城外城左右兩門、內城一門、六名警衛弓箭手守城！");
 }
 if(!prevGate&&gateBroken){feed("💥 外城門被攻破！衝進去打破內城門！");sfx("gateBreak",GATE.x,GATE.y,1.7);}
