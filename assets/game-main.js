@@ -26,7 +26,7 @@ function boxRand(a,b){return a+Math.random()*(b-a);} /* 抽獎箱專用真隨機
 /* ================= 世界設定：大城堡＋兩層城門（外城門／內城門，左右各兩層塔樓）＋守護塔封王冠 ================= */
 var WORLD={w:7100,h:5390}; /* 🗺️ 六組共30人地圖：7100×5390，兩座城大小一樣（各2100×1460、南北鏡像、城牆塔樓配置相同），主村、六血盟村莊與出生地每輪固定 */
 var CX=3550,CY=2590; // 地圖中軸與中心（官道／城門／亞丁城鎮都在中軸上；CY=3D原點）
-var CASTLE={x:CX-1050,y:270,w:2100,h:1460}; /* 城堡做大：寬2100×深1460（原1560×1080），參考天堂經典版奇岩城：灰石大磚高牆、藍灰尖塔、垂掛旗幟；主城每輪隨機落點（西／中／東） */
+var CASTLE={x:CX-1050,y:270,w:2100,h:1460}; /* 城堡做大：寬2100×深1460（原1560×1080），參考天堂經典版亞丁城：灰石大磚高牆、藍灰尖塔、垂掛旗幟；主城每輪隨機落點（西／中／東） */
 var INNER_CASTLE={x:CX-555,y:635,w:1110,h:730};    /* 內城做大：中庭守護塔四周的內城牆，只有一個城門（南側內城門），中庭寬敞不擠 */
 var GATE={x:CX,y:1730};                           // 外城南牆中點（官道匯集點）
 var GATE_S={x:CX,y:1730},GATE_N={x:CX,y:270},GATE_W={x:CX-1050,y:1000},GATE_E={x:CX+1050,y:1000}; /* 外城只有左側（西）與右側（東）兩邊城門；南北牆完整無門，破左門或右門進外城庭院 */
@@ -39,18 +39,18 @@ var THRONE={x:CX,y:790};                          // 王座在內城北側（守
 var GUARD_TOWER={x:CX,y:1000};                    // 守護塔在內城中庭正中央：打破守護塔掉皇冠可奪，不需再殺君主
 var CROWN={x:GUARD_TOWER.x,y:GUARD_TOWER.y};       // 皇冠掉落在中庭守護塔處
 var KING_HOME={x:CX+205,y:870};                   // 反王肯恩站在王座右側（固定強度、不再改變）
-var WITCH_HOME0={x:CX-205,y:4520};                // 魔女賽尼斯守南城賽尼斯城王座旁（與北城反王肯恩鏡像站位，固定強度、會攻擊闖入南城者）
-/* ===== 兩座城大小一樣（2026-12-29）：北城反王肯恩城（上）＋南城賽尼斯城（下），亞丁城鎮在兩城之間 =====
+var WITCH_HOME0={x:CX-205,y:4520};                // 魔女賽尼斯在南城艾爾摩城，守王座旁（與北城反王肯恩鏡像站位，固定強度、會攻擊闖入南城者）
+/* ===== 兩座城大小一樣（2026-12-29）：北城叫亞丁城（反王肯恩守，上）＋南城叫艾爾摩城（魔女賽尼斯守，下），亞丁城鎮在兩城之間 =====
    兩城同為 2100×1460、內城同為 1110×730、南北鏡像：外城左右兩門、內城一門、四角塔＋門塔＋正面箭塔數量相同，
    兩城箭塔都會攻擊靠近的敵人；反王肯恩守北城王座、魔女賽尼斯守南城王座，兩位城主都會攻擊闖入自己城裡的人。
    攻城結束後進入雙城對戰：北城城主（奪冠血盟）守北城、南城城主（其餘最強血盟）入主南城，
    其他四血盟自由加入北城／南城陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊），
    兩軍在亞丁城鎮交戰並攻打對方城堡。 */
-var CASTLE2={x:CX-1050,y:3660,w:2100,h:1460};      /* 南城賽尼斯城外城：與北城 CASTLE 大小完全一樣（2100×1460），南北鏡像對望 */
+var CASTLE2={x:CX-1050,y:3660,w:2100,h:1460};      /* 南城艾爾摩城外城：與北城 CASTLE 大小完全一樣（2100×1460），南北鏡像對望 */
 var CASTLE2_INNER={x:CX-555,y:4025,w:1110,h:730};  /* 南城內城：與北城內城一樣大（1110×730），鏡像位置 */
 var CASTLE2_GATE={x:CX,y:3660};                    /* 南城北牆正面中點（雙城對戰攻打目標，與北城南牆正面鏡像） */
-var CASTLE2_GATE_W={x:CX-1050,y:4390},CASTLE2_GATE_E={x:CX+1050,y:4390}; /* 南城外城左門／右門（與北城一樣左右兩門） */
-var CASTLE2_INNER_GATE={x:CX,y:4025};              /* 南城內城北門（面向北城，與北城內城南門鏡像） */
+var CASTLE2_GATE_W={x:CX-1050,y:4390},CASTLE2_GATE_E={x:CX+1050,y:4390}; /* 南城艾爾摩城兩個外城門：外城左門／右門（與北城一樣左右兩門，門扇有血量可攻破） */
+var CASTLE2_INNER_GATE={x:CX,y:4025};              /* 南城艾爾摩城一個內城門：內城北門（面向北城，與北城內城南門鏡像，門扇有血量可攻破） */
 var CASTLE2_KEEP={x:CX,y:4390};                    /* 南城主塔（內城中庭正中央，與北城守護塔鏡像） */
 var CASTLE2_THRONE={x:CX,y:4600};                  /* 南城王座（賽尼斯守在王座旁，與北城王座鏡像） */
 var DUAL=null;                                     /* 雙城對戰狀態：攻城結束瞬間陣營歸屬，null=未開戰 */
@@ -59,7 +59,7 @@ function dualActive(){return !!(DUAL&&typeof postSiege!=="undefined"&&postSiege)
 function dualSideOf(f){return DUAL&&f>=0&&f<6?DUAL.side[f]:-1;}
 function dualAllyF(a,b){return dualActive()&&a>=0&&b>=0&&a!==b&&DUAL.side[a]===DUAL.side[b];}
 function dualEnemyF(a,b){return a>=0&&b>=0&&a!==b&&(!dualActive()||DUAL.side[a]!==DUAL.side[b]);}
-function dualCastleName(side){return side===0?"北城·反王肯恩城":"南城·賽尼斯城";}
+function dualCastleName(side){return side===0?"北城·亞丁城":"南城·艾爾摩城";}
 function dualOwner(side){return DUAL?(side===0?DUAL.north:DUAL.south):-1;}
 function dualSideFactions(side){var out=[];if(DUAL)for(var i=0;i<6;i++)if(DUAL.side[i]===side)out.push(i);return out;}
 function dualSideNames(side){return dualSideFactions(side).map(function(f){return FACTIONS[f].name;}).join("＋");}
@@ -73,18 +73,18 @@ function dualRallyPos(u){ /* 集結隊形：同邊三盟各一列、每列五人
   var side=dualSideOf(u.faction),list=dualSideFactions(side),order=Math.max(0,list.indexOf(u.faction));
   var form=order*5+Math.max(0,Math.min(4,u.slot||0)),c=dualFront(side);
   return{x:c.x+((form%5)-2)*112,y:c.y+(Math.floor(form/5)-1)*86};}
-var DUAL_OBJ=[{x:CX,y:1730,alive:true,isDualCastle:true,side:0,name:"北城·反王肯恩城"},
-              {x:CX,y:3660,alive:true,isDualCastle:true,side:1,name:"南城·賽尼斯城"}]; /* 可被攻打的城堡物件：兩城正面牆中點，耐久相同 */
+var DUAL_OBJ=[{x:CX,y:1730,alive:true,isDualCastle:true,side:0,name:"北城·亞丁城"},
+              {x:CX,y:3660,alive:true,isDualCastle:true,side:1,name:"南城·艾爾摩城"}]; /* 可被攻打的城堡物件：兩城正面牆中點，耐久相同 */
 var GATE_DIRS={s:{x:0,y:1},n:{x:0,y:-1},w:{x:-1,y:0},e:{x:1,y:0}}; /* 城門朝外方向：南門朝南、北門朝北… */
 function gateApproach(gt,distOut){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x+d.x*distOut,y:gt.y+d.y*distOut};} /* 門外接近點 */
 function gateInside(gt,distIn){var d=GATE_DIRS[gt.side]||GATE_DIRS.s;return{x:gt.x-d.x*distIn,y:gt.y-d.y*distIn};} /* 門內落點 */
-var GAME_TIME=9*60;           /* 一般整輪九分鐘：打怪3分鐘＋一般攻城3分鐘＋攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（大攻城整輪11分鐘） */
+var GAME_TIME=9*60;           /* 一般整輪九分鐘：打怪3分鐘＋一般攻城3分鐘＋攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（大攻城整輪11分鐘） */
 var HUNT_TIME=3*60;           /* 第一階段：野外打怪升級＋PK 三分鐘（野外音樂；有新玩家加入就從打怪時間重新開始） */
 var SIEGE_TIME=3*60;          /* 第二階段一般攻城三分鐘（兩台攻城車：左門一台、右門一台） */
-var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：有三名玩家變大攻城（四台攻城車：左門兩台、右門兩台），結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營） */
+var BIG_SIEGE_TIME=5*60;      /* 大攻城五分鐘：有三名玩家變大攻城（四台攻城車：左門兩台、右門兩台），結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營） */
 var BIG_SIEGE_HUMANS=3;       /* 真人玩家滿三名就變大攻城五分鐘，未滿三名是一般攻城三分鐘 */
 var MAX_GAME_TIME=HUNT_TIME+BIG_SIEGE_TIME+3*60; /* 大攻城整輪11分鐘：同步/還原計時上限 */
-var POST_TIME=3*60;           /* 第三階段：攻城結束後雙城對戰三分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營；不刷野怪，兩軍互打並攻打對方城堡） */
+var POST_TIME=3*60;           /* 第三階段：攻城結束後雙城對戰三分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營；不刷野怪，兩軍互打並攻打對方城堡） */
 var postSiege=false;          /* true=攻城結束後雙城對戰階段（最後3分鐘） */
 function isHuntPhase(){return phase===1||postSiege;} /* 打怪階段或雙城對戰：撿裝/技能照野外規則（雙城不刷野怪，索敵另走 dualThink） */
 /* 六個安全區村莊：六支血盟各有一個自己的石造城鎮，沿城門南方大弧線等角分佈八處（每輪固定位置、離城門等距），
@@ -98,7 +98,7 @@ var VILLAGES=[ /* 六個血盟村莊（六組、共30人）：固定弧形佈局
 {name:"海音村",x:1321,y:3882,rx:340,ry:220},
 {name:"古魯丁村",x:595,y:2396,rx:340,ry:220},
 ];
-/* 亞丁城鎮：奇岩城正南方遠處的大型中立安全區（離外城門約 1420、村北緣離城門也超過 1000，比以前離城更遠；
+/* 亞丁城鎮：亞丁城正南方遠處的大型中立安全區（離外城門約 1420、村北緣離城門也超過 1000，比以前離城更遠；
    六條官道匯集處），有商店 NPC、噴泉、市集與盟屋空地；
    買盟屋後攻城階段死亡在亞丁城鎮復活、沒買盟屋仍回自己血盟村莊（購買後立即生效），打怪階段復活在自己血盟村莊；村內不可 PK、野怪不進 */
 VILLAGES.forEach(function(v){v.rx=405;v.ry=262;}); /* 六村固定弧形位置不縮放，只放大村莊範圍不擠 */
@@ -171,6 +171,15 @@ var MONSTER_TYPES={ /* 十種怪物：村外低等、荒原高等，種類繁多
  wraith:{name:"死亡騎士",lv:9,hp:1080,dmg:41,xp:205,speed:90,range:52,cd:1.15},
  darkelf:{name:"黑暗妖精斥候",lv:10,hp:960,dmg:44,xp:240,speed:112,range:52,cd:1.05}
 };
+/* ===== 怪物 1～100 級（2026-12-29）：30 隻怪固定分級，村外獵場低等（Lv.1 起）、野外獵場一路到 Lv.100；
+   血量／攻擊／經驗依等級公式固定成長（除抽獎箱外不隨機），名牌顯示 Lv.，高等怪經驗金幣掉寶更好。
+   電腦與自動玩家只主動追打自己等級+30 以內的怪（貼身怪照打），不會一出村就送給 Lv.100 怪。 ===== */
+var MON_LEVELS=[[1,5],[3,8],[6,12],[9,16],[12,20],[15,25],   /* 六村村外獵場：Lv.1～25 */
+ [28,38],[42,50],[55,63],[66,72],[75,82],[84,90],[92,96],[98,100],[60,70]]; /* 九處野外獵場：Lv.28～100 */
+function monStats(lv){lv=clamp(Math.round(lv)||1,1,100);
+  return{hp:Math.round(160+lv*38+lv*lv*.55),          /* Lv.1 約199血、Lv.50 約3435血、Lv.100 約9460血 */
+         dmg:Math.round(10+lv*1.15),                  /* Lv.1 約11攻、Lv.50 約68攻、Lv.100 約125攻 */
+         xp:Math.round(26+lv*7.5)};}                  /* Lv.1 約34經驗、Lv.100 約776經驗 */
 /* ===== BUFF 增益魔法（魔法欄第 5~8 格）：攻擊/防禦/加速/再生，自動施放 ===== */
 var BUFF_SKILLS={
  5:{name:"戰意BUFF",full:"戰意高漲",ic:"⚔️",cd:24,mp:14,dur:12,kind:"atk",color:"#ffd75e"},
@@ -211,13 +220,13 @@ function applyBuffDef(u,d,dur){var was=buffActive(u,d);
 var BUFF_TOTAL=10;
 /* ===== 🌌 世界王：野外定時出現，體型巨大、血厚攻高、紫金光圈專屬名稱與大血條，各血盟組隊圍攻 ===== */
 var BOSS_TYPES=[ /* 🌌 世界王：戰爭進化傳說級，體型更大、血更厚攻更高，掉史詩～傳說（低機率神話）裝備 */
-{type:"troll",name:"世界王·巴風特",lv:14,hp:16800,dmg:80,xp:760,speed:88,range:88,cd:1.15,scale:2.18},
-{type:"gargoyle",name:"世界王·克特",lv:14,hp:17600,dmg:78,xp:790,speed:96,range:86,cd:1.1,scale:2.12},
-{type:"wraith",name:"世界王·死亡騎士",lv:15,hp:18600,dmg:85,xp:840,speed:94,range:88,cd:1.1,scale:2.08},
-{type:"darkelf",name:"世界王·巨蟻女皇",lv:15,hp:17200,dmg:88,xp:860,speed:110,range:86,cd:1.0,scale:2.02},
-{type:"skeleton",name:"世界王·安塔瑞斯",lv:14,hp:16400,dmg:82,xp:770,speed:90,range:88,cd:1.15,scale:2.14}
+{type:"troll",name:"世界王·巴風特",lv:90,hp:16800,dmg:80,xp:760,speed:88,range:88,cd:1.15,scale:2.18},
+{type:"gargoyle",name:"世界王·克特",lv:95,hp:17600,dmg:78,xp:790,speed:96,range:86,cd:1.1,scale:2.12},
+{type:"wraith",name:"世界王·死亡騎士",lv:100,hp:18600,dmg:85,xp:840,speed:94,range:88,cd:1.1,scale:2.08},
+{type:"darkelf",name:"世界王·巨蟻女皇",lv:98,hp:17200,dmg:88,xp:860,speed:110,range:86,cd:1.0,scale:2.02},
+{type:"skeleton",name:"世界王·安塔瑞斯",lv:92,hp:16400,dmg:82,xp:770,speed:90,range:88,cd:1.15,scale:2.14}
 ];
-var BOSS_SPOTS=[ /* BOSS 出現地點：廣大野外中央一帶，不進村莊、不進奇岩城 */
+var BOSS_SPOTS=[ /* BOSS 出現地點：廣大野外中央一帶，不進村莊、不進亞丁城 */
  {x:2700,y:3350,label:"傲慢之塔周邊"},{x:1950,y:2550,label:"古魯丁地監入口"},
  {x:5450,y:2550,label:"螞蟻洞窟"},{x:CX,y:3450,label:"亞丁南荒原"}
 ];
@@ -229,7 +238,7 @@ var HUNT_ZONES=VILLAGES.map(function(v,vi){ /* 六村村外獵場：沿官道往
   var dx=GATE_OUT.x-v.x,dy=GATE_OUT.y-v.y,dl=Math.hypot(dx,dy)||1;
   return{name:v.name+"外獵場",x:Math.round(v.x+dx/dl*680),y:Math.round(v.y+dy/dl*680),r:315,
     types:VIL_HUNT_PAIRS[vi%VIL_HUNT_PAIRS.length].slice()};}) /* 六村×2隻 */.concat([ /* ＋九處野外獵場（高等怪）：共十五處、共30隻怪（30人配30怪、怪物總數不增加不LAG），走到哪都打得到怪；
-野怪只在自己的獵場巡邏，不進任何村莊、不進奇岩城 */
+野怪只在自己的獵場巡邏，不進任何村莊、不進亞丁城 */
 {name:"龍之谷",x:1050,y:1750,r:300,types:mt("troll",1,"gargoyle",1)},
 {name:"伊娃王國",x:6350,y:1750,r:300,types:mt("orc",1,"troll",1)},
 {name:"傲慢之塔周邊",x:CX,y:3450,r:300,types:mt("wraith",1,"darkelf",1)},
@@ -273,7 +282,7 @@ function mapShuffle(rnd,arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var
 function mapSpotOk(x,y){ /* 怪物分佈隨機點：全地圖野外都可能，不進村莊/亞丁/城堡、不貼左右城門 */
   if(x<460||x>WORLD.w-460||y<350||y>WORLD.h-350)return false;
   if(x>CASTLE.x-340&&x<CASTLE.x+CASTLE.w+340&&y>CASTLE.y-340&&y<CASTLE.y+CASTLE.h+340)return false;
-  if(x>CASTLE2.x-300&&x<CASTLE2.x+CASTLE2.w+300&&y>CASTLE2.y-300&&y<CASTLE2.y+CASTLE2.h+300)return false; /* 野怪不進南城賽尼斯城 */
+  if(x>CASTLE2.x-300&&x<CASTLE2.x+CASTLE2.w+300&&y>CASTLE2.y-300&&y<CASTLE2.y+CASTLE2.h+300)return false; /* 野怪不進南城艾爾摩城 */
   if(inSafe(x,y))return false;
   if(Math.hypot(x-MAIN_VILLAGE.x,y-MAIN_VILLAGE.y)<820)return false;
   for(var i=0;i<VILLAGES.length;i++)if(Math.hypot(x-VILLAGES[i].x,y-VILLAGES[i].y)<620)return false; /* 六村弧形佈局：野怪點離村620外仍不進安全區 */
@@ -331,7 +340,7 @@ function randomizeMap(){ /* 固定地圖（2026-12-28）：每輪同一張——
 }
 function randomizeVillages(rnd){ /* 六個血盟村莊固定弧形佈局（2026-12-28 六組共30人）：以城門為圓心半徑3000、南方半圓等角分佈，
    六村離城門距離相同保公平、彼此間距約930不擠，每輪位置固定不變（除抽獎箱外全部固定）；出生點偏移也固定輪替 */
-  var _vilAng=[10,42,59,121,138,170]; /* 南邊兩村（風木/銀騎士）角度避開放大後的南城賽尼斯城，半徑同為3000、離城門等距不變 */
+  var _vilAng=[10,42,59,121,138,170]; /* 南邊兩村（風木/銀騎士）角度避開放大後的南城艾爾摩城，半徑同為3000、離城門等距不變 */
   for(var i=0;i<VILLAGES.length;i++){
     var ang=_vilAng[i]*Math.PI/180;
     VILLAGES[i].x=Math.round(CX+Math.cos(ang)*3000);
@@ -486,7 +495,7 @@ var WALLS=[];
   ring(CASTLE,"outer",{w:true,e:true});       /* 北城外城左側、右側兩邊城門 */
   ring(INNER_CASTLE,"inner",{s:true});        /* 北城內城一個城門 */
   var _southStart=WALLS.length;
-  ring(CASTLE2,"south",{w:true,e:true});       /* 南城賽尼斯城外城左側、右側兩邊城門（與北城一樣） */
+  ring(CASTLE2,"south",{w:true,e:true});       /* 南城艾爾摩城外城左側、右側兩邊城門（與北城一樣） */
   ring(CASTLE2_INNER,"southinner",{n:true});   /* 南城內城一個城門：北側（與北城內城南門鏡像） */
   for(var _sw=_southStart;_sw<WALLS.length;_sw++)WALLS[_sw].south=true; /* 標記南城牆：不跟北城搬移 */
 })();
@@ -510,14 +519,14 @@ var TOWERS=(function(){ /* 外城四角塔＋內城四角塔＋三城門兩側�
     list.push({x:CX+off,y:CASTLE.y+CASTLE.h,gate:true,arrowTower:true,
       label:"🏹 北城南牆"+(off<0?"·左箭塔":"·右箭塔")});
   });
-  /* 南城賽尼斯城：與北城完全鏡像——外城四角塔＋內城四角塔＋三城門兩側塔＋北牆正面箭塔，共16座與北城相同 */
+  /* 南城艾爾摩城：與北城完全鏡像——外城四角塔＋內城四角塔＋三城門兩側塔＋北牆正面箭塔，共16座與北城相同 */
   [{x:CASTLE2.x,y:CASTLE2.y},{x:CASTLE2.x+CASTLE2.w,y:CASTLE2.y},
    {x:CASTLE2.x,y:CASTLE2.y+CASTLE2.h},{x:CASTLE2.x+CASTLE2.w,y:CASTLE2.y+CASTLE2.h},
    {x:CASTLE2_INNER.x,y:CASTLE2_INNER.y,inner:true},{x:CASTLE2_INNER.x+CASTLE2_INNER.w,y:CASTLE2_INNER.y,inner:true},
    {x:CASTLE2_INNER.x,y:CASTLE2_INNER.y+CASTLE2_INNER.h,inner:true},{x:CASTLE2_INNER.x+CASTLE2_INNER.w,y:CASTLE2_INNER.y+CASTLE2_INNER.h,inner:true}
   ].forEach(function(t){t.south=true;list.push(t);});
-  [[CASTLE2_GATE_W,"南城外城左門",false],[CASTLE2_GATE_E,"南城外城右門",false],
-   [CASTLE2_INNER_GATE,"南城內城門",true]
+  [[CASTLE2_GATE_W,"艾爾摩城外城左門",false],[CASTLE2_GATE_E,"艾爾摩城外城右門",false],
+   [CASTLE2_INNER_GATE,"艾爾摩城內城門",true]
   ].forEach(function(cfg){
     var gt=cfg[0],vert=(gt===CASTLE2_GATE_W||gt===CASTLE2_GATE_E);
     [-154,154].forEach(function(off){
@@ -1349,13 +1358,13 @@ function clanHousePlot(f){if(clanHouseCount(f)<=0)return null;
   for(var i=0;i<CLAN_PLOTS.length;i++)if(CLAN_PLOTS[i].faction===f)return CLAN_PLOTS[i];return null;}
 function hasClanHouse(u){return !!(u&&clanHousePlot(u.faction));} /* 有盟屋：買了盟屋按回捲直接回主村前 */
 function isHumanUnit(u){return !!(u&&(u.isPlayer||u.human));} /* 真人玩家（本機或連線遠端）：經驗與金幣 2 倍；電腦不算 */
-function respawnPlace(u){ /* 重生點優先序：雙城對戰回自己那邊城堡前＞拿到王冠的血盟在奇岩城裡重生＞買盟屋攻城在亞丁城鎮＞自己血盟村莊 */
+function respawnPlace(u){ /* 重生點優先序：雙城對戰回自己那邊城堡前＞拿到王冠的血盟在亞丁城裡重生＞買盟屋攻城在亞丁城鎮＞自己血盟村莊 */
   if(dualActive()&&u&&DUAL.hp[dualSideOf(u.faction)]>0)return "dual"; /* 自己城還在：回城前再戰；城陷落改回村莊 */
   if(phase===2&&!postSiege&&u&&crownHolder===u.faction)return "castle";
   if(phase===2&&u&&canMainRespawn(u.faction))return "main";
   return "village";
 }
-function castleRespawnPos(u){ /* 王冠血盟在奇岩城王座大廳重生（王座南方列隊，內城門以北） */
+function castleRespawnPos(u){ /* 王冠血盟在亞丁城王座大廳重生（王座南方列隊，內城門以北） */
   var ang=((u&&u.slot)||0)/teamSize(u?u.faction:0)*Math.PI*2;
   return{x:THRONE.x+Math.cos(ang)*185,y:THRONE.y+190+Math.sin(ang)*42};
 }
@@ -3041,8 +3050,8 @@ function castleTaxFor(u,price){ /* 商店稅：有血盟奪城才收、奪城血
   if(crownHolder<0||!u||u.faction===crownHolder||castleTaxRate<=0)return 0;
   return Math.max(1,Math.round(price*castleTaxRate));}
 function castleTaxText(){
-  if(crownHolder<0)return "🏰 城堡稅收：尚無血盟奪城 — 奪下奇岩城後開始收稅（商店含稅＋六村稅收進金庫，每30秒分給奪城血盟、君主雙份，稅率預設10%）";
-  return "🏰 城堡稅收："+FACTIONS[crownHolder].icon+" "+FACTIONS[crownHolder].name+"持有奇岩城 · 稅率 "+castleTaxRatePct()+"% · 城堡金庫 🪙"+castleTreasury+" · 本輪累計稅收 🪙"+castleTaxTotal[crownHolder]+"（商店含稅＋六村稅收，每30秒分給全血盟、君主雙份，自己血盟買東西免稅）";}
+  if(crownHolder<0)return "🏰 城堡稅收：尚無血盟奪城 — 奪下亞丁城後開始收稅（商店含稅＋六村稅收進金庫，每30秒分給奪城血盟、君主雙份，稅率預設10%）";
+  return "🏰 城堡稅收："+FACTIONS[crownHolder].icon+" "+FACTIONS[crownHolder].name+"持有亞丁城 · 稅率 "+castleTaxRatePct()+"% · 城堡金庫 🪙"+castleTreasury+" · 本輪累計稅收 🪙"+castleTaxTotal[crownHolder]+"（商店含稅＋六村稅收，每30秒分給全血盟、君主雙份，自己血盟買東西免稅）";}
 function addCastleTax(amount){
   if(amount<=0||crownHolder<0)return;
   castleTreasury+=amount;castleTaxTotal[crownHolder]+=amount;}
@@ -3084,7 +3093,7 @@ function setCastleTaxRate(rate,byUnit){
   CASTLE_TAX_RATES.forEach(function(r){if(Math.abs(r-rate)<Math.abs(snap-rate))snap=r;});
   if(snap===castleTaxRate){renderTaxPanel();return;}
   castleTaxRate=snap;
-  if(crownHolder>=0)feed("🏰 城堡稅率調整："+FACTIONS[crownHolder].name+"君主"+(byUnit?"「"+byUnit.name+"」":"")+"把奇岩城稅率調為 "+castleTaxRatePct()+"% — 其他血盟商店買抽獎箱付含稅價、六村稅收照稅率收進金庫，每30秒分給奪城血盟（自己血盟免稅）");
+  if(crownHolder>=0)feed("🏰 城堡稅率調整："+FACTIONS[crownHolder].name+"君主"+(byUnit?"「"+byUnit.name+"」":"")+"把亞丁城稅率調為 "+castleTaxRatePct()+"% — 其他血盟商店買抽獎箱付含稅價、六村稅收照稅率收進金庫，每30秒分給奪城血盟（自己血盟免稅）");
   if(typeof netRole!=="undefined"&&netRole==="host"&&typeof netBroadcast==="function")netBroadcast();
   renderTaxPanel();updateHUD(true);}
 function renderTaxPanel(){
@@ -3291,7 +3300,7 @@ function buyItem(u,id,opts){ /* 商店購買（玩家/電腦/遠端真人共用�
   function pay(price){var tax=castleTaxFor(u,price),total=price+tax; /* 城堡稅收：含稅價，稅金進奪城血盟金庫 */
     if(u.gold<total)return false;u.gold-=total;
     if(tax>0){addCastleTax(tax);
-      if(u.isPlayer)feed("🏰 城堡稅收："+FACTIONS[crownHolder].name+"持有奇岩城、稅率"+castleTaxRatePct()+"%，本次多付稅金 "+tax+" 金幣進城堡金庫（每30秒分給奪城血盟）");}
+      if(u.isPlayer)feed("🏰 城堡稅收："+FACTIONS[crownHolder].name+"持有亞丁城、稅率"+castleTaxRatePct()+"%，本次多付稅金 "+tax+" 金幣進城堡金庫（每30秒分給奪城血盟）");}
     return true;}
   if(id.indexOf("skill:")===0||id.indexOf("house:")===0||
      ["god_armor","god_offhand","god_accessory","pot20","pot60","xpPotion","scroll","scroll_weapon","scroll_armor","scroll_offhand","scroll_accessory"].indexOf(id)>=0)
@@ -3438,6 +3447,7 @@ function castLearned(u,sk){
       WALL_GUARDS.forEach(function(g){if(g.alive&&Math.hypot(g.x-cx,g.y-cy)<r)hit.push(g);});
       GATE_OBJS.forEach(function(o){if(!o.broken&&Math.hypot(o.x-cx,o.y-cy)<r+40)hit.push(o);});
       if(gateBroken)INNER_OBJS.forEach(function(o){if(!o.broken&&Math.hypot(o.x-cx,o.y-cy)<r+40)hit.push(o);});
+      SOUTH_GATES.forEach(function(o){if(!o.broken&&Math.hypot(o.x-cx,o.y-cy)<r+40)hit.push(o);}); /* 已學範圍魔法也可打艾爾摩城三門 */
       if(innerBroken&&KING.alive&&Math.hypot(KING.x-cx,KING.y-cy)<r+30)hit.push(KING);
     if(innerBroken&&WITCH.alive&&Math.hypot(WITCH.x-cx,WITCH.y-cy)<r+30)hit.push(WITCH);
     if(innerBroken&&!crownDropped&&Math.hypot(TOWER_OBJ.x-cx,TOWER_OBJ.y-cy)<r+70)hit.push(TOWER_OBJ); /* 技能也可打中庭守護塔掉皇冠，不需先殺君主 */
@@ -3603,8 +3613,18 @@ var GATE_OBJ=GATE_OBJS[0];
 /* 內城門＋中庭守護塔：皇冠封印在中庭守護塔頂；
    流程：打破外城左門或右門→打破內城唯一城門→打破中庭守護塔掉皇冠可奪，不需再殺君主 */
 var INNER_MAX=1800,innerHp=INNER_MAX,innerBroken=false,innerWarn={}; /* 內城一個城門固定1800血，永遠不變 */
-var INNER_OBJS=[makeGateObj(INNER_S,"s",true,"內城門",INNER_MAX,-97)]; /* 內城只有一個城門 */
+var INNER_OBJS=[makeGateObj(INNER_S,"s",true,"內城門",INNER_MAX,-97)]; /* 北城亞丁城內城只有一個城門 */
 var INNER_OBJ=INNER_OBJS[0];
+/* ===== 南城艾爾摩城城門（2026-12-29）：兩個外城門＋一個內城門，門扇有血量、擋路、可攻破 =====
+   賽尼斯在南城艾爾摩城守王座；攻城階段要打她先破艾爾摩城外城左門或右門、再破內城門進內城。
+   雙城對戰時三門開放通行（兩軍出城互打、攻打對方城堡耐久），與北城亞丁城三門規則一致。 */
+var SOUTH_GATE_OBJS=[makeGateObj(CASTLE2_GATE_W,"w",false,"艾爾摩城外城左門",GATE_MAX,-93),
+ makeGateObj(CASTLE2_GATE_E,"e",false,"艾爾摩城外城右門",GATE_MAX,-93)]; /* 南城兩個外城門 */
+var SOUTH_INNER_OBJ=makeGateObj(CASTLE2_INNER_GATE,"n",true,"艾爾摩城內城門",INNER_MAX,-92); /* 南城一個內城門 */
+var SOUTH_GATES=SOUTH_GATE_OBJS.concat([SOUTH_INNER_OBJ]);
+SOUTH_GATES.forEach(function(o){o.south=true;o.isSouthGate=true;o.isGate=false;o.isInnerGate=false;});
+function southOuterBroken(){return SOUTH_GATE_OBJS.some(function(o){return o.broken;});}
+function resetSouthGates(){SOUTH_GATES.forEach(function(o){o.hp=o.maxHp;o.broken=false;o.alive=true;o.warn={};});}
 function preferredGateObj(u,inner){ /* 外城分攻左門／右門兩邊（依血盟輪替）；內城只有一個城門，全軍匯集內城門 */
   var list=inner?INNER_OBJS:GATE_OBJS,idx=((u&&u.faction)||0)%list.length;
   if(list[idx]&&!list[idx].broken)return list[idx];
@@ -3618,9 +3638,9 @@ function syncGateState(){gateBroken=GATE_OBJS.some(function(o){return o.broken;}
   var go=GATE_OBJS.filter(function(o){return !o.broken;}),io=INNER_OBJS.filter(function(o){return !o.broken;});
   gateHp=go.length?Math.min.apply(null,go.map(function(o){return o.hp;})):0;
   innerHp=io.length?Math.min.apply(null,io.map(function(o){return o.hp;})):0;}
-function gatesPayload(){return GATE_OBJS.concat(INNER_OBJS).map(function(o){return[Math.round(o.hp),o.broken?1:0];});}
-function applyGateState(arr,fg,fi){ /* 三城門狀態還原（外城左門、右門＋內城一門；舊八門快照對應左門/右門/內城門） */
-  var all=GATE_OBJS.concat(INNER_OBJS);
+function gatesPayload(){return GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES).map(function(o){return[Math.round(o.hp),o.broken?1:0];});} /* 北城亞丁城三門＋南城艾爾摩城三門（外城兩門＋內城一門） */
+function applyGateState(arr,fg,fi){ /* 六城門狀態還原（北城亞丁城外城兩門＋內城一門、南城艾爾摩城外城兩門＋內城一門；舊八門快照對應左門/右門/內城門） */
+  var all=GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES);
   if(Array.isArray(arr)&&arr.length>=8)arr=[arr[3],arr[1],arr[4]]; /* 舊版順序：南/東/北/西＋內南/東/北/西 */
   if(Array.isArray(arr)&&arr.length>=all.length){all.forEach(function(o,i){
     var a=arr[i]||[];o.broken=!!a[1];o.alive=!o.broken;
@@ -3730,23 +3750,23 @@ function damageGuardTower(src,amount,kind){
 }
 var KING_MAX=3200;
 var KING={isKing:true,name:"反王肯恩",faction:-96,x:KING_HOME.x,y:KING_HOME.y,
-  hp:KING_MAX,maxHp:KING_MAX,alive:true,atkTimer:0,slamCd:5,flash:0,stun:0,poisonT:0,poisonDps:0,poisonSrc:null,
+  hp:KING_MAX,maxHp:KING_MAX,alive:true,atkTimer:0,slamCd:5,boltCd:2.5,pressCd:6,healCd:8,flash:0,stun:0,poisonT:0,poisonDps:0,poisonSrc:null,
   dir:1,face:Math.PI/2,walk:0,moving:false,swing:0,target:null};
 function resetKing(){ /* 只在下一輪循環開始時呼叫：反王肯恩重新站回王座下 */
   KING.deadThisMatch=false;
   KING_MAX=3200;KING.maxHp=KING_MAX; /* 城堡守護者固定3200血不變 */
   KING.x=KING_HOME.x;KING.y=KING_HOME.y;KING.hp=KING_MAX;KING.alive=true;
-  KING.atkTimer=0;KING.slamCd=5;KING.flash=0;KING.stun=0;KING.moving=false;
+  KING.atkTimer=0;KING.slamCd=5;KING.boltCd=2.5;KING.pressCd=6;KING.healCd=8;KING.flash=0;KING.stun=0;KING.moving=false;
   KING.swing=0;KING.target=null;KING.dir=1;KING.face=Math.PI/2;
 KING.warn75=false;KING.warn50=false;KING.warn25=false;KING.poisonT=0;KING.poisonDps=0;KING.poisonSrc=null;
 }
-function resetGates(){resetGate();resetInnerGate();} /* 只修復兩道城門 */
+function resetGates(){resetGate();resetInnerGate();resetSouthGates();} /* 修復北城亞丁城三門＋南城艾爾摩城三門（外城兩門＋內城一門） */
 function resetCastleDefenses(){ /* 開場重置城防：外城左／右門、內城一門、中庭守護塔；反王肯恩與賽尼斯本輪死後不復活 */
   resetGates();resetGuardTower();
   if(!KING.deadThisMatch)resetKing();
   if(!WITCH.deadThisMatch)resetWitch();
 }
-/* ===== 魔女賽尼斯：守南城賽尼斯城王座的黑魔法師（與北城反王肯恩各守一城、兩城大小一樣） =====
+/* ===== 魔女賽尼斯：守南城艾爾摩城王座的黑魔法師（與北城反王肯恩各守一城、兩城大小一樣） =====
    她會以黑魔法回復自己、詛咒新星震退闖入者、黑魔法彈攻擊闖入南城內城的人；
    攻城階段南城對所有血盟都是敵城、誰闖入她打誰；雙城對戰時她只打北邊軍、守護南城。
    她被打倒後本輪不再出現，下一輪重新守南城。 */
@@ -3787,7 +3807,7 @@ function damageWitch(src,amount,kind){
   [75,50,25].forEach(function(th){
     if(pct*100<=th&&!WITCH["warn"+th]&&WITCH.hp>0){
       WITCH["warn"+th]=true;
-      feed("🔮 魔女賽尼斯血量剩 "+th+"%（"+Math.ceil(WITCH.hp)+" / "+WITCH_MAX+"）— 打倒她，南城賽尼斯城就失去城主黑魔法守護！");
+      feed("🔮 魔女賽尼斯血量剩 "+th+"%（"+Math.ceil(WITCH.hp)+" / "+WITCH_MAX+"）— 打倒她，南城艾爾摩城就失去城主黑魔法守護！");
     }
   });
   if(WITCH.hp<=0){
@@ -3798,8 +3818,8 @@ function damageWitch(src,amount,kind){
     smoke(WITCH.x,WITCH.y,10);
     fx({type:"ring",x:WITCH.x,y:WITCH.y,r:185,life:.95,color:"#c084fc"});
     sfx("death",WITCH.x,WITCH.y,1.6);
-    announce("🔮 魔女賽尼斯倒下了！","南城賽尼斯城城主被打倒，本輪不再出現 — 南城失去黑魔法守護，下一輪她才重新守南城！",true);
-    feed("🔮 魔女賽尼斯被打倒！本輪不會再出現，南城賽尼斯城失去城主黑魔法守護！");
+    announce("🔮 魔女賽尼斯倒下了！","南城艾爾摩城城主被打倒，本輪不再出現 — 南城失去黑魔法守護，下一輪她才重新守南城！",true);
+    feed("🔮 魔女賽尼斯被打倒！本輪不會再出現，南城艾爾摩城失去城主黑魔法守護！");
     addBlock("魔女賽尼斯倒下","守南城王座的魔女賽尼斯被打倒（剩餘 "+fmtTime(timeLeft)+"），本輪不再出現，南城失去城主守護",false);
     if(src&&src.cls&&src.alive){ /* 打倒賽尼斯經驗全血盟共享 */
       var witchXp=Math.round((200+24*fieldSq())*xpScale());
@@ -3810,7 +3830,7 @@ function damageWitch(src,amount,kind){
   }
   updateHUD(true);
 }
-function updateWitch(dt){ /* 魔女賽尼斯 AI：守南城——黑魔法回復自己、詛咒新星、黑魔法彈攻擊闖入南城內城的人，站位在南城王座旁不離太遠 */
+function updateWitch(dt){ /* 魔女賽尼斯 AI：在南城艾爾摩城守城，會放技能（黑魔法回復／詛咒新星／黑魔法彈）攻擊闖入艾爾摩城內城的人，站位在南城王座旁不離太遠 */
   WITCH.flash-=dt;if(WITCH.swing>0)WITCH.swing-=dt;
   if(WITCH.alive)tickPoison(WITCH,dt);if(!WITCH.alive)return;
   if(phase!==2){WITCH.moving=false;return;} /* 攻城與雙城對戰都守南城攻擊闖入者 */
@@ -3835,7 +3855,7 @@ function updateWitch(dt){ /* 魔女賽尼斯 AI：守南城——黑魔法回復
     magicCircle(WITCH.x,WITCH.y,120,"#7a3a8a");
     fx({type:"ring",x:WITCH.x,y:WITCH.y,r:110,life:.8,color:"#c084fc"});
     burst(WITCH.x,WITCH.y,"#c084fc",22,170,{vz:190});
-    addFloater(WITCH.x,WITCH.y-40,"🔮 黑魔法回復 賽尼斯 +"+healAmt,"#e9d5ff",15,36);
+    addFloater(WITCH.x,WITCH.y-40,"🔮 賽尼斯 技能·黑魔法回復 +"+healAmt,"#e9d5ff",15,36);
     sfx("buff",WITCH.x,WITCH.y,1.2);
   }
   /* 詛咒新星：身邊闖入者多時範圍黑魔法 */
@@ -3844,11 +3864,12 @@ function updateWitch(dt){ /* 魔女賽尼斯 AI：守南城——黑魔法回復
     fx({type:"ring",x:WITCH.x,y:WITCH.y,r:205,life:.75,color:"#a21caf"});
     magicCircle(WITCH.x,WITCH.y,190,"#7a3a8a");
     burst(WITCH.x,WITCH.y,"#c084fc",36,260,{vz:190});
-    addFloater(WITCH.x,WITCH.y,"🔮 賽尼斯詛咒新星！","#e9d5ff",16,42);
+    addFloater(WITCH.x,WITCH.y,"🔮 賽尼斯 技能·詛咒新星！","#e9d5ff",16,42);
     sfx("aoe",WITCH.x,WITCH.y,1.3);
     units.forEach(function(o){
-      if(o.alive&&(!dualActive()||dualSideOf(o.faction)===0)&&dist(WITCH,o)<205)
+      if(o.alive&&(!dualActive()||dualSideOf(o.faction)===0)&&dist(WITCH,o)<205){
         damage(WITCH,o,Math.round(34*fieldDmgScale()*(1+(WORLD_POWER-1)*.5)),"magic");
+        o.slow=Math.max(o.slow||0,2);} /* 詛咒新星附帶緩速 */
     });
   }
   /* 黑魔法彈：攻擊南城內城裡最近的闖入者 */
@@ -3859,6 +3880,7 @@ function updateWitch(dt){ /* 魔女賽尼斯 AI：守南城——黑魔法回復
       magicCircle(WITCH.x,WITCH.y,74,"#7a3a8a");
       burst(WITCH.x,WITCH.y,"#c084fc",8,140,{vz:160,r:3.6});
       sfx("fire",WITCH.x,WITCH.y,1.05);
+      addFloater(WITCH.x,WITCH.y,"🔮 賽尼斯 技能·黑魔法彈！","#e9d5ff",14,40);
       fireProjectile(WITCH,best,Math.round(30*fieldDmgScale()*(1+(WORLD_POWER-1)*.5)),"magic",0);
     }
   }
@@ -3934,13 +3956,13 @@ function damageKing(src,amount,kind){
   }
   updateHUD(true);
 }
-function updateKing(dt){ /* 反王肯恩 AI：守北城王座，攻擊闖入王座大廳的敵人（守城方不打；雙城對戰只打南邊軍） */
+function updateKing(dt){ /* 反王肯恩 AI：守北城亞丁城王座，會放技能（君主重擊／黑王斬擊／王者威壓／黑王回復），攻擊闖入王座大廳的敵人（守城方不打；雙城對戰只打南邊軍） */
   KING.flash-=dt;if(KING.swing>0)KING.swing-=dt;
   if(KING.alive)tickPoison(KING,dt);if(!KING.alive)return;
   if(phase!==2||!KING.alive){KING.moving=false;return;} /* 攻城與雙城對戰都守北城攻擊闖入者 */
   if(netRole==="client"){KING.moving=false;return;} /* 連線時由房主決定 反王肯恩 */
   if(KING.stun>0){KING.stun-=dt;KING.moving=false;return;}
-  KING.atkTimer-=dt;KING.slamCd-=dt;
+  KING.atkTimer-=dt;KING.slamCd-=dt;KING.boltCd=(KING.boltCd||0)-dt;KING.pressCd=(KING.pressCd||0)-dt;KING.healCd=(KING.healCd||0)-dt;
   var best=null,bd=460;
   units.forEach(function(o){
     if(!o.alive||inSafe(o.x,o.y)||!canSeeUnit(KING,o))return;
@@ -3972,10 +3994,35 @@ function updateKing(dt){ /* 反王肯恩 AI：守北城王座，攻擊闖入王�
         KING.slamCd=6.5;KING.swing=.44;KING.swingDur=.44;
         fx({type:"ring",x:KING.x,y:KING.y,r:170,life:.7,color:"#b87714"});
         burst(KING.x,KING.y,"#fbbf24",34,260,{vz:180});
-        addFloater(KING.x,KING.y,"💥 君主重擊！","#fbbf24",17,40);
+        addFloater(KING.x,KING.y,"👑 反王肯恩 技能·君主重擊！","#fbbf24",17,40);
         near.forEach(function(o){damage(KING,o,Math.round(42*fieldDmgScale()*(1+(WORLD_POWER-1)*.5)),"melee");});
         
       }else KING.slamCd=.8;
+    }
+    /* 反王肯恩技能·黑王斬擊：中距離放黑色劍氣彈追打闖入者 */
+    if(KING.boltCd<=0&&bd>110&&bd<500){
+      KING.boltCd=4.2;KING.swing=.44;KING.swingDur=.44;
+      magicCircle(KING.x,KING.y,84,"#7a1020");burst(KING.x,KING.y,"#b01e24",14,180,{vz:170});
+      addFloater(KING.x,KING.y,"👑 反王肯恩 技能·黑王斬擊！","#fca5a5",16,42);sfx("fire",KING.x,KING.y,1.2);
+      fireProjectile(KING,best,Math.round(46*fieldDmgScale()),"magic",0);
+    }
+    /* 反王肯恩技能·王者威壓：身邊敵人被震退緩速 */
+    if(KING.pressCd<=0&&bd<228){
+      KING.pressCd=9;KING.swing=.48;KING.swingDur=.48;
+      fx({type:"ring",x:KING.x,y:KING.y,r:230,life:.8,color:"#ffd75e"});
+      magicCircle(KING.x,KING.y,205,"#b87714");burst(KING.x,KING.y,"#ffd75e",36,270,{vz:200});
+      addFloater(KING.x,KING.y,"👑 反王肯恩 技能·王者威壓！","#ffe9a8",17,44);sfx("aoe",KING.x,KING.y,1.25);
+      units.forEach(function(o){
+        if(o.alive&&(dualActive()?dualSideOf(o.faction)===1:!(crownHolder>=0&&o.faction===crownHolder))&&dist(KING,o)<228){
+          damage(KING,o,Math.round(40*fieldDmgScale()),"magic");o.slow=Math.max(o.slow||0,2.2);}});
+    }
+    /* 反王肯恩技能·黑王回復：血量低時回復自己守亞丁城 */
+    if(KING.healCd<=0&&KING.hp<KING_MAX*.55){
+      KING.healCd=12;KING.swing=.5;KING.swingDur=.5;
+      var kHeal=Math.round(KING_MAX*.08);KING.hp=Math.min(KING_MAX,KING.hp+kHeal);
+      magicCircle(KING.x,KING.y,125,"#b87714");fx({type:"ring",x:KING.x,y:KING.y,r:118,life:.8,color:"#ffd75e"});
+      burst(KING.x,KING.y,"#ffd75e",24,175,{vz:195});
+      addFloater(KING.x,KING.y-40,"👑 反王肯恩 技能·黑王回復 +"+kHeal,"#ffe9a8",15,38);sfx("buff",KING.x,KING.y,1.15);
     }
   }else{
     /* 無闖入者：回到王座下站崗，緩慢回血 */
@@ -4019,7 +4066,7 @@ function castleFullRestore(u,label){ /* 回城瞬間滿血滿魔＋解毒（金�
   burst(u.x,u.y,"#ffd75e",22,210,{vz:250,r:4});
   return r;
 }
-function flyToCastle(u){ /* 回城：傳送回奇岩城王座大廳守城，瞬間滿血滿魔（雙城對戰改回自己那邊城堡前） */
+function flyToCastle(u){ /* 回城：傳送回亞丁城王座大廳守城，瞬間滿血滿魔（雙城對戰改回自己那邊城堡前） */
   if(dualActive())return recallToVillage(u,true);
   if(!u||!u.alive||!canFlyToCastle(u))return false;
   burst(u.x,u.y,"#ffd75e",26,190,{vz:200});
@@ -4032,7 +4079,7 @@ function flyToCastle(u){ /* 回城：傳送回奇岩城王座大廳守城，瞬�
   var restored=castleFullRestore(u,"👑 回城 · 瞬間滿血滿魔");
   magicCircle(u.x,u.y,64,"#b87714");
   if(u.isPlayer){
-    feed("👑 回城了 — 回捲直接傳送回奇岩城王座大廳，生命與魔力瞬間補滿（+"+restored.healed+" HP／+"+restored.mpBack+" MP）；守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主。回捲不讀秒，低血隨時再按回城滿血");
+    feed("👑 回城了 — 回捲直接傳送回亞丁城王座大廳，生命與魔力瞬間補滿（+"+restored.healed+" HP／+"+restored.mpBack+" MP）；守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主。回捲不讀秒，低血隨時再按回城滿血");
     
     var pp=iso(u.x,u.y);cam.x=pp.x;cam.y=pp.y;
   }else if(joined&&player&&u.faction===player.faction&&u.cls==="prince")
@@ -4086,11 +4133,11 @@ function recallToVillage(u,manual){
 function recallPlayer(){ /* 回捲按鈕／H 鍵：持冠回城、買了盟屋回主村、沒盟屋回村 */
   if(!joined||!player||matchState!=="playing")return;
   if(!player.alive){var rpp=respawnPlace(player);
-    feed("📜 陣亡中 — 復活後會直接在"+(rpp==="castle"?"奇岩城王座大廳（你的血盟持有王冠）":rpp==="main"?"亞丁城鎮（已買盟屋）":"自己血盟村莊"+(phase===2?"（還沒買盟屋）":"")));return;}
+    feed("📜 陣亡中 — 復活後會直接在"+(rpp==="castle"?"亞丁城王座大廳（你的血盟持有王冠）":rpp==="main"?"亞丁城鎮（已買盟屋）":"自己血盟村莊"+(phase===2?"（還沒買盟屋）":"")));return;}
   if(canFlyToCastle(player)){ /* 奪城後按回捲是回城 */
     if(netRole==="client")netSend({t:"recall"});
     if(zoneOf(player.x,player.y)===2){castleFullRestore(player,"👑 回城 · 瞬間滿血滿魔");
-      feed("👑 你已經在奇岩城王座大廳 — 回捲讓生命與魔力瞬間補滿，繼續守住持冠君主（回捲不讀秒）");updateHUD(true);return;}
+      feed("👑 你已經在亞丁城王座大廳 — 回捲讓生命與魔力瞬間補滿，繼續守住持冠君主（回捲不讀秒）");updateHUD(true);return;}
     flyToCastle(player);return;
   }
   if(hasClanHouse(player)&&inMainVillage(player.x,player.y)){if(netRole==="client")netSend({t:"recall"});
@@ -4104,11 +4151,11 @@ function recallPlayer(){ /* 回捲按鈕／H 鍵：持冠回城、買了盟屋�
 }
 function flyPlayerToCastle(){ /* 回城按鈕／C 鍵（奪城後才顯示，與回捲同效） */
   if(!joined||!player||matchState!=="playing")return;
-  if(!canFlyToCastle(player)){feed("👑 還沒奪城 — 回捲依盟屋回主村或自己村莊瞬間滿血滿魔；你的血盟拿到王冠後，按回捲（H）就改為直接回奇岩城王座大廳並瞬間滿血滿魔");return;}
-  if(!player.alive){feed("👑 陣亡中 — 復活後會直接在奇岩城王座大廳（你的血盟持有王冠）");return;}
+  if(!canFlyToCastle(player)){feed("👑 還沒奪城 — 回捲依盟屋回主村或自己村莊瞬間滿血滿魔；你的血盟拿到王冠後，按回捲（H）就改為直接回亞丁城王座大廳並瞬間滿血滿魔");return;}
+  if(!player.alive){feed("👑 陣亡中 — 復活後會直接在亞丁城王座大廳（你的血盟持有王冠）");return;}
   if(netRole==="client")netSend({t:"castle"});
   if(zoneOf(player.x,player.y)===2){castleFullRestore(player,"👑 回城 · 瞬間滿血滿魔");
-    feed("👑 你已經在奇岩城王座大廳守城 — 生命與魔力瞬間補滿，守住持冠君主（回捲不讀秒）");updateHUD(true);return;}
+    feed("👑 你已經在亞丁城王座大廳守城 — 生命與魔力瞬間補滿，守住持冠君主（回捲不讀秒）");updateHUD(true);return;}
   flyToCastle(player);
 }
 
@@ -4150,13 +4197,13 @@ function transformPlayer(){
 }
 function currentZoneInfo(u){ /* 開放世界區域判定：主城／村莊／獵場／荒原 */
   var z=zoneOf(u.x,u.y);
-  if(z===2)return{name:"北城反王肯恩城 · 內城中庭",sub:crownHolder===u.faction?"👑 持冠血盟守城 · 回捲直接回城滿血":crownDropped?"👑 皇冠已從守護塔掉落 · 直接奪冠":"🗼 守護塔在中庭 · 打破中庭守護塔掉皇冠可奪，不需再殺君主"};
-  if(z===1)return{name:"北城反王肯恩城庭院",sub:"🏰 外城牆與內城牆之間 · 外城左右兩門、內城一門 · 六名警衛弓箭手"};
-  if(inCastle(u.x,u.y))return{name:"北城 · 奇岩城",sub:"🏰 血盟攻城核心"};
+  if(z===2)return{name:"北城亞丁城 · 內城中庭",sub:crownHolder===u.faction?"👑 持冠血盟守城 · 回捲直接回城滿血":crownDropped?"👑 皇冠已從守護塔掉落 · 直接奪冠":"🗼 守護塔在中庭 · 打破中庭守護塔掉皇冠可奪，不需再殺君主"};
+  if(z===1)return{name:"北城亞丁城庭院",sub:"🏰 外城牆與內城牆之間 · 外城左右兩門、內城一門 · 六名警衛弓箭手"};
+  if(inCastle(u.x,u.y))return{name:"北城 · 亞丁城",sub:"🏰 血盟攻城核心"};
   var z2=zoneOf2(u.x,u.y);
-  if(z2===2)return{name:"南城賽尼斯城 · 內城",sub:dualActive()?"🏰 雙城對戰：南邊城主"+FACTIONS[DUAL.south].name+"入主南城，魔女賽尼斯守王座攻擊北邊軍":"🔮 魔女賽尼斯守南城王座，會攻擊闖入內城的人"};
-  if(z2===1)return{name:"南城賽尼斯城庭院",sub:"🏰 外城左右兩門、內城北門 · 箭塔會攻擊闖入者（與北城大小一樣）"};
-  if(inCastle2(u.x,u.y))return{name:"南城 · 賽尼斯城",sub:"🏰 與北城反王肯恩城大小一樣、南北對望，兩城都會攻擊"};
+  if(z2===2)return{name:"南城艾爾摩城 · 內城",sub:dualActive()?"🏰 雙城對戰：南邊城主"+FACTIONS[DUAL.south].name+"入主南城艾爾摩城，魔女賽尼斯守王座放技能攻擊北邊軍":"🔮 賽尼斯在南城艾爾摩城守王座，會放黑魔法技能攻擊闖入內城的人"};
+  if(z2===1)return{name:"南城艾爾摩城庭院",sub:"🏰 艾爾摩城兩個外城門、一個內城門 · 破內城門進內城打賽尼斯 · 箭塔會攻擊闖入者（與北城亞丁城大小一樣）"};
+  if(inCastle2(u.x,u.y))return{name:"南城 · 艾爾摩城",sub:"🏰 與北城亞丁城大小一樣、南北對望，兩城都會攻擊"};
   if(inMainVillage(u.x,u.y))return dualActive()
     ?{name:"亞丁城鎮 · 雙城戰場",sub:"⚔️ 兩城之間交戰區 · 安全區暫停，兩軍在此互打"}
     :{name:"亞丁城鎮",sub:"🕊️ 中立安全區 · 商店 NPC · 盟屋"};
@@ -4172,7 +4219,7 @@ var lastZoneName="",zoneBannerUntil=0;
 function questInfo(){
   var recallTxt=(joined&&player&&canFlyToCastle(player))?"📜 回捲＝回城王座大廳滿血":(joined&&player&&hasClanHouse(player))?"📜 回捲＝直接回主村滿血":"📜 回捲＝回自己村莊滿血（買了盟屋後直接回主村、奪城後改回城）";
   if(phase===1){var b=getBoss();
-    return{title:"野外練功 · 圍攻世界王",
+    return{title:"野外練功（怪物 Lv.1～100）· 圍攻世界王（BOSS 會放技能）",
       sub:(b&&b.alive?"🌌 "+b.name+" 在"+(b.spotLabel||"野外")+" · 血量 "+Math.ceil(b.hp)+"/"+b.maxHp:"🌌 世界王 約 "+Math.max(0,Math.ceil(bossTimer))+" 秒後出現")+
         " · 攻城倒數 "+fmtTime(Math.max(0,timeLeft-SIEGE_TIME-POST_TIME))+"<br>"+recallTxt+" · 🧸 T 變身 · 🗺 M 地圖"};}
   if(postSiege&&DUAL){var _ms=player?dualSideOf(player.faction):0;
@@ -4197,7 +4244,7 @@ questInfo=function(){var q=_questInfoBase();if(STORY_QUEST_LINE)q.sub+="<br>"+ST
 var _mapStaticCache={};
 function drawMapBase(c,W,H,labels){ /* 世界地圖：靜態底圖快取（地形/村莊/城牆不變就不重畫），只重畫動態點（單位/BOSS/攻城車）— UI 更新優化 */
   var sx=W/WORLD.w,sy=H/WORLD.h;
-  var gateBits=GATE_OBJS.concat(INNER_OBJS).map(function(gt){return gt.broken?1:0;}).join("");
+  var gateBits=GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES).map(function(gt){return gt.broken?1:0;}).join("");
   var key=W+"x"+H+(labels?"L":"")+"|"+matchNo+"|"+gateBits; /* 村莊/獵場位置同一局固定，matchNo 已代表整張隨機地圖，不再每次拼字串 */
   var cached=_mapStaticCache[key];
   if(!cached){ /* 底圖只在地圖隨機/城門破損時重畫一次，其餘時間貼圖 */
@@ -4238,11 +4285,11 @@ function drawMapStatic(c,W,H,labels){ /* 靜態底圖：荒原、官道、獵場
   c.fillStyle="rgba(90,60,110,.5)";c.strokeStyle="#c4b5fd";
   c.fillRect(INNER_CASTLE.x*sx,INNER_CASTLE.y*sy,INNER_CASTLE.w*sx,INNER_CASTLE.h*sy);
   c.strokeRect(INNER_CASTLE.x*sx,INNER_CASTLE.y*sy,INNER_CASTLE.w*sx,INNER_CASTLE.h*sy);
-  GATE_OBJS.concat(INNER_OBJS).forEach(function(gt){ /* 三城門：外城四面＋內城四面，破門變綠 */
+  GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES).forEach(function(gt){ /* 六城門：北城亞丁城三門＋南城艾爾摩城三門，破門變綠 */
     c.beginPath();c.arc(gt.x*sx,gt.y*sy,labels?6:4,0,7);
     c.fillStyle=gt.broken?"#4ade80":"#fbbf24";c.fill();c.strokeStyle="#000";c.lineWidth=1;c.stroke();});
   c.fillStyle="#ffe9a8";c.font="900 "+(labels?16:12)+"px sans-serif";c.textAlign="center";
-  c.fillText("👑 北城·反王肯恩城",(CASTLE.x+CASTLE.w/2)*sx,(CASTLE.y+CASTLE.h/2)*sy+5);
+  c.fillText("👑 北城·亞丁城",(CASTLE.x+CASTLE.w/2)*sx,(CASTLE.y+CASTLE.h/2)*sy+5);
   c.fillStyle="rgba(90,60,110,.55)";c.strokeStyle="#c4b5fd";c.lineWidth=2.5;
   c.fillRect(CASTLE2.x*sx,CASTLE2.y*sy,CASTLE2.w*sx,CASTLE2.h*sy);
   c.strokeRect(CASTLE2.x*sx,CASTLE2.y*sy,CASTLE2.w*sx,CASTLE2.h*sy);
@@ -4250,10 +4297,12 @@ function drawMapStatic(c,W,H,labels){ /* 靜態底圖：荒原、官道、獵場
   c.fillRect(CASTLE2_INNER.x*sx,CASTLE2_INNER.y*sy,CASTLE2_INNER.w*sx,CASTLE2_INNER.h*sy);
   c.strokeRect(CASTLE2_INNER.x*sx,CASTLE2_INNER.y*sy,CASTLE2_INNER.w*sx,CASTLE2_INNER.h*sy);
   c.fillStyle="#e9d5ff";c.font="900 "+(labels?16:12)+"px sans-serif";c.textAlign="center";
-  c.fillText("🏰 南城·賽尼斯城",(CASTLE2.x+CASTLE2.w/2)*sx,(CASTLE2.y+CASTLE2.h/2)*sy+5);
+  c.fillText("🏰 南城·艾爾摩城",(CASTLE2.x+CASTLE2.w/2)*sx,(CASTLE2.y+CASTLE2.h/2)*sy+5);
   if(labels){c.font="700 11px sans-serif";c.fillStyle="rgba(233,213,255,.9)";
-    c.fillText("賽尼斯城北牆",CASTLE2_GATE.x*sx,(CASTLE2_GATE.y-64)*sy);
-    c.fillText("賽尼斯城主塔",CASTLE2_KEEP.x*sx,(CASTLE2_KEEP.y-64)*sy);}
+    c.fillText("艾爾摩城外城左門",CASTLE2_GATE_W.x*sx,(CASTLE2_GATE_W.y-64)*sy);
+    c.fillText("艾爾摩城外城右門",CASTLE2_GATE_E.x*sx,(CASTLE2_GATE_E.y-64)*sy);
+    c.fillText("艾爾摩城內城門",CASTLE2_INNER_GATE.x*sx,(CASTLE2_INNER_GATE.y-64)*sy);
+    c.fillText("艾爾摩城主塔·賽尼斯守南城",CASTLE2_KEEP.x*sx,(CASTLE2_KEEP.y-64)*sy);}
   if(labels){c.font="700 11px sans-serif";c.fillStyle="rgba(255,233,168,.9)";
     c.fillText("外城左門",GATE_W.x*sx,(GATE_W.y-64)*sy);c.fillText("外城右門",GATE_E.x*sx,(GATE_E.y-64)*sy);c.fillText("內城一門",INNER_GATE.x*sx,(INNER_GATE.y+64)*sy);
     c.fillText("🗼中庭守護塔",GUARD_TOWER.x*sx,(GUARD_TOWER.y-64)*sy);c.fillText("王座",THRONE.x*sx,(THRONE.y-40)*sy);}
@@ -4439,7 +4488,7 @@ function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新
   if(joined){try{hideWin();$("hud").style.display="block";}catch(e){}}
   try{syncPhaseMusic();}catch(e){} /* 回野外田野風 */
   announce("🐺 玩家加入，從打怪時間開始！",
-    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣與永久神武）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）",true);
+    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣與永久神武）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）",true);
   feed("🐺 有玩家加入就從打怪時間開始：真人 "+n+" 人，打怪3分鐘→"+siegeScaleText(n)+"→攻城結束後雙城對戰3分鐘（"+siegeRuleText()+"；新玩家再加入會再從打怪重新開始）");
   try{playTransition("hunt","🐺 打怪時間開始","玩家加入 — 真人 "+n+" 人，出村打怪升級＋PK 3分鐘後接"+siegeScaleText(n),"🐺");}catch(e){}
   try{updateHUD(true);updateLiveStatus();}catch(e){}
@@ -4463,15 +4512,15 @@ function checkBigSiegePending(){ /* 打怪階段先預告本輪攻城規模；�
   var big=isBigSiege();
   if(bigSiegePendingAnnounced&&bigSiegePendingBig===big)return;
   bigSiegePendingAnnounced=true;bigSiegePendingBig=big;
-  feed(big?"🏰 本輪有三名玩家（真人 "+siegeHumanCount()+" 名）：等打怪時間到變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"
-          :"🏰 本輪一般攻城：等打怪時間到，一般攻城 3 分鐘（兩台攻城車）；有三名玩家就變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
+  feed(big?"🏰 本輪有三名玩家（真人 "+siegeHumanCount()+" 名）：等打怪時間到變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"
+          :"🏰 本輪一般攻城：等打怪時間到，一般攻城 3 分鐘（兩台攻城車）；有三名玩家就變大攻城 5 分鐘（四台攻城車），結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人！"); /* 只送公頻預告，不跳大橫幅擋打怪開場 */
 }
 function announceBigSiege(midSiege){
   announce("🔥 大攻城開始！敢來的都是勇者！",
     (midSiege?"有三名玩家，變大攻城 — 攻城時間補足到五分鐘（攻城剩餘 "+fmtTime(Math.max(0,timeLeft-POST_TIME))+"），再補兩台攻城車共四台（左門兩台、右門兩台）推進撞門"
              :"有三名玩家，變大攻城五分鐘 — 左門兩台、右門兩台共四台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門")
-    +"；結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
-  feed("🏰 大攻城開始（5 分鐘、四台攻城車）：左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）！");
+    +"；結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+  feed("🏰 大攻城開始（5 分鐘、四台攻城車）：左門兩台、右門兩台撞門中，警衛弓箭手會集火攻城車，電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）！");
   try{addBlock("大攻城","有三名玩家變大攻城5分鐘：四台攻城車左門兩台、右門兩台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
   SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
   sfx("gateBreak",GATE.x,GATE.y,1.2);
@@ -4492,8 +4541,8 @@ function maybeStartOrUpgradeSiege(){ /* 攻城開始依真人數出車：未滿�
     if(bigSiegeTriggered){upgradeToBigSiege(false,true);return;} /* 還原/離線追趕已是大攻城且時間已延長：只補齊四台車 */
     if(siegeHumanCount()>=BIG_SIEGE_HUMANS){upgradeToBigSiege(false,false);return;}
     spawnSiegeCars(2); /* 一般攻城兩台攻城車：左門一台、右門一台 */
-    announce("⚔️ 一般攻城開始！敢來的都是勇者！","一般攻城時間三分鐘 — 左門一台、右門一台共兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；有三名玩家就變大攻城五分鐘（四台攻城車）；結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
-    feed("🏰 一般攻城開始（3 分鐘、兩台攻城車）：左門一台、右門一台撞門中，警衛弓箭手會集火攻城車；有三名玩家變大攻城 5 分鐘（四台攻城車）；電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）！");
+    announce("⚔️ 一般攻城開始！敢來的都是勇者！","一般攻城時間三分鐘 — 左門一台、右門一台共兩台攻城車正推進撞擊外城左門與右門，破外門後繼續撞內門；有三名玩家就變大攻城五分鐘（四台攻城車）；結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）；電腦會自己打怪打人，全軍掩護攻城車、跟著衝進城奪皇冠！",true);
+    feed("🏰 一般攻城開始（3 分鐘、兩台攻城車）：左門一台、右門一台撞門中，警衛弓箭手會集火攻城車；有三名玩家變大攻城 5 分鐘（四台攻城車）；電腦會自己打怪打人；結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）！");
     try{addBlock("一般攻城","一般攻城3分鐘：兩台攻城車左門一台、右門一台撞門（剩餘 "+fmtTime(timeLeft)+"）",false);}catch(e){}
     SIEGE_CARS.forEach(function(car){burst(car.x,car.y,"#ffd75e",22,190,{vz:150});smoke(car.x,car.y,5);});
     sfx("gateBreak",GATE.x,GATE.y,1.2);
@@ -4639,7 +4688,7 @@ function showTransition(item){
   if(typeof voiceSay==="function"){ /* 人聲播報重要階段 */
     var say={siege:"攻城開始！破城門，奪王冠！",crown:"王冠已被奪取！城內的非奪冠血盟，全部傳回村莊或盟屋！",
       settle:"本輪結算，下一輪即將開始。",next:"下一輪開始！先打怪三分鐘，再一般攻城三分鐘，有三名玩家變大攻城五分鐘，攻城結束後雙城對戰三分鐘！電腦會自己打怪打人！"}[item.kind];
-    if(/雙城對戰/.test(item.title))say="攻城結束！雙城對戰三分鐘，北城反王肯恩城對南城賽尼斯城，其他血盟自由加入北城或南城陣營，兩城互相打！";
+    if(/雙城對戰/.test(item.title))say="攻城結束！雙城對戰三分鐘，北城亞丁城對南城艾爾摩城，其他血盟自由加入北城或南城陣營，兩城互相打！";
     if(say)voiceSay(say,item.kind==="siege"||item.kind==="crown");
   }
   ptBusy=true;
@@ -5631,12 +5680,12 @@ addBlock("神話裝備",FACTIONS[u.faction].name+"「"+u.name+"」獲得神話�
 }
 function rollDrop(src,m,minQuality,force){ /* 打死怪物固定累積掉落武器裝備，高等怪掉率與品質更好；minQuality=BOSS 保證稀有以上；force=打電腦必掉一件 */
   if(netRole==="client")return; /* 連線時由房主決定掉落並同步 */
-  var chance=(force||minQuality!=null)?1:.36+m.lv*.012+(src&&src.bLuck>0?.15:0); /* 🍀幸運星：掉寶率+15% */
+  var chance=(force||minQuality!=null)?1:.36+Math.min(m.lv,30)*.012+(src&&src.bLuck>0?.15:0); /* 怪物1～100級：掉寶率以Lv.30封頂，高等怪仍更好但不爆裝 */ /* 🍀幸運星：掉寶率+15% */
   if(!fixedChance(src,"drop",chance))return; /* 掉落固定累積觸發 */
   var sr=fixedSeq("dropSlot"+(src.id!=null?src.id:src.name)),slot=sr<.34?"weapon":sr<.62?"armor":sr<.8?"offhand":"accessory"; /* 掉落部位固定序列 */
   var qr=fixedSeq("dropQuality"+(src.id!=null?src.id:src.name))-(src&&src.bLuck>0?.03:0),quality=0; /* 掉落品質固定序列，比例照原機率 */ /* 🍀幸運星：品質判定更有利 */
-var pMyth=.0006+m.lv*.00035; /* 🐉世界王固定間隔較長才掉（高等怪略高） */
-var pLegend=pMyth+.004+m.lv*.002,pEpic=pLegend+.025+m.lv*.005,pRare=pEpic+.12+m.lv*.008,pGood=pRare+.32;
+var pMyth=.0006+Math.min(m.lv,30)*.00035; /* 🐉世界王固定間隔較長才掉（高等怪略高） */
+var pLegend=pMyth+.004+Math.min(m.lv,30)*.002,pEpic=pLegend+.025+Math.min(m.lv,30)*.005,pRare=pEpic+.12+Math.min(m.lv,30)*.008,pGood=pRare+.32;
 if(qr<pMyth)quality=5;else if(qr<pLegend)quality=4;else if(qr<pEpic)quality=3;else if(qr<pRare)quality=2;else if(qr<pGood)quality=1;
 if(minQuality!=null){quality=Math.max(quality,minQuality);
 if(fixedChance(src,"dropUp",quality>=4?.16:.3))quality=Math.min(5,quality+1);} /* 世界王保證史詩/傳說以上，神話仍低機率 */
@@ -5892,16 +5941,17 @@ function gainXp(u,amount,raw,opts){ /* raw=true 不吃打怪階段經驗加速�
 function spawnMonsters(){
   monsters=[];
   HUNT_ZONES.forEach(function(z,zi){
-    z.types.forEach(function(type){
+    z.types.forEach(function(type,ti){
       var t=MONSTER_TYPES[type],ang=rand(0,Math.PI*2),rr=rand(.12,.8)*z.r;
+      var mlv=(MON_LEVELS[zi]||[1,10])[ti]||t.lv,mst=monStats(mlv); /* 怪物1～100級：依獵場固定分級 */
       var hx=z.x+Math.cos(ang)*rr,hy=z.y+Math.sin(ang)*rr*.8;
       /* 野怪散佈在自己的獵場巡邏徘徊，不往村莊走、不進任何安全區，玩家要出村打怪 */
-      monsters.push({isMonster:true,type:type,name:t.name,lv:t.lv,faction:-2,zone:zi,
+      monsters.push({isMonster:true,type:type,name:t.name,lv:mlv,faction:-2,zone:zi,
         x:hx,y:hy,homeX:hx,homeY:hy,zx:z.x,zy:z.y,zr:z.r,
         patrolX:hx,patrolY:hy,patrolT:rand(0,3),
-        baseHp:t.hp,baseDmg:t.dmg,baseXp:t.xp, /* 基準值：隨全場平均等級固定不變（applyFieldScale） */
-        hp:Math.round(t.hp*fieldHpScale()*WORLD_POWER),maxHp:Math.round(t.hp*fieldHpScale()*WORLD_POWER),
-        dmg:Math.round(t.dmg*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),xp:Math.round(t.xp*fieldXpScale()*xpScale()),
+        baseHp:mst.hp,baseDmg:mst.dmg,baseXp:mst.xp, /* 基準值：依怪物等級（1～100）固定，隨全場平均等級不變（applyFieldScale） */
+        hp:Math.round(mst.hp*fieldHpScale()*WORLD_POWER),maxHp:Math.round(mst.hp*fieldHpScale()*WORLD_POWER),
+        dmg:Math.round(mst.dmg*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),xp:Math.round(mst.xp*fieldXpScale()*xpScale()),
         speed:t.speed,range:t.range,cd:t.cd,alive:true,respawnT:0,atkTimer:rand(0,.6),
         dir:hx<CX?1:-1,walk:rand(0,6),moving:false,flash:0,aggro:null,swing:0,scanT:rand(0,.18),poisonT:0,poisonDps:0,poisonSrc:null});
     });
@@ -5915,7 +5965,7 @@ function spawnMonsters(){
     baseHp:bt.hp,baseDmg:bt.dmg,baseXp:bt.xp,
     hp:Math.round(bt.hp*fieldHpScale()*WORLD_POWER),maxHp:Math.round(bt.hp*fieldHpScale()*WORLD_POWER),
     dmg:Math.round(bt.dmg*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),xp:Math.round(bt.xp*fieldXpScale()*xpScale()),scale:bt.scale,
-    speed:bt.speed,range:bt.range,cd:bt.cd,alive:false,respawnT:0,atkTimer:0,slamCd:5,
+    speed:bt.speed,range:bt.range,cd:bt.cd,alive:false,respawnT:0,atkTimer:0,slamCd:5,skillCd:4,skillIdx:0,
     dir:1,walk:0,moving:false,flash:0,aggro:null,swing:0,scanT:0,warn50:false,warn25:false,isMyth:true,poisonT:0,poisonDps:0,poisonSrc:null};
   monsters.push(bossRef);
   bossTimer=30; /* 開場 30 秒後第一隻 BOSS 出現 */
@@ -5933,14 +5983,14 @@ function spawnBoss(){ /* 🌌 世界王 定時在野外出現：各血盟自動�
   m.dmg=Math.round(bt.dmg*fieldDmgScale()*(1+(WORLD_POWER-1)*.85));m.xp=Math.round(bt.xp*fieldXpScale()*xpScale());
   m.speed=bt.speed;m.range=bt.range;m.cd=bt.cd;m.scale=bt.scale;
   m.x=sp.x;m.y=sp.y;m.homeX=sp.x;m.homeY=sp.y;m.zx=sp.x;m.zy=sp.y;m.spotLabel=sp.label;
-  m.patrolX=sp.x;m.patrolY=sp.y;m.alive=true;m.aggro=null;m.slamCd=5;m.warn50=false;m.warn25=false;m.flash=0;
+  m.patrolX=sp.x;m.patrolY=sp.y;m.alive=true;m.aggro=null;m.slamCd=5;m.skillCd=4;m.skillIdx=0;m.warn50=false;m.warn25=false;m.flash=0;
   m.isMyth=true;m.poisonT=0;m.poisonDps=0;m.poisonSrc=null;
   mythBurst(m.x,m.y); /* 🌌 傳說級登場特效：紫金光柱沖天 */
   fx({type:"ring",x:m.x,y:m.y,r:260,life:1.2,color:"#e879f9"});
   magicCircle(m.x,m.y,205,"#a21caf");
   burst(m.x,m.y,"#e879f9",60,310,{vz:240,r:6});
   smoke(m.x,m.y,14);
-  announce("🌌 世界王 出現！","「"+bt.name+"」（Lv."+bt.lv+"）降臨"+sp.label+" — 戰爭進化傳說級：體型巨大、血厚攻高，各血盟組隊圍攻，打死掉史詩～傳說裝備（低機率神話）＋大量經驗共享！",true);
+  announce("🌌 世界王 出現！","「"+bt.name+"」（Lv."+bt.lv+"）降臨"+sp.label+" — 戰爭進化傳說級：體型巨大、血厚攻高、會輪流放技能（震地重擊／暗影新星／烈焰吐息），各血盟組隊圍攻，打死掉史詩～傳說裝備（低機率神話）＋大量經驗共享！",true);
   feed("🌌 世界王「"+bt.name+"」出現在"+sp.label+"（血量 "+m.maxHp+"）— 各血盟正趕去圍攻，打死掉史詩～傳說裝備（神話固定長間隔）與大量經驗（血盟共享）！");
    /* 世界王咆哮 */
   addBlock("世界王出現","世界王「"+bt.name+"」出現在"+sp.label+"（剩餘 "+fmtTime(timeLeft)+"），各血盟組隊圍攻",false);
@@ -5948,7 +5998,7 @@ function spawnBoss(){ /* 🌌 世界王 定時在野外出現：各血盟自動�
   
   updateHUD(true);
 }
-function updateBoss(dt){ /* BOSS 定時出現＋震地重擊（房主/單機決定，連線客戶端靠同步） */
+function updateBoss(dt){ /* BOSS 定時出現＋會放技能：震地重擊／暗影新星／烈焰吐息輪流施放（房主/單機決定，連線客戶端靠同步） */
   if(!isHuntPhase()||dualActive()||netRole==="client")return; /* 雙城不出世界王 */
   var m=bossRef;if(!m)return;
   if(!m.alive){
@@ -5956,20 +6006,40 @@ function updateBoss(dt){ /* BOSS 定時出現＋震地重擊（房主/單機決�
     if(bossTimer<=0)spawnBoss();
     return;
   }
-  m.slamCd-=dt;
-  if(m.slamCd<=0){
-    var near=units.filter(function(o){return o.alive&&!inSafe(o.x,o.y)&&dist(m,o)<232;});
-    if(near.length>=1){
-      m.slamCd=6;m.swing=.4;m.swingDur=.4;
-      fx({type:"ring",x:m.x,y:m.y,r:238,life:.8,color:"#e879f9"});
-      fx({type:"ring",x:m.x,y:m.y,r:180,life:.65,color:"#ffd75e"});
-      burst(m.x,m.y,"#e879f9",44,295,{vz:215});
-      burst(m.x,m.y,"#f97316",30,260,{vz:200});
-      smoke(m.x,m.y,8);
-      addFloater(m.x,m.y,"🌌 世界王震地重擊！","#f5d0fe",19,56);
-      near.forEach(function(o){damage(m,o,Math.round(82*fieldDmgScale()),"melee"); /* 震地重擊隨全場等級放大 */if(fixedChance(o,"bossStun",.42))o.stun=Math.max(o.stun,.8); /* 震地暈眩固定累積 */});
-      
-    }else m.slamCd=.7;
+  /* BOSS 會放技能（2026-12-29）：三招固定輪流施放——震地重擊／暗影新星／烈焰吐息，約每4.6秒一招 */
+  m.slamCd-=dt;m.skillCd=(m.skillCd==null?4:m.skillCd)-dt;
+  if(m.skillCd<=0){
+    var near620=units.filter(function(o){return o.alive&&!inSafe(o.x,o.y)&&dist(m,o)<620;});
+    if(near620.length>=1){
+      var sk=(m.skillIdx||0)%3;m.skillIdx=(m.skillIdx||0)+1;m.skillCd=4.6;m.swing=.45;m.swingDur=.45;
+      if(sk===0){ /* 技能一：震地重擊（近身範圍＋暈眩） */
+        fx({type:"ring",x:m.x,y:m.y,r:252,life:.8,color:"#e879f9"});
+        fx({type:"ring",x:m.x,y:m.y,r:186,life:.65,color:"#ffd75e"});
+        burst(m.x,m.y,"#e879f9",44,295,{vz:215});burst(m.x,m.y,"#f97316",30,260,{vz:200});smoke(m.x,m.y,8);
+        addFloater(m.x,m.y,"🌌 "+m.name+" 技能·震地重擊！","#f5d0fe",19,56);sfx("aoe",m.x,m.y,1.35);
+        units.forEach(function(o){if(o.alive&&!inSafe(o.x,o.y)&&dist(m,o)<252){
+          damage(m,o,Math.round(82*fieldDmgScale()),"melee");
+          if(fixedChance(o,"bossStun",.42))o.stun=Math.max(o.stun||0,.8);}}); /* 震地暈眩固定累積 */
+      }else if(sk===1){ /* 技能二：暗影新星（大範圍黑魔法＋緩速） */
+        magicCircle(m.x,m.y,300,"#7a3a8a");
+        fx({type:"ring",x:m.x,y:m.y,r:342,life:.85,color:"#a21caf"});
+        fx({type:"ring",x:m.x,y:m.y,r:250,life:.7,color:"#c084fc"});
+        burst(m.x,m.y,"#c084fc",52,320,{vz:230});smoke(m.x,m.y,10);
+        addFloater(m.x,m.y,"🌌 "+m.name+" 技能·暗影新星！","#e9d5ff",19,56);sfx("aoe",m.x,m.y,1.25);
+        units.forEach(function(o){if(o.alive&&!inSafe(o.x,o.y)&&dist(m,o)<342){
+          damage(m,o,Math.round(58*fieldDmgScale()),"magic");o.slow=Math.max(o.slow||0,2);}});
+      }else{ /* 技能三：烈焰吐息（朝最近敵人位置噴火爆炸） */
+        var btgt=near620[0];near620.forEach(function(o){if(dist(m,o)<dist(m,btgt))btgt=o;});
+        m.dir=btgt.x<m.x?-1:1;
+        magicCircle(btgt.x,btgt.y,190,"#b01e24");
+        fx({type:"ring",x:btgt.x,y:btgt.y,r:192,life:.75,color:"#f97316"});
+        fx({type:"pillar",x:btgt.x,y:btgt.y,life:.85,color:"#f97316"});
+        burst(btgt.x,btgt.y,"#f97316",46,300,{vz:240});burst(m.x,m.y,"#fbbf24",22,220,{vz:180});smoke(btgt.x,btgt.y,8);
+        addFloater(m.x,m.y,"🌌 "+m.name+" 技能·烈焰吐息！","#fdba74",19,56);sfx("fire",m.x,m.y,1.35);
+        units.forEach(function(o){if(o.alive&&!inSafe(o.x,o.y)&&Math.hypot(o.x-btgt.x,o.y-btgt.y)<192)
+          damage(m,o,Math.round(96*fieldDmgScale()),"magic");});
+      }
+    }else m.skillCd=.7;
   }
 }
 function damageMonster(src,m,amount,kind){
@@ -6125,7 +6195,7 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
     }
     /* 不穿城牆與城門（清單只建一次，不每隻怪每幀重建陣列） */
     var _mwk=Math.round(GATE_W.x)+","+Math.round(GATE_E.x)+","+Math.round(INNER_GATE.x);
-    if(!MWALLS||MWALLS._k!==_mwk){MWALLS=WALLS.concat([{x:GATE_W.x-15,y:GATE_W.y-56,w:30,h:112},{x:GATE_E.x-15,y:GATE_E.y-56,w:30,h:112},{x:INNER_GATE.x-56,y:INNER_GATE.y-15,w:112,h:30}]);MWALLS._k=_mwk;} /* 城堡每輪搬移後重建，不用舊位置擋怪 */
+    if(!MWALLS||MWALLS._k!==_mwk){MWALLS=WALLS.concat([{x:GATE_W.x-15,y:GATE_W.y-56,w:30,h:112},{x:GATE_E.x-15,y:GATE_E.y-56,w:30,h:112},{x:INNER_GATE.x-56,y:INNER_GATE.y-15,w:112,h:30},{x:CASTLE2_GATE_W.x-15,y:CASTLE2_GATE_W.y-56,w:30,h:112},{x:CASTLE2_GATE_E.x-15,y:CASTLE2_GATE_E.y-56,w:30,h:112},{x:CASTLE2_INNER_GATE.x-56,y:CASTLE2_INNER_GATE.y-15,w:112,h:30}]); /* 野怪不進北城亞丁城、也不進南城艾爾摩城三門 */MWALLS._k=_mwk;} /* 城堡每輪搬移後重建，不用舊位置擋怪 */
     var mwalls=MWALLS;
     for(var wi=0;wi<mwalls.length;wi++){var w=mwalls[wi];
       if(m.x<w.x-20||m.x>w.x+w.w+20||m.y<w.y-20||m.y>w.y+w.h+20)continue; /* 外框預檢 */
@@ -6244,6 +6314,7 @@ return acted;
 function damage(src,tgt,amount,kind){
   if(tgt&&tgt.isDualCastle){damageDualCastle(src,amount,tgt);return;} /* 雙城對戰：打對方城堡扣城堡耐久 */
   if(src&&tgt&&dualAllyF(src.faction,tgt.faction))return; /* 雙城對戰：同邊盟友不互打（普攻/技能/投射物/AoE/毒全擋） */
+  if(tgt&&tgt.isSouthGate){damageSouthGate(src,amount,tgt);return;} /* 南城艾爾摩城三門 */
   if(tgt&&tgt.isGate){damageGate(src,amount,tgt);return;}
 if(tgt&&tgt.isInnerGate){damageInnerGate(src,amount,tgt);return;}
 if(tgt&&tgt.isGuardTower){damageGuardTower(src,amount,kind);return;}
@@ -6340,13 +6411,13 @@ aiShout(tgt,pickLine(SHOUT_HELP),"all");
 }
 if(tgt.isPlayer){var rp=respawnPlace(tgt);
     announce("你陣亡了",phase===1?"野外 PK 陣亡 — 8 秒後在自己血盟村莊復活，再出村打怪升級":
-      rp==="castle"?"8 秒後在奇岩城王座大廳重生（你的血盟持有王冠）— 守住君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！":
+      rp==="castle"?"8 秒後在亞丁城王座大廳重生（你的血盟持有王冠）— 守住君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！":
       rp==="dual"?"8 秒後在"+dualCastleName(dualSideOf(tgt.faction))+"前重生 — 跟盟友一起再攻對方城堡！":
       rp==="main"?"8 秒後在亞丁城鎮復活（已買盟屋，亞丁離城更遠）— 再沿官道衝兩層城門":
       "8 秒後在自己血盟村莊復活（還沒買盟屋）— 血盟總金幣達8000會自動買盟屋，之後攻城改在亞丁城鎮復活");
     
     var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===tgt.faction;})[0];
-    if(mate)setTimeout(function(){aiShout(mate,respawnPlace(tgt)==="castle"?"撐住！你在奇岩城裡重生後守住王座大廳，我們掩護君主！":
+    if(mate)setTimeout(function(){aiShout(mate,respawnPlace(tgt)==="castle"?"撐住！你在亞丁城裡重生後守住王座大廳，我們掩護君主！":
       phase===2&&canMainRespawn(tgt.faction)?"撐住！你在亞丁城鎮復活後直接衝城門，我們掩護你！":"撐住！你在村莊復活後直接衝城門，我們掩護你！","clan");},900);}
 }
 function heal(u,amount){
@@ -6393,6 +6464,40 @@ function damageGate(src,amount,obj){
     addBlock("破外城門",obj.name+"被攻破（剩餘 "+fmtTime(timeLeft)+"），攻城方衝入外城庭院進攻內城門",false);
     
     
+  }
+  updateHUD(true);
+}
+function damageSouthGate(src,amount,obj){ /* 攻打南城艾爾摩城城門：兩個外城門任破一門進庭院，再破一個內城門進內城打賽尼斯 */
+  if(phase!==2||postSiege||!obj||obj.broken)return; /* 打怪階段關閉；雙城對戰三門開放、不打門 */
+  if(src&&src.cls&&dist(src,obj)>360)return; /* 靠近城門才打 */
+  if(src&&src.cls&&inSafe(src.x,src.y))return;
+  if(obj.inner&&src&&src.cls&&zoneOf2(src.x,src.y)!==1)return; /* 內城門要在艾爾摩城庭院裡打 */
+  var crS=critRoll(src,obj,"melee");amount*=crS.mul;
+  if(src&&src.cls)breakStealth(src);
+  obj.hp-=amount;
+  addFloater(obj.x+rand(-46,46),obj.y+18,(crS.crit?"💥暴擊 ":"")+Math.round(amount),crS.crit?"#e9d5ff":"#c4b5fd",crS.crit?16:14);
+  burst(obj.x+rand(-52,52),obj.y+10,"#c084fc",5,120,{vz:90});
+  sfx("gateHit",obj.x,obj.y,1.25);
+  if(fixed01()<.35)smoke(obj.x+rand(-50,50),obj.y,1);
+  var pctS=obj.hp/obj.maxHp;obj.warn=obj.warn||{};
+  [75,50,25].forEach(function(th){
+    if(pctS*100<=th&&!obj.warn[th]&&obj.hp>0){obj.warn[th]=true;
+      feed("🏰 "+obj.name+"血量剩 "+th+"%（"+Math.ceil(obj.hp)+" / "+obj.maxHp+"）— "+(obj.inner?"打破艾爾摩城內城門就能進內城打賽尼斯！":"靠近艾爾摩城外城門繼續攻擊！"));}});
+  if(obj.hp<=0){
+    obj.hp=0;obj.broken=true;obj.alive=false;
+    battleBlast(obj.x,obj.y,1.7);
+    fx({type:"ring",x:obj.x,y:obj.y,r:175,life:.95,color:"#c084fc"});mythBurst(obj.x,obj.y);
+    sfx("gateBreak",obj.x,obj.y,1.7);
+    if(src&&src.cls)dropCoins(src,obj.x,obj.y+60,obj.inner?220:170,"攻破"+obj.name);
+    if(obj.inner){
+      announce("🌌🚪 艾爾摩城內城門被攻破了！","衝進艾爾摩城內城 — 魔女賽尼斯守在南城王座旁，會放黑魔法技能，打倒她南城就失去城主守護！",true);
+      feed("💥 艾爾摩城內城門被攻破！衝進內城，賽尼斯在王座旁放技能守城！");
+      addBlock("破艾爾摩城內城門","艾爾摩城內城門被攻破（剩餘 "+fmtTime(timeLeft)+"），攻城方衝入內城挑戰賽尼斯",false);
+    }else{
+      announce("🌌 "+obj.name+"被攻破了！","衝進艾爾摩城庭院，再打破艾爾摩城內城門，進內城打守南城的魔女賽尼斯！",true);
+      feed("💥 "+obj.name+"被攻破！衝進艾爾摩城庭院打破內城門！");
+      addBlock("破艾爾摩城外城門",obj.name+"被攻破（剩餘 "+fmtTime(timeLeft)+"），攻城方衝入艾爾摩城庭院進攻內城門",false);
+    }
   }
   updateHUD(true);
 }
@@ -6488,7 +6593,9 @@ function castSkill(u,which){
   else if(!dualActive()&&crownHolder!==u.faction){ /* 技能也可打內城門／反王肯恩（雙城只打敵邊與敵城） */
 if(gateBroken&&zoneOf(u.x,u.y)===1)foes=foes.concat(INNER_OBJS.filter(function(o){return !o.broken&&dist(u,o)<=340;}));
 else if(innerBroken&&zoneOf(u.x,u.y)===2)foes=foes.concat([TOWER_OBJ,KING].filter(function(o){return o.alive;})); /* 技能優先可打中庭守護塔掉皇冠，不需先殺君主 */
-if(zoneOf2(u.x,u.y)===2&&WITCH.alive)foes=foes.concat([WITCH]); /* 技能也可打守南城的魔女賽尼斯 */
+if(zoneOf2(u.x,u.y)===2&&WITCH.alive)foes=foes.concat([WITCH]); /* 技能也可打守南城艾爾摩城的魔女賽尼斯 */
+if(zoneOf2(u.x,u.y)===0)foes=foes.concat(SOUTH_GATE_OBJS.filter(function(o){return !o.broken&&dist(u,o)<=340;})); /* 技能也可打艾爾摩城兩個外城門 */
+if(zoneOf2(u.x,u.y)===1&&!SOUTH_INNER_OBJ.broken&&dist(u,SOUTH_INNER_OBJ)<=340)foes=foes.concat([SOUTH_INNER_OBJ]); /* 技能也可打艾爾摩城內城門 */
 }
   var allies=units.filter(function(o){return o.alive&&(o.faction===u.faction||dualAllyF(u.faction,o.faction));}); /* 雙城同邊盟友也算盟友：治療/光環一起吃 */
   function nearest(list,maxD){var best=null,bd=maxD;list.forEach(function(o){var d=dist(u,o);if(d<bd){bd=d;best=o;}});return best;}
@@ -6619,8 +6726,14 @@ function nearestFoe(u,maxD){ /* 只打最近的敵人：怪物/BOSS、敵對血�
     if(uz===0)GATE_OBJS.forEach(function(o){if(!o.broken&&dist(u,o)<=340)consider(o);});
     if(gateBroken&&uz===1)INNER_OBJS.forEach(function(o){if(!o.broken&&dist(u,o)<=340)consider(o);});
     if(innerBroken&&KING.alive&&uz===2)consider(KING);
-    if(WITCH.alive&&zoneOf2(u.x,u.y)===2)consider(WITCH); /* 技能也可打守南城的魔女賽尼斯 */
+    if(WITCH.alive&&zoneOf2(u.x,u.y)===2)consider(WITCH); /* 技能也可打守南城艾爾摩城的魔女賽尼斯 */
     if(innerBroken&&!crownDropped&&uz===2)consider(TOWER_OBJ); /* 直接打中庭守護塔掉皇冠，不需先殺君主 */
+  }
+  if(phase===2&&!postSiege){ /* 南城艾爾摩城三門：城外打兩個外城門、庭院打一個內城門、內城打賽尼斯（持冠血盟也可打） */
+    var uz2=zoneOf2(u.x,u.y);
+    if(uz2===0)SOUTH_GATE_OBJS.forEach(function(o){if(!o.broken&&dist(u,o)<=340)consider(o);});
+    if(uz2===1&&!SOUTH_INNER_OBJ.broken&&dist(u,SOUTH_INNER_OBJ)<=340)consider(SOUTH_INNER_OBJ);
+    if(uz2===2&&WITCH.alive)consider(WITCH);
   }
   return best;
 }
@@ -6648,7 +6761,7 @@ function castExtra(u,which){
     if(u.cls==="mage"){magicCircle(t.x,t.y,110,"#f97316");fireProjectile(u,t,dmg3,"bigfire",0);}
     else if(u.cls==="elf")fireProjectile(u,t,dmg3,"arrow",0);
     else{
-      if(u.cls==="rogue"&&!t.isGate&&!t.isInnerGate&&!t.isGuardTower){ /* 🗡️ 背刺：瞬移到目標背後必暴擊 */
+      if(u.cls==="rogue"&&!t.isGate&&!t.isInnerGate&&!t.isSouthGate&&!t.isGuardTower){ /* 🗡️ 背刺：瞬移到目標背後必暴擊 */
         var ba=(t.cls&&t.face!==undefined)?t.face:(t.dir<0?Math.PI:0);
         burst(u.x,u.y,"#c084fc",14,120,{vz:120});
         u.x=t.x-Math.cos(ba)*46;u.y=t.y-Math.sin(ba)*46;resolveWalls(u);
@@ -6677,6 +6790,7 @@ function castExtra(u,which){
       WALL_GUARDS.forEach(function(g){if(g.alive&&dist(center,g)<185)hit.push(g);});
       GATE_OBJS.forEach(function(o){if(!o.broken&&dist(center,o)<225)hit.push(o);});
       if(gateBroken)INNER_OBJS.forEach(function(o){if(!o.broken&&dist(center,o)<225)hit.push(o);});
+      SOUTH_GATES.forEach(function(o){if(!o.broken&&dist(center,o)<225)hit.push(o);}); /* 範圍魔法也可打艾爾摩城三門 */
       if(innerBroken&&KING.alive&&dist(center,KING)<215)hit.push(KING);
     if(innerBroken&&WITCH.alive&&dist(center,WITCH)<215)hit.push(WITCH);
     if(innerBroken&&!crownDropped&&dist(center,TOWER_OBJ)<285)hit.push(TOWER_OBJ);
@@ -6727,13 +6841,18 @@ var _gateRectCache={key:"",rects:[]};
 function resolveWalls(u){ /* 碰撞：牆＋三城門（未破的門擋路，破了的門可通行） */
 var r=15,i,w,nx,ny,dx,dy,d2,d;
 /* 城門矩形快取：門破狀態/階段/通行權沒變就重用，不再每人每幀建陣列與矩形物件（GC頓挫主因） */
-var _gk=(postSiege?1:0)+"|"+(canPassInnerGate(u)?1:0);
+var _gk=(postSiege?1:0)+"|"+(canPassInnerGate(u)?1:0)+"|s"+zoneOf2(u.x,u.y);
 for(var gi2=0;gi2<GATE_OBJS.length;gi2++)_gk+=GATE_OBJS[gi2].broken?1:0;
 for(var gi3=0;gi3<INNER_OBJS.length;gi3++)_gk+=INNER_OBJS[gi3].broken?1:0;
+for(var gi4=0;gi4<SOUTH_GATES.length;gi4++)_gk+=SOUTH_GATES[gi4].broken?1:0;
 _gk+="|"+Math.round(GATE_OBJS[0].x)+","+Math.round(INNER_OBJS[0].x);
 if(_gateRectCache.key!==_gk){_gateRectCache.key=_gk;var gr=[];
 if(!postSiege)GATE_OBJS.forEach(function(o){if(!o.broken)gr.push((o.side==="e"||o.side==="w")?{x:o.x-15,y:o.y-56,w:30,h:112}:{x:o.x-56,y:o.y-15,w:112,h:30});});
 if(!canPassInnerGate(u))INNER_OBJS.forEach(function(o){if(!o.broken)gr.push((o.side==="e"||o.side==="w")?{x:o.x-15,y:o.y-56,w:30,h:112}:{x:o.x-56,y:o.y-15,w:112,h:30});});
+if(!postSiege){ /* 南城艾爾摩城三門擋路：兩個外城門未破不能進庭院、一個內城門未破不能進內城；已在城內的人可由內側開門出去，雙城對戰三門開放 */
+  var _z2=zoneOf2(u.x,u.y);
+  SOUTH_GATE_OBJS.forEach(function(o){if(!o.broken&&_z2===0)gr.push({x:o.x-15,y:o.y-56,w:30,h:112});});
+  if(!SOUTH_INNER_OBJ.broken&&_z2!==2)gr.push({x:SOUTH_INNER_OBJ.x-56,y:SOUTH_INNER_OBJ.y-15,w:112,h:30});}
 _gateRectCache.rects=gr;}
 var gateRects=_gateRectCache.rects;
 for(var pass=0;pass<2;pass++){
@@ -6762,7 +6881,11 @@ function waypoint(u,tx,ty){ /* 三區通行：城外(0)→外城庭院(1)→內�
    拿到王冠的血盟內城門自由進出（不用打破），其他血盟內城門未破只能到門前攻擊 */
 var zu=zoneOf(u.x,u.y),zt=zoneOf(tx,ty),innerOpen=canPassInnerGate(u);
 var zu2=zoneOf2(u.x,u.y),zt2=zoneOf2(tx,ty);
-if(zu2!==zt2){ /* 南城賽尼斯城進出（與北城鏡像）：外城左右兩門、內城北門，先對齊門洞再穿門，不穿牆 */
+if(zu2!==zt2){ /* 南城艾爾摩城進出（與北城鏡像）：兩個外城門、一個內城門，先對齊門洞再穿門，不穿牆 */
+  if(!postSiege&&zt2>zu2){ /* 門未破：先到門前攻擊（自動索敵會打門），破門後再穿門 */
+    if(zu2===0&&!southOuterBroken()){var _sg0=u.x<CX?SOUTH_GATE_OBJS[0]:SOUTH_GATE_OBJS[1];
+      return{x:_sg0.x+(u.x<CX?-95:95),y:_sg0.y};}
+    if(zu2===1&&zt2===2&&!SOUTH_INNER_OBJ.broken)return{x:CX,y:SOUTH_INNER_OBJ.y-95};}
   var _sg=u.x<CX?CASTLE2_GATE_W:CASTLE2_GATE_E,_sIn=_sg.x+(u.x<CX?130:-130),_sOut=_sg.x+(u.x<CX?-145:145);
   if(zu2===2){if(Math.abs(u.x-CX)>60)return{x:CX,y:4145};return{x:CX,y:3935};} /* 出內城北門到庭院 */
   if(zu2===1&&zt2===2){if(Math.abs(u.x-CX)>60)return{x:CX,y:3935};return{x:CX,y:4145};} /* 庭院進內城北門 */
@@ -6871,6 +6994,7 @@ function huntThink(u){
   for(var mi2=0;mi2<monsters.length;mi2++){var m2=monsters[mi2];
     if(!m2.alive)continue;
     var dx2=m2.x-u.x,dy2=m2.y-u.y,d22=dx2*dx2+dy2*dy2;
+    if(!m2.isBoss&&m2.lv>(u.level||1)+30&&d22>380*380)continue; /* 怪物1～100級：不主動遠追高自己30級以上的怪，貼身照打 */
     if(d22<bd2){bd2=d22;best=m2;}}
   if(best)bd=Math.sqrt(bd2);
   if(!safeOf(u))for(var ui2=0;ui2<units.length;ui2++){var o2=units[ui2];
@@ -7048,7 +7172,7 @@ dist(u,KING)<=CLASSES[u.cls].range+210)u.objTarget=KING;
 var ang=(u.slot/teamSize(u.faction))*Math.PI*2;
 var holderPrince=crownHolder>=0?princeOf(crownHolder):null;
 if(u.cls==="prince"){
-if(defending){u.tx=THRONE.x+Math.cos(ang)*52;u.ty=KING_HOME.y+26;} /* 持冠君主鎮守王座下，成員在奇岩城裡重生、內城門自由進出 */
+if(defending){u.tx=THRONE.x+Math.cos(ang)*52;u.ty=KING_HOME.y+26;} /* 持冠君主鎮守王座下，成員在亞丁城裡重生、內城門自由進出 */
 else if(!gateBroken){var pg=preferredGateObj(u,false)||GATE_OBJ,pap=gateApproach(pg,72);u.tx=pap.x;u.ty=pap.y;} /* 君主分攻外城左右城門 */
 else if(!innerBroken){var pig=preferredGateObj(u,true)||INNER_OBJ,piap=gateApproach(pig,72);u.tx=piap.x;u.ty=piap.y;} /* 再分攻內城左右城門 */
 else if(!crownDropped){var pa2=(u.faction-4.5)*.42;u.tx=GUARD_TOWER.x+Math.sin(pa2)*128;u.ty=GUARD_TOWER.y+Math.cos(pa2)*128;} /* 君主圍攻中庭守護塔，打破掉皇冠直接奪冠 */
@@ -7158,10 +7282,10 @@ function updateUnit(u,dt){
     if(u.respawn<=0){
       var f=FACTIONS[u.faction];
       u.alive=true;u.stun=0;u.retreat=false;u.fleeing=false;u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;u.swing=0;u.castT=0;
-      var rp2=respawnPlace(u); /* 拿到王冠的血盟在奇岩城裡重生；買盟屋攻城在亞丁城鎮；其餘回自己村莊 */
+      var rp2=respawnPlace(u); /* 拿到王冠的血盟在亞丁城裡重生；買盟屋攻城在亞丁城鎮；其餘回自己村莊 */
       if(rp2==="castle"){
         var cp2=castleRespawnPos(u);u.x=cp2.x+rand(-18,18);u.y=cp2.y+rand(-12,12);
-        villageFullRestore(u,"👑 奇岩城王座大廳重生 · 瞬間滿血滿魔");
+        villageFullRestore(u,"👑 亞丁城王座大廳重生 · 瞬間滿血滿魔");
       }else if(rp2==="dual"){ /* 雙城對戰：回自己那邊城堡前重生再戰 */
         var drp=dualRallyPos(u);u.x=drp.x;u.y=drp.y;
         villageFullRestore(u,"🏰 "+dualCastleName(dualSideOf(u.faction))+"前重生 · 瞬間滿血滿魔");
@@ -7173,7 +7297,7 @@ function updateUnit(u,dt){
         villageFullRestore(u,"✨ 村莊復活 · 瞬間滿血滿魔");
       }
       if(u.isPlayer){feed((phase===1?"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 出村打怪升級、圍攻 BOSS（野外 PK 區，小心敵人）！"
-        :rp2==="castle"?"👑 你在奇岩城王座大廳重生（你的血盟持有王冠）— 內城門自由進出，守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！"
+        :rp2==="castle"?"👑 你在亞丁城王座大廳重生（你的血盟持有王冠）— 內城門自由進出，守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！"
         :rp2==="dual"?"🏰 你在"+dualCastleName(dualSideOf(u.faction))+"前重生 — 跟盟友一起再攻"+dualCastleName(1-dualSideOf(u.faction))+"！"
         :rp2==="main"?"✨ 你在亞丁城鎮復活（血盟已買盟屋，攻城復活點在離城更遠的亞丁）— 村裡商店只有抽獎箱，出村往北拼命搶城：破外城門、破內城門、打破中庭守護塔掉皇冠奪冠！"
         :"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 血盟還沒買盟屋，攻城死亡仍回自己村莊；全盟總金幣達8000會自動買盟屋，之後攻城改在亞丁城鎮復活，沿官道拼命搶城！")+"生命與魔力已瞬間補滿，🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(u.gold||0));
@@ -7520,7 +7644,7 @@ function updateMercenaries(dt){
 }
 
 /* ===== ⚔️ 雙城對戰核心（2026-12-29）：攻城結束後兩城互相打、其他血盟自由加入陣營 =====
-   北城城主＝奪冠血盟（無人奪城取戰績最強），南城城主＝其餘最強血盟入主南城賽尼斯城；
+   北城城主＝奪冠血盟（無人奪城取戰績最強），南城城主＝其餘最強血盟入主南城艾爾摩城；
    其他四盟自由加入北城／南城陣營：開戰時電腦血盟自由選邊加入人數較少的一邊（同人數就近選邊），
    真人血盟點左下「加入北城／加入南城」隨時換邊（全盟一起換、傳送到新陣營城堡前，
    換邊冷卻 20 秒防反覆跳邊逃戰；兩位城主守自己的城不能換）。
@@ -7606,7 +7730,7 @@ function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯
     :"🛡️ 自由加入陣營 · 你在"+(mySide===0?"北城":"南城")+"邊"+(cd>0?" · 換邊冷卻 "+cd+" 秒":"");
   [0,1].forEach(function(sd){
     var b=$(sd===0?"dualJoinNorth":"dualJoinSouth");if(!b)return;
-    b.textContent=(sd===0?"👑 加入北城·反王肯恩城":"🏰 加入南城·賽尼斯城")+"（"+dualSideCount(sd)+"人）"+
+    b.textContent=(sd===0?"👑 加入北城·亞丁城（反王肯恩）":"🏰 加入南城·艾爾摩城（賽尼斯）")+"（"+dualSideCount(sd)+"人）"+
       (mySide===sd?" ✓":"");
     b.classList.toggle("on",mySide===sd);
     b.disabled=isOwner||mySide===sd||cd>0;
@@ -7733,14 +7857,14 @@ function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分�
   SIEGE_CARS=[]; /* 攻城車退場 */
   startDualWar();
   announce("⚔️ 攻城結束！雙城對戰 3 分鐘",
-    "北城·反王肯恩城（"+dualSideNames(0)+"）對南城·賽尼斯城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營！兩軍在亞丁城鎮交戰並攻打對方城堡，城堡陷落或比分高者獲勝",true);
-  feed("⚔️ 雙城對戰開始：北城反王肯恩城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城賽尼斯城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。其他血盟自由加入陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊）；擊殺敵邊 +10 分、打城堡也得分，兩城箭塔守城；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
+    "北城·亞丁城（"+dualSideNames(0)+"）對南城·艾爾摩城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營！兩軍在亞丁城鎮交戰並攻打對方城堡，城堡陷落或比分高者獲勝",true);
+  feed("⚔️ 雙城對戰開始：北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。其他血盟自由加入陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊）；擊殺敵邊 +10 分、打城堡也得分，兩城箭塔守城；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
   if(player&&joined)feed("🛡️ 你在"+(dualSideOf(player.faction)===0?"北城":"南城")+"陣營：盟友 "+dualSideNames(dualSideOf(player.faction))+"，目標攻打"+dualCastleName(1-dualSideOf(player.faction))+"！"+
     (player.faction===DUAL.north||player.faction===DUAL.south?"你是城主，守自己的城。":"想換邊點左下「加入北城／加入南城」自由加入另一陣營（全盟一起換）。")+"陣亡與回捲都回自己城堡前滿血");
-  addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城反王肯恩城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城賽尼斯城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"），其他血盟自由加入陣營",false);
+  addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"），其他血盟自由加入陣營",false);
   syncPhaseMusic(); /* 奪冠血盟→攻城結束榮耀風《城牆凱旋》、其他→野外音樂（四段固定不變） */
   playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",
-    "北城反王肯恩城（"+dualSideNames(0)+"）對南城賽尼斯城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營，攻打對方城堡！","⚔️");
+    "北城亞丁城（"+dualSideNames(0)+"）對南城艾爾摩城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營，攻打對方城堡！","⚔️");
   updateDualPick(true);
   updateHUD(true);
 }
@@ -7794,7 +7918,7 @@ if(joined&&player&&player.faction===holderFaction&&(holderPrince.isPlayer||(opts
 playCrownMusic(); /* 奪冠音樂只有奪冠的隊伍才聽得到，其他隊伍聽激烈攻城樂 */
 ensureMercenaries(holderFaction,true); /* 奪冠後立刻：六名警衛跟隨奪冠玩家（攻城守城跟隨；攻城結束雙城對戰改上箭塔守城） */
   sfx("crown",THRONE.x,THRONE.y,2); /* 奪冠音效（全場） */
-playTransition("crown","👑 "+FACTIONS[holderFaction].name+" 奪冠！","打破中庭守護塔，皇冠掉落奪冠，不需再殺君主 — 持冠血盟入主奇岩城守城，城內非奪冠血盟全部傳回村莊或盟屋，城外敵軍重新破左／右門、內城門、打守護塔再奪冠","👑");
+playTransition("crown","👑 "+FACTIONS[holderFaction].name+" 奪冠！","打破中庭守護塔，皇冠掉落奪冠，不需再殺君主 — 持冠血盟入主亞丁城守城，城內非奪冠血盟全部傳回村莊或盟屋，城外敵軍重新破左／右門、內城門、打守護塔再奪冠","👑");
 resetGates();resetGuardTower(); /* 奪冠後修復外城左／右門與內城門、重建中庭守護塔；再打破守護塔掉皇冠即可再奪冠，不需殺君主 */
 holderPrince.channel=0;
 if(holderPrince.alive)holderPrince.hp=Math.min(holderPrince.maxHp,holderPrince.hp+260);
@@ -7816,18 +7940,18 @@ units.forEach(function(o){if(o.faction===holderFaction&&o.alive){
 addFloater(THRONE.x,THRONE.y,"🌌 傳說級奪冠慶典！","#f5d0fe",22,70);
 {
   announce("🌌👑 "+FACTIONS[holderFaction].name+" 傳說級奪得皇冠！",
-  "「"+(opts.killer?opts.killer.name:holderPrince.name)+"」打破中庭守護塔，皇冠掉落，"+FACTIONS[holderFaction].name+"直接奪冠、君主「"+holderPrince.name+"」立即稱王 — 持冠血盟在奇岩城裡重生、內城門自由進出；在城內的非奪冠血盟全部被傳回村莊或盟屋並瞬間滿血滿魔（有盟屋傳回盟屋、沒盟屋傳回自己血盟村莊；城外敵軍留在原地），外城左／右門、內城門修復、中庭守護塔重建；之後再打破守護塔掉皇冠即可再奪冠，不需殺君主！",true);
-  feed("🌌👑 傳說級奪冠慶典！"+FACTIONS[holderFaction].name+" 打破中庭守護塔、皇冠掉落奪冠，不需再殺君主（君主 +"+princeGold+" 金幣、全血盟各 +130，真人 2 倍；🏰 城堡稅收開始：稅率"+castleTaxRatePct()+"%，其他血盟商店含稅＋六村稅收進金庫、每30秒分給全血盟君主雙份"+(joined&&player&&player.faction===holderFaction&&player.cls==="prince"?"，你是君主可在🛡血盟選單調稅率0–20%":"")+"）— 持冠血盟在奇岩城裡重生、內城門自由進出，城內非奪冠血盟全部傳回盟屋／村莊（有盟屋回盟屋、沒盟屋回自己村，城外留在原地），外城左／右門、內城門修復、中庭守護塔重建，再打破守護塔掉皇冠即可再奪冠，不需殺君主！");
+  "「"+(opts.killer?opts.killer.name:holderPrince.name)+"」打破中庭守護塔，皇冠掉落，"+FACTIONS[holderFaction].name+"直接奪冠、君主「"+holderPrince.name+"」立即稱王 — 持冠血盟在亞丁城裡重生、內城門自由進出；在城內的非奪冠血盟全部被傳回村莊或盟屋並瞬間滿血滿魔（有盟屋傳回盟屋、沒盟屋傳回自己血盟村莊；城外敵軍留在原地），外城左／右門、內城門修復、中庭守護塔重建；之後再打破守護塔掉皇冠即可再奪冠，不需殺君主！",true);
+  feed("🌌👑 傳說級奪冠慶典！"+FACTIONS[holderFaction].name+" 打破中庭守護塔、皇冠掉落奪冠，不需再殺君主（君主 +"+princeGold+" 金幣、全血盟各 +130，真人 2 倍；🏰 城堡稅收開始：稅率"+castleTaxRatePct()+"%，其他血盟商店含稅＋六村稅收進金庫、每30秒分給全血盟君主雙份"+(joined&&player&&player.faction===holderFaction&&player.cls==="prince"?"，你是君主可在🛡血盟選單調稅率0–20%":"")+"）— 持冠血盟在亞丁城裡重生、內城門自由進出，城內非奪冠血盟全部傳回盟屋／村莊（有盟屋回盟屋、沒盟屋回自己村，城外留在原地），外城左／右門、內城門修復、中庭守護塔重建，再打破守護塔掉皇冠即可再奪冠，不需殺君主！");
   addBlock("奪冠事件",FACTIONS[holderFaction].name+" 打破中庭守護塔、皇冠掉落奪冠，不需再殺君主（君主「"+holderPrince.name+"」持冠）（第 "+captures[holderFaction]+" 次奪冠，剩餘 "+fmtTime(timeLeft)+"，城內非奪冠血盟全傳回盟屋／村莊）",true);
 }
-feed("🌀 在城內的非奪冠血盟全部被傳回村莊或盟屋並瞬間滿血滿魔（有盟屋回盟屋、沒盟屋回自己村；城外敵軍留在原地）；🏰🚪 外城門、內城門修復，👑 持冠血盟在奇岩城裡重生、內城門自由進出；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主。"+(joined&&player&&player.faction===holderFaction?" 你的血盟持有王冠：按回捲（H）直接回城王座大廳並瞬間滿血滿魔，回城按鈕（C）同效，回捲不讀秒！":" 持冠成員按回捲直接回城王座大廳並瞬間滿血滿魔。"));
+feed("🌀 在城內的非奪冠血盟全部被傳回村莊或盟屋並瞬間滿血滿魔（有盟屋回盟屋、沒盟屋回自己村；城外敵軍留在原地）；🏰🚪 外城門、內城門修復，👑 持冠血盟在亞丁城裡重生、內城門自由進出；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主。"+(joined&&player&&player.faction===holderFaction?" 你的血盟持有王冠：按回捲（H）直接回城王座大廳並瞬間滿血滿魔，回城按鈕（C）同效，回捲不讀秒！":" 持冠成員按回捲直接回城王座大廳並瞬間滿血滿魔。"));
 var shouter=holderPrince.alive?holderPrince:(opts.killer&&opts.killer.cls?opts.killer:null);
 if(shouter)aiShout(shouter,pickLine(SHOUT_CROWN_WIN),"all");
 var foeP=units.filter(function(o){return o.alive&&o.cls==="prince"&&o.faction!==holderFaction;})[0];
 if(foeP)setTimeout(function(){aiShout(foeP,pickLine(SHOUT_CROWN_LOSE),"all");},1100);
 var expelled=expelNonChampionsFromCastle(holderFaction); /* 城內非奪冠盟全傳回盟屋／村莊，城外留在原地 */
 feed("🌀 奪冠清城：城內非奪冠血盟 "+expelled.moved+" 人全部被傳回"+(expelled.toHouse?"盟屋（"+expelled.toHouse+" 人）／村莊":"村莊")+"並瞬間滿血滿魔 — 城外敵軍留在原地，城門修復後重新破外城左／右門、內城門、打守護塔再奪冠！");
-units.forEach(function(o){ /* 持冠血盟入主奇岩城：城外成員傳送進王座大廳列隊，城內成員原地守城並回血 */
+units.forEach(function(o){ /* 持冠血盟入主亞丁城：城外成員傳送進王座大廳列隊，城內成員原地守城並回血 */
 if(o.faction!==holderFaction||!o.alive)return;
 o.hp=Math.min(o.maxHp,o.hp+190);o.retreat=false;o.target=null;o.objTarget=null;
 if(zoneOf(o.x,o.y)===0){
@@ -7840,13 +7964,13 @@ if(zoneOf(o.x,o.y)===0){
 updateHUD(true);
 }
 
-/* ================= 奇岩城箭塔（四角塔＋三城門左右兩層塔樓；守護塔在王座後方封印王冠） ================= */
+/* ================= 亞丁城箭塔（四角塔＋三城門左右兩層塔樓；守護塔在王座後方封印王冠） ================= */
 var towerTimer=0;
-function updateTowers(dt){ /* 兩城箭塔攻城階段就射擊靠近自己城的敵人：北城打攻城軍、南城賽尼斯城打闖入者；雙城對戰改由 updateDualCannons 兩城互射 */
+function updateTowers(dt){ /* 兩城箭塔攻城階段就射擊靠近自己城的敵人：北城打攻城軍、南城艾爾摩城打闖入者；雙城對戰改由 updateDualCannons 兩城互射 */
 if(phase!==2||postSiege)return;
 towerTimer-=dt;if(towerTimer>0)return;towerTimer=.85;
 TOWERS.forEach(function(tw){
-if(tw.south){ /* 南城賽尼斯城箭塔也會攻擊：外塔打城外與庭院、內塔打庭院與內城闖入者（對所有血盟） */
+if(tw.south){ /* 南城艾爾摩城箭塔也會攻擊：外塔打城外與庭院、內塔打庭院與內城闖入者（對所有血盟） */
   var sbest=null,sbd=315;
   units.forEach(function(o){
     if(!o.alive||inSafe(o.x,o.y)||!canSeeUnit(tw,o))return;
@@ -7856,7 +7980,7 @@ if(tw.south){ /* 南城賽尼斯城箭塔也會攻擊：外塔打城外與庭院
     var d=Math.hypot(o.x-tw.x,o.y-tw.y);
     if(d<sbd){sbd=d;sbest=o;}
   });
-  if(sbest)fireProjectile({x:tw.x,y:tw.y,faction:-95,name:tw.label||"賽尼斯城箭塔"},sbest,16,"tower",0);
+  if(sbest)fireProjectile({x:tw.x,y:tw.y,faction:-95,name:tw.label||"艾爾摩城箭塔"},sbest,16,"tower",0);
   return;
 }
 if(!tw.arrowTower&&crownHolder<0)return;
@@ -7892,7 +8016,7 @@ function braveRally(){
 }
 function startSiegePhase(){
   phase=2;braveRallyTimer=25;braveRallyCount=0;braveChargeUntil=performance.now()+8000; /* 開場即勇者衝鋒：全軍加速衝城 */
-  if(bossRef&&bossRef.alive)feed("🌌 世界王「"+bossRef.name+"」在攻城號角中退回荒原深處 — 全軍轉向🐉世界王級奇岩城拼命搶城！");
+  if(bossRef&&bossRef.alive)feed("🌌 世界王「"+bossRef.name+"」在攻城號角中退回荒原深處 — 全軍轉向🐉世界王級亞丁城拼命搶城！");
   monsters.forEach(function(m){if(m.alive)burst(m.x,m.y,"#a3e635",8,120,{vz:100});});
   monsters=[];bossRef=null;
   resetCastleDefenses();resetWallGuards(); /* 藥水不補充：開場 100 瓶用到本輪結束 */
@@ -7905,10 +8029,10 @@ function startSiegePhase(){
     return f.name+" 平均 Lv."+avg.toFixed(1)+"／打怪 "+mobKills[i];
   }).join("；");
   mythBurst(GATE.x,GATE.y+40); /* 🌌 血盟攻城戰爭開場特效 */
-  announce("🔥 敢來的都是勇者！攻城開始！","城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭 — 破外城任一門、破內城任一門、打破中庭守護塔掉皇冠可奪，不需再殺君主；拿到皇冠後再打破中庭守護塔掉皇冠即可易主，不需殺君主，持冠血盟在奇岩城裡重生、內城門自由進出！三城門兩側箭塔共有六名警衛弓箭手，反王肯恩守北城王座、魔女賽尼斯守南城王座，兩城都會攻擊！🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(player?(player.gold||0):0),true);
-  feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
+  announce("🔥 敢來的都是勇者！攻城開始！","城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭 — 破外城任一門、破內城任一門、打破中庭守護塔掉皇冠可奪，不需再殺君主；拿到皇冠後再打破中庭守護塔掉皇冠即可易主，不需殺君主，持冠血盟在亞丁城裡重生、內城門自由進出！三城門兩側箭塔共有六名警衛弓箭手，反王肯恩守北城王座、魔女賽尼斯守南城王座，兩城都會攻擊！🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(player?(player.gold||0):0),true);
+  feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破掉皇冠直接奪冠）— 左門或右門進攻；三城門箭塔共六名警衛弓箭手！");
-  feed("🏰 兩座城大小一樣：北城反王肯恩城由反王肯恩守王座、南城賽尼斯城由魔女賽尼斯守王座，兩城箭塔與兩位城主都會攻擊靠近／闖入自己城的人 — 攻城先打北城守護塔掉皇冠可奪，不需先殺君主！");
+  feed("🏰 兩座城大小一樣：北城叫亞丁城、反王肯恩守王座；南城叫艾爾摩城、賽尼斯在南城守王座，艾爾摩城有兩個外城門和一個內城門（門扇可攻破，破門進內城才能打賽尼斯）。兩城箭塔與兩位城主都會攻擊、都會放技能（肯恩：君主重擊／黑王斬擊／王者威壓／黑王回復；賽尼斯：黑魔法回復／詛咒新星／黑魔法彈）— 攻城先打北城亞丁城守護塔掉皇冠可奪，不需先殺君主！");
   feed("🎵 野外音樂田野風《亞丁原野》 → 攻城音樂重金屬《中世紀重金屬》；奪冠隊伍史詩風《王冠凱旋》只有奪冠的隊伍才聽得到！");
   chatLine("神話","myth",null,null,"🌌 傳說級攻城階段開始："+lvText,"myth");feed("🌌 傳說級攻城階段開始");
   feed("🔥 敢來的都是勇者！六支血盟全軍衝鋒壓城 — 進去被鎖定也要衝，倒下復活再衝，人海一波接一波，攻城中每25秒勇者衝鋒集結喊話、全軍加速！");
@@ -8008,6 +8132,7 @@ function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（�
             if(m.alive&&Math.hypot(m.x-p.x,m.y-p.y)<p.aoe)damage(p.src,m,p.dmg,"magic");
           });
           INNER_OBJS.forEach(function(o){if(!o.broken&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+40)damage(p.src,o,p.dmg,"magic");});
+          SOUTH_GATES.forEach(function(o){if(!o.broken&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+40)damage(p.src,o,p.dmg,"magic");}); /* 爆炸也可打艾爾摩城三門 */
 if(KING.alive&&Math.hypot(KING.x-p.x,KING.y-p.y)<p.aoe+30)
 damage(p.src,KING,p.dmg,"magic");
 if(WITCH.alive&&Math.hypot(WITCH.x-p.x,WITCH.y-p.y)<p.aoe+30)
@@ -8119,7 +8244,7 @@ function updateLiveStatus(){ /* 選角視窗即時戰況：電腦24H自動對戰
       fmtTime(phase===1?Math.max(0,timeLeft-SIEGE_TIME-POST_TIME):timeLeft)+
       (crownHolder>=0?" · 👑 "+FACTIONS[crownHolder].name+"守城":phase===2&&!KING.alive&&crownDropped?" · 👑 皇冠已從守護塔掉落，直接奪冠":phase===2&&!KING.alive?" · 🗼 反王已倒下，打守護塔掉王冠":phase===1&&bossRef&&bossRef.alive?" · 🌌 世界王「"+bossRef.name+"」圍攻中":"")+
       " · 選職業加入換掉一個電腦位，有玩家加入就從打怪時間開始（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）");
-  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）":siegeName()+"奪冠中（"+(isBigSiege()?"5":"3")+"分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
+  if(!joined){var ws=$("waitStatus"),wsTxt="♾️ 永遠只有一局循環中（電腦24H自動對戰，玩家隨時加入）— "+(matchState==="settlement"?"結算中，本局下一輪即將自動開始":phase===1?"野外打怪＋PK中（3分鐘）":postSiege?"攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）":siegeName()+"奪冠中（"+(isBigSiege()?"5":"3")+"分鐘）")+" · "+mapTxt+" · 選職業加入（換掉一個電腦位）就從打怪時間開始，一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人 · 🛠️ 凌晨5點後臺維修不中斷循環（距後臺維修 "+maintFmt(MAINT.toStartSec)+"）";
     if(ws&&ws.textContent!==wsTxt){ws.textContent=wsTxt;perfWrite(1);}
     var cs=$("connStatus");
     if(cs&&(typeof lobbyInfoText==="undefined"||!lobbyInfoText)&&cs.textContent!=="👥 上線人數：真人 0 人"){cs.textContent="👥 上線人數：真人 0 人";perfWrite(1);}}
@@ -8156,7 +8281,7 @@ function updateHUD(force){
     var mpw=Math.round(clamp(player.mp/player.maxMp*100,0,100));
     if(hudCache.mpW!==mpw){hudCache.mpW=mpw;$("mpFill").style.transform="scaleX("+(mpw/100)+")";perfWrite(1);}
     setTextCached("mpText",Math.ceil(player.mp)+" / "+player.maxMp);
-    setTextCached("hpText",player.alive?Math.ceil(player.hp)+" / "+player.maxHp:"陣亡 — "+Math.ceil(player.respawn)+" 秒後"+(respawnPlace(player)==="castle"?"奇岩城王座大廳":respawnPlace(player)==="main"?"亞丁城鎮":"自己血盟村莊")+"復活"); /* 持冠血盟奇岩城重生＞買盟屋亞丁＞自己村莊 */
+    setTextCached("hpText",player.alive?Math.ceil(player.hp)+" / "+player.maxHp:"陣亡 — "+Math.ceil(player.respawn)+" 秒後"+(respawnPlace(player)==="castle"?"亞丁城王座大廳":respawnPlace(player)==="main"?"亞丁城鎮":"自己血盟村莊")+"復活"); /* 持冠血盟亞丁城重生＞買盟屋亞丁＞自己村莊 */
     setTextCached("goldChip","🪙 金幣 "+(player.gold||0).toLocaleString("en-US"));
     setTextCached("pNameLine",vipTag(player)+player.name+" "+FACTIONS[player.faction].icon+CLASSES[player.cls].name+
 " "+progLabel(player)+" "+Math.floor(player.xp)+"/"+xpNext(player.level)+
@@ -8318,7 +8443,7 @@ function renderMenuStandings(force){
   var ms=$("menuStatus");
   if(ms){
     var musicTxt=MUSIC_LABEL[musicMode]||"🎵 音樂";
-    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（兩軍陣營互打攻打對方城堡、兩城箭塔守城、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
+    var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（兩軍陣營互打攻打對方城堡、兩城箭塔守城、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 30 人")+(typeof netRosterNames==="function"&&netRosterNames()?"<br>👥 線上真人："+netRosterNames():"")+
       (netRole!=="solo"?"（伺服器對局持續進行，開選單不暫停全場）":"（選單開啟時對局暫停）")+
       "<br>🏰 外城左右兩門 "+(phase===1?"關閉（攻城開放）":gateText(false)+"（各"+GATE_MAX+"）")+
@@ -8327,17 +8452,17 @@ function renderMenuStandings(force){
 " · 👑 反王肯恩 "+(phase===1?"王座大廳守護中":KING.alive?Math.ceil(KING.hp)+" / "+KING_MAX:"已倒下（本輪不再復活）")+
 " · 🔮 魔女賽尼斯守南城 "+(phase===1?"南城王座（黑魔法回復／詛咒，攻城時攻擊闖入者）":WITCH.alive?Math.ceil(WITCH.hp)+" / "+WITCH_MAX+"（守南城王座，會攻擊闖入者）":"已倒下（本輪不再出現）")+
 " · 🗼 中庭守護塔 "+(crownDropped?"已打破，皇冠掉落可奪":Math.ceil(towerHp)+" / "+TOWER_MAX+"（打破掉皇冠可奪，不需再殺君主）")+
-"<br>"+(crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"持有王冠守城中：成員在奇岩城裡重生、內城門自由進出；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主":phase===2&&!KING.alive&&crownDropped?"👑 皇冠已從守護塔掉落 — 直接奪冠":phase===2&&!KING.alive?"🗼 反王肯恩已倒下 — 打破中庭守護塔掉皇冠可奪，不需再殺君主":"👑 皇冠在中庭守護塔頂，反王肯恩與魔女賽尼斯在王座旁守塔干擾；打破中庭守護塔掉皇冠可奪，不需再殺君主")+
+"<br>"+(crownHolder>=0?"👑 "+FACTIONS[crownHolder].name+"持有王冠守城中：成員在亞丁城裡重生、內城門自由進出；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主":phase===2&&!KING.alive&&crownDropped?"👑 皇冠已從守護塔掉落 — 直接奪冠":phase===2&&!KING.alive?"🗼 反王肯恩已倒下 — 打破中庭守護塔掉皇冠可奪，不需再殺君主":"👑 皇冠在中庭守護塔頂，反王肯恩與魔女賽尼斯在王座旁守塔干擾；打破中庭守護塔掉皇冠可奪，不需再殺君主")+
 "<br>"+castleTaxText()+
 "<br>"+(phase===1?(bossRef&&bossRef.alive?"🌌 世界王「"+bossRef.name+"」在"+(bossRef.spotLabel||"野外")+"圍攻中，血量 "+Math.ceil(bossRef.hp)+" / "+bossRef.maxHp+"（打死掉史詩～傳說裝備、低機率神話＋大量經驗共享＋祝福BUFF）":"👹 怪物 BOSS 約 "+Math.max(0,Math.ceil(bossTimer))+" 秒後在野外出現，各血盟自動組隊圍攻"):"🌌 世界王 已退回荒原（攻城階段）")+
 "<br>✨ 二十格魔法欄＋BUFF："+(player?BUFF_DEFS.filter(function(d){return buffActive(player,d);}).map(function(d){return d.ic+d.label+" "+Math.ceil(buffRemain(player,d))+"秒";}).join(" · ")||"目前無 BUFF（自動施放增益魔法）":"")+
 " · 🧪 藥水 "+potions+" / "+POTION_START+" 瓶（開場 100 瓶低血自動喝）"+
-"<br>📜 回捲：畫面右側按鈕或 H 鍵，不讀秒、瞬間滿血滿魔"+(player&&crownHolder===player.faction?" · 👑 你的血盟持有王冠：按回捲直接回奇岩城王座大廳（回城），回城按鈕／C 鍵同效":" · 買了盟屋按回捲直接回主村、沒盟屋回自己村莊；奪城持有王冠後按回捲改為直接回城")+" · 🗺 M 世界地圖探索傳送 · 🧸 T 變身卡"+
+"<br>📜 回捲：畫面右側按鈕或 H 鍵，不讀秒、瞬間滿血滿魔"+(player&&crownHolder===player.faction?" · 👑 你的血盟持有王冠：按回捲直接回亞丁城王座大廳（回城），回城按鈕／C 鍵同效":" · 買了盟屋按回捲直接回主村、沒盟屋回自己村莊；奪城持有王冠後按回捲改為直接回城")+" · 🗺 M 世界地圖探索傳送 · 🧸 T 變身卡"+
       " · "+musicTxt+(musicOn?"":"（已靜音）")+" · 🔊 音效"+(sfxOn?"開（音量 "+Math.round(sfxVol*100)+"%，大廳/選單可調）":"關")+
       (player?"<br>🎁 你的裝備："+equipDetailText(player)+
 "<br>🤝 血盟共享經驗：你已累計分到 "+(player.sharedXpTotal||0)+"（隊友遠處打怪／殺人你也分得到，全血盟一起升級）":"")+
       (player?"<br>🌟 全部一級開始：你 "+progLabel(player)+"（經驗 "+Math.floor(player.xp)+"/"+xpNext(player.level)+"），最高100級封頂、不再有1轉也不再循環，玩家與電腦每輪都從1級重升":"")+
-      (player?"<br>🪙 金幣 "+(player.gold||0)+"（打怪/BOSS/殺人掉落自動撿起，跨輪保留）· 🛒 商店只有抽獎箱（抽不到神武）（已學 "+(player.skills||[]).length+" 招）· 🏠 盟屋 "+clanHouseCount(player.faction)+"/1（主村） 間（血盟總金幣 "+clanGoldTotal(player.faction)+"/8000，達8000自動集資購買；成員盟屋範圍快速回復＋能力加成）· 🏰 買盟屋後攻城在主村亞丁城鎮復活、回捲直接回主村（沒買回自己村莊）；持冠血盟在奇岩城裡重生、內城門自由進出":"")+
+      (player?"<br>🪙 金幣 "+(player.gold||0)+"（打怪/BOSS/殺人掉落自動撿起，跨輪保留）· 🛒 商店只有抽獎箱（抽不到神武）（已學 "+(player.skills||[]).length+" 招）· 🏠 盟屋 "+clanHouseCount(player.faction)+"/1（主村） 間（血盟總金幣 "+clanGoldTotal(player.faction)+"/8000，達8000自動集資購買；成員盟屋範圍快速回復＋能力加成）· 🏰 買盟屋後攻城在主村亞丁城鎮復活、回捲直接回主村（沒買回自己村莊）；持冠血盟在亞丁城裡重生、內城門自由進出":"")+
 "<br>⬆️ 電腦最高 Lv."+maxBotLv+"／100（每輪歸1級重新衝刺）· 全場平均 Lv"+Math.round(FIELD_T+1)+"（怪物/BOSS/城門/反王肯恩隨全場等級固定不變）"+
 "<br>⚙️ 解析度"+resModeLabel()+"·畫面"+screenModeLabel()+"·固定不跳動（"+["高","中","低","省電"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 目標 "+qTargetFps()+" FPS"+(QUALITY.batterySaver?" · 🔋低電量省電中":QUALITY.idleSaver?" · 💤掛機省電中（操作即恢復）":"")+"<br>"+perfText()+"<br>"+perfBaseText()+"<br>"+sysText()
       +" · 地圖 "+WORLD.w+"×"+WORLD.h+" 🗺️本輪固定地圖「"+MAP.icon+MAP.name+"」（六村固定弧形分佈、獵場/世界王/樹林每輪固定、電腦24H自動循環、隨時中途加入換掉電腦位）";
@@ -8422,7 +8547,7 @@ function enterSettlement(){
   updateLiveStatus();
   if(joined){
     syncPhaseMusic(); /* 結算：奪冠隊伍續聽奪冠後音樂、其他隊伍聽《城牆凱旋》收尾，下一輪全員回野外樂 */
-    playTransition("settle","🏆 唯一一局結算",DUAL?dualCastleName(dualWinnerSide())+"邊獲勝（"+dualSideNames(dualWinnerSide())+"）— 比分 北城 "+Math.floor(DUAL.score[0])+" : "+Math.floor(DUAL.score[1])+" 南城，"+SETTLE_TIME+" 秒後自動開始下一輪":FACTIONS[winner].name+" 贏得奇岩城 — "+SETTLE_TIME+" 秒後自動開始下一輪，可重選職業","🏆");
+    playTransition("settle","🏆 唯一一局結算",DUAL?dualCastleName(dualWinnerSide())+"邊獲勝（"+dualSideNames(dualWinnerSide())+"）— 比分 北城 "+Math.floor(DUAL.score[0])+" : "+Math.floor(DUAL.score[1])+" 南城，"+SETTLE_TIME+" 秒後自動開始下一輪":FACTIONS[winner].name+" 贏得亞丁城 — "+SETTLE_TIME+" 秒後自動開始下一輪，可重選職業","🏆");
     var winPrince=princeOf(winner);
     addSystemChat("🏁 唯一一局結算："+FACTIONS[winner].name+" 獲勝，"+SETTLE_TIME+" 秒後自動開始下一輪（可重選職業），結算紀錄上鏈中…");
     var _settleBlk="唯一一局結束（三分鐘打怪＋"+(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"＋攻城結束後雙城對戰三分鐘）｜"+FACTIONS[winner].name+" 獲勝｜"+FACTIONS.map(function(f,i){
@@ -8442,8 +8567,8 @@ function showSettlement(winner){
   $("endTitle").textContent=DUAL?((player&&dualSideOf(player.faction)===dualWinnerSide())?"🏆 雙城勝利！"+dualCastleName(dualWinnerSide())+"邊獲勝":"🏰 雙城對戰結束 · "+dualCastleName(dualWinnerSide())+"邊獲勝")
     :(player&&winner===player.faction)?"🏆 勝利！"+FACTIONS[winner].name+"稱王":"唯一一局攻城結束";
   $("endSub").textContent="唯一一局結束（三分鐘打怪＋"+(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"＋攻城結束後雙城對戰三分鐘）· "+
-    (DUAL?("⚔️ 雙城對戰：北城反王肯恩城（"+dualSideNames(0)+"）對南城賽尼斯城（"+dualSideNames(1)+"），比分 北城 "+Math.floor(DUAL.score[0])+" : "+Math.floor(DUAL.score[1])+" 南城，城堡耐久 北城 "+Math.ceil(DUAL.hp[0]/DUAL.maxHp*100)+"%／南城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"% — "+dualCastleName(dualWinnerSide())+"邊獲勝，城主 "+FACTIONS[winner].name+" 稱王")
-      :FACTIONS[winner].name+" 贏得奇岩城"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）"))+
+    (DUAL?("⚔️ 雙城對戰：北城亞丁城（"+dualSideNames(0)+"）對南城艾爾摩城（"+dualSideNames(1)+"），比分 北城 "+Math.floor(DUAL.score[0])+" : "+Math.floor(DUAL.score[1])+" 南城，城堡耐久 北城 "+Math.ceil(DUAL.hp[0]/DUAL.maxHp*100)+"%／南城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"% — "+dualCastleName(dualWinnerSide())+"邊獲勝，城主 "+FACTIONS[winner].name+" 稱王")
+      :FACTIONS[winner].name+" 贏得亞丁城"+(crownHolder===winner?"，王冠在手，君臨天下！":"（以守城時間與戰績判定）"))+
     (player?" · 你 "+progLabel(player)+"（經驗金幣2倍，最高100級封頂不再轉生循環；下一輪全員歸1級）／🪙金幣"+(player.gold||0)+"／打怪 "+player.mobKills+"／擊殺 "+(player.kills||0)+"／🎁裝備"+player.equipScore+"／🤝共享經驗"+(player.sharedXpTotal||0):"");
   $("endStats").innerHTML="<table><tr><th>血盟</th><th>平均等級</th><th>🪙金幣</th><th>🏠盟屋</th><th>🏰稅收</th><th>打怪</th><th>守城</th><th>奪冠</th><th>擊殺</th></tr>"+
 FACTIONS.map(function(f,i){
@@ -8488,11 +8613,11 @@ function startNextMatch(force){ /* 🤖 電腦24H自動循環：結算倒數結�
   if(pendingClass){selectedClass=pendingClass;pendingClass=null;} /* 重選職業生效；沒選沿用上一輪，不卡住 */
   if(joined)hideWin(); /* 觀戰時選角視窗留著，背景對局照樣循環下一輪 */
   setupGame();running=true;paused=false; /* 三城門/反王肯恩/魔女/王冠重置，全員回自己血盟村莊；每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留 */
-  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）","🐺");}
+  if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）","🐺");}
   updateLiveStatus();
-  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在奇岩城裡重生！");
+  if(joined)announce("⚔️ 唯一一局本輪開始！🗺️ 固定地圖「"+MAP.icon+MAP.name+"」","本輪地圖固定（獵場/世界王/樹林/天氣每輪同一套）· 全員回自己血盟村莊、只有金幣一直存在，技能/裝備/盟屋每輪歸0（真人經驗金幣2倍），全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練"+(joined&&player?"（你 "+progLabel(player)+"，🪙"+(player.gold||0)+"）":"")+" — 前 3 分鐘打怪＋PK（共享經驗、掉金幣、不再轉生循環），接著"+siegeScaleText()+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營）：破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主，之後再打破中庭守護塔掉皇冠即可易主，不需殺君主；血盟總金幣達8000自動買盟屋，買盟屋後攻城死亡在主村亞丁城鎮復活、買了盟屋按回捲直接回主村、沒買回自己村莊，持冠血盟在亞丁城裡重生！");
   feed("⚔️ 唯一一局本輪開始 — 每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣保留、真人經驗金幣2倍，全員歸1級重升、玩家最高100級50級開始難練、電腦最高100級50級開始難練（你 "+(player?progLabel(player):"Lv.1")+"，🪙"+(player?(player.gold||0):0)+"），出村打怪掉金幣（共享經驗、裝備自動撿穿、重覆強化到+100），血盟總金幣達8000自動買盟屋，低血按📜回捲瞬間滿血（買了盟屋回主村、沒盟屋回村、持冠回城，不讀秒）！");
-  if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋"+siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營））｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
+  if(joined){var _startBlk="唯一一局本輪自動開始（打怪3分鐘＋"+siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營））｜玩家「"+player.name+"」"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"｜累計戰績 勝場 "+myCareer.wins+"／奪冠 "+myCareer.captures+"／擊殺 "+myCareer.kills;window.__idleRun(function(){addBlock("開戰紀錄",_startBlk,false);},4000,0,"start-block",true);} /* 開戰內容先擷取、寫鏈排空閒時段：下一輪開始那一幀不卡，開局到結束不LAG */
   updateHUD(true);
 }
 function catchUpWorld(seconds){ /* 🤖 24H世界追趕：永遠只有一局循環，切背景/關頁面期間電腦照常循環，回來依真實時間推進本局階段/地圖；🛠️ 凌晨5–6點後臺維修不凍結、每一秒都算 */
@@ -9353,7 +9478,7 @@ var ocLab2=iso(CX+560,GUARD_TOWER.y);ctx.strokeText("外 城 庭 院",ocLab2.x,o
     var a=iso(x,CROWN.y-10),b=iso(x,GATE.y);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   });
-  /* 南城賽尼斯城：石板廣場＋內城區＋北牆紫毯＋城名（與北城大小一樣） */
+  /* 南城艾爾摩城：石板廣場＋內城區＋北牆紫毯＋城名（與北城大小一樣） */
   poly(isoRect(CASTLE2.x+30,CASTLE2.y+30,CASTLE2.w-60,CASTLE2.h-60),groundPattern("stone")||"rgba(88,96,112,.30)");
   poly(isoRect(CASTLE2.x+30,CASTLE2.y+30,CASTLE2.w-60,CASTLE2.h-60),"rgba(233,213,255,.16)");
   poly(isoRect(CASTLE2_INNER.x+16,CASTLE2_INNER.y+16,CASTLE2_INNER.w-32,CASTLE2_INNER.h-32),"rgba(167,139,250,.22)");
@@ -9388,6 +9513,7 @@ function buildStaticRender(nowFn){
   TOWERS.forEach(function(t){add(t.x,t.y,function(){drawTower(t,nowFn());});});
 GATE_OBJS.forEach(function(gt){add(gt.x,gt.y,function(){drawGate(nowFn(),gt);});});
 INNER_OBJS.forEach(function(gt){add(gt.x,gt.y,function(){drawInnerGate(nowFn(),gt);});});
+SOUTH_GATES.forEach(function(gt){add(gt.x,gt.y,function(){if(gt.inner)drawInnerGate(nowFn(),gt);else drawGate(nowFn(),gt);});}); /* 南城艾爾摩城兩個外城門＋一個內城門 */
 HOUSES.forEach(function(h){add(h.x,h.y,function(){drawHouse(h);});});
 VPROPS.forEach(function(pr){add(pr.x,pr.y,function(){drawVillageProp(pr,nowFn());});});
   TREES.forEach(function(t){add(t.x,t.y,function(){drawTree(t);});});
@@ -9410,7 +9536,7 @@ buildStaticRender(function(){return drawNow;});
 
 
 var drawPool=[],drawList=[]; /* 深度排序物件池＋清單（跨幀重用，不每幀配置） */
-/* ================= 3D 畫面（three.js）：地圖/村莊/奇岩城/城門/角色/怪物全 3D =================
+/* ================= 3D 畫面（three.js）：地圖/村莊/亞丁城/城門/角色/怪物全 3D =================
 玩法邏輯完全不變，只把繪圖換成 3D：斜角鏡頭跟隨玩家（觀戰跟戰況熱點），
 按住任意處浮動滾輪移動（自由360度半透明）、右鍵/雙指拖動旋轉視角、滾輪/雙指縮放、點地移動；自動畫質分級控制解析度/陰影/樹木數量，
 畫面外實體不繪製，手機電腦都順暢不 LAG。名牌血條飄字用透明疊加層投影繪製。
@@ -10071,7 +10197,7 @@ G3.castleGroup.add(carpet);
 var carpetTrim=flatMesh(new THREE.PlaneGeometry(9.5,(GATE.y-CROWN.y+16)*S3),
 new MAT3({color:0xc9a227}),CX,(CROWN.y+GATE.y)/2,1.35);
 G3.castleGroup.add(carpetTrim);
-/* 南城賽尼斯城地面＋內城區＋北門紫毯＋主塔（與北城同群組，牆塔由 buildCastle3 一併建） */
+/* 南城艾爾摩城地面＋內城區＋北門紫毯＋主塔（與北城同群組，牆塔由 buildCastle3 一併建） */
 var castle2Floor=flatMesh(new THREE.PlaneGeometry(CASTLE2.w*S3,CASTLE2.h*S3),
 new MAT3({map:tex3("assets/ground-stone.jpg",31,23),color:0x9a94a8}), /* 與北城地板同尺寸同貼圖密度 */
 CASTLE2.x+CASTLE2.w/2,CASTLE2.y+CASTLE2.h/2,0.85);
@@ -10270,9 +10396,10 @@ scene.add(g);
 /* 外城左右兩門＋內城一門（可開合的 3D 大門，各自破損） */
 G3.gateDoorList=GATE_OBJS.map(function(o){return{obj:o,doors:buildGate3(scene,o.x,o.y,0x3a2818,0xb8912f,false,o.side)};});
 G3.innerDoorList=INNER_OBJS.map(function(o){return{obj:o,doors:buildGate3(scene,o.x,o.y,0x5a3c22,0xb8912f,true,o.side)};});
+G3.southDoorList=SOUTH_GATES.map(function(o){return{obj:o,doors:buildGate3(scene,o.x,o.y,0x2e1a3a,0xc084fc,o.inner,o.side)};}); /* 南城艾爾摩城：兩個外城門＋一個內城門（紫黑門扇） */
 G3.gateDoors=G3.gateDoorList[0].doors;G3.innerDoors=G3.innerDoorList[0].doors;
-/* 三城門橫匾（東/西門轉90度） */
-GATE_OBJS.concat(INNER_OBJS).forEach(function(gt){
+/* 六城門橫匾（北城亞丁城三門＋南城艾爾摩城三門，東/西門轉90度） */
+GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES).forEach(function(gt){
 var lintel=new THREE.Mesh(new THREE.BoxGeometry(21.5,2.4,6.0),
 new MAT3({color:gt.inner?0xc9a227:0x6e1e2e}));
 setPos3(lintel,gt.x,gt.y,142);
@@ -10854,6 +10981,7 @@ G3.innerWallMats.forEach(function(m){m.opacity=innerOp;});
 /* 城門開合動畫 */
 if(G3.gateDoorList)G3.gateDoorList.forEach(function(r){syncGate3(r.doors,r.obj.broken,dt);});
 if(G3.innerDoorList)G3.innerDoorList.forEach(function(r){syncGate3(r.doors,r.obj.broken,dt);});
+if(G3.southDoorList)G3.southDoorList.forEach(function(r){syncGate3(r.doors,r.obj.broken||postSiege,dt);}); /* 艾爾摩城三門：攻破或雙城對戰時打開 */
 /* 皇冠三態：封印在中庭守護塔頂 → 打破守護塔掉落正中央 → 持冠君主頭上 */
 G3.throneCrown.crown.visible=false;G3.throneCrown.glow.visible=false;
 if(G3.guardTower){var gt3=G3.guardTower;
@@ -11314,14 +11442,14 @@ label(z.x,z.y-z.r*.7,60,"🐺 "+z.name,"#cfe8a8",12.5,"700");
 });
 /* 兩座城標籤＋雙城對戰城堡耐久 */
 if(nearCam(CX,CASTLE.y+CASTLE.h/2,2600))
-label(CX,CASTLE.y+120,300,dualActive()?"👑 北城·反王肯恩城 "+Math.ceil(DUAL.hp[0]/DUAL.maxHp*100)+"%（"+dualSideNames(0)+"）":"👑 北城·反王肯恩城","#ffe9a8",16);
+label(CX,CASTLE.y+120,300,dualActive()?"👑 北城·亞丁城 "+Math.ceil(DUAL.hp[0]/DUAL.maxHp*100)+"%（"+dualSideNames(0)+"）":"👑 北城·亞丁城","#ffe9a8",16);
 if(dualActive()&&nearCam(CX,CASTLE.y+CASTLE.h/2,2600))bar(CX,CASTLE.y+120,278,170,DUAL.hp[0]/DUAL.maxHp,"#b87714",8);
 if(nearCam(CX,CASTLE2.y+CASTLE2.h/2,2600))
-label(CX,CASTLE2.y+CASTLE2.h-120,300,dualActive()?"🔮 南城·賽尼斯城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"%（"+dualSideNames(1)+"）":"🔮 南城·賽尼斯城","#e9d5ff",16);
+label(CX,CASTLE2.y+CASTLE2.h-120,300,dualActive()?"🔮 南城·艾爾摩城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"%（"+dualSideNames(1)+"）":"🔮 南城·艾爾摩城","#e9d5ff",16);
 if(dualActive()&&nearCam(CX,CASTLE2.y+CASTLE2.h/2,2600))bar(CX,CASTLE2.y+CASTLE2.h-120,278,170,DUAL.hp[1]/DUAL.maxHp,"#7c3aed",8);
 /* 城門/內城門血條 */
 if(phase===2){
-GATE_OBJS.concat(INNER_OBJS).forEach(function(o){ /* 三城門各自血條 */
+GATE_OBJS.concat(INNER_OBJS).concat(SOUTH_GATES).forEach(function(o){ /* 北城亞丁城三門＋南城艾爾摩城三門各自血條 */
   if(!nearCam(o.x,o.y,2400))return;
   label(o.x,o.y,168,o.broken?"💥 "+o.name+"已攻破":"🏰 "+o.name+" "+Math.ceil(Math.max(0,o.hp)/o.maxHp*100)+"%",
     o.broken?"#2e7a44":"#fca5a5",15);
@@ -11889,7 +12017,7 @@ function drawCastle2Keep(now){ /* 南城主塔：紫頂石塔＋金球＋南城�
   ctx.beginPath();ctx.moveTo(c.x,c.y-H-138);ctx.lineTo(c.x+38,c.y-H-129+wav);ctx.lineTo(c.x,c.y-H-118);ctx.closePath();ctx.fill();
   ctx.font="900 15px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(0,0,0,.92)";ctx.lineWidth=4;
-  var lab=dualActive()?"🔮 南城·賽尼斯城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"%":"🔮 南城·賽尼斯城主塔";
+  var lab=dualActive()?"🔮 南城·艾爾摩城 "+Math.ceil(DUAL.hp[1]/DUAL.maxHp*100)+"%":"🔮 南城·艾爾摩城主塔";
   ctx.strokeText(lab,c.x,c.y-H-150);ctx.fillStyle="#e9d5ff";ctx.fillText(lab,c.x,c.y-H-150);
 }
 function drawGuardTower(now){ /* 守護塔：王座後方三層高塔，王冠封印在塔頂，打倒才掉落到王座 */
@@ -13995,9 +14123,9 @@ syncAutoBtn();
 var lastAiShout=0;
 function pickLine(arr){return fixedCyclePick(arr,"line:"+((arr&&arr[0]&&arr[0].name)||(arr&&arr[0])||"").toString().slice(0,6)+":"+arr.length);} /* 喊話/台詞固定依序輪替 */
 var SHOUT_HUNT=["打怪掉金幣了！自動撿起來，存夠去商店抽獎箱抽裝備技能書！","金幣跨輪保留，存夠了買盟屋，旗幟掛起來全血盟都變強！","野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","六個村莊距離拉遠各有官道，攻城沿自己村的路長途奔襲！","沒血就回村瞬間滿血，野怪不會追進村，村莊變大更安全！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","食人妖精經驗高，騎士頂前面，魔法師注意敵人 PK！","血盟經驗共享！我在遠處打怪，你們也分得到經驗，一起升級！","怪掉裝備了！地上發光的那件自動撿起來穿上，重覆的還能強化+1到+100！","升級了！血量攻擊都變強了！","被打就回村，安全區裡回血又不能 PK，補好再出來！","黑暗妖精暗影隱身了！小心背刺，貼近才能發現他！","世界王出現了！組隊圍攻，固定長間隔掉神話裝備！","毒刃中毒了！持續掉血，快回村解毒！"];
-var SHOUT_GATE=["敢來的都是勇者！跟我衝，進去就是亂一波！","人越多越敢衝！全部壓上城門口，造勢喊起來！","進去兩秒被鎖定也要衝，倒下復活再衝！","🌌 傳說級攻城！拼命搶城！集中火力打外城門，打破再衝內城門！","黑暗妖精暗影隱身切後排，毒刃背刺持冠君主！","奇岩城三城門左右兩層塔樓共有六名警衛弓箭手守城門兩側，魔法師先壓制他們！","騎士頂前面打城門，妖精後排輸出，不准退！","城門血量在掉了，全部壓上破門，王座就在裡面！"];
-var SHOUT_DEFEND=["守住外城門與內城門！守住中庭守護塔，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！","六名警衛弓箭手在三城門左右兩層塔樓上射擊，我們內城門自由進出、退到門後反撲！","君主鎮守王座，我們在奇岩城裡重生，拼命防守！","低血就按回捲回城，瞬間滿血滿魔再守王座！"];
-var SHOUT_CROWN_WIN=["🌌 傳說級奪冠慶典！王冠到手！全軍入主奇岩城，守住兩道城門與王座！","稱王了！敵人傳送回村莊了，我們在奇岩城裡重生、內城門自由進出，門口佈防！"];
+var SHOUT_GATE=["敢來的都是勇者！跟我衝，進去就是亂一波！","人越多越敢衝！全部壓上城門口，造勢喊起來！","進去兩秒被鎖定也要衝，倒下復活再衝！","🌌 傳說級攻城！拼命搶城！集中火力打外城門，打破再衝內城門！","黑暗妖精暗影隱身切後排，毒刃背刺持冠君主！","亞丁城三城門左右兩層塔樓共有六名警衛弓箭手守城門兩側，魔法師先壓制他們！","騎士頂前面打城門，妖精後排輸出，不准退！","城門血量在掉了，全部壓上破門，王座就在裡面！"];
+var SHOUT_DEFEND=["守住外城門與內城門！守住中庭守護塔，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！","六名警衛弓箭手在三城門左右兩層塔樓上射擊，我們內城門自由進出、退到門後反撲！","君主鎮守王座，我們在亞丁城裡重生，拼命防守！","低血就按回捲回城，瞬間滿血滿魔再守王座！"];
+var SHOUT_CROWN_WIN=["🌌 傳說級奪冠慶典！王冠到手！全軍入主亞丁城，守住兩道城門與王座！","稱王了！敵人傳送回村莊了，我們在亞丁城裡重生、內城門自由進出，門口佈防！"];
 var SHOUT_CROWN_LOSE=["可惡，被傳送回村莊了…重新集結拼命搶城！","還沒結束！破外城左／右門、破內城門、打中庭守護塔掉皇冠，王冠再搶回來！"];
 var SHOUT_RESPAWN=["復活了，馬上回城門拼命搶城！","復活了，這次跟緊君主破兩道門打反王肯恩！","買了盟屋就能在亞丁城鎮復活，亞丁離城遠了點但比自己村莊近！"];
 var SHOUT_HELP=["君主倒了！快掩護，別讓王冠被搶走！","求援！內城門這邊快撐不住了！","治療跟上，前排快沒血了，低血就回村！"];
@@ -15301,8 +15429,8 @@ function netApplyState(st,force){
     hideWin();
     $("hud").style.display="block";
     running=true;
-    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）","🐺");}
-    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
+    if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）","🐺");}
+    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
     feed("🌐 唯一一局本輪自動開始，已同步進入戰場（每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣與累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -15373,7 +15501,7 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
       matchState="settlement";lastWinner=st.winner;pendingClass=null;
       if(netJustJoined)netJustJoined=false;else countMyCareer(st.winner);
       if(joined){syncPhaseMusic();
-        playTransition("settle","🏆 唯一一局結算",(lastWinner>=0?FACTIONS[lastWinner].name:"")+" 贏得奇岩城 — 下一輪即將自動開始，可重選職業","🏆");
+        playTransition("settle","🏆 唯一一局結算",(lastWinner>=0?FACTIONS[lastWinner].name:"")+" 贏得亞丁城 — 下一輪即將自動開始，可重選職業","🏆");
         }
     }
     settleLeft=clamp(Number(st.settle)||0,0,SETTLE_TIME);
@@ -15476,13 +15604,13 @@ t:0,life:45,claimedBy:null,claimT:0};
 }).filter(Boolean);
   if(!prevPost&&postSiege&&phase===2){
 syncPhaseMusic(); /* 攻城 → 雙城對戰：奪冠盟榮耀風、其他野外音樂 */
-playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",DUAL?"北城反王肯恩城（"+dualSideNames(0)+"）對南城賽尼斯城（"+dualSideNames(1)+"）— 其他血盟自由加入北城／南城陣營，攻打對方城堡！":"兩城互相打，其他血盟自由加入北城／南城陣營！","⚔️");
-announce("⚔️ 攻城結束！雙城對戰 3 分鐘",DUAL?"北城·反王肯恩城（"+dualSideNames(0)+"）對南城·賽尼斯城（"+dualSideNames(1)+"）— 兩軍在亞丁城鎮交戰，攻打對方城堡！":"兩城互相打，其他血盟自由加入陣營！");
+playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",DUAL?"北城亞丁城（"+dualSideNames(0)+"）對南城艾爾摩城（"+dualSideNames(1)+"）— 其他血盟自由加入北城／南城陣營，攻打對方城堡！":"兩城互相打，其他血盟自由加入北城／南城陣營！","⚔️");
+announce("⚔️ 攻城結束！雙城對戰 3 分鐘",DUAL?"北城·亞丁城（"+dualSideNames(0)+"）對南城·艾爾摩城（"+dualSideNames(1)+"）— 兩軍在亞丁城鎮交戰，攻打對方城堡！":"兩城互相打，其他血盟自由加入陣營！");
 }
   if(prevPhase===1&&phase===2){
 syncPhaseMusic(); /* 野外 → 攻城音樂 */
-playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟自由加入北城／南城陣營）（電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
-announce("🔥 敢來的都是勇者！攻城開始！","破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主；之後再打破中庭守護塔掉皇冠即可易主，不需殺君主，奇岩城外城左右兩門、內城一門、六名警衛弓箭手守城！");
+playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"＋攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（電腦會自己打怪打人） — 外城左門或右門進攻、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
+announce("🔥 敢來的都是勇者！攻城開始！","破外城左門或右門、破內城唯一城門，打破中庭守護塔掉皇冠可奪，不需再殺君主；之後再打破中庭守護塔掉皇冠即可易主，不需殺君主，亞丁城外城左右兩門、內城一門、六名警衛弓箭手守城！");
 }
 if(!prevGate&&gateBroken){feed("💥 外城門被攻破！衝進去打破內城門！");sfx("gateBreak",GATE.x,GATE.y,1.7);}
 if(!prevInner&&innerBroken){feed("💥 內城門被攻破！衝進王座大廳打倒反王肯恩！");sfx("gateBreak",INNER_GATE.x,INNER_GATE.y,1.7);}
@@ -15497,8 +15625,8 @@ feed("👑 皇冠已從守護塔掉落，打破守護塔的血盟直接奪冠！
 if(crownHolder>=0&&crownHolder!==prevHolder&&!postSiege){
 playCrownMusic(); /* 攻城 → 奪冠音樂（只有奪冠血盟聽得到） */
 expelNonChampionsFromCastle(crownHolder); /* 連線端同步清城：城內非奪冠盟全傳回盟屋／村莊（房主位置同步隨後校正） */
-playTransition("crown","👑 "+FACTIONS[crownHolder].name+" 奪冠！","持冠血盟入主奇岩城守城，城內非奪冠血盟全部傳回村莊或盟屋 — 再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主","👑");
-announce(FACTIONS[crownHolder].name+" 奪得王冠！","持冠血盟入主奇岩城、在奇岩城裡重生、內城門自由進出；在城內的非奪冠血盟全部被傳回村莊或盟屋（有盟屋回盟屋、沒盟屋回自己村，城外留在原地），外城門、內城門修復；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主！");
+playTransition("crown","👑 "+FACTIONS[crownHolder].name+" 奪冠！","持冠血盟入主亞丁城守城，城內非奪冠血盟全部傳回村莊或盟屋 — 再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主","👑");
+announce(FACTIONS[crownHolder].name+" 奪得王冠！","持冠血盟入主亞丁城、在亞丁城裡重生、內城門自由進出；在城內的非奪冠血盟全部被傳回村莊或盟屋（有盟屋回盟屋、沒盟屋回自己村，城外留在原地），外城門、內城門修復；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主！");
 }
   updateNetLabel();
   if(force||performance.now()-(netApplyState._hudAt||0)>350){netApplyState._hudAt=performance.now();updateHUD(true);} /* HUD節流：同步包不搶幀 */

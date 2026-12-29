@@ -161,7 +161,7 @@ var GUIDE=[
   done:function(){return num(st.daily.mob)>0||(num(myProg().level)||1)>1;}},
  {id:"shop",ic:"🛒",name:"逛商店或變身卡",desc:"B 鍵開商店買裝備學技能、G 鍵開變身卡／娃娃／強化",
   done:function(){return !!st.guide.shop;}},
- {id:"siege",ic:"🏰",name:"進入攻城階段",desc:"一般攻城 3 分鐘（有三名玩家變大攻城 5 分鐘）破外城左／右門（攻城音樂）、攻城結束後雙城對戰3分鐘（北城反王肯恩城對南城賽尼斯城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊15對15、警衛上箭塔守城）；破門路線：外城左／右門→內城一門→打破中庭守護塔掉皇冠可奪，不需再殺君主",
+ {id:"siege",ic:"🏰",name:"進入攻城階段",desc:"一般攻城 3 分鐘（有三名玩家變大攻城 5 分鐘）破外城左／右門（攻城音樂）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊15對15、警衛上箭塔守城）；破門路線：外城左／右門→內城一門→打破中庭守護塔掉皇冠可奪，不需再殺君主",
   done:function(){return !!st.guide.siege||careerVal("matches")>0;}},
  {id:"finish",ic:"🏆",name:"完成一場攻城戰",desc:"結算後電腦自動開下一輪；等級每輪歸1級，只有金幣跨輪保留，技能/裝備每輪歸0",
   done:function(){return careerVal("matches")>0;}},
