@@ -25,10 +25,10 @@ function fixedCyclePick(arr,key){ /* 依序輪替：喊話/音樂/音效/台詞�
 function boxRand(a,b){return a+Math.random()*(b-a);} /* 抽獎箱專用真隨機（唯一保留） */
 /* ================= 世界設定：大城堡＋兩層城門（外城門／內城門，左右各兩層塔樓）＋守護塔封王冠 ================= */
 var WORLD={w:7100,h:5390}; /* 🗺️ 六組共30人地圖：7100×5390，兩座城大小一樣（各2100×1460、南北鏡像、城牆塔樓配置相同），主村、六血盟村莊與出生地每輪固定 */
-var CX=3550,CY=2590; // 地圖中軸與中心（官道／城門／亞丁城鎮都在中軸上；CY=3D原點）
+var CX=3550,CY=2590; // 地圖中軸（CY=3D原點）；地圖正中央=（WORLD.w/2, WORLD.h/2）=（3550,2695），主村就固定在正中央
 var CASTLE={x:CX-1050,y:270,w:2100,h:1460}; /* 城堡做大：寬2100×深1460（原1560×1080），參考天堂經典版亞丁城：灰石大磚高牆、藍灰尖塔、垂掛旗幟；主城每輪隨機落點（西／中／東） */
 var INNER_CASTLE={x:CX-555,y:635,w:1110,h:730};    /* 內城做大：中庭守護塔四周的內城牆，只有一個城門（南側內城門），中庭寬敞不擠 */
-var GATE={x:CX,y:1730};                           // 外城南牆中點（官道匯集點）
+var GATE={x:CX,y:1730};                           // 北城外城南牆中點（主村往北路線的城前終點）
 var GATE_S={x:CX,y:1730},GATE_N={x:CX,y:270},GATE_W={x:CX-1050,y:1000},GATE_E={x:CX+1050,y:1000}; /* 外城只有左側（西）與右側（東）兩邊城門；南北牆完整無門，破左門或右門進外城庭院 */
 var GATE_L=GATE_W,GATE_R=GATE_E;    /* 外城左門／右門（同一物件，搬移時只移一次） */
 var GATE_OUT={x:CX,y:1875},GATE_IN={x:CX,y:1600};
@@ -50,7 +50,7 @@ var WITCH_HOME0={x:CX-205,y:4520};                // 魔女賽尼斯在南城艾
 var CASTLE2={x:CX-1050,y:3660,w:2100,h:1460};      /* 南城艾爾摩城外城：與北城 CASTLE 大小完全一樣（2100×1460），南北鏡像對望 */
 var CASTLE2_INNER={x:CX-555,y:4025,w:1110,h:730};  /* 南城內城：與北城內城一樣大（1110×730），鏡像位置 */
 var CASTLE2_GATE={x:CX,y:3660};                    /* 南城北牆正面中點（雙城對戰攻打目標，與北城南牆正面鏡像） */
-var CASTLE2_GATE_W={x:CX-1050,y:4390},CASTLE2_GATE_E={x:CX+1050,y:4390}; /* 南城艾爾摩城兩個外城門：外城左門／右門（與北城一樣左右兩門，門扇有血量可攻破） */
+var CASTLE2_GATE_W={x:CX-1050,y:4390},CASTLE2_GATE_E={x:CX+1050,y:4390}; /* 南城艾爾摩城左右外城門兩個：左門在西牆、右門在東牆（與北城一樣左右兩門，門扇有血量、要打破才能進） */
 var CASTLE2_INNER_GATE={x:CX,y:4025};              /* 南城艾爾摩城一個內城門：內城北門（面向北城，與北城內城南門鏡像，門扇有血量可攻破） */
 var CASTLE2_KEEP={x:CX,y:4390};                    /* 南城守護塔（內城中庭正中央，與北城守護塔鏡像，打破掉王冠） */
 var CASTLE2_THRONE={x:CX,y:4600};                  /* 南城王座（賽尼斯守在王座旁，與北城王座鏡像） */
@@ -89,7 +89,7 @@ var POST_TIME=3*60;           /* 第三階段：攻城結束後雙城對戰三�
 var postSiege=false;          /* true=攻城結束後雙城對戰階段（最後3分鐘） */
 function isHuntPhase(){return phase===1||postSiege;} /* 打怪階段或雙城對戰：撿裝/技能照野外規則（雙城不刷野怪，索敵另走 dualThink） */
 /* 六個安全區村莊：六支血盟各有一個自己的石造城鎮，沿城門南方大弧線等角分佈八處（每輪固定位置、離城門等距），
-每個村莊離城門距離相近、野外空間大，各有一條官道通往城門；
+每個村莊離城門距離相近、野外空間大，各有一條路線連到地圖正中央的主村；
 出生與重生在自己血盟村莊，村內回血回魔、不可 PK，野怪不進任何村莊 */
 var VILLAGES=[ /* 六個血盟村莊（六組、共30人）：固定弧形佈局——以城門為圓心半徑3000、南方半圓等角分佈六村，離城門距離相同保公平、每輪位置固定不變（主城與主村也固定） */
 {name:"說話之島",x:6505,y:2396,rx:340,ry:220},
@@ -99,12 +99,28 @@ var VILLAGES=[ /* 六個血盟村莊（六組、共30人）：固定弧形佈局
 {name:"海音村",x:1321,y:3882,rx:340,ry:220},
 {name:"古魯丁村",x:595,y:2396,rx:340,ry:220},
 ];
-/* 亞丁城鎮：亞丁城正南方遠處的大型中立安全區（離外城門約 1420、村北緣離城門也超過 1000，比以前離城更遠；
-   六條官道匯集處），有商店 NPC、噴泉、市集與盟屋空地；
+/* 主村亞丁城鎮：在地圖正中央（3550,2695＝WORLD 7100×5390 的正中心，北城亞丁城與南城艾爾摩城之間等距），
+   大型中立安全區；路線也連著他——六個血盟村莊各有一條路線通到主村，主村再往北連北城、往南連南城，
+   全部路線以主村為樞紐匯集。有商店 NPC、噴泉、市集與盟屋空地；
    買盟屋後攻城階段死亡在亞丁城鎮復活、沒買盟屋仍回自己血盟村莊（購買後立即生效），打怪階段復活在自己血盟村莊；村內不可 PK、野怪不進 */
 VILLAGES.forEach(function(v){v.rx=405;v.ry=262;}); /* 六村固定弧形位置不縮放，只放大村莊範圍不擠 */
-var MAIN_VILLAGE={name:"亞丁城鎮",x:CX,y:2950,rx:625,ry:398,main:true}; /* 主村做大：亞丁城鎮安全區擴大 */
-var ALL_SAFE=VILLAGES.concat([MAIN_VILLAGE]); /* 全部安全區：六血盟村莊＋主村亞丁城鎮（主村固定正南方） */
+var MAP_CENTER={x:WORLD.w/2,y:WORLD.h/2}; /* 地圖正中央（3550,2695） */
+var MAIN_VILLAGE={name:"亞丁城鎮",x:MAP_CENTER.x,y:MAP_CENTER.y,rx:625,ry:398,main:true}; /* 主村在地圖正中央：亞丁城鎮安全區擴大，北距北城南牆、南距南城北牆各965等距 */
+var SOUTH_ROAD_END={x:CX,y:3515}; /* 主村往南路線終點：南城艾爾摩城北牆前（城牆 y=3660 前145） */
+/* 路線樞紐（路線也連著主村）：六村→主村（正中央）＋主村→北城城前＋主村→南城城前，共八段；
+   3D官道、2D地面、小地圖/世界地圖、官道疾行與樹木避讓共用同一組路段，永遠一致。路段物件重用不重建（防LAG）。 */
+var ROAD_SEGS=[];for(var _ri=0;_ri<8;_ri++)ROAD_SEGS.push({ax:0,ay:0,bx:0,by:0,color:"#ffd75e",label:""});
+function roadSegments(){
+  for(var i=0;i<VILLAGES.length;i++){var v=VILLAGES[i],s=ROAD_SEGS[i];
+    s.ax=v.x;s.ay=v.y-40;s.bx=MAIN_VILLAGE.x;s.by=MAIN_VILLAGE.y;
+    s.color=(typeof FACTIONS!=="undefined"&&FACTIONS[i])?FACTIONS[i].color:"#ffd75e";
+    s.label="🛣️ "+v.name+" → 主村（地圖正中央）";}
+  var sn=ROAD_SEGS[6];sn.ax=MAIN_VILLAGE.x;sn.ay=MAIN_VILLAGE.y;sn.bx=GATE_OUT.x;sn.by=GATE_OUT.y;
+  sn.color="#ffd75e";sn.label="🛣️ 主村 → 北城·亞丁城";
+  var ss=ROAD_SEGS[7];ss.ax=MAIN_VILLAGE.x;ss.ay=MAIN_VILLAGE.y;ss.bx=SOUTH_ROAD_END.x;ss.by=SOUTH_ROAD_END.y;
+  ss.color="#c4b5fd";ss.label="🛣️ 主村 → 南城·艾爾摩城";
+  return ROAD_SEGS;}
+var ALL_SAFE=VILLAGES.concat([MAIN_VILLAGE]); /* 全部安全區：六血盟村莊＋主村亞丁城鎮（主村在地圖正中央） */
 /* 商店 NPC：每個村莊一名（站在村裡有招牌），亞丁城鎮兩名（道具裝備商人／技能導師）；點 NPC 或商店按鈕開商店 */
 var SHOP_NPCS=[];
 VILLAGES.forEach(function(v,vi){SHOP_NPCS.push({x:v.x+125,y:v.y-30,f:vi,vil:vi,cls:"mage",label:"🛒 商店NPC",sub:"只有抽獎箱"});});
@@ -378,9 +394,9 @@ function moveMainVillage(nx,ny){ /* 主村隨機搬移：盟屋地/商店NPC/房
   if(typeof rebuildObstacles==="function")rebuildObstacles();
   if(typeof groundCache!=="undefined")groundCache=null;
 }
-function randomizeCastleMain(rnd){ /* 固定落點：主城固定地圖中央、主村固定正南方，每輪不變 */
+function randomizeCastleMain(rnd){ /* 固定落點：北城在北、南城在南、主村在地圖正中央，每輪不變 */
   shiftCastleTo(0,0);
-  moveMainVillage(CX,2950);
+  moveMainVillage(MAP_CENTER.x,MAP_CENTER.y); /* 主村在地圖正中央（3550,2695），路線樞紐 */
 }
 function relayoutVillageData(){ /* 村莊搬家後同步出生點/商店NPC/房屋/設施/守衛/火把/碰撞（主村盟屋地不動） */
   VILLAGES.forEach(function(v,i){var so=FACTIONS[i].spawnOff||{x:0,y:-78};FACTIONS[i].spawn.x=v.x+so.x;FACTIONS[i].spawn.y=v.y+so.y;FACTIONS[i].side=v.name;});
@@ -396,13 +412,13 @@ function relayoutVillageData(){ /* 村莊搬家後同步出生點/商店NPC/房�
 function applyVillageVisual(){ /* 村莊固定位置套到 3D：只搬移既有物件/更新實例矩陣，不重建場景、不卡頓 */
   if(typeof G3==="undefined"||!G3.ready||typeof THREE==="undefined")return;
   try{
-    if(G3.roads)G3.roads.forEach(function(r,i){var v=VILLAGES[i];if(!v)return;
-      var dx=GATE_OUT.x-v.x,dy=GATE_OUT.y-(v.y-40),len=Math.hypot(dx,dy);
+    if(G3.roads){var _segs=roadSegments();G3.roads.forEach(function(r,i){var s=_segs[i];if(!s)return;
+      var dx=s.bx-s.ax,dy=s.by-s.ay,len=Math.hypot(dx,dy)||1;
       r.road.scale.x=len/r.baseLen;r.edge.scale.x=len/r.baseLen;
       r.road.rotation.y=-Math.atan2(dy,dx);r.edge.rotation.y=-Math.atan2(dy,dx);
-      setPos3(r.road,(v.x+GATE_OUT.x)/2,(v.y-40+GATE_OUT.y)/2,0.7);
-      setPos3(r.edge,(v.x+GATE_OUT.x)/2,(v.y-40+GATE_OUT.y)/2,0.95);
-      if(r.tex)r.tex.repeat.set(len/68,1.15);});
+      setPos3(r.road,(s.ax+s.bx)/2,(s.ay+s.by)/2,0.7);
+      setPos3(r.edge,(s.ax+s.bx)/2,(s.ay+s.by)/2,0.95);
+      if(r.tex)r.tex.repeat.set(len/68,1.15);});} /* 八段路線以地圖正中央主村為樞紐：六村→主村、主村→北城、主村→南城 */
     if(G3.safeVisuals)G3.safeVisuals.forEach(function(sv){
       setPos3(sv.plaza,sv.v.x,sv.v.y,0.8);setPos3(sv.ring,sv.v.x,sv.v.y,1.15);setPos3(sv.glow,sv.v.x,sv.v.y,1.0);});
     if(G3.fountainGroups)G3.fountainGroups.forEach(function(g,i){var v=ALL_SAFE[i];if(v)setPos3(g,v.x,v.y,0);});
@@ -586,7 +602,7 @@ var TREES=[],TORCHES=[],FENCES=[];
     var x=60+rnd()*(WORLD.w-120),y=60+rnd()*(WORLD.h-120);
     if(x>CASTLE.x-90&&x<CASTLE.x+CASTLE.w+90&&y>CASTLE.y-90&&y<CASTLE.y+CASTLE.h+90)continue;
     if(x>CASTLE2.x-90&&x<CASTLE2.x+CASTLE2.w+90&&y>CASTLE2.y-90&&y<CASTLE2.y+CASTLE2.h+90)continue; /* 南城內不長樹 */
-    if(onRoad(x,y,100))continue; /* 六條官道上不長樹 */
+    if(onRoad(x,y,100))continue; /* 連著主村的八段路線上不長樹 */
     var inVil=false;
     for(var vi2=0;vi2<ALL_SAFE.length;vi2++){var vv=ALL_SAFE[vi2];
       var dvx=(x-vv.x)/(vv.rx+70),dvy=(y-vv.y)/(vv.ry+70);
@@ -3673,12 +3689,12 @@ var GATE_OBJ=GATE_OBJS[0];
 var INNER_MAX=1800,innerHp=INNER_MAX,innerBroken=false,innerWarn={}; /* 內城一個城門固定1800血，永遠不變 */
 var INNER_OBJS=[makeGateObj(INNER_S,"s",true,"內城門",INNER_MAX,-97)]; /* 北城亞丁城內城只有一個城門 */
 var INNER_OBJ=INNER_OBJS[0];
-/* ===== 南城艾爾摩城城門（2026-12-29）：兩個外城門＋一個內城門，門扇有血量、擋路、要打破才能進 =====
-   賽尼斯在南城艾爾摩城守王座；要進南城先破艾爾摩城外城左門或右門、再破內城門進內城打守護塔掉王冠。
+/* ===== 南城艾爾摩城城門：左右外城門兩個＋內城門一個，門扇有血量、擋路、要打破才能進 =====
+   賽尼斯在南城艾爾摩城守王座；要進南城先打破艾爾摩城左外城門或右外城門進庭院、再打破內城門進內城，打破南城守護塔就能拿王冠（掉王冠奪冠）。
    雙城對戰也一樣：南城城門關閉，北邊軍要打破外城門與內城門才能進去打守護塔（守方自己可自由進出），
    與北城亞丁城三門規則一致。 */
 var SOUTH_GATE_OBJS=[makeGateObj(CASTLE2_GATE_W,"w",false,"艾爾摩城外城左門",GATE_MAX,-93),
- makeGateObj(CASTLE2_GATE_E,"e",false,"艾爾摩城外城右門",GATE_MAX,-93)]; /* 南城兩個外城門 */
+ makeGateObj(CASTLE2_GATE_E,"e",false,"艾爾摩城外城右門",GATE_MAX,-93)]; /* 南城左右外城門兩個：左門西牆、右門東牆，要打破才能進 */
 var SOUTH_INNER_OBJ=makeGateObj(CASTLE2_INNER_GATE,"n",true,"艾爾摩城內城門",INNER_MAX,-92); /* 南城一個內城門 */
 var SOUTH_GATES=SOUTH_GATE_OBJS.concat([SOUTH_INNER_OBJ]);
 SOUTH_GATES.forEach(function(o){o.south=true;o.isSouthGate=true;o.isGate=false;o.isInnerGate=false;});
@@ -4321,8 +4337,8 @@ function currentZoneInfo(u){ /* 開放世界區域判定：主城／村莊／獵
   if(z2===1)return{name:"南城艾爾摩城庭院",sub:"🏰 艾爾摩城兩個外城門、一個內城門（城門要打破才能進）· 破內城門進內城打守護塔掉王冠 · 城牆八名弓手、城內八名城堡警衛會打人"};
   if(inCastle2(u.x,u.y))return{name:"南城 · 艾爾摩城",sub:"🏰 與北城亞丁城大小一樣、南北對望，兩城都會攻擊"};
   if(inMainVillage(u.x,u.y))return dualActive()
-    ?{name:"亞丁城鎮 · 雙城戰場",sub:"⚔️ 兩城之間交戰區 · 安全區暫停，兩軍在此互打"}
-    :{name:"亞丁城鎮",sub:"🕊️ 中立安全區 · 商店 NPC · 盟屋"};
+    ?{name:"亞丁城鎮 · 雙城戰場",sub:"⚔️ 地圖正中央主村 · 兩城之間交戰區 · 安全區暫停，兩軍在此互打"}
+    :{name:"亞丁城鎮 · 主村",sub:"🏰 主村在地圖正中央 · 路線連著六村與南北兩城 · 🕊️ 中立安全區 · 商店 NPC · 盟屋"};
   for(var i=0;i<VILLAGES.length;i++){var v=VILLAGES[i];
     var dx=(u.x-v.x)/v.rx,dy=(u.y-v.y)/v.ry;
     if(dx*dx+dy*dy<=1)return{name:v.name,sub:(i===u.faction?"🏠 自己血盟村莊 · 安全區瞬間滿血":"🕊️ 安全區 · 村內不可 PK")};}
@@ -4381,10 +4397,11 @@ function drawMapStatic(c,W,H,labels){ /* 靜態底圖：荒原、官道、獵場
     c.fillStyle="rgba(74,222,128,.10)";c.fill();c.strokeStyle="rgba(74,222,128,.35)";c.stroke();
     if(labels){c.fillStyle="rgba(187,247,208,.85)";c.font="700 13px sans-serif";c.textAlign="center";
       c.fillText("🐺"+hz.name,hz.x*sx,hz.y*sy+4);}});
-  c.strokeStyle="rgba(232,220,192,.4)";c.lineWidth=Math.max(1.5,W/420);
-  VILLAGES.forEach(function(v){c.beginPath();c.moveTo(v.x*sx,v.y*sy);
-    c.quadraticCurveTo((v.x+CX)/2*sx,(v.y+1500)/2*sy+120*sy,GATE_OUT.x*sx,GATE_OUT.y*sy);c.stroke();});
-  c.beginPath();c.moveTo(MAIN_VILLAGE.x*sx,MAIN_VILLAGE.y*sy);c.lineTo(GATE_OUT.x*sx,GATE_OUT.y*sy);c.stroke();
+  /* 路線以地圖正中央主村為樞紐：六村→主村、主村→北城、主村→南城（路線也連著主村） */
+  roadSegments().forEach(function(s,si){
+    c.strokeStyle=si<6?"rgba(232,220,192,.4)":(si===6?"rgba(255,215,94,.75)":"rgba(196,181,253,.75)");
+    c.lineWidth=Math.max(1.5,W/420)*(si<6?1:1.5);
+    c.beginPath();c.moveTo(s.ax*sx,s.ay*sy);c.lineTo(s.bx*sx,s.by*sy);c.stroke();});
   function town(x,y,rx,ry,col,name,icon){
     c.beginPath();c.ellipse(x*sx,y*sy,rx*sx,ry*sy,0,0,7);
     c.fillStyle=col+"33";c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();
@@ -4393,7 +4410,7 @@ function drawMapStatic(c,W,H,labels){ /* 靜態底圖：荒原、官道、獵場
     if(labels){c.font="900 16px sans-serif";c.fillText(name,x*sx,y*sy+ry*sy+19);}
   }
   VILLAGES.forEach(function(v,i){town(v.x,v.y,v.rx,v.ry,FACTIONS[i].color,v.name,FACTIONS[i].icon);});
-  town(MAIN_VILLAGE.x,MAIN_VILLAGE.y,MAIN_VILLAGE.rx,MAIN_VILLAGE.ry,"#ffd75e","亞丁城鎮","🏰");
+  town(MAIN_VILLAGE.x,MAIN_VILLAGE.y,MAIN_VILLAGE.rx,MAIN_VILLAGE.ry,"#ffd75e","亞丁城鎮·主村（地圖正中央）","🏰"); /* 主村在地圖正中央，八條路線在此匯集 */
   c.fillStyle="rgba(120,90,40,.55)";c.strokeStyle="#ffd75e";c.lineWidth=2.5;
   c.fillRect(CASTLE.x*sx,CASTLE.y*sy,CASTLE.w*sx,CASTLE.h*sy);
   c.strokeRect(CASTLE.x*sx,CASTLE.y*sy,CASTLE.w*sx,CASTLE.h*sy);
@@ -4805,14 +4822,12 @@ function inSafe(x,y){ /* 任一村莊內都是安全區（含亞丁城鎮）：�
     if(dx*dx+dy*dy<=1)return true;}
   return false;
 }
-function onRoad(x,y,pad){ /* 是否在任一條村莊—城門官道上（疾行範圍） */
-  if(y<GATE.y+10)return false;
-  var lim=pad||88;
-  for(var i=0;i<VILLAGES.length;i++){var v=VILLAGES[i];
-    var ax=v.x,ay=v.y-40,bx=GATE_OUT.x,by=GATE_OUT.y;
-    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
-    var t=len2?((x-ax)*dx+(y-ay)*dy)/len2:0;t=t<0?0:t>1?1:t;
-    if(Math.hypot(x-(ax+dx*t),y-(ay+dy*t))<lim)return true;}
+function onRoad(x,y,pad){ /* 是否在任一條連著主村的路線上（六村→主村正中央、主村→北城、主村→南城；疾行範圍） */
+  var lim=pad||88,segs=roadSegments();
+  for(var i=0;i<segs.length;i++){var s=segs[i];
+    var dx=s.bx-s.ax,dy=s.by-s.ay,len2=dx*dx+dy*dy;
+    var t=len2?((x-s.ax)*dx+(y-s.ay)*dy)/len2:0;t=t<0?0:t>1?1:t;
+    if(Math.hypot(x-(s.ax+dx*t),y-(s.ay+dy*t))<lim)return true;}
   return false;
 }
 function getPlayerName(){var v=($("playerName").value||"").replace(/[<>&"'`]/g,"").trim().slice(0,8);return v||"荊浪子荊";}
@@ -6577,7 +6592,7 @@ if(tgt.isPlayer){var rp=respawnPlace(tgt);
     announce("你陣亡了",phase===1?"野外 PK 陣亡 — 8 秒後在自己血盟村莊復活，再出村打怪升級":
       rp==="castle"?"8 秒後在亞丁城王座大廳重生（你的血盟持有王冠）— 守住君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！":
       rp==="dual"?"8 秒後在"+dualCastleName(dualSideOf(tgt.faction))+"前重生 — 跟盟友一起再攻對方城堡！":
-      rp==="main"?"8 秒後在亞丁城鎮復活（已買盟屋，亞丁離城更遠）— 再沿官道衝兩層城門":
+      rp==="main"?"8 秒後在地圖正中央主村亞丁城鎮復活（已買盟屋）— 再沿路線衝兩層城門":
       "8 秒後在自己血盟村莊復活（還沒買盟屋）— 血盟總金幣達8000會自動買盟屋，之後攻城改在亞丁城鎮復活");
     
     var mate=units.filter(function(o){return o.alive&&!o.isPlayer&&o.faction===tgt.faction;})[0];
@@ -7487,7 +7502,7 @@ function updateUnit(u,dt){
       }else if(rp2==="dual"){ /* 雙城對戰：回自己那邊城堡前重生再戰 */
         var drp=dualRallyPos(u);u.x=drp.x;u.y=drp.y;
         villageFullRestore(u,"🏰 "+dualCastleName(dualSideOf(u.faction))+"前重生 · 瞬間滿血滿魔");
-      }else if(rp2==="main"){ /* 買盟屋後攻城死亡在離城更遠的亞丁城鎮復活（中立安全區，有商店NPC與盟屋） */
+      }else if(rp2==="main"){ /* 買盟屋後攻城死亡在地圖正中央主村亞丁城鎮復活（中立安全區，有商店NPC與盟屋） */
         u.x=MAIN_VILLAGE.x+rand(-120,120);u.y=MAIN_VILLAGE.y+86+rand(-40,40);
         villageFullRestore(u,"✨ 亞丁城鎮復活 · 瞬間滿血滿魔");
       }else{ /* 打怪階段、或攻城但血盟還沒買盟屋：回自己血盟村莊復活 */
@@ -7497,7 +7512,7 @@ function updateUnit(u,dt){
       if(u.isPlayer){feed((phase===1?"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 出村打怪升級、圍攻 BOSS（野外 PK 區，小心敵人）！"
         :rp2==="castle"?"👑 你在亞丁城王座大廳重生（你的血盟持有王冠）— 內城門自由進出，守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！"
         :rp2==="dual"?"🏰 你在"+dualCastleName(dualSideOf(u.faction))+"前重生 — 跟盟友一起再攻"+dualCastleName(1-dualSideOf(u.faction))+"！"
-        :rp2==="main"?"✨ 你在亞丁城鎮復活（血盟已買盟屋，攻城復活點在離城更遠的亞丁）— 村裡商店只有抽獎箱，出村往北拼命搶城：破外城門、破內城門、打破中庭守護塔掉皇冠奪冠！"
+        :rp2==="main"?"✨ 你在地圖正中央主村亞丁城鎮復活（血盟已買盟屋）— 村裡商店只有抽獎箱，出村往北拼命搶城：破外城門、破內城門、打破中庭守護塔掉皇冠奪冠！"
         :"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 血盟還沒買盟屋，攻城死亡仍回自己村莊；全盟總金幣達8000會自動買盟屋，之後攻城改在亞丁城鎮復活，沿官道拼命搶城！")+"生命與魔力已瞬間補滿，🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(u.gold||0));
 }
       else if(running&&fixed01()<.3)aiShout(u,pickLine(SHOUT_RESPAWN),u.faction===(player?player.faction:-1)?"clan":"all");
@@ -9617,24 +9632,24 @@ function buildGroundCache(){
         ctx.beginPath();ctx.arc(fp.x-12,fp.y+6,2.3,0,7);ctx.fill();}
     }
   }
-  /* 六條官道：六個村莊各有一條路通往兩層城門的外城門（CC0 泥土材質），在官道上疾行 */
+  /* 路線樞紐：六村各有一條路連到地圖正中央主村，主村再往北連北城、往南連南城（CC0 泥土材質），在路線上疾行 */
   ctx.lineCap="round";ctx.lineJoin="round";
-  VILLAGES.forEach(function(v,vi){
-    var a=iso(v.x,v.y-40),b=iso(GATE_OUT.x,GATE_OUT.y);
+  roadSegments().forEach(function(seg,vi){
+    var a=iso(seg.ax,seg.ay),b=iso(seg.bx,seg.by);
     ctx.strokeStyle="rgba(160,120,80,.45)";ctx.lineWidth=128;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     ctx.strokeStyle=groundPattern("dirt")||"#8a7a5e";ctx.lineWidth=112;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     ctx.strokeStyle="rgba(255,240,214,.35)";ctx.lineWidth=112;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-    ctx.strokeStyle=FACTIONS[vi].color;ctx.globalAlpha=.5;ctx.lineWidth=2.6;
+    ctx.strokeStyle=seg.color;ctx.globalAlpha=.5;ctx.lineWidth=2.6;
     ctx.setLineDash([26,30]);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     ctx.setLineDash([]);ctx.globalAlpha=1;
-    var lp=iso(v.x+(GATE_OUT.x-v.x)*.3,v.y+(GATE_OUT.y-v.y)*.3);
+    var lp=iso(seg.ax+(seg.bx-seg.ax)*(vi<6?.3:.5),seg.ay+(seg.by-seg.ay)*(vi<6?.3:.5));
     ctx.font="900 17px 'Noto Sans TC',sans-serif";ctx.textAlign="center";
     ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=4;
-    var roadLabel="🛣️ "+v.name+" → 城門";
+    var roadLabel=seg.label;
     ctx.strokeText(roadLabel,lp.x,lp.y);
     ctx.fillStyle="#e8dcc0";ctx.fillText(roadLabel,lp.x,lp.y);
   });
@@ -9652,7 +9667,7 @@ function buildGroundCache(){
     ctx.globalAlpha=1;
     groundEllipse(FACTIONS[vi].spawn.x,FACTIONS[vi].spawn.y,78,"rgba(255,255,255,.07)",FACTIONS[vi].color,3.6);
   });
-  /* 亞丁城鎮大廣場（中立安全區）：金色邊框＋石板廣場，六條官道在此匯集往北通城門 */
+  /* 主村亞丁城鎮大廣場（地圖正中央、中立安全區）：金色邊框＋石板廣場，八條路線在此匯集連六村與南北兩城 */
   (function(){
     var v=MAIN_VILLAGE,vc=iso(v.x,v.y);
     villagePath(v,1.03);ctx.fillStyle=groundPattern("stone")||"#8a7e6a";ctx.fill();
@@ -9668,8 +9683,8 @@ function buildGroundCache(){
     ctx.font="900 21px 'Noto Serif TC',serif";ctx.textAlign="center";
     var ml=iso(v.x,v.y+150);
     ctx.strokeStyle="rgba(0,0,0,.92)";ctx.lineWidth=5;
-    ctx.strokeText("🏰 城 堡 主 村 莊（離城更遠）· 買盟屋後攻城復活點",ml.x,ml.y);
-    ctx.fillStyle="#ffe9a8";ctx.fillText("🏰 城 堡 主 村 莊（離城更遠）· 買盟屋後攻城復活點",ml.x,ml.y);
+    ctx.strokeText("🏰 主村在地圖正中央 · 路線匯集 · 買盟屋後攻城復活點",ml.x,ml.y);
+    ctx.fillStyle="#ffe9a8";ctx.fillText("🏰 主村在地圖正中央 · 路線匯集 · 買盟屋後攻城復活點",ml.x,ml.y);
   })();
   groundEllipse(GATE.x,GATE.y+96,205,"rgba(232,211,174,.55)"); /* 城門前廣場 */
   groundEllipse(GATE.x,GATE.y+40,130,"rgba(255,229,236,.5)");
@@ -10359,23 +10374,23 @@ cn(b,0xffffff,16,h*.32,mx,h-h*.16-4,mz,0,rnd()*3,0,7); /* 白雪峰頂 */
 }
 scene.add(new THREE.Mesh(b.build(),new MAT3({vertexColors:true})));
 })();
-/* 六條官道（CC0 泥土材質）：六村固定弧形，官道固定對齊（applyVillageVisual） */
+/* 路線樞紐（CC0 泥土材質）：六村→地圖正中央主村、主村→北城、主村→南城共八段，固定對齊（applyVillageVisual） */
 var dirtTex=tex3("assets/ground-dirt.jpg",1,1);
 G3.roads=[];
-VILLAGES.forEach(function(v,vi){
-var dx=GATE_OUT.x-v.x,dy=GATE_OUT.y-(v.y-40),len=Math.hypot(dx,dy);
+roadSegments().forEach(function(seg,vi){
+var dx=seg.bx-seg.ax,dy=seg.by-seg.ay,len=Math.hypot(dx,dy)||1;
 var dt2=dirtTex.clone();dt2.needsUpdate=true;dt2.repeat.set(len/68,1.15);
 var road=flatMesh(new THREE.PlaneGeometry(len*S3,11.5),
 new MAT3({map:dt2,color:0xb09a78}),
-(v.x+GATE_OUT.x)/2,(v.y-40+GATE_OUT.y)/2,0.7);
+(seg.ax+seg.bx)/2,(seg.ay+seg.by)/2,0.7);
 road.rotation.z=0;road.rotation.order="YXZ";
 road.rotation.y=-Math.atan2(dy,dx);road.rotation.x=-Math.PI/2;
 scene.add(road);
-/* 官道血盟色虛線邊 */
+/* 路線邊線：六村段用血盟色、主村往北金色、往南紫色 */
 var edge=new THREE.Mesh(new THREE.PlaneGeometry(len*S3,.55),
-new THREE.MeshBasicMaterial({color:FACTIONS[vi].color,transparent:true,opacity:.5,depthWrite:false}));
+new THREE.MeshBasicMaterial({color:seg.color,transparent:true,opacity:.5,depthWrite:false}));
 edge.rotation.order="YXZ";edge.rotation.y=-Math.atan2(dy,dx);edge.rotation.x=-Math.PI/2;
-setPos3(edge,(v.x+GATE_OUT.x)/2,(v.y-40+GATE_OUT.y)/2,0.95);scene.add(edge);
+setPos3(edge,(seg.ax+seg.bx)/2,(seg.ay+seg.by)/2,0.95);scene.add(edge);
 G3.roads.push({road:road,edge:edge,baseLen:len,tex:dt2});
 });
 /* 村莊廣場＋安全區光環 */
@@ -12937,7 +12952,7 @@ function drawMainVillageSign(){
   ctx.font="900 23px 'Noto Serif TC',serif";ctx.fillStyle="#fff3c4";
   ctx.fillText("🏰 亞丁城鎮",c.x,c.y-86);
   ctx.font="700 14px 'Noto Sans TC',sans-serif";ctx.fillStyle="#ffe9a8";
-  ctx.fillText("中立安全區 · 離城更遠 · 買盟屋後攻城復活點 · 商店NPC",c.x,c.y-62);
+  ctx.fillText("主村·地圖正中央·路線匯集",c.x,c.y-62);
 }
 function drawShopNpc(n,now){ /* 商店 NPC：站在村裡，頭上有招牌，點他開商店 */
   var c=iso(n.x,n.y);
@@ -14355,7 +14370,7 @@ syncAutoBtn();
 /* ================= 短暫提示與頭上喊話（無組隊視窗、無對話視窗） ================= */
 var lastAiShout=0;
 function pickLine(arr){return fixedCyclePick(arr,"line:"+((arr&&arr[0]&&arr[0].name)||(arr&&arr[0])||"").toString().slice(0,6)+":"+arr.length);} /* 喊話/台詞固定依序輪替 */
-var SHOUT_HUNT=["打怪掉金幣了！自動撿起來，存夠去商店抽獎箱抽裝備技能書！","金幣跨輪保留，存夠了買盟屋，旗幟掛起來全血盟都變強！","野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","六個村莊距離拉遠各有官道，攻城沿自己村的路長途奔襲！","沒血就回村瞬間滿血，野怪不會追進村，村莊變大更安全！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","食人妖精經驗高，騎士頂前面，魔法師注意敵人 PK！","血盟經驗共享！我在遠處打怪，你們也分得到經驗，一起升級！","怪掉裝備了！地上發光的那件自動撿起來穿上，重覆的還能強化+1到+100！","升級了！血量攻擊都變強了！","被打就回村，安全區裡回血又不能 PK，補好再出來！","黑暗妖精暗影隱身了！小心背刺，貼近才能發現他！","世界王出現了！組隊圍攻，固定長間隔掉神話裝備！","毒刃中毒了！持續掉血，快回村解毒！"];
+var SHOUT_HUNT=["打怪掉金幣了！自動撿起來，存夠去商店抽獎箱抽裝備技能書！","金幣跨輪保留，存夠了買盟屋，旗幟掛起來全血盟都變強！","野外怪物繁多，出村打最近的那隻升級！","野外是 PK 區，看到敵對血盟就打！","主村在地圖正中央，六村與南北兩城的路線都連著主村，攻城沿官道經主村衝城！","沒血就回村瞬間滿血，野怪不會追進村，村莊變大更安全！","村外獵場怪很多，先打最近的，等級夠了再去荒原！","食人妖精經驗高，騎士頂前面，魔法師注意敵人 PK！","血盟經驗共享！我在遠處打怪，你們也分得到經驗，一起升級！","怪掉裝備了！地上發光的那件自動撿起來穿上，重覆的還能強化+1到+100！","升級了！血量攻擊都變強了！","被打就回村，安全區裡回血又不能 PK，補好再出來！","黑暗妖精暗影隱身了！小心背刺，貼近才能發現他！","世界王出現了！組隊圍攻，固定長間隔掉神話裝備！","毒刃中毒了！持續掉血，快回村解毒！"];
 var SHOUT_GATE=["敢來的都是勇者！跟我衝，進去就是亂一波！","人越多越敢衝！全部壓上城門口，造勢喊起來！","進去兩秒被鎖定也要衝，倒下復活再衝！","🌌 傳說級攻城！拼命搶城！集中火力打外城門，打破再衝內城門！","黑暗妖精暗影隱身切後排，毒刃背刺持冠君主！","亞丁城三城門左右兩層塔樓共有兩城各八名弓手在城牆上、八名城堡警衛在城內守城，魔法師先壓制他們！","騎士頂前面打城門，妖精後排輸出，不准退！","城門血量在掉了，全部壓上破門，王座就在裡面！"];
 var SHOUT_DEFEND=["守住外城門與內城門！守住中庭守護塔，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！","八名弓手在城牆上射擊、八名城堡警衛在城內追打闖入者，我們內城門自由進出、退到門後反撲！","君主鎮守王座，我們在亞丁城裡重生，拼命防守！","低血就按回捲回城，瞬間滿血滿魔再守王座！"];
 var SHOUT_CROWN_WIN=["🌌 傳說級奪冠慶典！王冠到手！全軍入主亞丁城，守住兩道城門與王座！","稱王了！敵人傳送回村莊了，我們在亞丁城裡重生、內城門自由進出，門口佈防！"];
