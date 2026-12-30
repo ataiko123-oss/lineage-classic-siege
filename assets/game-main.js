@@ -1408,6 +1408,59 @@ function titleCode(u){if(!u)return 0; /* 連線封包：VVIP=100、VIP等級=1~1
 function applyTitleCode(u,code){if(!u||code==null)return;
   code=Math.max(0,Math.floor(Number(code)||0));
   u.vvip=code>=100;u.vipLv=Math.min(10,code%100);u.vip=u.vipLv>0;}
+/* ===== 🎁 VIP／VVIP 專屬獎勵（永久、固定數值、VIP 與 VVIP 可疊加）=====
+   VIP 每級：經驗+2%、金幣+3%、攻擊與生命+1%、每輪開場藥水+5瓶、陣亡掉金幣-5%（VIP10 掉金幣減半）；
+   VIP5 商店城堡稅半價、VIP10 商店免城堡稅；每升一級再領一次升級金幣禮包（只領一次、舊 VIP 補發）。
+   VVIP（商城買神武）：經驗+10%、金幣+15%、攻擊與生命+5%、每輪開場藥水+50瓶、
+   商店免城堡稅、陣亡不掉金幣也不掉裝備，並領一次 VVIP 金幣禮包（舊 VVIP 補發）。 */
+var VIP_GIFT_GOLD=[0,500,800,1200,1800,2600,3600,4800,6200,8000,12000]; /* VIP1..VIP10 升級禮包金幣（每級只領一次） */
+var VVIP_GIFT_GOLD=8000; /* VVIP 一次性禮包金幣 */
+function unitVipLv(u){if(!u)return 0;
+  if(u.isPlayer)return Math.max(myVipLevel(),Math.min(10,Math.floor(Number(u.vipLv)||0)));
+  return Math.max(0,Math.min(10,Math.floor(Number(u.vipLv)||(u.vip?1:0))));}
+function unitVvip(u){if(!u)return false;return u.isPlayer?(isVvip()||!!u.vvip):!!u.vvip;}
+function vipRewards(u){var lv=unitVipLv(u),vv=unitVvip(u);
+  return{lv:lv,vvip:vv,xpPct:lv*2+(vv?10:0),goldPct:lv*3+(vv?15:0),
+    statPct:lv+(vv?5:0),potions:lv*5+(vv?50:0),deathGoldCutPct:lv*5};}
+function myVipRewards(){return vipRewards({isPlayer:true});}
+function potionStartCount(){return POTION_START+myVipRewards().potions;} /* 每輪開場藥水：100瓶＋VIP/VVIP專屬加瓶 */
+function vipRewardText(u){var r=vipRewards(u||{isPlayer:true});
+  if(!r.lv&&!r.vvip)return "";
+  return "🎁 "+(r.vvip?"👑VVIP":"")+(r.lv?(r.vvip?"＋":"")+"👑VIP"+r.lv:"")+"專屬獎勵：經驗+"+r.xpPct+"%・金幣+"+r.goldPct
+    +"%・攻擊/生命+"+r.statPct+"%・每輪藥水+"+r.potions+"瓶（開場"+(POTION_START+r.potions)+"瓶）"
+    +(r.lv?"・陣亡掉金幣-"+r.deathGoldCutPct+"%":"")
+    +(r.vvip||r.lv>=10?"・商店免城堡稅":r.lv>=5?"・商店城堡稅半價":"")
+    +(r.vvip?"・陣亡不掉金幣裝備":"");}
+function vipRewardTableText(){ /* 贊助／商城視窗共用的獎勵一覽 */
+  return "🎁 VIP專屬獎勵（每級疊加、永久）：經驗+2%／級（VIP10 +20%）、金幣+3%／級（VIP10 +30%）、攻擊與生命+1%／級（VIP10 +10%）、"
+    +"每輪開場藥水+5瓶／級（VIP10 開場150瓶）、陣亡掉金幣-5%／級（VIP10 減半）；VIP5 商店城堡稅半價、VIP10 商店免城堡稅；"
+    +"每升一級領升級金幣禮包（VIP1 🪙500 起、VIP10 🪙12,000，每級只領一次、舊VIP補發）。"
+    +"👑 VVIP專屬獎勵（商城買神武、與VIP疊加）：經驗+10%、金幣+15%、攻擊與生命+5%、每輪開場藥水+50瓶、商店免城堡稅、"
+    +"陣亡不掉金幣也不掉裝備，再領一次性 VVIP 禮包 🪙"+VVIP_GIFT_GOLD+" 金幣（舊VVIP補發）。";}
+function addMyGold(n){ /* 禮包金幣入帳：對局中加角色、未加入加存檔，立即存檔同步 */
+  n=Math.max(0,Math.floor(Number(n)||0));if(!n)return 0;
+  try{
+    if(typeof joined!=="undefined"&&joined&&typeof player!=="undefined"&&player){
+      player.gold=(player.gold||0)+n;if(playerSave)playerSave.gold=player.gold;}
+    else if(playerSave)playerSave.gold=(playerSave.gold||0)+n;
+    if(typeof autoSaveAll==="function")autoSaveAll("VIP獎勵",true);
+    if(typeof updateHUD==="function")updateHUD(true);
+  }catch(e){}
+  return n;}
+function claimVipGifts(silent){ /* 升級禮包只領一次：依已領等級補發到目前 VIP 等級＋VVIP 禮包 */
+  var d=permLoad(),lv=myVipLevel(),claimed=Math.max(0,Math.min(10,Math.floor(Number(d.vipGiftLv)||0))),sum=0,msgs=[];
+  if(lv>claimed){for(var i=claimed+1;i<=lv;i++)sum+=VIP_GIFT_GOLD[i];
+    permSave({vipGiftLv:lv});addMyGold(sum);
+    msgs.push("🎁 VIP專屬獎勵：領取 VIP"+(claimed+1)+(lv>claimed+1?"～VIP"+lv:"")+" 升級禮包 🪙"+sum+" 金幣（每級只領一次）");}
+  if(isVvip()&&!d.vvipGift){permSave({vvipGift:1});addMyGold(VVIP_GIFT_GOLD);
+    msgs.push("🎁 VVIP專屬獎勵：領取 VVIP 禮包 🪙"+VVIP_GIFT_GOLD+" 金幣（只領一次）");}
+  if(msgs.length&&typeof feed==="function") /* 禮包只領一次，補發也要讓玩家看到 */msgs.forEach(function(m){feed(m+" — 目前共 "+coGoldSafe()+" 金幣");});
+  return msgs.length;}
+function coGoldSafe(){try{return (typeof joined!=="undefined"&&joined&&typeof player!=="undefined"&&player)?(player.gold||0):((playerSave&&playerSave.gold)||0);}catch(e){return 0;}}
+function refreshMyVipStats(){ /* VIP/VVIP 變動後立即套用能力加成（不用等下一輪） */
+  if(typeof player!=="undefined"&&player){applyMyTitles(player);
+    if(typeof recalcStats==="function"){var ratio=player.maxHp>0?player.hp/player.maxHp:1;
+      recalcStats(player);player.hp=Math.min(player.maxHp,Math.max(1,Math.round(player.maxHp*ratio)));}}}
 function grantVip(silent,knownPrev){ /* 贊助升級：依累計符元升 VIP1→VIP10，永久保留 */
   var tokens=mySponsorTokens(),lv=vipLevelForTokens(tokens),d=permLoad();
   var prev=(knownPrev!=null)?knownPrev
@@ -1415,20 +1468,20 @@ function grantVip(silent,knownPrev){ /* 贊助升級：依累計符元升 VIP1�
   var next=Math.max(prev,lv,Math.min(10,Math.floor(Number(d.vipLv)||0)));
   if(next>0&&(d.vipLv!==next||d.sponsorTokens!==tokens||!d.vip))
     permSave({vip:1,vipLv:next,sponsorTokens:tokens});
-  if(typeof player!=="undefined"&&player)applyMyTitles(player);
+  refreshMyVipStats();claimVipGifts(silent); /* 🎁 專屬獎勵立即生效＋升級禮包入帳（舊VIP補發） */
   if(next>prev&&!silent&&typeof feed==="function"){
     feed("👑 謝謝贊助！你升級為永久【VIP"+next+"】稱號"+(next>=10?"（已滿級 VIP10）"
       :"，再贊助 "+vipNextNeed(tokens,next)+" 符元升 VIP"+(next+1))
-      +" — 名字前顯示 👑VIP"+next+"・，公頻、名牌與左上狀態所有人都看得到");
-    if(typeof announce==="function")announce("👑 VIP"+next+" 稱號","贊助創作者升級為 VIP"+next+"（VIP1→VIP10）！",true);}
+      +" — 名字前顯示 👑VIP"+next+"・，公頻、名牌與左上狀態所有人都看得到。"+vipRewardText());
+    if(typeof announce==="function")announce("👑 VIP"+next+" 專屬獎勵","贊助創作者升級為 VIP"+next+"（VIP1→VIP10），專屬獎勵已生效！",true);}
   if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
   return next;}
 function grantVvip(silent){ /* 買商城的玩家得永久 VVIP 稱號 */
   var was=isVvip();if(!was)permSave({vvip:1});
-  if(typeof player!=="undefined"&&player)applyMyTitles(player);
+  refreshMyVipStats();claimVipGifts(silent); /* 🎁 VVIP專屬獎勵立即生效＋禮包入帳（舊VVIP補發） */
   if(!was&&!silent&&typeof feed==="function"){
-    feed("👑 商城購買成功：你獲得永久【VVIP】稱號 — 名字前顯示 👑VVIP・，公頻、名牌與左上狀態所有人都看得到");
-    if(typeof announce==="function")announce("👑 VVIP 稱號","在商城購買的玩家獲得永久 VVIP 稱號！",true);}
+    feed("👑 商城購買成功：你獲得永久【VVIP】稱號 — 名字前顯示 👑VVIP・，公頻、名牌與左上狀態所有人都看得到。"+vipRewardText());
+    if(typeof announce==="function")announce("👑 VVIP 專屬獎勵","在商城購買的玩家獲得永久 VVIP 稱號與專屬獎勵！",true);}
   if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
   return true;}
 function persistPermWeapon(u){ /* 現金神武（含強化等級）存永久權益，進入下一輪自動穿回 */
@@ -2779,7 +2832,7 @@ function spRender(){
     " · 💎 我累計贊助創作者 "+myTok+" 符元"+(myLv>0
       ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok,myLv)+" 符元升 VIP"+(myLv+1))
       :" · 累計贊助10符元得 👑VIP1，累計500符元升滿 VIP10（VIP難度增加十倍）")+
-    (isVvip()?" · 👑VVIP（商城購買）":"")+
+    (isVvip()?" · 👑VVIP（商城購買）":"")+(vipRewardText()?" · "+vipRewardText():"")+
     " · 🏆 全玩家累計贊助 "+coSponsorTotal+" 符元／"+coSponsors.length+" 位贊助者";
   if(st)st.className="coStatus "+(coLoaded?"ok":"loading");
   if(wall){
@@ -3035,11 +3088,12 @@ function fieldTick(dt){fieldTimer-=dt;if(fieldTimer>0)return;fieldTimer=1.5;
 var coinDrops=[];
 function gainGold(u,amount,label){ 
   if(!u||!u.cls)return 0;
-  /* 真人玩家金幣率 2 倍（金幣祝福被動再 +50%）；電腦維持原倍率 */
-  amount=Math.max(1,Math.round(amount*(isHumanUnit(u)?2:1)*(hasSkill(u,"goldLuck")?1.5:1)));
+  /* 真人玩家金幣率 2 倍（金幣祝福被動再 +50%）；🎁 VIP/VVIP專屬獎勵金幣加成再疊加；電腦維持原倍率 */
+  var vipGoldPct=isHumanUnit(u)?vipRewards(u).goldPct:0;
+  amount=Math.max(1,Math.round(amount*(isHumanUnit(u)?2:1)*(hasSkill(u,"goldLuck")?1.5:1)*(1+vipGoldPct/100)));
   u.gold=(u.gold||0)+amount;
   if(u.isPlayer&&joined){
-    addFloater(u.x,u.y,"🪙 +"+amount+" 金幣（真人2倍，共 "+u.gold+"）","#ffd75e",15,30);
+    addFloater(u.x,u.y,"🪙 +"+amount+" 金幣（真人2倍"+(vipGoldPct?"＋VIP獎勵"+vipGoldPct+"%":"")+"，共 "+u.gold+"）","#ffd75e",15,30);
     if(amount>=200)feed("🪙 "+(label||"獲得金幣")+" +"+amount+" 金幣（真人玩家金幣 2 倍）！目前共 "+u.gold+" 金幣 — 到商店只有抽獎箱（神武只有商城現金賣、永久）（金幣跨輪保留；血盟總金幣達8000 會自動集資買盟屋）");
   }
   saveProgress(false); /* 節流存檔，關掉頁面再回來金幣也在 */
@@ -3047,9 +3101,11 @@ function gainGold(u,amount,label){
   return amount;
 }
 function castleTaxRatePct(){return Math.round(castleTaxRate*100);}
-function castleTaxFor(u,price){ /* 商店稅：有血盟奪城才收、奪城血盟自己免稅；含稅價多付的部分進城堡金庫 */
+function castleTaxFor(u,price){ /* 商店稅：有血盟奪城才收、奪城血盟自己免稅；🎁 VVIP與VIP10免稅、VIP5起半價；含稅價多付的部分進城堡金庫 */
   if(crownHolder<0||!u||u.faction===crownHolder||castleTaxRate<=0)return 0;
-  return Math.max(1,Math.round(price*castleTaxRate));}
+  if(unitVvip(u)||unitVipLv(u)>=10)return 0;
+  var tax=Math.max(1,Math.round(price*castleTaxRate));
+  return unitVipLv(u)>=5?Math.max(1,Math.round(tax/2)):tax;}
 function castleTaxText(){
   if(crownHolder<0)return "🏰 城堡稅收：尚無血盟奪城 — 奪下亞丁城後開始收稅（商店含稅＋六村稅收進金庫，每30秒分給奪城血盟、君主雙份，稅率預設10%）";
   return "🏰 城堡稅收："+FACTIONS[crownHolder].icon+" "+FACTIONS[crownHolder].name+"持有亞丁城 · 稅率 "+castleTaxRatePct()+"% · 城堡金庫 🪙"+castleTreasury+" · 本輪累計稅收 🪙"+castleTaxTotal[crownHolder]+"（商店含稅＋六村稅收，每30秒分給全血盟、君主雙份，自己血盟買東西免稅）";}
@@ -5492,7 +5548,7 @@ function setupGame(){ /* 開下一輪循環：每輪電腦金幣歸0、等級歸
   phase=1;SIEGE_CARS=[];bigSiegeTriggered=false;bigSiegeAnnounced=false;bigSiegePendingAnnounced=false;siegeCarsSpawned=false;bigSiegePendingBig=null;mobKills=FACTIONS.map(function(){return 0;});randomizeMap();spawnMonsters(); /* 🎲 每輪隨機經典地圖：獵場/世界王/樹林/天氣每輪不同 */
   KING.deadThisMatch=false; /* 下一輪循環：反王肯恩重新出現守護王座（上一輪死後不復活的狀態清除） */
   resetCastleDefenses();resetWallGuards();
-timeLeft=GAME_TIME;elapsed=0;potions=POTION_START;matchState="playing"; /* 每輪開始藥水 100 瓶 */settleLeft=0;syncAutoBtn();syncSettingBtns();
+timeLeft=GAME_TIME;elapsed=0;potions=potionStartCount();matchState="playing"; /* 每輪開始藥水 100 瓶＋VIP/VVIP專屬加瓶 */settleLeft=0;syncAutoBtn();syncSettingBtns();
   /* 電腦每輪重新分配職業組成（每血盟君主1、騎士1、魔法師1、妖精1、黑暗妖精1隨機分配）；
      真人保留原位置與職業，結算時重選的職業在此生效 */
   var desired={};
@@ -5556,7 +5612,7 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*74;
       units.push(u);if(slotId===playerSlot)player=u;
     }
   }
-  if(joined){player.name=getPlayerName();applyMyTitles(player);
+  if(joined){player.name=getPlayerName();applyMyTitles(player);recalcStats(player);player.hp=player.maxHp;player.mp=player.maxMp; /* 🎁 VIP/VVIP能力加成開場套用、滿血滿魔 */
     if(restorePermWeapon(player))feed("🌌 下一輪循環：一般裝備已消失重打，現金購買的【永久神武】自動穿回（"+player.equip.weapon.name+" +"+(player.equip.weapon.enhance||0)+"）");} /* 真人名字維持原樣；觀戰時該位置是電腦，用英文名 */
   if(!joined)player.isPlayer=false; /* 還沒加入不標真人：三十人全是電腦，24H自動對戰中，玩家加入換掉一個電腦位並從打怪時間重新開始 */
   else player.human=true; /* 已加入：本機玩家也是真人，真人人數顯示算得到（滿三名玩家變大攻城五分鐘） */
@@ -5650,9 +5706,10 @@ function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔�
   var sq=Math.sqrt(progTotal(u));
   var houses=clanHouseCount(u.faction); /* 盟屋加成：每間盟屋全血盟攻擊+5%／生命+5%／防禦+1% */
   var lwB=(u.isPlayer&&window.LW_BONUS)?window.LW_BONUS:0; /* 天堂W系統：變身卡/娃娃/收藏/強化加成 */
-  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5))+hp;
+  var vipStat=1+vipRewards(u).statPct/100; /* 🎁 VIP/VVIP專屬獎勵：攻擊與生命加成（電腦無VIP不加） */
+  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5)*vipStat)+hp;
   u.maxMp=c.mp+Math.round(14*sq)+(u.bonusMp||0); /* 附加魔力上限生效 */
-  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB); /* 總進度＋盟屋＋裝備攻擊疊加 */
+  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB)*vipStat; /* 總進度＋盟屋＋裝備＋VIP獎勵攻擊疊加 */
   u.def=Math.min(.62,sq*.013+houses*.01+def); /* 總進度＋盟屋＋裝備防禦為減傷比例（上限62%） */
   if(u.hp>u.maxHp)u.hp=u.maxHp;
 }
@@ -5845,11 +5902,14 @@ function recycleDrop(u,drop){ /* 撿到不比身上好的裝備：自動回收�
 :"♻️ 你撿起「"+drop.item.name+"」但不比身上裝備好，已自動回收 +"+xp+" 經驗");
   if(u.lootTarget===drop)u.lootTarget=null;
 }
-function dropUnitLoot(src,tgt){ /* 🎁 打電腦會掉金幣和裝備；玩家之間死亡低機率掉裝備（8%）和金幣（15%掉5%） */
+function dropUnitLoot(src,tgt){ /* 🎁 打電腦會掉金幣和裝備；玩家之間死亡低機率掉裝備（8%）和金幣（15%掉5%）；VVIP陣亡不掉、VIP掉金幣減免 */
   if(!src||!tgt||!src.cls||src.faction===tgt.faction||netRole==="client")return; /* 連線時由房主決定並同步 */
   var victimHuman=isHumanUnit(tgt);
+  if(victimHuman&&unitVvip(tgt)){ /* 👑 VVIP專屬獎勵：陣亡不掉金幣也不掉裝備 */
+    if(tgt.isPlayer)feed("👑 VVIP專屬獎勵：你陣亡不掉金幣也不掉裝備，身上東西全保留！");
+    return;}
   if(fixedChance(src,"pvpGold",victimHuman?.15:1)&&(tgt.gold||0)>0){ /* 死亡掉金幣固定累積 */ /* 金幣從死者身上掉出，地上金幣自動飛向擊殺者 */
-    var amt=victimHuman?Math.min(500,Math.max(1,Math.round(tgt.gold*.05)))
+    var amt=victimHuman?Math.min(500,Math.max(1,Math.round(tgt.gold*.05*(1-vipRewards(tgt).deathGoldCutPct/100)))) /* 🎁 VIP專屬獎勵：陣亡掉金幣-5%/級 */
       :Math.min(tgt.gold,Math.round(30+tgt.level*3+tgt.gold*.08));
     if(amt>0){tgt.gold-=amt;
       dropCoins(src,tgt.x,tgt.y,amt,(victimHuman?"玩家":"電腦")+"「"+tgt.name+"」掉落金幣");
@@ -6001,7 +6061,7 @@ function gainXp(u,amount,raw,opts){ /* raw=true 不吃打怪階段經驗加速�
   if(!u||!u.cls)return 0;
   if(!u.alive&&!opts.shared)return 0; /* 共享經驗重生中也分得到，血盟一起升級不落隊 */
   var human=isHumanUnit(u);
-  if(human)amount=Math.round(amount*2); /* 真人玩家經驗 2 倍（擊殺、共享、回收、經驗藥水都算） */
+  if(human)amount=Math.round(amount*2*(1+vipRewards(u).xpPct/100)); /* 真人經驗2倍＋🎁 VIP/VVIP專屬獎勵經驗加成（擊殺、共享、回收、經驗藥水都算） */
   else{ /* 電腦：1.38倍衝刺100級，落後全場平均越多追趕加成越高（最高+60%），全場一起衝高不掉隊 */
     var behind=FIELD_T-(u.level-1);
     var catchUp=behind>12?Math.min(.6,(behind-12)/70):0;
@@ -8619,7 +8679,7 @@ function renderMenuStandings(force){
 "<br>"+castleTaxText()+
 "<br>"+(phase===1?(bossRef&&bossRef.alive?"🌌 世界王「"+bossRef.name+"」在"+(bossRef.spotLabel||"野外")+"圍攻中，血量 "+Math.ceil(bossRef.hp)+" / "+bossRef.maxHp+"（打死掉史詩～傳說裝備、低機率神話＋大量經驗共享＋祝福BUFF）":"👹 怪物 BOSS 約 "+Math.max(0,Math.ceil(bossTimer))+" 秒後在野外出現，各血盟自動組隊圍攻"):"🌌 世界王 已退回荒原（攻城階段）")+
 "<br>✨ 二十格魔法欄＋BUFF："+(player?BUFF_DEFS.filter(function(d){return buffActive(player,d);}).map(function(d){return d.ic+d.label+" "+Math.ceil(buffRemain(player,d))+"秒";}).join(" · ")||"目前無 BUFF（自動施放增益魔法）":"")+
-" · 🧪 藥水 "+potions+" / "+POTION_START+" 瓶（開場 100 瓶低血自動喝）"+
+" · 🧪 藥水 "+potions+" / "+potionStartCount()+" 瓶（開場 100 瓶"+(myVipRewards().potions?"＋VIP/VVIP獎勵"+myVipRewards().potions+"瓶":"")+"低血自動喝）"+(vipRewardText()?"<br>"+vipRewardText():"")+
 "<br>📜 回捲：畫面右側按鈕或 H 鍵，不讀秒、瞬間滿血滿魔"+(player&&crownHolder===player.faction?" · 👑 你的血盟持有王冠：按回捲直接回亞丁城王座大廳（回城），回城按鈕／C 鍵同效":" · 買了盟屋按回捲直接回主村、沒盟屋回自己村莊；奪城持有王冠後按回捲改為直接回城")+" · 🗺 M 世界地圖探索傳送 · 🧸 T 變身卡"+
       " · "+musicTxt+(musicOn?"":"（已靜音）")+" · 🔊 音效"+(sfxOn?"開（音量 "+Math.round(sfxVol*100)+"%，大廳/選單可調）":"關")+
       (player?"<br>🎁 你的裝備："+equipDetailText(player)+
@@ -14004,7 +14064,7 @@ function renderMall(){ /* 商城只賣神武一件：儲值現金定價，金幣
   var it=shopItemById("god_weapon");
   var slotEq=joined&&player?player.equip.weapon:null;
   var dis=!joined||cashBalance<GOD_WEAPON_CASH_PRICE;
-  var desc=it.desc+"｜"+(isVvip()?"你已擁有永久👑VVIP稱號":"購買即得永久👑VVIP稱號")+"｜目前武器："+(slotEq?slotEq.icon+slotEq.name+" +"+(slotEq.enhance||0):"空（買了自動穿上）")+
+  var desc=it.desc+"｜"+(isVvip()?"你已擁有永久👑VVIP稱號與專屬獎勵":"購買即得永久👑VVIP稱號與專屬獎勵")+"｜"+vipRewardTableText()+"｜目前武器："+(slotEq?slotEq.icon+slotEq.name+" +"+(slotEq.enhance||0):"空（買了自動穿上）")+
     (!joined?"（加入對局後購買）":cashBalance<GOD_WEAPON_CASH_PRICE?"（儲值現金不足，先儲值）":"");
   var html='<div class="shopGroup">'+it.group+"</div>"+
     '<div class="shopItem god"><span class="sic">'+it.icon+'</span><span class="sinfo">'+
@@ -16130,7 +16190,7 @@ function gmAnswer(text){
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";
   if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；有玩家加入就從打怪時間開始，只有一般攻城兩台攻城車、有三名玩家變大攻城四台攻城車，分攻外城左門與右門。";
   if(/任務|簽到|成就|領獎/.test(t))return "按 K 開日週月任務，一鍵領取全部獎勵；每日簽到、成就稱號、排行榜都在裡面。";
-  if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元VIP10滿級，已取得的永久等級不降），稱號顯示在名牌、公頻與左上狀態。現在是六組隊伍、共30人，BUFF全隊共享。";
+  if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元VIP10滿級，已取得的永久等級不降），稱號顯示在名牌、公頻與左上狀態。"+vipRewardTableText()+(vipRewardText()?"你目前"+vipRewardText():"")+"現在是六組隊伍、共30人，BUFF全隊共享。";
   if(/魔法|技能|商店|十階/.test(t))return "B開商店只有抽獎箱：金幣隨機抽裝備／技能書（魔法師一到十階、妖精/黑妖地水火風、王族騎士技能）／藥水／強化，抽不到神武；神武只有商城用現金買、永久保留，買商城得👑VVIP稱號。";
   if(/藥水/.test(t))return "每輪100瓶藥水，半血撤退時邊跑邊自動喝；商店可再買藥水包。";
   if(/建議|bug|異常|維修|問題|修/.test(t))return "收到，我是線上GM本人：小問題我直接在遊戲裡修好，大問題自動送後臺維修佇列（U鍵共創「問題回報」看得到，作者後臺修）；建議也按 U 提，熱門優先製作，有任何問題都可再喊我。";
@@ -16429,7 +16489,8 @@ function joinGame(){
   /* 有玩家加入就從打怪時間開始：整輪重開（結算/攻城/雙城對戰中加入也一樣，直接回打怪3:00） */
   if(restartRoundForJoin(getPlayerName()))unit=player; /* setupGame已重建單位：改指新玩家單位 */
   playerSaveMatch=matchNo;
-  potions=POTION_START;paused=false;running=true;matchJoinedAt=Date.now(); /* 加入給 100 瓶藥水，從打怪時間開始 */
+  potions=potionStartCount();claimVipGifts(false); /* 加入給 100 瓶藥水＋VIP/VVIP專屬加瓶，未領禮包補發，從打怪時間開始 */
+  paused=false;running=true;matchJoinedAt=Date.now();
   $("hud").style.display="block";
   hideWin(); /* 先離開大廳進畫面：連線/音樂/音效/公告都在背景慢慢來，任何一個出錯都不擋進場 */
   try{refreshPlayerUI();}catch(e){}
@@ -16440,7 +16501,7 @@ function joinGame(){
   setTimeout(function(){try{syncPhaseMusic();}catch(e){}try{sfxInit();}catch(e){}},900); /* 依目前階段播音樂＋解鎖音效（進場畫面先出來） */
   var _joinFx=function(){  try{
     feed("🪟 視窗介面全回來（任務/地圖/血條/商店/魔法欄）＋🔍解析度固定不跳動（設定O鍵可改）＋⚡硬體加速關（同步呈現不閃爍）");
-    feed("👥 已加入並從打怪時間開始（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水100瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 打怪3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人），掛機看戰鬥即可；📜回捲不讀秒、🗺M世界地圖、🧸T變身卡");
+    feed("👥 已加入並從打怪時間開始（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水"+potions+"瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 打怪3分鐘後接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人），掛機看戰鬥即可；📜回捲不讀秒、🗺M世界地圖、🧸T變身卡");
     setTimeout(gmWelcome,1400); /* 🛡️ 線上GM本人到場迎接 */
   }catch(e){try{hideWin();}catch(e2){}} /* 公告出錯也確保已離開大廳 */
   try{updateHUD(true);}catch(e){}
