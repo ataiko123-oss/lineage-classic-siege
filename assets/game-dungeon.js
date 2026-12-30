@@ -1,6 +1,9 @@
 /* ===== 攻城經典天堂 · 地牢100關（2026-12-30）=====
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
-   俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每十關有BOSS（第10/20/…/100關），
+   俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每五關打一BOSS（第5/10/15/…/100關），
+   🎲 地牢也隨機：每關佈局／主題／層詞綴／敵人位置／精英怪／掉落／傳送門／BOSS種類都隨機；
+   🤖 自動功能用圖示表現（🤖🎲圖示鍵＋旋轉光環＋自動施放徽章）：自動攻擊原速（不加速），
+   技能隨機施放，升級跳出來的技能選擇隨機三選一、自動模式自動隨機選一個；
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
    二十八個技能+BUFF（16主動技能＋12 BUFF，自動隨機施放、升級隨機三選一可強化）；
@@ -55,13 +58,23 @@ var css = [
 "#dgBuffBar{position:absolute;right:10px;bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(340px,72vw);pointer-events:none}",
 ".dgBuffChip{background:rgba(88,28,135,.88);border:1px solid #f0abfc;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:#fae8ff;box-shadow:0 0 12px rgba(192,38,211,.55)}",
 ".dgBuffChip b{color:#ffd75e}",
-"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;cursor:pointer;font-family:inherit;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #f0abfc;background:radial-gradient(circle at 35% 30%,#e879f9,#9333ea 55%,#312e81);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(217,70,239,.65);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}",
+"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;cursor:pointer;font-family:inherit;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #f0abfc;background:radial-gradient(circle at 35% 30%,#e879f9,#9333ea 55%,#312e81);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(217,70,239,.65);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}",
 "#dgAuto .dgAutoIc{font-size:28px;line-height:1;display:block}",
 "#dgAuto .dgAutoState{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);min-width:30px;padding:1px 7px;border-radius:999px;background:#22c55e;border:1px solid #bbf7d0;color:#052e16;font-size:11px;font-weight:900;line-height:1.35;white-space:nowrap}",
 "#dgAuto.off{border-color:rgba(255,255,255,.45);background:radial-gradient(circle at 35% 30%,#64748b,#334155 55%,#0f172a);box-shadow:0 6px 18px rgba(0,0,0,.55)}",
 "#dgAuto.off .dgAutoIc{filter:grayscale(1);opacity:.75}",
 "#dgAuto.off .dgAutoState{background:#475569;border-color:#94a3b8;color:#e2e8f0}",
 "#dgAuto:active{transform:scale(.93)}",
+"#dgAuto::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px dashed rgba(240,171,252,.9);animation:dgAutoSpin 7s linear infinite;pointer-events:none}",
+"#dgAuto.off::before{border-color:rgba(148,163,184,.35);animation:none}",
+"@keyframes dgAutoSpin{to{transform:rotate(360deg)}}",
+"#dgAuto .dgAutoDice{position:absolute;top:-9px;right:-9px;font-size:21px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}",
+"#dgAuto.off .dgAutoDice{filter:grayscale(1);opacity:.45}",
+"#dgAutoCast{position:absolute;left:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;display:none;max-width:62vw;padding:6px 12px;border-radius:999px;background:rgba(88,28,135,.92);border:1.5px solid #f0abfc;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 16px rgba(217,70,239,.55);font-size:14px;font-weight:900;color:#fae8ff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+"#dgAutoCast.on{display:block}",
+".dgChoice.picked{border-color:#ffd75e;background:linear-gradient(180deg,rgba(217,119,6,.75),rgba(124,58,237,.75));box-shadow:0 0 26px rgba(255,215,94,.8);transform:scale(1.06)}",
+".dgChoice.dim{opacity:.42}",
+"#dgLevelUpAuto{color:#f0abfc;font-size:15px}",
 "#dgSkillList{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin-top:10px}",
 ".dgSkillRow{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(192,132,252,.45)}",
 ".dgSkillRow .ic{font-size:24px}",
@@ -70,7 +83,7 @@ var css = [
 ".dgSkillRow .tag{color:#f0abfc}",
 "#dgJoy{position:absolute;z-index:4;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%)}",
 "#dgJoyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(192,132,252,.75);border:2px solid #f3e8ff;transform:translate(-50%,-50%)}",
-"#dgHint{position:absolute;left:12px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
+"#dgHint{position:absolute;left:12px;bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
 ".dgOverlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(10,3,26,.72);box-sizing:border-box}",
 ".dgOverlay.on{display:flex}",
 ".dgCard{width:min(620px,94vw);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(59,22,102,.97),rgba(22,8,44,.97));border:2px solid #c084fc;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 34px rgba(168,85,247,.45);padding:22px 18px;text-align:center;box-sizing:border-box}",
@@ -84,8 +97,8 @@ var css = [
 ".dgChoice:active{transform:scale(.97)}",
 ".dgBigBtn{display:block;width:min(360px,88vw);margin:10px auto 0;padding:15px 18px;border-radius:13px;border:2px solid #f0abfc;background:linear-gradient(180deg,#c026d3,#7c3aed 55%,#312e81);color:#fff;font-size:19px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}",
 ".dgGhostBtn{background:rgba(255,255,255,.08);border-color:rgba(192,132,252,.7)}",
-"@media (max-width:560px){#dgKillsChip{display:none}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(7,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
-"@media (prefers-reduced-motion:reduce){#dgToast{transition:none}.dgBar i{transition:none}}"
+"@media (max-width:560px){#dgKillsChip{display:none}#dgBars{top:calc(134px + env(safe-area-inset-top,0px))}#dgBossBar{top:calc(188px + env(safe-area-inset-top,0px))}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(7,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
+"@media (prefers-reduced-motion:reduce){#dgToast{transition:none}.dgBar i{transition:none}#dgAuto::before{animation:none}}"
 ].join("\n");
 var style = document.createElement("style");
 style.id = "dungeonStyle";
@@ -103,9 +116,9 @@ var intro = document.getElementById("intro");
 if (intro) {
   var banner = el("div", "dungeonBanner",
     '<div class="dbTitle">攻城經典天堂</div>' +
-    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 五名敵人被打飛自動跑回來 · 二十八技能+BUFF</div>');
+    '<div class="dbSub">🌀 地牢100關 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>五名敵人被打飛自動跑回來 · 二十八技能+BUFF · 寶物傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>每五關BOSS · 🎲隨機地牢 · 🤖自動原速攻擊隨機選 · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -115,7 +128,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：五名敵人被打飛自動跑回來 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -124,7 +137,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（16主動＋12 BUFF自動隨機施放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動原速攻擊、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -140,6 +153,7 @@ root.innerHTML =
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
     '<span class="dgChip">⚔️ 敵人 <b id="dgRivals">5</b>/5</span>' +
+    '<span class="dgChip" id="dgModChip">🎲 <b id="dgMod">隨機地牢</b></span>' +
     '<span class="dgChip">🪙 主世界 <b id="dgGold">0</b></span>' +
     '<span class="dgChip">💎 符元 <b id="dgRunes">0</b></span>' +
     '<span class="dgChip" id="dgKillsChip">⚔️ 擊殺 <b id="dgKills">0</b></span>' +
@@ -153,13 +167,14 @@ root.innerHTML =
   '<div id="dgBossBar"><div id="dgBossName">👹 首領</div><div class="dgBar"><i id="dgBossFill"></i><span id="dgBossText"></span></div></div>' +
   '<div id="dgToast"><div class="t1"></div><div class="t2"></div></div>' +
   '<div id="dgLoot" role="status"></div>' +
-  '<button id="dgAuto" type="button" aria-pressed="true" aria-label="自動刷怪：開，點按切換手動" title="🤖 自動刷怪：開（技能隨機施放）"><span class="dgAutoIc" aria-hidden="true">🤖</span><span class="dgAutoState" aria-hidden="true">自動·開</span></button>' +
+  '<button id="dgAuto" type="button" aria-pressed="true" aria-label="自動刷怪：開，點按切換手動" title="🤖🎲 自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選）"><span class="dgAutoIc" aria-hidden="true">🤖</span><span class="dgAutoDice" aria-hidden="true">🎲</span><span class="dgAutoState" aria-hidden="true">自動·開</span></button>' +
+  '<div id="dgAutoCast" role="status" aria-label="自動功能目前動作"></div>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動模式隨機施放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十八個技能+BUFF 自動隨機施放，點右下技能格也能放<br>⚔️ 每關五名敵人，被打飛落地會自動跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>🤖🎲 自動攻擊原速＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
-  '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！</h2><p id="dgLevelUpSub">選一個強化，越刷越強</p><div class="dgChoices" id="dgChoices"></div></div></div>' +
-  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，自動模式隨機選擇施放，點右下技能格也能手動施放；升級隨機三選一可以強化技能等級。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
+  '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！🎲</h2><p id="dgLevelUpSub">隨機三選一，越刷越強</p><p id="dgLevelUpAuto"></p><div class="dgChoices" id="dgChoices"></div></div></div>' +
+  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，🤖自動模式原速攻擊、隨機選擇施放，點右下技能格也能手動施放；升級跳出隨機三選一（2技能＋1強化），自動模式會自動隨機選一個。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
     '<button class="dgBigBtn" id="dgSkillPanelClose" type="button">✕ 關閉，繼續刷地牢</button></div></div>' +
   '<div class="dgOverlay" id="dgDead"><div class="dgCard"><h2>💀 倒在地牢裡…</h2><p id="dgDeadSub"></p>' +
     '<button class="dgBigBtn" id="dgRevive" type="button">✨ 隊友拉起我（滿血續刷本關）</button>' +
@@ -205,7 +220,21 @@ var FOES = [
   { kind: "石像鬼", icon: "🗿", color: "#94a3b8", dark: "#475569", r: 28, hp: 4.2, dmg: 2.0, spd: 66,  xp: 7 }
 ];
 var MAX_FLOOR = 100; /* 共100關 */
-var BOSSES = ["深淵魔王", "骷髏君王", "熔火巨獸", "暗影女王", "遠古石魔", "血月君主", "冰封巨龍", "雷霆泰坦", "虛空女皇", "地牢最終BOSS·混沌魔神"]; /* 每十關一隻BOSS：第10/20/…/100關 */
+var BOSSES = ["深淵魔王", "骷髏君王", "熔火巨獸", "暗影女王", "遠古石魔", "血月君主", "冰封巨龍", "雷霆泰坦", "虛空女皇",
+  "地獄三頭犬", "亡靈大法師", "鋼鐵巨像", "毒霧女巫", "狂戰獸王", "星界吞噬者", "腐化聖騎士", "深海利維坦", "詛咒人偶師", "熔岩鳳凰",
+  "地牢最終BOSS·混沌魔神"]; /* 每五關打一BOSS：第5/10/15/…/100關共20隻，前19隻隨機抽、第100關固定最終BOSS */
+var BOSS_ICONS = ["👹", "👺", "🐉", "🦖", "👾", "💀", "🧌", "🦑"];
+var BOSS_COLORS = [["#e11d48", "#4c0519"], ["#7c3aed", "#2e1065"], ["#ea580c", "#431407"], ["#0891b2", "#082f49"], ["#65a30d", "#1a2e05"], ["#db2777", "#500724"]];
+var FLOOR_MODS = [ /* 🎲 地牢也隨機：每關隨機抽一種層詞綴 */
+  { ic: "🌙", name: "平靜層", desc: "怪物原速原攻", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1 },
+  { ic: "💨", name: "疾風層", desc: "怪移速+15% · 金幣+20%", foeSpd: 1.15, foeDmg: 1, gold: 1.2, xp: 1 },
+  { ic: "🪙", name: "富饒層", desc: "金幣+50%", foeSpd: 1, foeDmg: 1, gold: 1.5, xp: 1 },
+  { ic: "🔥", name: "狂暴層", desc: "怪攻擊+15% · 經驗+30%", foeSpd: 1.05, foeDmg: 1.15, gold: 1.1, xp: 1.3 },
+  { ic: "⭐", name: "經驗層", desc: "經驗+50%", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1.5 },
+  { ic: "🎁", name: "寶藏層", desc: "裝備/物品掉更勤 · 金幣+25%", foeSpd: 1, foeDmg: 1.05, gold: 1.25, xp: 1.15, equipEvery: 7, itemEvery: 10 }
+];
+var BASE_ATK_RATE = 0.42;      /* 🤖 自動攻擊原速：普攻間隔就是這個原速，自動模式不加速（只有攻速強化/疾風BUFF能改） */
+var AUTO_CAST_INTERVAL = 0.65; /* 自動放技能也是原速節奏：一招一招隨機放，不連珠炮加速 */
 var SLOT_LABEL = { weapon: "武器", armor: "裝備", offhand: "副手", accessory: "飾品" };
 var QUALITY_NAMES = ["普通", "優秀", "稀有", "史詩", "傳說", "神話"];
 var EQUIP_DROPS = { /* 地牢可以打到武器、裝備、副手、飾品：撿起即傳送到主世界穿上／收藏 */
@@ -296,6 +325,9 @@ function effCrit() { return S.player.crit + (buffOn("critb") ? 0.35 * buffPow("c
 function effSpd() { return S.player.spd * (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); }
 
 function rand(a, b) { return a + Math.random() * (b - a); }
+function shuffle(arr) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function floorMod() { return (S && S.floorMod) || FLOOR_MODS[0]; }
 function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
@@ -390,14 +422,15 @@ function newRun(saved) {
     floor: 0, gold: 0, runes: 0, kills: 0, treasures: [], best: S ? Math.max(S.best || 0, S.floor || 0) : 0,
     auto: true, state: "play", time: 0, shake: 0, clearTimer: 0, pendingLevels: 0,
     player: { x: W / 2, y: H / 2 + 160, r: 22, icon: "👑", color: "#fbbf24", dark: "#92400e",
-      hp: 320, maxHp: 320, atk: 26, rate: 0.42, cd: 0,
+      hp: 320, maxHp: 320, atk: 26, rate: BASE_ATK_RATE, cd: 0, /* 原速攻擊 */
       spd: 265, crit: 0.12, shots: 1, magnet: 130, regen: 0, cdr: 1, area: 1,
       level: 1, xp: 0, xpNeed: 8, face: -Math.PI / 2, hurtT: 0, legend: 0 },
     mates: [], foes: [], shots: [], parts: [], texts: [], loots: [], rings: [], beams: [],
     pillars: [], torches: [], toSpawn: 0, spawnT: 0, boss: null, portal: null,
-    skills: {}, buffs: {}, skillLv: {}, autoCastT: 0, castIdx: 0, itemsGot: 0, dropCycle: 0
+    skills: {}, buffs: {}, skillLv: {}, autoCastT: 0, castIdx: 0, itemsGot: 0, dropCycle: 0,
+    theme: Math.floor(Math.random() * 6), floorMod: null, lastPickKey: "" /* 🎲 隨機地牢狀態 */
   };
-  SKILLS.forEach(function (sk, i) { S.skills[sk.id] = 0.4 + i * 0.35; S.skillLv[sk.id] = 1; }); /* 二十八技能錯開冷卻，自動隨機施放不卡頓 */
+  SKILLS.forEach(function (sk) { S.skills[sk.id] = rand(0.3, 2.8); S.skillLv[sk.id] = 1; }); /* 二十八技能冷卻隨機錯開，自動隨機施放不卡頓 */
   for (var i = 0; i < TEAM.length; i++) {
     var t = TEAM[i];
     S.mates.push({ x: W / 2 + (i - 1.5) * 70, y: H / 2 + 230, r: 20, hp: 260, maxHp: 260,
@@ -422,6 +455,7 @@ function newRun(saved) {
     nextFloor(Math.max(1, Math.min(MAX_FLOOR, Math.floor(saved.floor) || 1)));
     toast("🌀 接續地牢進度", "第 " + S.floor + " / 100 關 · 寶物、金幣與💎符元都回到主世界");
   } else nextFloor(1);
+  setAutoUI(); /* 新一趟自動預設開，🤖🎲圖示同步 */
 }
 
 function nextFloor(n) {
@@ -435,23 +469,37 @@ function nextFloor(n) {
     S.mates[i].y = H - 120;
     S.mates[i].hp = Math.min(S.mates[i].maxHp, S.mates[i].hp + S.mates[i].maxHp * 0.4);
   }
-  /* 石柱與火把：每層固定一套位置，換層換佈局 */
+  /* 🎲 地牢也隨機：每關主題、層詞綴、石柱火把佈局、怪物數量都重新隨機抽 */
+  S.theme = Math.floor(Math.random() * 6);
+  S.floorMod = pickRandom(FLOOR_MODS);
   S.pillars = []; S.torches = [];
-  var seed = n * 7919;
-  function srand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  for (var k = 0; k < 7; k++) {
-    S.pillars.push({ x: 220 + srand() * (W - 440), y: 200 + srand() * (H - 460), r: 34 + srand() * 18 });
+  var pillarCount = 5 + Math.floor(Math.random() * 5); /* 隨機 5~9 根石柱 */
+  for (var k = 0; k < pillarCount; k++) {
+    for (var attempt = 0; attempt < 24; attempt++) {
+      var px = rand(210, W - 210), py = rand(200, H - 400);
+      if (Math.sqrt((px - W / 2) * (px - W / 2) + (py - (H - 190)) * (py - (H - 190))) < 280) continue; /* 不擋出生點 */
+      var crowded = S.pillars.some(function (pl) { return Math.sqrt((px - pl.x) * (px - pl.x) + (py - pl.y) * (py - pl.y)) < 170; });
+      if (crowded) continue;
+      S.pillars.push({ x: px, y: py, r: rand(32, 54) });
+      break;
+    }
   }
-  for (var j = 0; j < 8; j++) {
-    S.torches.push({ x: 90 + (j % 4) * (W - 180) / 3, y: j < 4 ? 86 : H - 86, ph: srand() * 6.28 });
+  for (var j = 0; j < 8; j++) { /* 火把隨機沿四面牆擺 */
+    var wall = Math.floor(Math.random() * 4);
+    S.torches.push(wall === 0 ? { x: rand(110, W - 110), y: 86, ph: rand(0, 6.28) } :
+      wall === 1 ? { x: rand(110, W - 110), y: H - 86, ph: rand(0, 6.28) } :
+      wall === 2 ? { x: 86, y: rand(150, H - 150), ph: rand(0, 6.28) } :
+                   { x: W - 86, y: rand(150, H - 150), ph: rand(0, 6.28) });
   }
-  var isBoss = n % 10 === 0; /* 每十關有BOSS */
-  S.toSpawn = isBoss ? 10 + n : Math.min(64, 12 + n * 4);
-  S.spawnT = 0.4;
-  spawnRivals(); /* 每關五名敵人都在場：打倒五名敵人＋怪物才開傳送門 */
+  var isBoss = n % 5 === 0; /* 👹 每五關打一BOSS：第5/10/15/…/100關 */
+  S.toSpawn = isBoss ? 8 + n + Math.floor(rand(0, 7)) : Math.max(8, Math.min(64, 10 + n * 4 + Math.floor(rand(-3, 7))));
+  S.spawnT = rand(0.2, 0.6);
+  spawnRivals(); /* 每關五名敵人都在場（位置隨機）：打倒五名敵人＋怪物才開傳送門 */
   if (isBoss) spawnBoss();
-  toast("🌀 第 " + n + " / 100 關", isBoss ? "👹 BOSS＋⚔️五名敵人守在第 " + n + " 關，敵人被打飛會自動跑回來！" :
-    "⚔️ 五名敵人＋👹 " + S.toSpawn + " 隻怪物全消滅開傳送門（敵人被打飛落地自動跑回來）");
+  var nextBossFloor = isBoss ? n : Math.min(MAX_FLOOR, Math.ceil((n + 1) / 5) * 5);
+  toast("🌀 第 " + n + " / 100 關" + (isBoss ? " · 👹 BOSS關" : ""),
+    "🎲 隨機地牢 · " + S.floorMod.ic + S.floorMod.name + "（" + S.floorMod.desc + "）" +
+    (isBoss ? " · 👹 BOSS＋⚔️五名敵人守關！" : " · ⚔️五名敵人＋👹" + S.toSpawn + "隻怪物 · 下一隻BOSS在第" + nextBossFloor + "關"));
   burst(p.x, p.y, "#c084fc", 42, 260);
   ring(p.x, p.y, 190, "#a855f7");
   updateHud();
@@ -464,18 +512,27 @@ function spawnFoe() {
   var side = Math.floor(Math.random() * 3); /* 上／左／右進場 */
   var x = side === 0 ? rand(120, W - 120) : (side === 1 ? 110 : W - 110);
   var y = side === 0 ? 120 : rand(140, H - 320);
-  var sc = foeScale();
-  S.foes.push({ x: x, y: y, r: base.r, kind: base.kind, icon: base.icon, color: base.color,
-    dark: base.dark, hp: Math.round(46 * base.hp * sc), maxHp: Math.round(46 * base.hp * sc),
-    dmg: 7 * base.dmg * Math.pow(1.035, S.floor - 1), spd: base.spd * rand(0.9, 1.12),
-    xp: base.xp, ranged: !!base.ranged, cd: rand(0.4, 1.2), slow: 0, flash: 0, wob: rand(0, 6.28) });
+  var sc = foeScale(), mod = floorMod();
+  var elite = Math.random() < 0.08; /* 🎲 隨機精英怪：更大隻、更厚血、經驗更多 */
+  var hp = Math.round(46 * base.hp * sc * (elite ? 2.2 : 1) * rand(0.9, 1.12));
+  S.foes.push({ x: x, y: y, r: Math.round(base.r * (elite ? 1.28 : 1)),
+    kind: (elite ? "精英·" : "") + base.kind, name: elite ? "⭐精英·" + base.kind : null,
+    icon: base.icon, color: elite ? "#fbbf24" : base.color,
+    dark: base.dark, hp: hp, maxHp: hp, elite: elite,
+    dmg: 7 * base.dmg * Math.pow(1.035, S.floor - 1) * mod.foeDmg * (elite ? 1.3 : 1),
+    spd: base.spd * rand(0.9, 1.12) * mod.foeSpd,
+    xp: base.xp * (elite ? 3 : 1), ranged: !!base.ranged, cd: rand(0.4, 1.2), slow: 0, flash: 0, wob: rand(0, 6.28) });
+  if (elite) ring(x, y, 110, "#fbbf24");
 }
-function spawnBoss() {
-  var idx = Math.floor(S.floor / 10 - 1) % BOSSES.length;
-  var sc = foeScale();
-  var boss = { x: W / 2, y: 250, r: 58, kind: BOSSES[idx], icon: "👹", color: "#e11d48",
-    dark: "#4c0519", hp: Math.round(1100 * sc), maxHp: Math.round(1100 * sc),
-    dmg: 22 * Math.pow(1.035, S.floor - 1), spd: 72, xp: 40 + S.floor * 4,
+function spawnBoss() { /* 👹 每五關一隻：種類/造型/顏色/位置隨機，第100關固定最終BOSS */
+  var name = S.floor >= MAX_FLOOR ? BOSSES[BOSSES.length - 1] : pickRandom(BOSSES.slice(0, BOSSES.length - 1));
+  var col = pickRandom(BOSS_COLORS);
+  var sc = foeScale(), mod = floorMod();
+  var bossHp = Math.round(1100 * sc * rand(0.92, 1.12));
+  var boss = { x: rand(420, W - 420), y: rand(210, 330), r: 58, kind: name,
+    icon: S.floor >= MAX_FLOOR ? "👹" : pickRandom(BOSS_ICONS), color: col[0],
+    dark: col[1], hp: bossHp, maxHp: bossHp,
+    dmg: 22 * Math.pow(1.035, S.floor - 1) * mod.foeDmg, spd: 72 * mod.foeSpd, xp: 40 + S.floor * 4,
     ranged: true, cd: 1, slow: 0, flash: 0, wob: 0, boss: true, skillT: 3.2 };
   S.foes.push(boss);
   S.boss = boss;
@@ -485,14 +542,16 @@ function spawnBoss() {
 }
 
 function spawnRivals() { /* 五名敵人排在房間上方進場，之後全程追著玩家與隊友打，沒有活動範圍限制 */
-  var sc = foeScale();
-  for (var i = 0; i < RIVALS.length; i++) {
-    var b = RIVALS[i];
-    var x = W / 2 + (i - 2) * 168, y = 300 + Math.abs(i - 2) * 42;
-    var hp = Math.round(46 * b.hp * sc);
+  var sc = foeScale(), mod = floorMod();
+  var order = shuffle(RIVALS.slice()); /* 🎲 五名敵人出場順序與位置每關隨機 */
+  for (var i = 0; i < order.length; i++) {
+    var b = order[i];
+    var x = clamp(W / 2 + (i - 2) * rand(130, 210) + rand(-70, 70), 150, W - 150);
+    var y = rand(240, 440);
+    var hp = Math.round(46 * b.hp * sc * rand(0.9, 1.15));
     S.foes.push({ x: x, y: y, r: b.r, kind: b.name, name: b.name, icon: b.icon, color: b.color,
       dark: b.dark, hp: hp, maxHp: hp,
-      dmg: 7 * b.dmg * Math.pow(1.035, S.floor - 1), spd: b.spd,
+      dmg: 7 * b.dmg * Math.pow(1.035, S.floor - 1) * mod.foeDmg, spd: b.spd * rand(0.94, 1.06),
       xp: b.xp, ranged: !!b.ranged, cd: 0.6 + i * 0.22, slow: 0, flash: 0, wob: i * 1.3,
       rival: true, slot: i, face: Math.PI / 2, kx: 0, ky: 0, air: 0, airV: 0, flying: false, returnT: 0 });
     burst(x, y, b.color, 18, 220);
@@ -569,18 +628,19 @@ function killFoe(f) {
     S.boss = null;
   } else {
     if (f.rival) text(f.x, f.y - 54, "⚔️ 擊敗敵人 " + f.name.replace("⚔️敵·", "") + "！", "#fda4af", true);
-    /* 固定累積掉落（除抽獎箱外不隨機）：每 9 殺掉一件武器／裝備／副手／飾品，每 13 殺掉一種物品 */
-    if (S.kills % 9 === 0) dropEquip(f.x, f.y, false);
-    if (S.kills % 13 === 0) dropItem(f.x + 30, f.y + 24);
+    /* 🎲 地牢隨機掉落：寶藏層掉更勤，掉什麼部位/物品隨機抽 */
+    var mod = floorMod();
+    if (S.kills % (mod.equipEvery || 9) === 0) dropEquip(f.x, f.y, false);
+    if (S.kills % (mod.itemEvery || 13) === 0) dropItem(f.x + 30, f.y + 24);
   }
   /* 經驗寶石＋金幣＋偶爾藥水 */
   var gems = f.boss ? 10 : (f.xp >= 5 ? 3 : 1);
   for (var i = 0; i < gems; i++) {
     S.loots.push({ x: f.x + rand(-34, 34), y: f.y + rand(-34, 34), kind: "xp",
-      val: Math.ceil(f.xp * (1 + S.floor / 12) / gems), icon: "⭐", color: "#38bdf8", t: rand(0, 6) });
+      val: Math.ceil(f.xp * (1 + S.floor / 12) * floorMod().xp / gems), icon: "⭐", color: "#38bdf8", t: rand(0, 6) });
   }
   if (Math.random() < 0.55 || f.boss || f.rival) { /* 五名敵人必掉金幣（符元累積照算） */
-    var goldVal = Math.round((6 + S.floor * 2) * rand(0.7, 1.6)) * (f.boss ? 8 : (f.rival ? 3 : 1));
+    var goldVal = Math.round((6 + S.floor * 2) * rand(0.7, 1.6) * floorMod().gold) * (f.boss ? 8 : (f.rival ? 3 : (f.elite ? 3 : 1)));
     S.loots.push({ x: f.x + rand(-30, 30), y: f.y + rand(-30, 30), kind: "gold",
       val: goldVal, icon: "🪙", color: "#ffd75e", t: rand(0, 6) });
     var runeN = runeProgress(goldVal); /* 💎 地牢也能打到符元：與主地圖共用固定累積 */
@@ -598,12 +658,10 @@ function dropQuality(boss) { /* 品質隨關卡提升：第1-25關優秀、26-50
   var q = 1 + Math.floor((S.floor - 1) / 25) + (boss ? 1 : 0);
   return Math.max(1, Math.min(5, q));
 }
-function dropEquip(x, y, boss) { /* 武器→裝備→副手→飾品固定輪替掉落，撿起傳送到主世界 */
-  var slots = ["weapon", "armor", "offhand", "accessory"];
-  var slot = slots[(S.dropCycle || 0) % 4];
+function dropEquip(x, y, boss) { /* 🎲 隨機掉落：武器/裝備/副手/飾品隨機抽部位與品項，撿起傳送到主世界 */
+  var slot = pickRandom(["weapon", "armor", "offhand", "accessory"]);
   S.dropCycle = (S.dropCycle || 0) + 1;
-  var pool = EQUIP_DROPS[slot];
-  var base = pool[(S.floor + S.dropCycle) % pool.length];
+  var base = pickRandom(EQUIP_DROPS[slot]);
   var item = { name: base.name, slot: slot, atk: base.atk, hp: base.hp, spd: base.spd,
     quality: dropQuality(boss) };
   S.loots.push({ x: x, y: y, kind: "equip", item: item, icon: item.name.split(" ")[0],
@@ -611,8 +669,8 @@ function dropEquip(x, y, boss) { /* 武器→裝備→副手→飾品固定輪�
   ring(x, y, 150, "#ffd75e");
   text(x, y - 44, "🎁 " + SLOT_LABEL[slot] + "掉落！", "#ffd75e", true);
 }
-function dropItem(x, y) { /* 各種物品固定輪替掉落：藥水包／卷軸／技能書／變身卡／魔法娃娃／經驗寶珠 */
-  var base = ITEM_DROPS[(S.itemsGot + (S.dropCycle || 0)) % ITEM_DROPS.length];
+function dropItem(x, y) { /* 🎲 各種物品隨機掉落：藥水包／卷軸／技能書／變身卡／魔法娃娃／經驗寶珠 */
+  var base = pickRandom(ITEM_DROPS);
   var rec = { kind: base.kind, name: base.name, val: base.kind === "xporb" ? 120 + S.floor * 30 : base.val,
     grade: Math.min(5, Math.floor(S.floor / 20)), floor: S.floor };
   S.loots.push({ x: x, y: y, kind: "item", rec: rec, icon: base.icon, color: base.color, t: 0 });
@@ -630,37 +688,66 @@ function gainXp(v) {
   }
   if (S.pendingLevels > 0 && S.state === "play") openLevelUp();
 }
-function openLevelUp() {
+var levelUpTimers = [];
+function clearLevelUpTimers() { levelUpTimers.forEach(clearTimeout); levelUpTimers = []; }
+function openLevelUp() { /* 🎲 跳出來的技能選擇隨機：隨機2技能＋1強化、順序也隨機；🤖自動模式自動隨機選 */
+  clearLevelUpTimers();
   S.state = "levelup";
-  $("dgLevelUpSub").textContent = "⭐ Lv." + S.player.level + " — 選一個強化，越刷越強" +
+  $("dgLevelUpSub").textContent = "⭐ Lv." + S.player.level + " — 🎲 隨機三選一（2技能＋1強化）" +
     (S.pendingLevels > 1 ? "（還有 " + S.pendingLevels + " 次）" : "");
-  var pool = UPGRADES.slice();
-  SKILLS.forEach(function (sk) { /* 二十八個技能+BUFF 都能用升級隨機三選一強化 */
-    pool.push({ ic: sk.ic, skillId: sk.id,
+  var skillPool = shuffle(SKILLS.map(function (sk) { /* 二十八個技能+BUFF 都能被隨機抽中強化 */
+    return { ic: sk.ic, skillId: sk.id,
       name: sk.name + " Lv." + (skillLv(sk.id) + 1),
       sub: (sk.kind === "buff" ? "BUFF 強化：" : "技能強化：") + sk.sub,
-      apply: function () { S.skillLv[sk.id] = skillLv(sk.id) + 1; } });
-  });
-  var picks = [];
-  for (var i = 0; i < 3; i++) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+      apply: function () { S.skillLv[sk.id] = skillLv(sk.id) + 1; } };
+  }));
+  var upgradePool = shuffle(UPGRADES.slice());
+  var picks, pickKey, tries = 0;
+  do { /* 每跳一次重新隨機，且不跟上一次一模一樣 */
+    picks = shuffle([skillPool[tries * 2 % skillPool.length], skillPool[(tries * 2 + 1) % skillPool.length],
+                     upgradePool[tries % upgradePool.length]]);
+    pickKey = picks.map(function (u) { return u.name; }).sort().join("|");
+    tries++;
+  } while (pickKey === S.lastPickKey && tries < 8);
+  S.lastPickKey = pickKey;
   var box = $("dgChoices");
   box.innerHTML = "";
+  var applied = false, buttons = [];
+  function applyChoice(u) {
+    if (applied) return;
+    applied = true;
+    clearLevelUpTimers();
+    u.apply(S.player);
+    S.pendingLevels--;
+    burst(S.player.x, S.player.y, "#ffd75e", 46, 300);
+    ring(S.player.x, S.player.y, 200, "#ffd75e");
+    text(S.player.x, S.player.y - 40, u.ic + " " + u.name, "#ffd75e", true);
+    if (u.skillId) refreshSkillBadges();
+    if (S.pendingLevels > 0) openLevelUp(); /* 連升：再跳一次隨機三選一，自動模式再自動隨機選 */
+    else { $("dgLevelUp").classList.remove("on"); S.state = "play"; }
+    updateHud();
+  }
   picks.forEach(function (u) {
     var b = el("button", null, '<span class="ic">' + u.ic + "</span><b>" + u.name + "</b><small>" + u.sub + "</small>");
     b.type = "button"; b.className = "dgChoice";
-    b.addEventListener("click", function () {
-      u.apply(S.player);
-      S.pendingLevels--;
-      burst(S.player.x, S.player.y, "#ffd75e", 46, 300);
-      ring(S.player.x, S.player.y, 200, "#ffd75e");
-      text(S.player.x, S.player.y - 40, u.ic + " " + u.name, "#ffd75e", true);
-      if (u.skillId) refreshSkillBadges();
-      if (S.pendingLevels > 0) openLevelUp();
-      else { $("dgLevelUp").classList.remove("on"); S.state = "play"; }
-      updateHud();
-    });
+    b.addEventListener("click", function () { applyChoice(u); }); /* 自動等待中也能自己點改選 */
     box.appendChild(b);
+    buttons.push(b);
   });
+  var autoNote = $("dgLevelUpAuto");
+  if (S.auto) { /* 🤖🎲 自動隨機選：先讓玩家看清三張，再隨機高亮一張自動選下 */
+    autoNote.textContent = "🤖🎲 自動模式：馬上隨機選一個（也可以自己點）";
+    levelUpTimers.push(setTimeout(function () {
+      if (applied || S.state !== "levelup") return;
+      var idx = Math.floor(Math.random() * picks.length);
+      buttons.forEach(function (b, bi) { b.classList.toggle("picked", bi === idx); b.classList.toggle("dim", bi !== idx); });
+      autoNote.textContent = "🤖🎲 自動隨機選中：" + picks[idx].ic + " " + picks[idx].name;
+      showAutoBadge("🎲 升級自動選 " + picks[idx].ic + picks[idx].name);
+      levelUpTimers.push(setTimeout(function () { applyChoice(picks[idx]); }, 560));
+    }, 1250));
+  } else {
+    autoNote.textContent = "🕹️ 手動模式：自己點一個強化";
+  }
   $("dgLevelUp").classList.add("on");
   updateHud();
 }
@@ -890,20 +977,20 @@ function castSkill(id, manual) { /* 二十八個技能+BUFF 統一施放口：�
   else if (id === "vampire") ok = castVampire();
   return ok;
 }
-function autoCast(dt) { /* 自動隨機選擇二十八個技能+BUFF：每 0.28 秒從冷卻好的裡隨機放一招，不卡頓 */
+function autoCast(dt) { /* 🤖🎲 自動隨機選技能：原速節奏一招一招隨機放（不加速連放），從冷卻好的裡隨機抽 */
   S.autoCastT -= dt;
   if (S.autoCastT > 0 || !S.foes.length) return;
-  var ready = SKILLS.filter(function (sk) {
+  var ready = shuffle(SKILLS.filter(function (sk) {
     return !(S.skills[sk.id] > 0) && !(sk.kind === "buff" && buffOn(sk.id));
-  });
-  for (var n = ready.length - 1; n > 0; n--) { /* 洗牌：隨機順序逐一試放 */
-    var j = Math.floor(Math.random() * (n + 1)), tmp = ready[n];
-    ready[n] = ready[j]; ready[j] = tmp;
-  }
+  }));
   for (var i = 0; i < ready.length; i++) {
-    if (castSkill(ready[i].id, false)) { S.autoCastT = 0.28; return; }
+    if (castSkill(ready[i].id, false)) {
+      S.autoCastT = AUTO_CAST_INTERVAL;
+      showAutoBadge("🎲 " + ready[i].ic + " " + ready[i].name); /* 自動功能圖示表現：徽章顯示自動放了哪招 */
+      return;
+    }
   }
-  S.autoCastT = 0.18;
+  S.autoCastT = 0.3;
 }
 
 /* ---------- 更新 ---------- */
@@ -975,7 +1062,7 @@ function update(dt) {
     if (S.buffs[sk.id]) S.buffs[sk.id] = Math.max(0, S.buffs[sk.id] - dt);
   });
 
-  /* 玩家普攻 */
+  /* 玩家普攻：🤖 自動攻擊原速——間隔就是 p.rate（原速0.42秒），自動開/關都不加速 */
   p.cd -= dt;
   if (p.cd <= 0 && S.state === "play") {
     var sorted = S.foes.slice().sort(function (a, b) { return dist(p, a) - dist(p, b); });
@@ -986,7 +1073,7 @@ function update(dt) {
       S.shots.push({ x: p.x, y: p.y - 18, target: sf, spd: 640, dmg: effAtk(), color: "#fbbf24", r: 7, friendly: true, crit: Math.random() < effCrit() });
       fired++;
     }
-    if (fired) { p.cd = p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
+    if (fired) { p.cd = p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 只有疾風BUFF/攻速強化能改原速 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
     else p.cd = 0.08;
   }
   /* 隊友：跟隨站位＋自動攻擊 */
@@ -1174,10 +1261,14 @@ function update(dt) {
   if (S.state === "play" && S.toSpawn === 0 && S.foes.length === 0 && !S.portal) {
     if (S.floor >= MAX_FLOOR) { dungeonClear(); return; } /* 第100關BOSS倒下：通關，寶物金幣全回主世界 */
     S.portal = { x: W / 2, y: 240, r: 46 };
+    for (var pa = 0; pa < 24; pa++) { /* 🎲 傳送門位置隨機（不壓石柱） */
+      var cand = { x: rand(260, W - 260), y: rand(200, 380), r: 46 };
+      if (!S.pillars.some(function (pl) { return dist(cand, pl) < pl.r + 90; })) { S.portal = cand; break; }
+    }
     S.clearTimer = 5;
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25);
     saveRun(); /* 每關清除保存進度，下次接續 */
-    toast("✨ 第 " + S.floor + " / 100 關清除！", "走進傳送門前往第 " + (S.floor + 1) + " 關（生命回復 25%）");
+    toast("✨ 第 " + S.floor + " / 100 關清除！", "🌀 走進隨機傳送門前往第 " + (S.floor + 1) + " 關" + ((S.floor + 1) % 5 === 0 ? "（👹 BOSS關！）" : "") + "（生命回復 25%）");
     ring(S.portal.x, S.portal.y, 220, "#38bdf8");
     burst(S.portal.x, S.portal.y, "#7dd3fc", 60, 300);
   }
@@ -1287,7 +1378,7 @@ function drawFigure(e, isPlayer) {
     var w = Math.max(42, e.r * 1.9), pct = clamp(e.hp / e.maxHp, 0, 1);
     ctx.fillStyle = "rgba(0,0,0,.68)";
     ctx.fillRect(e.x - w / 2, e.y - lift - e.r - 15, w, 7);
-    ctx.fillStyle = e.boss ? "#f43f5e" : (e.rival ? "#fb7185" : (e.name ? "#4ade80" : "#fb7185"));
+    ctx.fillStyle = e.boss ? "#f43f5e" : (e.elite ? "#fbbf24" : (e.rival ? "#fb7185" : (e.name ? "#4ade80" : "#fb7185")));
     ctx.fillRect(e.x - w / 2 + 1, e.y - lift - e.r - 14, (w - 2) * pct, 5);
   }
   if (e.flying || lift > 2) {
@@ -1320,8 +1411,9 @@ function draw() {
   ctx.save();
   ctx.translate(-camX + shx, -camY + shy);
   /* 地牢地板：石磚＋彩色符文光暈 */
-  var theme = S.floor % 4;
-  var floorCols = [["#2a1b4a", "#241640"], ["#123332", "#0d2928"], ["#3d1a2e", "#331527"], ["#1c2a4a", "#16223d"]][theme];
+  var theme = (S.theme || 0) % 6; /* 🎲 每關隨機主題 */
+  var floorCols = [["#2a1b4a", "#241640"], ["#123332", "#0d2928"], ["#3d1a2e", "#331527"], ["#1c2a4a", "#16223d"],
+                   ["#3a2a12", "#2e2110"], ["#14301c", "#102716"]][theme];
   ctx.fillStyle = floorCols[0];
   ctx.fillRect(0, 0, W, H);
   var tile = 86;
@@ -1352,7 +1444,7 @@ function draw() {
   ctx.strokeRect(58, 66, W - 116, H - 124);
   ctx.font = "900 30px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center";
   ctx.fillStyle = "#c4b5fd";
-  ctx.fillText("攻城經典天堂 · 地牢第 " + S.floor + " / 100 關" + (S.floor % 10 === 0 ? " · BOSS關" : ""), W / 2, 42);
+  ctx.fillText("攻城經典天堂 · 地牢第 " + S.floor + " / 100 關" + (S.floor % 5 === 0 ? " · 👹BOSS關" : "") + " · 🎲" + floorMod().ic + floorMod().name, W / 2, 42);
   /* 火把光暈 */
   S.torches.forEach(function (t) {
     var fl = 0.82 + Math.sin(S.time * 9 + t.ph) * 0.18;
@@ -1488,6 +1580,7 @@ function updateHud() {
   $("dgLevel").textContent = p.level;
   $("dgLeft").textContent = S.toSpawn + S.foes.length;
   var _rv = $("dgRivals"); if (_rv) _rv.textContent = S.foes.filter(function (f) { return f.rival && !f.dead; }).length;
+  var _mod = $("dgMod"); if (_mod) _mod.textContent = floorMod().ic + floorMod().name + (S.floor % 5 === 0 ? " · 👹BOSS" : "");
   var _st = mainState(); $("dgGold").textContent = (_st.gold != null ? _st.gold : S.gold + pendingLoad().gold);
   var _dgRunes = $("dgRunes"); if (_dgRunes) _dgRunes.textContent = (_st.runes != null ? _st.runes : pendingLoad().runes);
   $("dgKills").textContent = S.kills;
@@ -1498,7 +1591,7 @@ function updateHud() {
   var bossBar = $("dgBossBar");
   if (S.boss && !S.boss.dead) {
     bossBar.style.display = "block";
-    $("dgBossName").textContent = "👹 BOSS · " + S.boss.kind + "（第 " + S.floor + " 關）";
+    $("dgBossName").textContent = (S.boss.icon || "👹") + " BOSS · " + S.boss.kind + "（第 " + S.floor + " 關 · 每五關一隻）";
     $("dgBossFill").style.width = clamp(S.boss.hp / S.boss.maxHp * 100, 0, 100) + "%";
     $("dgBossText").textContent = Math.ceil(S.boss.hp) + " / " + S.boss.maxHp;
   } else bossBar.style.display = "none";
@@ -1551,6 +1644,7 @@ function openDungeon() {
   else if (S.state === "dead") { $("dgDead").classList.add("on"); updateHud(); }
   else updateHud();
   refreshSkillBadges();
+  setAutoUI(); /* 自動圖示與目前自動狀態同步 */
   var st = mainState();
   S.heroName = st.name || S.heroName || "你"; /* 地牢和主地圖共同：同一個角色 */
   if (!running) { running = true; lastT = performance.now(); raf = requestAnimationFrame(loop); }
@@ -1564,6 +1658,7 @@ function openDungeon() {
   } catch (e) {}
 }
 function closeDungeon() {
+  clearLevelUpTimers(); /* 離開時取消自動隨機選計時，不在背景偷選 */
   saveRun(); /* 離開地牢保存100關進度，寶物金幣已即時回主世界 */
   flushPending();
   root.classList.remove("on");
@@ -1608,14 +1703,31 @@ $("dgClearRestart").addEventListener("click", function () {
   clearRunSave();
   newRun();
 });
-$("dgAuto").addEventListener("click", function () { /* 自動鍵圖示：🤖開／🕹️關 */
+var autoBadgeTimer = 0;
+function showAutoBadge(msg) { /* 自動功能圖示表現：🤖徽章即時顯示自動在做什麼（隨機放哪招/選哪張） */
+  var badge = $("dgAutoCast");
+  if (!badge) return;
+  badge.textContent = "🤖 " + msg;
+  badge.classList.add("on");
+  clearTimeout(autoBadgeTimer);
+  autoBadgeTimer = setTimeout(function () { badge.classList.remove("on"); }, 1700);
+}
+function setAutoUI() { /* 自動鍵圖示表現：🤖🎲＋旋轉光環＝自動開，🕹️灰色＝手動 */
+  var btn = $("dgAuto");
+  if (!btn || !S) return;
+  btn.classList.toggle("off", !S.auto);
+  btn.querySelector(".dgAutoIc").textContent = S.auto ? "🤖" : "🕹️";
+  btn.querySelector(".dgAutoState").textContent = S.auto ? "自動·開" : "自動·關";
+  btn.setAttribute("aria-pressed", S.auto ? "true" : "false");
+  btn.setAttribute("aria-label", S.auto ? "自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選），點按切換手動" : "自動刷怪：關（手動走位），點按切換自動");
+  btn.title = S.auto ? "🤖🎲 自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選）" : "🕹️ 自動刷怪：關（手動走位）";
+}
+$("dgAuto").addEventListener("click", function () {
+  if (!S) return;
   S.auto = !S.auto;
-  this.classList.toggle("off", !S.auto);
-  this.querySelector(".dgAutoIc").textContent = S.auto ? "🤖" : "🕹️";
-  this.querySelector(".dgAutoState").textContent = S.auto ? "自動·開" : "自動·關";
-  this.setAttribute("aria-pressed", S.auto ? "true" : "false");
-  this.setAttribute("aria-label", S.auto ? "自動刷怪：開，點按切換手動" : "自動刷怪：關（手動走位），點按切換自動");
-  this.title = S.auto ? "🤖 自動刷怪：開（技能隨機施放）" : "🕹️ 自動刷怪：關（手動走位）";
+  setAutoUI();
+  showAutoBadge(S.auto ? "🎲 自動開：原速攻擊＋隨機選" : "自動關：手動走位");
+  text(S.player.x, S.player.y - 56, S.auto ? "🤖🎲 自動·開" : "🕹️ 自動·關", "#f0abfc", true);
 });
 function refreshSkillBadges() {
   SKILLS.forEach(function (sk) {

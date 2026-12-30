@@ -12115,7 +12115,7 @@ CROWN_DROPS.forEach(function(d){
 }
 /* 🌀 地牢和主地圖共同：主村正中央地牢100關入口（選單「地牢」進入，寶物金幣回主世界） */
 if(nearCam(MAIN_VILLAGE.x,MAIN_VILLAGE.y,2200))
-label(MAIN_VILLAGE.x,MAIN_VILLAGE.y-150,190,"🌀 地牢100關入口 · 每十關BOSS · 寶物金幣回主世界","#e9d5ff",14);
+label(MAIN_VILLAGE.x,MAIN_VILLAGE.y-150,190,"🌀 地牢100關入口 · 每五關BOSS · 🎲隨機地牢 · 寶物金幣回主世界","#e9d5ff",14);
 /* 攻城車名牌血條 */
 SIEGE_CARS.forEach(function(car){
   if(!nearCam(car.x,car.y,2000))return;
