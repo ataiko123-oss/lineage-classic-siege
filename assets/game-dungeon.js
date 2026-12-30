@@ -2,6 +2,7 @@
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每五關打一BOSS（第5/10/15/…/100關），
    🎲 地牢也隨機：每關佈局／主題／層詞綴／敵人位置／精英怪／掉落／傳送門／BOSS種類都隨機；
+   ⏱️ 地牢X1速：整體就是原速（主世界攻速移速兩倍、地牢不跟著加速），公告半透明不擋畫面；
    🤖 自動功能用圖示表現（🤖🎲圖示鍵＋旋轉光環＋自動施放徽章）：自動攻擊原速（不加速），
    技能隨機施放，升級跳出來的技能選擇隨機三選一、自動模式自動隨機選一個；
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
@@ -43,10 +44,10 @@ var css = [
 "#dgBossBar .dgBar{height:18px;border-color:#f0abfc}",
 "#dgBossFill{background:linear-gradient(90deg,#e11d48,#f97316)}",
 "#dgBossName{font-size:14px;font-weight:900;letter-spacing:2px;color:#fecdd3;text-shadow:0 2px 6px #000;margin-bottom:3px}",
-"#dgToast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);z-index:6;width:min(560px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}",
+"#dgToast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);z-index:6;width:min(560px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:14px 18px;border-radius:16px;background:rgba(18,6,38,.42);border:1px solid rgba(240,171,252,.45);box-shadow:0 8px 28px rgba(0,0,0,.35);box-sizing:border-box}" /* 📢 地牢公告半透明：面板透出戰場、文字保持清楚 */,
 "#dgToast .t1{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7cc,#ffd75e 45%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,10,90,.9)) drop-shadow(0 0 20px rgba(255,180,61,.6))}",
 "#dgToast .t2{margin-top:4px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#f3e8ff;text-shadow:0 2px 8px #000}",
-"#dgLoot{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.9);border:2px solid #ffd75e;box-shadow:0 0 26px rgba(255,215,94,.65);font-weight:900;color:#ffe9a8;display:none;pointer-events:none}",
+"#dgLoot{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.5);border:2px solid rgba(255,215,94,.65);box-shadow:0 0 18px rgba(255,215,94,.4);font-weight:900;color:#ffe9a8;text-shadow:0 2px 6px #000;display:none;pointer-events:none}" /* 掉落公告也半透明 */,
 "#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(7,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(18,6,38,.62);border:1px solid rgba(192,132,252,.55)}",
 ".dgSkill{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 14px rgba(0,0,0,.5)}",
 ".dgSkill .ic{font-size:19px;display:block;line-height:1.05}",
@@ -70,7 +71,7 @@ var css = [
 "@keyframes dgAutoSpin{to{transform:rotate(360deg)}}",
 "#dgAuto .dgAutoDice{position:absolute;top:-9px;right:-9px;font-size:21px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}",
 "#dgAuto.off .dgAutoDice{filter:grayscale(1);opacity:.45}",
-"#dgAutoCast{position:absolute;left:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;display:none;max-width:62vw;padding:6px 12px;border-radius:999px;background:rgba(88,28,135,.92);border:1.5px solid #f0abfc;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 16px rgba(217,70,239,.55);font-size:14px;font-weight:900;color:#fae8ff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+"#dgAutoCast{position:absolute;left:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;display:none;max-width:62vw;padding:6px 12px;border-radius:999px;background:rgba(88,28,135,.5);border:1.5px solid rgba(240,171,252,.65);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 12px rgba(217,70,239,.35);text-shadow:0 2px 6px #000;font-size:14px;font-weight:900;color:#fae8ff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
 "#dgAutoCast.on{display:block}",
 ".dgChoice.picked{border-color:#ffd75e;background:linear-gradient(180deg,rgba(217,119,6,.75),rgba(124,58,237,.75));box-shadow:0 0 26px rgba(255,215,94,.8);transform:scale(1.06)}",
 ".dgChoice.dim{opacity:.42}",
@@ -118,7 +119,7 @@ if (intro) {
     '<div class="dbTitle">攻城經典天堂</div>' +
     '<div class="dbSub">🌀 地牢100關 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>每五關BOSS · 🎲隨機地牢 · 🤖自動原速攻擊隨機選 · 寶物傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>⏱️X1速 · 每五關BOSS · 🎲隨機地牢 · 🤖自動原速攻擊隨機選 · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -128,7 +129,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：⏱️X1速 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -137,7 +138,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動原速攻擊、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關（⏱️X1速、公告半透明）：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動原速攻擊、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -150,6 +151,7 @@ root.innerHTML =
   '<canvas id="dungeonCanvas" aria-label="攻城經典天堂地牢100關遊戲畫面：按住拖動移動，自動攻擊，右下按鈕放技能"></canvas>' +
   '<div id="dgHud">' +
     '<span class="dgChip">🌀 第 <b id="dgFloor">1</b> / 100 關</span>' +
+    '<span class="dgChip" title="地牢X1速：整體原速不加速，公告半透明不擋畫面">⏱️ X1速</span>' +
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
     '<span class="dgChip">⚔️ 敵人 <b id="dgRivals">5</b>/5</span>' +
@@ -171,7 +173,7 @@ root.innerHTML =
   '<div id="dgAutoCast" role="status" aria-label="自動功能目前動作"></div>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動模式隨機施放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>🤖🎲 自動攻擊原速＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢X1速 · 📢公告半透明<br>🤖🎲 自動攻擊原速＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！🎲</h2><p id="dgLevelUpSub">隨機三選一，越刷越強</p><p id="dgLevelUpAuto"></p><div class="dgChoices" id="dgChoices"></div></div></div>' +
   '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，🤖自動模式原速攻擊、隨機選擇施放，點右下技能格也能手動施放；升級跳出隨機三選一（2技能＋1強化），自動模式會自動隨機選一個。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
@@ -233,6 +235,7 @@ var FLOOR_MODS = [ /* 🎲 地牢也隨機：每關隨機抽一種層詞綴 */
   { ic: "⭐", name: "經驗層", desc: "經驗+50%", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1.5 },
   { ic: "🎁", name: "寶藏層", desc: "裝備/物品掉更勤 · 金幣+25%", foeSpd: 1, foeDmg: 1.05, gold: 1.25, xp: 1.15, equipEvery: 7, itemEvery: 10 }
 ];
+var DUNGEON_SPEED = 1;        /* ⏱️ 地牢X1速：整體原速，主世界攻速移速兩倍不套用到地牢 */
 var BASE_ATK_RATE = 0.42;      /* 🤖 自動攻擊原速：普攻間隔就是這個原速，自動模式不加速（只有攻速強化/疾風BUFF能改） */
 var AUTO_CAST_INTERVAL = 0.65; /* 自動放技能也是原速節奏：一招一招隨機放，不連珠炮加速 */
 var SLOT_LABEL = { weapon: "武器", armor: "裝備", offhand: "副手", accessory: "飾品" };
@@ -1616,7 +1619,7 @@ function updateHud() {
 function loop(t) {
   if (!running) return;
   raf = requestAnimationFrame(loop);
-  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
+  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016) * DUNGEON_SPEED; /* ⏱️ X1速：dt 不放大 */
   lastT = t;
   if (S.state === "play") update(dt);
   else {
