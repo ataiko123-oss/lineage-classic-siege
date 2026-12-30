@@ -2,7 +2,7 @@
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每十關有BOSS（第10/20/…/100關），
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
-   進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣全帶回主世界。 */
+   進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。 */
 (function () {
 "use strict";
 if (window.__dungeonLoaded) return;
@@ -85,9 +85,9 @@ var intro = document.getElementById("intro");
 if (intro) {
   var banner = el("div", "dungeonBanner",
     '<div class="dbTitle">攻城經典天堂</div>' +
-    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 寶物金幣帶回主世界</div>');
+    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 寶物金幣符元帶回主世界</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>與主地圖同一個世界 · 每十關BOSS · 寶物金幣回到主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>與主地圖同一個世界 · 每十關BOSS · 寶物金幣符元回到主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -97,7 +97,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：與主地圖同一個世界 · 每十關BOSS · 寶物與金幣都回到主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：與主地圖同一個世界 · 每十關BOSS · 寶物、金幣與💎符元都回到主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -106,7 +106,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：與主地圖同一個世界、每十關BOSS、打到的寶物與金幣都回到主世界";
+  mb.title = "地牢100關：與主地圖同一個世界、每十關BOSS、打到的寶物、金幣與💎符元都回到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -122,6 +122,7 @@ root.innerHTML =
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
     '<span class="dgChip">🪙 主世界 <b id="dgGold">0</b></span>' +
+    '<span class="dgChip">💎 符元 <b id="dgRunes">0</b></span>' +
     '<span class="dgChip" id="dgKillsChip">⚔️ 擊殺 <b id="dgKills">0</b></span>' +
     '<button class="dgChip" id="dgExit" type="button">✕ 離開地牢</button>' +
   '</div>' +
@@ -138,7 +139,7 @@ root.innerHTML =
     '<button class="dgSkill" id="dgSkillBolt" type="button" aria-label="連鎖閃電"><span class="ic">⚡</span><span class="nm">閃電</span><span class="cd"></span></button>' +
     '<button class="dgSkill" id="dgSkillFire" type="button" aria-label="火焰新星"><span class="ic">🔥</span><span class="nm">火焰</span><span class="cd"></span></button>' +
   '</div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>⚔️ 自動攻擊 · 1/2/3 放技能<br>🎁 寶物與金幣都回到主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>⚔️ 自動攻擊 · 1/2/3 放技能<br>🎁 寶物、金幣、💎符元都回到主世界 · 共100關<br>💎 打怪掉符元（固定累積每滿300掉1顆，BOSS多顆）</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！</h2><p id="dgLevelUpSub">選一個強化，越刷越強</p><div class="dgChoices" id="dgChoices"></div></div></div>' +
   '<div class="dgOverlay" id="dgDead"><div class="dgCard"><h2>💀 倒在地牢裡…</h2><p id="dgDeadSub"></p>' +
@@ -146,7 +147,7 @@ root.innerHTML =
     '<button class="dgBigBtn dgGhostBtn" id="dgRestart" type="button">↻ 從第 1 關重新開始</button>' +
     '<button class="dgBigBtn dgGhostBtn" id="dgDeadExit" type="button">✕ 回到主世界</button></div></div>' +
   '<div class="dgOverlay" id="dgClear"><div class="dgCard"><h2>🏆 地牢100關通關！</h2><p id="dgClearSub"></p>' +
-    '<button class="dgBigBtn" id="dgClearExit" type="button">🏰 帶著寶物金幣回到主世界</button>' +
+    '<button class="dgBigBtn" id="dgClearExit" type="button">🏰 帶著寶物金幣符元回到主世界</button>' +
     '<button class="dgBigBtn dgGhostBtn" id="dgClearRestart" type="button">↻ 再挑戰一次100關</button></div></div>';
 document.body.appendChild(root);
 
@@ -201,7 +202,7 @@ function rand(a, b) { return a + Math.random() * (b - a); }
 function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
-/* ---------- 地牢和主地圖共同：寶物與金幣都回到主世界 ---------- */
+/* ---------- 地牢和主地圖共同：寶物、金幣與💎符元都回到主世界 ---------- */
 var PENDING_KEY = "lineage-siege-dungeon-pending-v1"; /* 主程式還沒載入時先寄放，進主世界自動領取 */
 var RUN_KEY = "lineage-siege-dungeon-run-v1";         /* 地牢100關進度（關卡＋本趟能力），下次接續 */
 function mainBridge() { return (window.__dungeonLoot && typeof window.__dungeonLoot.gold === "function") ? window.__dungeonLoot : null; }
@@ -213,9 +214,11 @@ function mainState() {
 function pendingLoad() {
   try { var d = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
     if (d && typeof d === "object") return { gold: Math.max(0, Math.floor(Number(d.gold) || 0)),
+      runes: Math.max(0, Math.floor(Number(d.runes) || 0)),
+      runeAcc: Math.max(0, Number(d.runeAcc) || 0),
       treasures: Array.isArray(d.treasures) ? d.treasures.slice(0, 60) : [] };
   } catch (e) {}
-  return { gold: 0, treasures: [] };
+  return { gold: 0, runes: 0, runeAcc: 0, treasures: [] };
 }
 function pendingSave(d) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(d)); } catch (e) {} }
 function bankGold(n) { /* 金幣即時回到主世界：主程式在就直接入帳，不在就寄放 */
@@ -223,6 +226,22 @@ function bankGold(n) { /* 金幣即時回到主世界：主程式在就直接入
   var b = mainBridge();
   if (b) { try { b.gold(n); return; } catch (e) {} }
   var d = pendingLoad(); d.gold += n; pendingSave(d);
+}
+var RUNE_DROP_EVERY = 300; /* 💎 地牢和主地圖都能打到符元：戰鬥金幣掉落額固定累積，每滿300掉1顆，BOSS掉落額大一次多顆 */
+function runeProgress(amount) { /* 與主地圖共用同一累積；主程式未載入先寄放累積進度 */
+  amount = Math.max(0, Number(amount) || 0); if (!amount) return 0;
+  var b = mainBridge();
+  if (b && b.runeProgress) { try { return b.runeProgress(amount) || 0; } catch (e) {} }
+  var d = pendingLoad(); d.runeAcc += amount;
+  var n = Math.floor(d.runeAcc / RUNE_DROP_EVERY);
+  d.runeAcc = Math.round((d.runeAcc - n * RUNE_DROP_EVERY) * 10) / 10;
+  pendingSave(d); return n;
+}
+function bankRunes(n) { /* 符元即時回到主世界持有餘額；主程式不在就寄放，進主世界自動領取 */
+  n = Math.max(0, Math.floor(n || 0)); if (!n) return;
+  var b = mainBridge();
+  if (b && b.runes) { try { b.runes(n); return; } catch (e) {} }
+  var d = pendingLoad(); d.runes += n; pendingSave(d);
 }
 function bankTreasure(item, floor) { /* 寶物回到主世界：直接穿上／重覆強化／回收，主程式不在就寄放 */
   var rec = { name: item.name, slot: item.slot || "accessory", floor: floor || (S ? S.floor : 1) };
@@ -233,10 +252,12 @@ function bankTreasure(item, floor) { /* 寶物回到主世界：直接穿上／�
 }
 function flushPending() { /* 主程式載入後把寄放的金幣寶物一次領回主世界 */
   var b = mainBridge(); if (!b) return;
-  var d = pendingLoad(); if (!d.gold && !d.treasures.length) return;
-  pendingSave({ gold: 0, treasures: [] });
+  var d = pendingLoad(); if (!d.gold && !d.runes && !d.runeAcc && !d.treasures.length) return;
+  pendingSave({ gold: 0, runes: 0, runeAcc: 0, treasures: [] });
   try {
     if (d.gold) b.gold(d.gold);
+    if (d.runeAcc && b.runeProgress) { var extra = b.runeProgress(d.runeAcc) || 0; if (extra) d.runes += extra; }
+    if (d.runes && b.runes) b.runes(d.runes);
     d.treasures.forEach(function (t) { if (b.treasure) b.treasure(t); });
   } catch (e) {}
 }
@@ -244,7 +265,7 @@ function saveRun() { /* 保存100關進度：關卡、本趟能力、寶物清�
   if (!S || S.state === "clear") return;
   var p = S.player;
   try { localStorage.setItem(RUN_KEY, JSON.stringify({
-    floor: S.floor, best: S.best, kills: S.kills, gold: S.gold, treasures: S.treasures.slice(0, 60),
+    floor: S.floor, best: S.best, kills: S.kills, gold: S.gold, runes: S.runes || 0, treasures: S.treasures.slice(0, 60),
     player: { hp: Math.ceil(p.hp), maxHp: p.maxHp, atk: p.atk, rate: p.rate, spd: p.spd,
       crit: p.crit, shots: p.shots, magnet: p.magnet, regen: p.regen, cdr: p.cdr, area: p.area,
       level: p.level, xp: p.xp, xpNeed: p.xpNeed, legend: p.legend } })); } catch (e) {}
@@ -259,7 +280,7 @@ function clearRunSave() { try { localStorage.removeItem(RUN_KEY); } catch (e) {}
 
 function newRun(saved) {
   S = {
-    floor: 0, gold: 0, kills: 0, treasures: [], best: S ? Math.max(S.best || 0, S.floor || 0) : 0,
+    floor: 0, gold: 0, runes: 0, kills: 0, treasures: [], best: S ? Math.max(S.best || 0, S.floor || 0) : 0,
     auto: true, state: "play", time: 0, shake: 0, clearTimer: 0, pendingLevels: 0,
     player: { x: W / 2, y: H / 2 + 160, r: 22, icon: "👑", color: "#fbbf24", dark: "#92400e",
       hp: 320, maxHp: 320, atk: 26, rate: 0.42, cd: 0,
@@ -282,10 +303,11 @@ function newRun(saved) {
     pp.hp = Math.min(pp.maxHp, Math.max(1, Number(sp.hp) || pp.maxHp));
     S.kills = Math.max(0, Math.floor(Number(saved.kills) || 0));
     S.gold = Math.max(0, Math.floor(Number(saved.gold) || 0));
+    S.runes = Math.max(0, Math.floor(Number(saved.runes) || 0));
     S.treasures = Array.isArray(saved.treasures) ? saved.treasures.slice(0, 60) : [];
     S.best = Math.max(S.best, Math.floor(Number(saved.best) || 0));
     nextFloor(Math.max(1, Math.min(MAX_FLOOR, Math.floor(saved.floor) || 1)));
-    toast("🌀 接續地牢進度", "第 " + S.floor + " / 100 關 · 寶物與金幣都回到主世界");
+    toast("🌀 接續地牢進度", "第 " + S.floor + " / 100 關 · 寶物、金幣與💎符元都回到主世界");
   } else nextFloor(1);
 }
 
@@ -407,12 +429,18 @@ function killFoe(f) {
   var gems = f.boss ? 10 : (f.xp >= 5 ? 3 : 1);
   for (var i = 0; i < gems; i++) {
     S.loots.push({ x: f.x + rand(-34, 34), y: f.y + rand(-34, 34), kind: "xp",
-      val: Math.ceil(f.xp * (1 + S.floor / 12) / gems), icon: "💎", color: "#38bdf8", t: rand(0, 6) });
+      val: Math.ceil(f.xp * (1 + S.floor / 12) / gems), icon: "⭐", color: "#38bdf8", t: rand(0, 6) });
   }
   if (Math.random() < 0.55 || f.boss) {
+    var goldVal = Math.round((6 + S.floor * 2) * rand(0.7, 1.6)) * (f.boss ? 8 : 1);
     S.loots.push({ x: f.x + rand(-30, 30), y: f.y + rand(-30, 30), kind: "gold",
-      val: Math.round((6 + S.floor * 2) * rand(0.7, 1.6)) * (f.boss ? 8 : 1),
-      icon: "🪙", color: "#ffd75e", t: rand(0, 6) });
+      val: goldVal, icon: "🪙", color: "#ffd75e", t: rand(0, 6) });
+    var runeN = runeProgress(goldVal); /* 💎 地牢也能打到符元：與主地圖共用固定累積 */
+    if (runeN > 0) {
+      S.loots.push({ x: f.x + rand(-36, 36), y: f.y + rand(-36, 36), kind: "rune",
+        val: runeN, icon: "💎", color: "#67e8f9", t: rand(0, 6) });
+      ring(f.x, f.y, 130, "#67e8f9");
+    }
   }
   if (Math.random() < 0.05) {
     S.loots.push({ x: f.x, y: f.y, kind: "heal", val: 0.25, icon: "🧪", color: "#4ade80", t: 0 });
@@ -678,7 +706,7 @@ function update(dt) {
   S.loots.forEach(function (l) {
     l.t += dt * 4;
     var d = dist(l, p);
-    if (d < p.magnet || l.kind === "legend" && d < p.magnet * 1.6) {
+    if (d < p.magnet || (l.kind === "legend" || l.kind === "rune") && d < p.magnet * 1.6) {
       var pull = 560 * dt;
       l.x += (p.x - l.x) / Math.max(d, 1) * pull;
       l.y += (p.y - l.y) / Math.max(d, 1) * pull;
@@ -687,6 +715,10 @@ function update(dt) {
       l.dead = true;
       if (l.kind === "xp") { gainXp(l.val); burst(p.x, p.y - 20, "#38bdf8", 6, 150); }
       else if (l.kind === "gold") { S.gold += l.val; bankGold(l.val); text(p.x, p.y - 34, "🪙 +" + l.val + " 回主世界", "#ffd75e", false); }
+      else if (l.kind === "rune") { S.runes = (S.runes || 0) + l.val; bankRunes(l.val);
+        text(p.x, p.y - 46, "💎 +" + l.val + " 符元回主世界", "#67e8f9", true);
+        burst(p.x, p.y, "#67e8f9", 30, 260); ring(p.x, p.y, 150, "#67e8f9");
+        lootToast("💎 打到符元 +" + l.val + " 顆 → 回到主世界持有（贊助／收費投票優先抵扣）"); }
       else if (l.kind === "heal") {
         p.hp = Math.min(p.maxHp, p.hp + p.maxHp * l.val);
         text(p.x, p.y - 40, "🧪 回復生命", "#4ade80", true);
@@ -741,7 +773,7 @@ function dungeonClear() { /* 100關通關：結算本趟寶物金幣（都已即
   $("dgClearSub").innerHTML = "你打倒第100關BOSS，攻城經典天堂地牢100關通關！<br>" +
     "⭐ Lv." + S.player.level + " · ⚔️ 擊殺 " + S.kills + " · 🎁 寶物 " + S.treasures.length + " 件" +
     (S.treasures.length ? "（" + S.treasures.slice(-6).join("、") + "）" : "") +
-    "<br>🪙 本趟金幣 " + S.gold + " 已全部回到主世界" +
+    "<br>🪙 本趟金幣 " + S.gold + " · 💎 本趟符元 " + (S.runes || 0) + " 顆，已全部回到主世界" +
     (st.gold != null ? "，主世界目前共 " + st.gold + " 金幣" : "，進主世界自動領取");
   $("dgClear").classList.add("on");
   clearRunSave();
@@ -762,7 +794,7 @@ function hurtPlayer(dmg) {
     S.state = "dead";
     saveRun(); /* 倒下也保存關卡進度，寶物金幣已回主世界不遺失 */
     $("dgDeadSub").innerHTML = "你倒在第 <b>" + S.floor + " / 100 關</b> · Lv." + p.level +
-      " · 擊殺 " + S.kills + " · 本趟金幣 " + S.gold + "（已回主世界）· 寶物 " + p.legend + " 件<br>隊友還在等你，拉起來繼續刷！";
+      " · 擊殺 " + S.kills + " · 本趟金幣 " + S.gold + " · 💎符元 " + (S.runes || 0) + " 顆（已回主世界）· 寶物 " + p.legend + " 件<br>隊友還在等你，拉起來繼續刷！";
     $("dgDead").classList.add("on");
   }
   updateHud();
@@ -920,8 +952,14 @@ function draw() {
     ctx.globalAlpha = 0.55; ctx.fillStyle = lg;
     ctx.beginPath(); ctx.arc(l.x, l.y + bobY, l.kind === "legend" ? 52 : 30, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.font = (l.kind === "legend" ? 38 : 25) + "px sans-serif";
+    ctx.font = (l.kind === "legend" ? 38 : l.kind === "rune" ? 34 : 25) + "px sans-serif";
     ctx.fillText(l.icon, l.x, l.y + bobY);
+    if (l.kind === "rune") {
+      ctx.font = "900 15px 'Noto Sans TC',sans-serif";
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,20,32,.9)";
+      ctx.strokeText("符元×" + l.val, l.x, l.y + bobY + 30);
+      ctx.fillStyle = "#a5f3fc"; ctx.fillText("符元×" + l.val, l.x, l.y + bobY + 30);
+    }
   });
   /* 技能光圈 */
   S.rings.forEach(function (r) {
@@ -992,11 +1030,12 @@ function updateHud() {
   $("dgLevel").textContent = p.level;
   $("dgLeft").textContent = S.toSpawn + S.foes.length;
   var _st = mainState(); $("dgGold").textContent = (_st.gold != null ? _st.gold : S.gold + pendingLoad().gold);
+  var _dgRunes = $("dgRunes"); if (_dgRunes) _dgRunes.textContent = (_st.runes != null ? _st.runes : pendingLoad().runes);
   $("dgKills").textContent = S.kills;
   $("dgHpFill").style.width = clamp(p.hp / p.maxHp * 100, 0, 100) + "%";
   $("dgHpText").textContent = "❤️ " + Math.ceil(p.hp) + " / " + p.maxHp;
   $("dgXpFill").style.width = clamp(p.xp / p.xpNeed * 100, 0, 100) + "%";
-  $("dgXpText").textContent = "💎 經驗 " + Math.floor(p.xp) + " / " + p.xpNeed;
+  $("dgXpText").textContent = "⭐ 經驗 " + Math.floor(p.xp) + " / " + p.xpNeed;
   var bossBar = $("dgBossBar");
   if (S.boss && !S.boss.dead) {
     bossBar.style.display = "block";

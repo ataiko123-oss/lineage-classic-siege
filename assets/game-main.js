@@ -1435,6 +1435,22 @@ function permLoad(){try{var d=JSON.parse(localStorage.getItem(PERM_KEY)||"{}");
   return (d&&typeof d==="object")?d:{};}catch(e){return{};}}
 function permSave(patch){var d=permLoad();for(var k in patch)d[k]=patch[k];
   d.updatedAt=Date.now();try{localStorage.setItem(PERM_KEY,JSON.stringify(d));}catch(e){}return d;}
+/* ===== 💎 符元掉落：地牢和主地圖都能打到符元（2026-12-30）=====
+   兩邊戰鬥金幣掉落額固定累積（除抽獎箱外固定、不隨機），每滿 300 掉 1 顆符元，
+   BOSS／世界王掉落額大、一次掉多顆；累積進度與持有符元永久保存、跨輪保留，
+   贊助創作者與收費投票優先扣持有符元，不足才用金幣兌換（1符元=100金幣）。 */
+var RUNE_DROP_EVERY=300;
+function myRunes(){return Math.max(0,Math.floor(Number(permLoad().runes)||0));}
+function addRunes(n){n=Math.max(0,Math.floor(Number(n)||0));if(!n)return myRunes();
+  var total=myRunes()+n;permSave({runes:total});
+  if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
+  return total;}
+function runeDropProgress(amount){ /* 戰鬥掉落額累積→回傳這次要掉的符元顆數（餘數保留下次） */
+  amount=Math.max(0,Number(amount)||0);if(!amount)return 0;
+  var acc=Math.max(0,Number(permLoad().runeAcc)||0)+amount;
+  var n=Math.floor(acc/RUNE_DROP_EVERY);
+  permSave({runeAcc:Math.round((acc-n*RUNE_DROP_EVERY)*10)/10});
+  return n;}
 var VIP_THRESHOLDS=[0,10,20,40,70,110,160,220,290,370,500]; /* VIP1..VIP10 累計贊助符元門檻（難度增加十倍：舊門檻1/2/4/7/11/16/22/29/37/50） */
 function vipLevelForTokens(tokens){tokens=Math.max(0,Math.floor(Number(tokens)||0));var lv=0;
   for(var i=1;i<=10;i++)if(tokens>=VIP_THRESHOLDS[i])lv=i;return lv;}
@@ -1595,7 +1611,7 @@ function restoreDungeonTreasures(u){ /* 地牢寶物穿回：每部位比身上�
   if(worn&&typeof recalcStats==="function")recalcStats(u);
   return worn;}
 window.__dungeonLoot={
-  state:function(){return{gold:coGoldSafe(),name:getPlayerName(),
+  state:function(){return{gold:coGoldSafe(),runes:myRunes(),name:getPlayerName(),
     cls:(typeof joined!=="undefined"&&joined&&player)?player.cls:selectedClass,
     faction:(typeof joined!=="undefined"&&joined&&player)?player.faction:selectedFaction,
     joined:!!(typeof joined!=="undefined"&&joined&&player)};},
@@ -1606,6 +1622,10 @@ window.__dungeonLoot={
     else if(playerSave)playerSave.gold=(playerSave.gold||0)+n;
     if(typeof saveProgress==="function")saveProgress(false); /* 節流存檔，不卡刷怪 */
     return n;},
+  runes:function(n){ /* 地牢打到的符元回到主世界入帳（持有符元跨輪保留） */
+    n=Math.max(0,Math.floor(Number(n)||0));if(!n)return myRunes();
+    return addRunes(n);},
+  runeProgress:function(amount){return runeDropProgress(amount);}, /* 地牢與主地圖共用同一符元掉落累積 */
   treasure:function(rec){ /* 地牢寶物回到主世界：存收藏＋已進場直接穿上／重覆強化／回收經驗 */
     var cls=(typeof joined!=="undefined"&&joined&&player)?player.cls:selectedClass;
     var item=dungeonTreasureItem(rec,cls);
@@ -1636,11 +1656,14 @@ window.__dungeonLoot={
   flushPending:function(){ /* 領取地牢寄放的金幣與寶物（主程式未載入時刷的） */
     var key="lineage-siege-dungeon-pending-v1",d=null;
     try{d=JSON.parse(localStorage.getItem(key)||"null");}catch(e){}
-    if(!d||(!d.gold&&!(Array.isArray(d.treasures)&&d.treasures.length)))return 0;
-    try{localStorage.setItem(key,JSON.stringify({gold:0,treasures:[]}));}catch(e){}
+    if(!d||(!d.gold&&!d.runes&&!d.runeAcc&&!(Array.isArray(d.treasures)&&d.treasures.length)))return 0;
+    try{localStorage.setItem(key,JSON.stringify({gold:0,runes:0,runeAcc:0,treasures:[]}));}catch(e){}
     var got=0;
     if(d.gold){this.gold(d.gold);got+=d.gold;
       feed("🪙 地牢金幣回到主世界：+"+d.gold+" 金幣（目前共 "+coGoldSafe()+"）");}
+    if(d.runeAcc){var extra=runeDropProgress(d.runeAcc);if(extra)d.runes=(d.runes||0)+extra;}
+    if(d.runes){var runeTotal=addRunes(d.runes);
+      feed("💎 地牢符元回到主世界：+"+d.runes+" 符元（持有共 "+runeTotal+" 顆，贊助／收費投票優先抵扣）");}
     if(Array.isArray(d.treasures))d.treasures.forEach(function(t){window.__dungeonLoot.treasure(t);});
     return got;}
 };
@@ -2820,10 +2843,10 @@ function coRender(){
       '<div class="coCardFoot"><button type="button" class="coVoteBtn'+(sg.myVote?" mine":"")+
       '" data-vote="'+sg.id+'" title="免費投票支持這則建議（每人一票，再按一次取消）">'+
       (sg.myVote?"✅ 已投票":"👍 免費投票")+" · "+sg.voteCount+"</button>"+
-      '<button type="button" class="coPaidBtn'+(spArmedKey==="paid:"+sg.id+":1"?" armed":"")+'" data-paid="'+sg.id+':1" title="收費投票：花1符元（100金幣）加權+2熱門分；按一次確認、再按一次才扣金幣">'+
-      (spArmedKey==="paid:"+sg.id+":1"?"⚠️ 再按確認扣100金幣":"💎 收費票 +1符元")+"</button>"+
-      '<button type="button" class="coPaidBtn'+(spArmedKey==="paid:"+sg.id+":5"?" armed":"")+'" data-paid="'+sg.id+':5" title="收費投票：花5符元（500金幣）加權+10熱門分；按一次確認、再按一次才扣金幣">'+
-      (spArmedKey==="paid:"+sg.id+":5"?"⚠️ 再按確認扣500金幣":"💎 +5符元")+"</button>"+
+      '<button type="button" class="coPaidBtn'+(spArmedKey==="paid:"+sg.id+":1"?" armed":"")+'" data-paid="'+sg.id+':1" title="收費投票：花1符元加權+2熱門分；優先扣地牢／主地圖打到的持有符元，不足才扣100金幣兌換；按一次確認、再按一次才扣">'+
+      (spArmedKey==="paid:"+sg.id+":1"?"⚠️ 再按確認扣"+runeCostText(1):"💎 收費票 +1符元")+"</button>"+
+      '<button type="button" class="coPaidBtn'+(spArmedKey==="paid:"+sg.id+":5"?" armed":"")+'" data-paid="'+sg.id+':5" title="收費投票：花5符元加權+10熱門分；優先扣地牢／主地圖打到的持有符元，不足才扣金幣兌換（1符元=100金幣）；按一次確認、再按一次才扣">'+
+      (spArmedKey==="paid:"+sg.id+":5"?"⚠️ 再按確認扣"+runeCostText(5):"💎 +5符元")+"</button>"+
       '<span class="coScore">🔥熱門分 <b>'+(sg.score||sg.voteCount)+"</b>（👍"+sg.voteCount+"＋💎"+(sg.paidTokens||0)+"符元×2）"+
       (sg.myPaidTokens?" · 我已收費投 "+sg.myPaidTokens+" 符元":"")+"</span>"+adminBtns+"</div></article>";
   }).join("");
@@ -2960,6 +2983,20 @@ function coSpendGold(n){ /* 扣遊戲金幣買符元：對局中扣角色、未�
   }catch(e){}
   return true;
 }
+function runeCostPlan(tokens){ /* 贊助／收費投票扣款：先扣地牢與主地圖打到的持有符元，不足才用金幣兌換 */
+  tokens=Math.max(0,Math.floor(Number(tokens)||0));
+  var useRunes=Math.min(myRunes(),tokens);
+  return{useRunes:useRunes,gold:(tokens-useRunes)*SP_TOKEN_GOLD};}
+function runeCostText(tokens){var plan=runeCostPlan(tokens);
+  return (plan.useRunes?"💎持有符元 "+plan.useRunes+" 顆":"")+
+    (plan.useRunes&&plan.gold?"＋":"")+(plan.gold?"🪙"+plan.gold+" 金幣兌換":"");}
+function coSpendTokens(tokens){ /* 回傳扣款明細；金幣不足回 null 且不扣任何符元 */
+  var plan=runeCostPlan(tokens);
+  if(coGold()<plan.gold)return null;
+  if(plan.gold&&!coSpendGold(plan.gold))return null;
+  if(plan.useRunes)permSave({runes:myRunes()-plan.useRunes});
+  if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
+  return plan;}
 function spMsg(text,kind){var el=document.getElementById("spMsg");if(!el)return;
   el.textContent=text||"";el.className="coMsg"+(kind?" "+kind:"");}
 function spArm(key){ /* 兩段確認：第一次按只武裝提示，4秒內再按同一顆才扣金幣，防誤觸 */
@@ -2971,7 +3008,8 @@ function spArm(key){ /* 兩段確認：第一次按只武裝提示，4秒內再�
 function spRender(){
   var st=document.getElementById("spStatus"),wall=document.getElementById("spWall");
   var myLv=myVipLevel(),myTok=mySponsorTokens();
-  if(st)st.textContent="🪙 我的金幣 "+coGold()+"（可兌換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 符元）"+
+  if(st)st.textContent="💎 持有符元 "+myRunes()+" 顆（地牢和主地圖都能打到：戰鬥掉落固定累積每滿300掉1顆，贊助／收費投票優先抵扣）"+
+    " · 🪙 我的金幣 "+coGold()+"（不足時可再兌換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 符元）"+
     " · 💎 我累計贊助創作者 "+myTok+" 符元"+(myLv>0
       ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok,myLv)+" 符元升 VIP"+(myLv+1))
       :" · 累計贊助10符元得 👑VIP1，累計500符元升滿 VIP10（VIP難度增加十倍）")+
@@ -2992,16 +3030,15 @@ function spRender(){
     var t=b.getAttribute("data-sponsor"),armed=spArmedKey==="sponsor:"+t;
     b.classList.toggle("armed",armed);
     var t3=b.querySelector(".t3");
-    if(t3)t3.textContent=armed?"⚠️ 再按一次確認扣 "+(Number(t)*SP_TOKEN_GOLD)+" 金幣":
+    if(t3)t3.textContent=armed?"⚠️ 再按一次確認扣 "+runeCostText(Number(t)):
       "贊助後 👑VIP"+vipLevelForTokens(mySponsorTokens()+Number(t))+"・"+
       (t==="10"?"小額支持":t==="50"?"熱心玩家":t==="100"?"血盟金主":"傳奇贊助者");
   });
 }
-function coPaidVote(id,tokens){ /* 收費投票：扣金幣兌符元、簽名廣播、熱門分即時上升 */
+function coPaidVote(id,tokens){ /* 收費投票：優先扣持有符元、不足金幣兌換，簽名廣播、熱門分即時上升 */
   tokens=Number(tokens);if([1,5].indexOf(tokens)<0)return;
-  var cost=tokens*SP_TOKEN_GOLD;
   if(!spArm("paid:"+id+":"+tokens)){
-    coMsg("💎 收費投票 "+tokens+" 符元將扣 "+cost+" 金幣（目前 "+coGold()+" 金幣），再按同一顆按鈕確認。");
+    coMsg("💎 收費投票 "+tokens+" 符元將扣 "+runeCostText(tokens)+"（持有符元 "+myRunes()+" 顆、金幣 "+coGold()+"），再按同一顆按鈕確認。");
     coRender();return;}
   coEnsureLib().then(function(){
     if(!coIdentity()){coMsg("身分產生失敗，請重新整理後再試。","err");coRender();return;}
@@ -3009,29 +3046,30 @@ function coPaidVote(id,tokens){ /* 收費投票：扣金幣兌符元、簽名廣
     if(!sg){coRender();return;}
     if((sg.myPaidTokens||0)+tokens>SP_PAID_CAP){
       coMsg("這則建議你已收費投 "+sg.myPaidTokens+" 符元，達每人上限 "+SP_PAID_CAP+" 符元，不能再加。","err");coRender();return;}
-    if(!coSpendGold(cost)){
-      coMsg("🪙 金幣不足：收費投票 "+tokens+" 符元需要 "+cost+" 金幣，目前 "+coGold()+" 金幣 — 進遊戲打怪／BOSS／攻城賺金幣再來。","err");
+    var paidPlan=coSpendTokens(tokens);
+    if(!paidPlan){
+      coMsg("💎 符元與金幣不足：收費投票 "+tokens+" 符元需要 "+runeCostText(tokens)+"，目前持有符元 "+myRunes()+" 顆、金幣 "+coGold()+" — 去地牢或主地圖打怪打符元／賺金幣再來。","err");
       coRender();return;}
     var ev=coSign("paidvote",{ref:id,tokens:tokens,name:getPlayerName()});
     coIngest(ev);coRebuild();coSaveCache();coRender();
     try{feed("💎 收費投票："+getPlayerName()+" 花 "+tokens+" 符元支持「"+sg.title+"」，熱門分 🔥"+sg.score);}catch(e){}
     coPublish(ev).then(function(ok){
       coRenderStatus();spRender();
-      coMsg(ok>0?"💎 收費投票成功！已扣 "+cost+" 金幣（"+tokens+" 符元，熱門分 +"+(tokens*SP_WEIGHT)+"），同步給所有玩家。"
-                :"○ 雲端暫時連不上，收費票已存本機排隊，連上自動同步（金幣已扣）。",ok>0?"ok":"");
+      coMsg(ok>0?"💎 收費投票成功！已扣 "+(paidPlan.useRunes?"持有符元 "+paidPlan.useRunes+" 顆":"")+(paidPlan.useRunes&&paidPlan.gold?"＋":"")+(paidPlan.gold?paidPlan.gold+" 金幣":"")+"（"+tokens+" 符元，熱門分 +"+(tokens*SP_WEIGHT)+"，持有符元剩 "+myRunes()+" 顆），同步給所有玩家。"
+                :"○ 雲端暫時連不上，收費票已存本機排隊，連上自動同步（符元／金幣已扣）。",ok>0?"ok":"");
     });
   }).catch(function(){coMsg("連線程式庫載入失敗，未扣金幣，請檢查網路後再試。","err");coRender();});
 }
-function coSponsor(tokens){ /* 贊助創作者符元：扣金幣、簽名廣播、上贊助牆 */
-  tokens=Number(tokens);if([1,5,10,50].indexOf(tokens)<0)return;
-  var cost=tokens*SP_TOKEN_GOLD;
+function coSponsor(tokens){ /* 贊助創作者符元：優先扣持有符元、不足金幣兌換，簽名廣播、上贊助牆 */
+  tokens=Number(tokens);if([1,5,10,50,100,500].indexOf(tokens)<0)return;
   if(!spArm("sponsor:"+tokens)){
-    spMsg("💎 贊助創作者 "+tokens+" 符元將扣 "+cost+" 金幣（目前 "+coGold()+" 金幣），贊助後累計 "+(mySponsorTokens()+tokens)+" 符元、稱號 👑VIP"+vipLevelForTokens(mySponsorTokens()+tokens)+"，再按同一顆按鈕確認。");
+    spMsg("💎 贊助創作者 "+tokens+" 符元將扣 "+runeCostText(tokens)+"（持有符元 "+myRunes()+" 顆、金幣 "+coGold()+"），贊助後累計 "+(mySponsorTokens()+tokens)+" 符元、稱號 👑VIP"+vipLevelForTokens(mySponsorTokens()+tokens)+"，再按同一顆按鈕確認。");
     spRender();return;}
   coEnsureLib().then(function(){
     if(!coIdentity()){spMsg("身分產生失敗，請重新整理後再試。","err");spRender();return;}
-    if(!coSpendGold(cost)){
-      spMsg("🪙 金幣不足：贊助 "+tokens+" 符元需要 "+cost+" 金幣，目前 "+coGold()+" 金幣 — 進遊戲打怪／BOSS／攻城賺金幣再來贊助。","err");
+    var spPlan=coSpendTokens(tokens);
+    if(!spPlan){
+      spMsg("💎 符元與金幣不足：贊助 "+tokens+" 符元需要 "+runeCostText(tokens)+"，目前持有符元 "+myRunes()+" 顆、金幣 "+coGold()+" — 去地牢或主地圖打怪打符元／賺金幣再來贊助。","err");
       spRender();return;}
     var vipBefore=myVipLevel();
     var ev=coSign("sponsor",{tokens:tokens,name:getPlayerName()});
@@ -3039,8 +3077,8 @@ function coSponsor(tokens){ /* 贊助創作者符元：扣金幣、簽名廣播�
     try{feed("👑 贊助創作者："+getPlayerName()+" 贊助 "+tokens+" 符元，累計 "+mySponsorTokens()+" 符元上贊助牆，稱號 👑VIP"+myVipLevel()+"！");}catch(e){}
     coPublish(ev).then(function(ok){
       spRender();
-      spMsg(ok>0?"🎉 謝謝贊助！已扣 "+cost+" 金幣贊助創作者 "+tokens+" 符元，你累計 "+mySponsorTokens()+" 符元、稱號 👑VIP"+myVipLevel()+(myVipLevel()>=10?"（滿級）":"，再贊助 "+vipNextNeed(mySponsorTokens(),myVipLevel())+" 符元升 VIP"+(myVipLevel()+1))+"，已同步上贊助牆。"
-                :"○ 雲端暫時連不上，贊助已存本機排隊，連上自動同步上牆（金幣已扣）。",ok>0?"ok":"");
+      spMsg(ok>0?"🎉 謝謝贊助！已扣 "+(spPlan.useRunes?"持有符元 "+spPlan.useRunes+" 顆":"")+(spPlan.useRunes&&spPlan.gold?"＋":"")+(spPlan.gold?spPlan.gold+" 金幣":"")+"贊助創作者 "+tokens+" 符元（持有符元剩 "+myRunes()+" 顆），你累計 "+mySponsorTokens()+" 符元、稱號 👑VIP"+myVipLevel()+(myVipLevel()>=10?"（滿級）":"，再贊助 "+vipNextNeed(mySponsorTokens(),myVipLevel())+" 符元升 VIP"+(myVipLevel()+1))+"，已同步上贊助牆。"
+                :"○ 雲端暫時連不上，贊助已存本機排隊，連上自動同步上牆（符元／金幣已扣）。",ok>0?"ok":"");
     });
   }).catch(function(){spMsg("連線程式庫載入失敗，未扣金幣，請檢查網路後再試。","err");spRender();});
 }
@@ -3318,20 +3356,35 @@ function renderTaxPanel(){
     if(typeof netRole!=="undefined"&&netRole==="client"){netSend({t:"tax",rate:rate});feed("🏰 已送出調整城堡稅率為 "+Math.round(rate*100)+"%（房主驗證君主身分後生效）");}
     else setCastleTaxRate(rate,player);
   });})();
+function gainDrop(c){ /* 地上掉落撿起：金幣或符元 */
+  if(!c||!c.owner)return;
+  if(c.kind==="rune"){var total=addRunes(c.amount);
+    if(c.owner.isPlayer&&joined){
+      addFloater(c.owner.x,c.owner.y,"💎 +"+c.amount+" 符元（主地圖打到，持有共 "+total+" 顆）","#67e8f9",16,44);
+      burst(c.owner.x,c.owner.y,"#67e8f9",14,130,{vz:150,r:3.6});
+      if(c.amount>=5)feed("💎 主地圖打到符元：+"+c.amount+" 顆（"+(c.label||"戰鬥掉落")+"），持有共 "+total+" 顆 — 地牢和主地圖都能打到符元，贊助／收費投票優先抵扣");}
+    return;}
+  gainGold(c.owner,c.amount,c.label);}
 function dropCoins(src,x,y,amount,label){ /* 掉落金幣：地上發光金幣自動撿起（飛向擊殺者） */
   if(!src||!src.cls||netRole==="client")return; /* 連線時由房主決定金幣並同步 */
   if(src.bGold>0)amount*=1.3; /* 🪙財運亨通：金幣+30% */
-  if(coinDrops.length>140){var old=coinDrops.shift();if(old)gainGold(old.owner,old.amount,old.label);}
+  if(coinDrops.length>140){var old=coinDrops.shift();if(old)gainDrop(old);}
   coinDrops.push({x:x+rand(-24,24),y:y+rand(-16,16),amount:Math.max(1,Math.round(amount)),owner:src,label:label||"",t:0});
+  if(src.isPlayer){ /* 💎 主地圖也能打到符元：打怪／世界王／殺人／破門等戰鬥掉落額固定累積，每滿300掉1顆 */
+    var runeN=runeDropProgress(amount);
+    if(runeN>0){var piles=Math.min(runeN,6),base=Math.floor(runeN/piles),rem=runeN-base*piles;
+      for(var ri=0;ri<piles;ri++)
+        coinDrops.push({kind:"rune",x:x+rand(-42,42),y:y+rand(-26,26),
+          amount:base+(ri<rem?1:0),owner:src,label:label||"主地圖戰鬥掉落",t:0});}}
 }
 function updateCoinDrops(dt){
   for(var i=coinDrops.length-1;i>=0;i--){
     var c=coinDrops[i];c.t+=dt;
     var o=c.owner;
-    if(!o||c.t>2.4){if(o)gainGold(o,c.amount,c.label);coinDrops.splice(i,1);continue;}
+    if(!o||c.t>2.4){if(o)gainDrop(c);coinDrops.splice(i,1);continue;}
     var dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy);
-    if(d<48){gainGold(o,c.amount,c.label);
-      burst(o.x,o.y,"#ffd75e",8,90,{vz:130,r:3.6});
+    if(d<48){gainDrop(c);
+      burst(o.x,o.y,c.kind==="rune"?"#67e8f9":"#ffd75e",8,90,{vz:130,r:3.6});
       coinDrops.splice(i,1);continue;}
     var spd=260+c.t*900; /* 磁吸加速飛向擊殺者，自動撿起 */
     c.x+=dx/d*spd*dt;c.y+=dy/d*spd*dt;
@@ -3339,6 +3392,20 @@ function updateCoinDrops(dt){
 }
 function drawCoinDrop(c,now){
   var p=iso(c.x,c.y),bob=Math.sin(now*6+c.x)*3;
+  if(c.kind==="rune"){ /* 💎 符元掉落：青藍菱形寶石＋顆數，自動飛向玩家撿起 */
+    ctx.save();ctx.globalCompositeOperation="lighter";
+    ctx.drawImage(glowSprite("cyan"),p.x-34,p.y-40+bob,68,52);ctx.restore();
+    ctx.fillStyle="#0e7490";ctx.strokeStyle="#a5f3fc";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(p.x,p.y-30+bob);ctx.lineTo(p.x+12,p.y-14+bob);
+    ctx.lineTo(p.x,p.y+2+bob);ctx.lineTo(p.x-12,p.y-14+bob);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#ecfeff";ctx.font="900 11px sans-serif";ctx.textAlign="center";
+    ctx.fillText("符",p.x,p.y-10+bob);
+    var rls=labelScale();
+    ctx.font="900 "+Math.round(12*rls)+"px 'Noto Sans TC',sans-serif";
+    ctx.strokeStyle="rgba(0,0,0,.9)";ctx.lineWidth=2.6;
+    ctx.strokeText("💎符元×"+c.amount,p.x,p.y-38+bob);
+    ctx.fillStyle="#a5f3fc";ctx.fillText("💎符元×"+c.amount,p.x,p.y-38+bob);
+    return;}
   ctx.save();ctx.globalCompositeOperation="lighter";
   ctx.drawImage(glowSprite("gold"),p.x-30,p.y-34+bob,60,44);ctx.restore();
   ctx.fillStyle="#b87714";ctx.strokeStyle="#ffe9a8";ctx.lineWidth=2;
@@ -5041,8 +5108,7 @@ function musTrack(mode){
   if(mode!=="siege2"&&window.__introMusicEl&&!MUS.tracks.siege2)musTrack("siege2");
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
-    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
-    if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
+    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();     if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
     a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
@@ -8758,7 +8824,7 @@ function updateHUD(force){
     if(hudCache.mpW!==mpw){hudCache.mpW=mpw;$("mpFill").style.transform="scaleX("+(mpw/100)+")";perfWrite(1);}
     setTextCached("mpText",Math.ceil(player.mp)+" / "+player.maxMp);
     setTextCached("hpText",player.alive?Math.ceil(player.hp)+" / "+player.maxHp:"陣亡 — "+Math.ceil(player.respawn)+" 秒後"+(respawnPlace(player)==="castle"?"亞丁城王座大廳":respawnPlace(player)==="main"?"亞丁城鎮":"自己血盟村莊")+"復活"); /* 持冠血盟亞丁城重生＞買盟屋亞丁＞自己村莊 */
-    setTextCached("goldChip","🪙 金幣 "+(player.gold||0).toLocaleString("en-US"));
+    setTextCached("goldChip","🪙 金幣 "+(player.gold||0).toLocaleString("en-US")+" · 💎 符元 "+myRunes());
     setTextCached("pNameLine",vipTag(player)+player.name+" "+FACTIONS[player.faction].icon+CLASSES[player.cls].name+
 " "+progLabel(player)+" "+Math.floor(player.xp)+"/"+xpNext(player.level)+
 (bestEnhance(player)>0?" 🔨+"+bestEnhance(player):""));
@@ -16068,8 +16134,11 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
     if(a[20]&&i!==netSlot&&u.swing<=0)flowSwing(u,a[20]%10===2?"cast":a[20]%10===3?"skill":"atk",Math.floor(a[20]/10)%3); /* 同步連招/施法動作，客戶端也流暢 */
     u.fleeing=!!a[21]; /* 同步半血撤退狀態（💨標記） */
     if(a[22]!=null&&i!==netSlot)applyTitleCode(u,a[22]); /* 同步商城VVIP＋贊助VIP1~VIP10稱號 */
-    if(i===netSlot&&joined&&u.gold>prevGold&&prevGold>0)
+    if(i===netSlot&&joined&&u.gold>prevGold&&prevGold>0){
       addFloater(u.x,u.y,"🪙 +"+(u.gold-prevGold)+" 金幣（共 "+u.gold+"）","#ffd75e",15,30);
+      var syncRunes=runeDropProgress((u.gold-prevGold)/2); /* 💎 連線端主地圖符元：同步金幣增量（真人2倍）折半累積，每滿300掉1顆 */
+      if(syncRunes>0){var syncTotal=addRunes(syncRunes);
+        addFloater(u.x,u.y,"💎 +"+syncRunes+" 符元（主地圖打到，持有共 "+syncTotal+" 顆）","#67e8f9",16,44);}}
     u.human=!!a[7];
     if(i!==netSlot)u.name=String(a[8]||"").replace(/[<>&"'`]/g,"").slice(0,8)||u.name;
     u.dir=a[9]<0?-1:1;u.moving=!!a[10];
