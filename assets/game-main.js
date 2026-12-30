@@ -1590,8 +1590,9 @@ function dungeonTreasureItem(rec,cls){ /* 地牢寶物→主世界裝備（傳�
   var rawName=String((rec&&rec.name)||"地牢寶物").replace(/[<>&"']/g,"").slice(0,14);
   var icon=(rawName.match(/^\S+/)||["🎁"])[0];
   var base=rawName.replace(/^\S+\s*/,"")||rawName;
-  var quality=floor>=80?5:4; /* 第80關後寶物神話品質 */
-  var score=Math.round(90+floor*4+(quality>=5?60:0));
+  var quality=(rec&&isFinite(Number(rec.quality)))?Math.max(0,Math.min(5,Math.floor(Number(rec.quality)))):(floor>=80?5:4);
+  /* 地牢武器/裝備/副手/飾品品質隨關卡：優秀→稀有→史詩→傳說→神話 */
+  var score=Math.round((40+quality*36)+floor*2.2+(quality>=5?60:0));
   var item={slot:slot,quality:quality,score:score,enhance:0,baseName:base,
     name:rawName,icon:icon,clsReq:(slot==="weapon"||slot==="offhand")?(cls||selectedClass):null,
     atk:0,def:0,hp:0,dungeon:true};
@@ -1662,11 +1663,29 @@ window.__dungeonLoot={
       feed("🎁 地牢寶物回到主世界："+item.name+"（"+msg+"，進場自動穿上）");
     }
     return msg;},
-  flushPending:function(){ /* 領取地牢寄放的金幣與寶物（主程式未載入時刷的） */
+  item:function(rec){ /* 地牢各種物品傳送到主世界：藥水包/強化卷軸/祝福卷軸/技能書/變身卡/魔法娃娃/經驗寶珠 */
+    rec=rec||{};
+    var kind=String(rec.kind||""),val=Math.max(1,Math.floor(Number(rec.val)||1));
+    var name=String(rec.name||"地牢物品").replace(/[<>&"']/g,"").slice(0,14);
+    if(!(typeof joined!=="undefined"&&joined&&player)){
+      var q=permLoad().dungeonItems||{};
+      if(kind==="xporb")q.xporb=(q.xporb||0)+Math.max(1,Math.floor(Number(rec.val)||120));
+      else if(["potion","scroll","bless","skillbook","card","doll"].indexOf(kind)>=0)
+        q[kind]=(q[kind]||0)+val;
+      else return "";
+      if(kind==="card"||kind==="doll")q[kind+"Grade"]=Math.max(q[kind+"Grade"]||0,
+        Math.max(0,Math.min(5,Math.floor(Number(rec.grade)||0))));
+      permSave({dungeonItems:q});
+      feed("📦 地牢物品傳送到主世界："+name+"（進場自動領取）");
+      return "已傳送到主世界，進場自動領取";}
+    return grantDungeonItem(kind,val,rec,name);},
+  flushPending:function(){ /* 領取地牢寄放的金幣、寶物與各種物品（主程式未載入時刷的） */
     var key="lineage-siege-dungeon-pending-v1",d=null;
     try{d=JSON.parse(localStorage.getItem(key)||"null");}catch(e){}
-    if(!d||(!d.gold&&!d.runes&&!d.runeAcc&&!(Array.isArray(d.treasures)&&d.treasures.length)))return 0;
-    try{localStorage.setItem(key,JSON.stringify({gold:0,runes:0,runeAcc:0,treasures:[]}));}catch(e){}
+    var hasItems=d&&Array.isArray(d.items)&&d.items.length;
+    if(!d||(!d.gold&&!d.runes&&!d.runeAcc&&!(Array.isArray(d.treasures)&&d.treasures.length)&&!hasItems)){
+      claimDungeonItems();return 0;}
+    try{localStorage.setItem(key,JSON.stringify({gold:0,runes:0,runeAcc:0,treasures:[],items:[]}));}catch(e){}
     var got=0;
     if(d.gold){this.gold(d.gold);got+=d.gold;
       feed("🪙 地牢金幣回到主世界：+"+d.gold+" 金幣（目前共 "+coGoldSafe()+"）");}
@@ -1674,8 +1693,57 @@ window.__dungeonLoot={
     if(d.runes){var runeTotal=addRunes(d.runes);
       feed("💎 地牢符元回到主世界：+"+d.runes+" 符元（持有共 "+runeTotal+" 顆，贊助／收費投票優先抵扣）");}
     if(Array.isArray(d.treasures))d.treasures.forEach(function(t){window.__dungeonLoot.treasure(t);});
+    if(hasItems)d.items.forEach(function(t){window.__dungeonLoot.item(t);});
+    claimDungeonItems();
     return got;}
 };
+function grantDungeonItem(kind,val,rec,name){ /* 已進場：地牢物品立即在主世界生效 */
+  rec=rec||{};name=name||"地牢物品";
+  var msg="";
+  if(kind==="potion"){potions=Math.min(999,(potions||0)+val*20);
+    msg="主世界藥水 +"+(val*20)+" 瓶（目前 "+potions+" 瓶）";}
+  else if(kind==="scroll"||kind==="bless"){
+    if(window.LW_SYNC&&window.LW_SYNC.grantScrolls)window.LW_SYNC.grantScrolls(val,kind==="bless");
+    else{try{var lk="lineageW_systems_v1",lw=JSON.parse(localStorage.getItem(lk)||"{}");
+      if(kind==="bless")lw.bless=(lw.bless|0)+val;else lw.scrolls=(lw.scrolls|0)+val;
+      localStorage.setItem(lk,JSON.stringify(lw));}catch(e){}}
+    msg=kind==="bless"?"主世界祝福卷軸 +"+val:"主世界強化卷軸 +"+val;}
+  else if(kind==="card"||kind==="doll"){
+    var grade=Math.max(0,Math.min(5,Math.floor(Number(rec.grade)||0))),gotName="";
+    if(window.LW_SYNC&&window.LW_SYNC.grant)gotName=window.LW_SYNC.grant(kind,grade,val)||"";
+    msg="主世界"+(kind==="card"?"變身卡":"魔法娃娃")+" +"+val+(gotName?"（"+gotName+"）":"");}
+  else if(kind==="skillbook"){
+    var learned=[];
+    for(var i=0;i<val;i++){
+      var pool=LEARNABLE_SKILLS.filter(function(sk){
+        return player.skills.indexOf(sk.id)<0&&(!sk.cls||sk.cls===player.cls);});
+      if(!pool.length)break;
+      var sk2=pool[Math.floor(Math.random()*pool.length)];
+      player.skills.push(sk2.id);learned.push(sk2.icon+sk2.name);}
+    if(learned.length)msg="主世界學會技能："+learned.join("、")+"（進魔法欄自動施放）";
+    else{var comp=400;player.gold=(player.gold||0)+comp;
+      msg="技能已學滿，技能書回收成金幣 +"+comp;}}
+  else if(kind==="xporb"){
+    var xp=gainXp(player,Math.max(1,Math.floor(Number(rec.val)||120)),true);
+    msg="主世界經驗 +"+xp;}
+  else return "";
+  feed("📦 地牢物品傳送到主世界："+name+" — "+msg);
+  if(typeof saveProgress==="function")saveProgress(true);
+  if(typeof updateHUD==="function")updateHUD(true);
+  return msg;}
+function claimDungeonItems(){ /* 進場後領取地牢傳送到主世界的各種物品（藥水/卷軸/技能書/卡/娃娃/經驗） */
+  if(!(typeof joined!=="undefined"&&joined&&player))return 0;
+  var q=permLoad().dungeonItems;
+  if(!q||typeof q!=="object")return 0;
+  var kinds=["potion","scroll","bless","skillbook","card","doll"],n=0;
+  permSave({dungeonItems:{}});
+  kinds.forEach(function(kind){
+    var v=Math.floor(Number(q[kind])||0);
+    if(v>0){grantDungeonItem(kind,v,{grade:q[kind+"Grade"]||0},
+      {potion:"🧪 藥水包",scroll:"📜 強化卷軸",bless:"✨ 祝福卷軸",
+       skillbook:"📚 技能書",card:"🃏 變身卡",doll:"🧸 魔法娃娃"}[kind]);n+=v;}});
+  if(q.xporb>0){grantDungeonItem("xporb",1,{val:q.xporb},"🌟 經驗寶珠");n++;}
+  return n;}
 var botSaves=[];for(var _bi=0;_bi<TOTAL_UNITS;_bi++)botSaves.push({level:1,xp:0,rebirth:0}); /* 三十名電腦角色只有金幣保留、技能每輪歸0，等級每輪歸 1 級、最高 100 級（50級開始難練）不轉生 */
 var WORLD_POWER=1; /* 全場強度倍率：依真人進度放大怪物與城防，電腦每輪歸1級 */
 function sanitizeProg(p,cap){p=p||{};
@@ -16857,6 +16925,7 @@ function joinGame(){
   if(restartRoundForJoin(getPlayerName()))unit=player; /* setupGame已重建單位：改指新玩家單位 */
   playerSaveMatch=matchNo;
   potions=potionStartCount();claimVipGifts(false); /* 加入給 100 瓶藥水＋VIP/VVIP專屬加瓶，未領禮包補發，從打怪時間開始 */
+  try{claimDungeonItems();}catch(e){} /* 地牢傳送到主世界的各種物品進場自動領取 */
   paused=false;running=true;matchJoinedAt=Date.now();
   $("hud").style.display="block";
   hideWin(); /* 先離開大廳進畫面：連線/音樂/音效/公告都在背景慢慢來，任何一個出錯都不擋進場 */

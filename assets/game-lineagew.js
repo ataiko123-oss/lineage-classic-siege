@@ -300,6 +300,23 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.LW_OPEN=open;
 /* 本機/雲端同步橋：主遊戲把變身卡/娃娃/收藏/強化併入同一份進度記錄一起同步 */
 window.LW_SYNC={
+  grant:function(kind,grade,n){ /* 地牢掉的變身卡/魔法娃娃傳送到主世界入袋 */
+    grade=Math.max(0,Math.min(5,Math.floor(Number(grade)||0)));
+    n=Math.max(1,Math.floor(Number(n)||1));
+    var names=[];
+    for(var i=0;i<n;i++){
+      var idx=Math.floor(Math.random()*4),id=idOf(grade,idx);
+      bag(kind)[id]=(bag(kind)[id]||0)+1;
+      var it=itemOf(kind,id);
+      if(it)names.push(GRADES[grade]+"·"+it.n);
+    }
+    save();applyBonus();if(panel)render();
+    return names.join("、");},
+  grantScrolls:function(n,blessed){ /* 地牢掉的強化/祝福卷軸傳送到主世界 */
+    n=Math.max(1,Math.floor(Number(n)||1));
+    if(blessed)st.bless=(st.bless|0)+n;else st.scrolls=(st.scrolls|0)+n;
+    save();if(panel)render();
+    return blessed?st.bless:st.scrolls;},
   get:function(){return JSON.parse(JSON.stringify(st));},
   summary:function(){return{unique:uniqueCount(),plus:st.plus,enh:JSON.parse(JSON.stringify(st.enh)),scrolls:st.scrolls,bless:st.bless};},
   reset:function(match){ /* 下一輪循環：變身卡/娃娃/收藏/卷軸歸0，武士刀回+7；同場接續不重置 */

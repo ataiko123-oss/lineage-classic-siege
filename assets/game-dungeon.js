@@ -2,7 +2,10 @@
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每十關有BOSS（第10/20/…/100關），
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
-   進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。 */
+   進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
+   二十個技能+BUFF（12主動技能＋8 BUFF，自動輪放、升級三選一可強化）；
+   武器／裝備／副手／飾品與各種物品（藥水包／強化卷軸／祝福卷軸／技能書／變身卡／魔法娃娃／經驗寶珠）
+   都會掉落，撿起即傳送到主世界（穿上／入袋／進場自動領取）。 */
 (function () {
 "use strict";
 if (window.__dungeonLoaded) return;
@@ -26,33 +29,41 @@ var css = [
 ".dgChip{pointer-events:auto;background:rgba(24,8,48,.82);border:1px solid rgba(192,132,252,.7);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900;color:#f3e8ff;box-shadow:0 4px 14px rgba(0,0,0,.45)}",
 ".dgChip b{color:#ffd75e}",
 "#dgExit{margin-left:auto;cursor:pointer;font-family:inherit}",
-"#dgBars{position:absolute;top:calc(48px + env(safe-area-inset-top,0px));left:10px;z-index:5;width:min(280px,58vw);pointer-events:none}",
+"#dgBars{position:absolute;top:calc(88px + env(safe-area-inset-top,0px));left:10px;z-index:5;width:min(280px,58vw);pointer-events:none}",
 ".dgBar{height:16px;border-radius:8px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);overflow:hidden;margin-bottom:5px;position:relative}",
 ".dgBar i{display:block;height:100%;width:100%;transition:width .15s}",
 ".dgBar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:900;line-height:16px;text-shadow:0 1px 2px #000}",
 "#dgHpFill{background:linear-gradient(90deg,#22c55e,#a3e635)}",
 "#dgXpFill{background:linear-gradient(90deg,#38bdf8,#c084fc)}",
-"#dgBossBar{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;width:min(560px,86vw);display:none;text-align:center;pointer-events:none}",
+"#dgBossBar{position:absolute;top:calc(140px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;width:min(560px,86vw);display:none;text-align:center;pointer-events:none}",
 "#dgBossBar .dgBar{height:18px;border-color:#f0abfc}",
 "#dgBossFill{background:linear-gradient(90deg,#e11d48,#f97316)}",
 "#dgBossName{font-size:14px;font-weight:900;letter-spacing:2px;color:#fecdd3;text-shadow:0 2px 6px #000;margin-bottom:3px}",
 "#dgToast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);z-index:6;width:min(560px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}",
 "#dgToast .t1{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7cc,#ffd75e 45%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,10,90,.9)) drop-shadow(0 0 20px rgba(255,180,61,.6))}",
 "#dgToast .t2{margin-top:4px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#f3e8ff;text-shadow:0 2px 8px #000}",
-"#dgLoot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.9);border:2px solid #ffd75e;box-shadow:0 0 26px rgba(255,215,94,.65);font-weight:900;color:#ffe9a8;display:none;pointer-events:none}",
-"#dgSkills{position:absolute;right:12px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:flex;gap:10px;align-items:flex-end}",
-".dgSkill{position:relative;width:68px;height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 22px rgba(0,0,0,.55)}",
-".dgSkill .ic{font-size:27px;display:block;line-height:1.1}",
-".dgSkill .nm{font-size:11px;display:block}",
-".dgSkill .cd{position:absolute;inset:0;border-radius:50%;background:rgba(5,2,16,.72);display:none;align-items:center;justify-content:center;font-size:20px}",
-".dgSkill:active{transform:scale(.94)}",
-"#dgSkillFire{background:radial-gradient(circle at 35% 30%,#fde68a,#f97316 55%,#991b1b)}",
-"#dgSkillBolt{background:radial-gradient(circle at 35% 30%,#fef9c3,#eab308 45%,#7c3aed)}",
-"#dgSkillFrost{background:radial-gradient(circle at 35% 30%,#e0f2fe,#38bdf8 55%,#1e3a8a);width:58px;height:58px}",
-"#dgAuto{position:absolute;right:12px;bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;cursor:pointer;font-family:inherit}",
+"#dgLoot{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.9);border:2px solid #ffd75e;box-shadow:0 0 26px rgba(255,215,94,.65);font-weight:900;color:#ffe9a8;display:none;pointer-events:none}",
+"#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(5,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(18,6,38,.62);border:1px solid rgba(192,132,252,.55)}",
+".dgSkill{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 14px rgba(0,0,0,.5)}",
+".dgSkill .ic{font-size:19px;display:block;line-height:1.05}",
+".dgSkill .nm{font-size:9px;display:block;line-height:1.1;text-shadow:0 1px 3px #000}",
+".dgSkill .lv{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#ffd75e;color:#451a03;font-size:10px;line-height:17px;text-align:center;border:1px solid #fff3c4}",
+".dgSkill .cd{position:absolute;inset:0;border-radius:50%;background:rgba(5,2,16,.72);display:none;align-items:center;justify-content:center;font-size:17px}",
+".dgSkill.buffSkill{border-color:#f0abfc;border-style:dashed}",
+".dgSkill:active{transform:scale(.92)}",
+"#dgBuffBar{position:absolute;right:10px;bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(340px,72vw);pointer-events:none}",
+".dgBuffChip{background:rgba(88,28,135,.88);border:1px solid #f0abfc;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:#fae8ff;box-shadow:0 0 12px rgba(192,38,211,.55)}",
+".dgBuffChip b{color:#ffd75e}",
+"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;cursor:pointer;font-family:inherit}",
+"#dgSkillList{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin-top:10px}",
+".dgSkillRow{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(192,132,252,.45)}",
+".dgSkillRow .ic{font-size:24px}",
+".dgSkillRow b{color:#ffe9a8;font-size:14px}",
+".dgSkillRow small{display:block;color:#e9d5ff;font-weight:800;line-height:1.45}",
+".dgSkillRow .tag{color:#f0abfc}",
 "#dgJoy{position:absolute;z-index:4;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%)}",
 "#dgJoyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(192,132,252,.75);border:2px solid #f3e8ff;transform:translate(-50%,-50%)}",
-"#dgHint{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
+"#dgHint{position:absolute;left:12px;bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
 ".dgOverlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(10,3,26,.72);box-sizing:border-box}",
 ".dgOverlay.on{display:flex}",
 ".dgCard{width:min(620px,94vw);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(59,22,102,.97),rgba(22,8,44,.97));border:2px solid #c084fc;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 34px rgba(168,85,247,.45);padding:22px 18px;text-align:center;box-sizing:border-box}",
@@ -66,7 +77,7 @@ var css = [
 ".dgChoice:active{transform:scale(.97)}",
 ".dgBigBtn{display:block;width:min(360px,88vw);margin:10px auto 0;padding:15px 18px;border-radius:13px;border:2px solid #f0abfc;background:linear-gradient(180deg,#c026d3,#7c3aed 55%,#312e81);color:#fff;font-size:19px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}",
 ".dgGhostBtn{background:rgba(255,255,255,.08);border-color:rgba(192,132,252,.7)}",
-"@media (max-width:560px){#dgKillsChip{display:none}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}.dgSkill{width:60px;height:60px}#dgSkillFrost{width:52px;height:52px}#dgHint{display:none}#dgAuto{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}",
+"@media (max-width:560px){#dgKillsChip{display:none}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(5,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
 "@media (prefers-reduced-motion:reduce){#dgToast{transition:none}.dgBar i{transition:none}}"
 ].join("\n");
 var style = document.createElement("style");
@@ -85,9 +96,9 @@ var intro = document.getElementById("intro");
 if (intro) {
   var banner = el("div", "dungeonBanner",
     '<div class="dbTitle">攻城經典天堂</div>' +
-    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 寶物金幣符元帶回主世界</div>');
+    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 二十技能+BUFF · 武器裝備副手飾品傳送主世界</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>與主地圖同一個世界 · 每十關BOSS · 寶物金幣符元回到主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>二十個技能+BUFF · 武器／裝備／副手／飾品與各種物品傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -97,7 +108,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：與主地圖同一個世界 · 每十關BOSS · 寶物、金幣與💎符元都回到主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：二十個技能+BUFF · 武器／裝備／副手／飾品與各種物品都傳送到主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -106,7 +117,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：與主地圖同一個世界、每十關BOSS、打到的寶物、金幣與💎符元都回到主世界";
+  mb.title = "地牢100關：二十個技能+BUFF（12主動＋8 BUFF自動輪放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -124,6 +135,7 @@ root.innerHTML =
     '<span class="dgChip">🪙 主世界 <b id="dgGold">0</b></span>' +
     '<span class="dgChip">💎 符元 <b id="dgRunes">0</b></span>' +
     '<span class="dgChip" id="dgKillsChip">⚔️ 擊殺 <b id="dgKills">0</b></span>' +
+    '<button class="dgChip" id="dgSkillPanelBtn" type="button">✨ 二十技能+BUFF</button>' +
     '<button class="dgChip" id="dgExit" type="button">✕ 離開地牢</button>' +
   '</div>' +
   '<div id="dgBars">' +
@@ -134,14 +146,13 @@ root.innerHTML =
   '<div id="dgToast"><div class="t1"></div><div class="t2"></div></div>' +
   '<div id="dgLoot" role="status"></div>' +
   '<button class="dgChip" id="dgAuto" type="button" aria-pressed="true">🤖 自動刷怪：開</button>' +
-  '<div id="dgSkills">' +
-    '<button class="dgSkill" id="dgSkillFrost" type="button" aria-label="冰霜領域"><span class="ic">❄️</span><span class="nm">冰霜</span><span class="cd"></span></button>' +
-    '<button class="dgSkill" id="dgSkillBolt" type="button" aria-label="連鎖閃電"><span class="ic">⚡</span><span class="nm">閃電</span><span class="cd"></span></button>' +
-    '<button class="dgSkill" id="dgSkillFire" type="button" aria-label="火焰新星"><span class="ic">🔥</span><span class="nm">火焰</span><span class="cd"></span></button>' +
-  '</div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>⚔️ 自動攻擊 · 1/2/3 放技能<br>🎁 寶物、金幣、💎符元都回到主世界 · 共100關<br>💎 打怪掉符元（固定累積每滿300掉1顆，BOSS多顆）</div>' +
+  '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
+  '<div id="dgSkills" aria-label="地牢二十個技能與BUFF，點按施放，自動模式自動輪放"></div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十個技能+BUFF 自動輪放，點右下技能格也能放<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！</h2><p id="dgLevelUpSub">選一個強化，越刷越強</p><div class="dgChoices" id="dgChoices"></div></div></div>' +
+  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十個技能+BUFF</h2><p>12 個主動技能＋8 個 BUFF，自動模式自動輪放，點右下技能格也能手動施放；升級三選一可以強化技能等級。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
+    '<button class="dgBigBtn" id="dgSkillPanelClose" type="button">✕ 關閉，繼續刷地牢</button></div></div>' +
   '<div class="dgOverlay" id="dgDead"><div class="dgCard"><h2>💀 倒在地牢裡…</h2><p id="dgDeadSub"></p>' +
     '<button class="dgBigBtn" id="dgRevive" type="button">✨ 隊友拉起我（滿血續刷本關）</button>' +
     '<button class="dgBigBtn dgGhostBtn" id="dgRestart" type="button">↻ 從第 1 關重新開始</button>' +
@@ -162,6 +173,7 @@ var raf = 0, lastT = 0, running = false;
 var keys = {}, joy = { on: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 var view = { w: 0, h: 0, dpr: 1 };
 var music = null, toastTimer = 0, lootTimer = 0;
+var skillBtns = {}, lastBuffHtml = "__init__";
 
 var TEAM = [
   { name: "騎士阿鎧", icon: "🛡️", color: "#60a5fa", dark: "#1d4ed8", range: 95,  rate: 0.85, dmg: 0.9,  spd: 235 },
@@ -179,11 +191,34 @@ var FOES = [
 ];
 var MAX_FLOOR = 100; /* 共100關 */
 var BOSSES = ["深淵魔王", "骷髏君王", "熔火巨獸", "暗影女王", "遠古石魔", "血月君主", "冰封巨龍", "雷霆泰坦", "虛空女皇", "地牢最終BOSS·混沌魔神"]; /* 每十關一隻BOSS：第10/20/…/100關 */
-var LEGENDS = [ /* slot=回到主世界時穿的裝備部位（武器/盔甲/副手/飾品） */
-  { name: "🔥 烈焰魔劍", atk: 0.18, slot: "weapon" }, { name: "❄️ 霜凍法杖", atk: 0.15, slot: "weapon" },
-  { name: "⚡ 雷霆戰弓", atk: 0.16, slot: "weapon" }, { name: "🛡️ 不朽聖盾", hp: 0.25, slot: "offhand" },
-  { name: "👑 深淵王冠", atk: 0.12, hp: 0.15, slot: "accessory" }, { name: "💍 星辰戒指", atk: 0.10, slot: "accessory" },
-  { name: "🥾 疾風之靴", spd: 0.12, slot: "armor" }, { name: "🧿 生命寶珠", hp: 0.20, slot: "accessory" }
+var SLOT_LABEL = { weapon: "武器", armor: "裝備", offhand: "副手", accessory: "飾品" };
+var QUALITY_NAMES = ["普通", "優秀", "稀有", "史詩", "傳說", "神話"];
+var EQUIP_DROPS = { /* 地牢可以打到武器、裝備、副手、飾品：撿起即傳送到主世界穿上／收藏 */
+  weapon: [
+    { name: "🔥 烈焰魔劍", atk: 0.18 }, { name: "❄️ 霜凍法杖", atk: 0.15 },
+    { name: "⚡ 雷霆戰弓", atk: 0.16 }, { name: "🗡️ 暗影雙刀", atk: 0.17, spd: 0.05 },
+    { name: "🔱 深淵三叉戟", atk: 0.19 }, { name: "🌙 月光長劍", atk: 0.14, hp: 0.08 } ],
+  armor: [
+    { name: "🛡️ 龍鱗戰甲", hp: 0.28 }, { name: "🥾 疾風之靴", spd: 0.12, hp: 0.08 },
+    { name: "👘 星辰法袍", hp: 0.18, atk: 0.08 }, { name: "🦺 黑鐵鎧甲", hp: 0.32 },
+    { name: "🧥 暗影斗篷", hp: 0.14, spd: 0.08 }, { name: "👑 王者戰袍", hp: 0.22, atk: 0.06 } ],
+  offhand: [
+    { name: "🔰 不朽聖盾", hp: 0.25 }, { name: "📖 奧術魔典", atk: 0.12, hp: 0.06 },
+    { name: "🪬 守護符牌", hp: 0.16, atk: 0.05 }, { name: "🏹 精靈箭袋", atk: 0.11, spd: 0.04 },
+    { name: "🧿 深淵寶珠", atk: 0.10, hp: 0.12 }, { name: "⚔️ 副手短劍", atk: 0.13 } ],
+  accessory: [
+    { name: "👑 深淵王冠", atk: 0.12, hp: 0.15 }, { name: "💍 星辰戒指", atk: 0.10 },
+    { name: "📿 生命項鍊", hp: 0.20 }, { name: "🧿 生命寶珠", hp: 0.20 },
+    { name: "💎 幸運耳環", atk: 0.06, spd: 0.06 }, { name: "🔮 魔力手鐲", atk: 0.09, hp: 0.08 } ]
+};
+var ITEM_DROPS = [ /* 各種物品：撿起即傳送到主世界（入袋／學技能／進場自動領取） */
+  { kind: "potion",    name: "🧪 藥水包",   icon: "🧪", color: "#fca5a5", val: 20, sub: "主世界藥水 +20 瓶" },
+  { kind: "scroll",    name: "📜 強化卷軸", icon: "📜", color: "#fde68a", val: 1,  sub: "主世界強化卷軸 +1" },
+  { kind: "skillbook", name: "📚 技能書",   icon: "📚", color: "#c084fc", val: 1,  sub: "主世界學一招新技能" },
+  { kind: "card",      name: "🃏 變身卡",   icon: "🃏", color: "#f0abfc", val: 1,  sub: "主世界變身卡 +1" },
+  { kind: "doll",      name: "🧸 魔法娃娃", icon: "🧸", color: "#f9a8d4", val: 1,  sub: "主世界魔法娃娃 +1" },
+  { kind: "bless",     name: "✨ 祝福卷軸", icon: "✨", color: "#fef08a", val: 1,  sub: "主世界祝福卷軸 +1" },
+  { kind: "xporb",     name: "🌟 經驗寶珠", icon: "🌟", color: "#a3e635", val: 0,  sub: "主世界經驗大增" }
 ];
 var UPGRADES = [
   { ic: "⚔️", name: "攻擊 +20%", sub: "普攻與技能傷害提升", apply: function (p) { p.atk *= 1.2; } },
@@ -197,6 +232,43 @@ var UPGRADES = [
   { ic: "🔥", name: "技能冷卻 -20%", sub: "火焰／閃電／冰霜更快好", apply: function (p) { p.cdr *= 0.8; } },
   { ic: "💥", name: "範圍 +25%", sub: "技能範圍變大", apply: function (p) { p.area *= 1.25; } }
 ];
+var SKILLS = [ /* 二十個技能+BUFF：12 主動技能 + 8 BUFF，自動輪放、升級可強化 */
+  { id: "fire",     ic: "🔥", name: "火焰新星", kind: "atk",  cd: 6,  range: 300, c1: "#fde68a", c2: "#f97316", c3: "#991b1b", sub: "周身火焰爆炸，擊退並造成大傷害" },
+  { id: "bolt",     ic: "⚡", name: "連鎖閃電", kind: "atk",  cd: 5,  range: 400, c1: "#fef9c3", c2: "#eab308", c3: "#7c3aed", sub: "閃電連鎖跳躍最多 6 個敵人" },
+  { id: "frost",    ic: "❄️", name: "冰霜領域", kind: "atk",  cd: 9,  range: 360, c1: "#e0f2fe", c2: "#38bdf8", c3: "#1e3a8a", sub: "凍結周圍敵人減速並回復生命" },
+  { id: "meteor",   ic: "☄️", name: "烈焰隕石", kind: "atk",  cd: 8,  range: 560, c1: "#ffedd5", c2: "#ea580c", c3: "#7f1d1d", sub: "隕石砸向怪群最密集處，大範圍傷害" },
+  { id: "blizzard", ic: "🌨️", name: "暴風雪",   kind: "atk",  cd: 10, range: 380, c1: "#f0f9ff", c2: "#7dd3fc", c3: "#155e75", sub: "大範圍冰雪傷害並強力減速" },
+  { id: "thunder",  ic: "🌩️", name: "雷霆萬鈞", kind: "atk",  cd: 9,  range: 480, c1: "#fefce8", c2: "#facc15", c3: "#713f12", sub: "天雷同時劈中最多 8 個敵人" },
+  { id: "shadow",   ic: "🌑", name: "暗影新星", kind: "atk",  cd: 8,  range: 320, c1: "#e9d5ff", c2: "#9333ea", c3: "#2e1065", sub: "暗影爆發傷害並擊退周圍敵人" },
+  { id: "holy",     ic: "✨", name: "聖光審判", kind: "atk",  cd: 11, range: 360, c1: "#fffbeb", c2: "#fbbf24", c3: "#92400e", sub: "聖光傷害敵人，治療自己與隊友" },
+  { id: "poison",   ic: "☠️", name: "毒霧沼澤", kind: "atk",  cd: 10, range: 400, c1: "#ecfccb", c2: "#65a30d", c3: "#1a2e05", sub: "毒霧使範圍內敵人持續中毒掉血" },
+  { id: "whirl",    ic: "🌀", name: "旋風斬",   kind: "atk",  cd: 7,  range: 260, c1: "#ecfeff", c2: "#06b6d4", c3: "#164e63", sub: "近身旋風重擊周圍所有敵人" },
+  { id: "barrage",  ic: "🎆", name: "追蹤魔彈", kind: "atk",  cd: 8,  range: 440, c1: "#fdf4ff", c2: "#d946ef", c3: "#701a75", sub: "射出 10 顆追蹤魔彈自動索敵" },
+  { id: "quake",    ic: "💥", name: "大地裂擊", kind: "atk",  cd: 12, range: 400, c1: "#fef3c7", c2: "#d97706", c3: "#451a03", sub: "震裂大地，大範圍傷害並減速" },
+  { id: "rage",     ic: "🩸", name: "血之狂暴", kind: "buff", cd: 22, dur: 9,  c1: "#ffe4e6", c2: "#e11d48", c3: "#4c0519", sub: "BUFF：攻擊 +40%，隊友攻擊 +25%" },
+  { id: "shield",   ic: "🛡️", name: "守護聖盾", kind: "buff", cd: 24, dur: 9,  c1: "#dbeafe", c2: "#3b82f6", c3: "#172554", sub: "BUFF：受到傷害 -60%" },
+  { id: "haste",    ic: "💨", name: "疾風步",   kind: "buff", cd: 20, dur: 9,  c1: "#ccfbf1", c2: "#14b8a6", c3: "#042f2e", sub: "BUFF：移動 +35%、攻速 +35%" },
+  { id: "regenb",   ic: "🌿", name: "再生之泉", kind: "buff", cd: 24, dur: 10, c1: "#dcfce7", c2: "#22c55e", c3: "#052e16", sub: "BUFF：每秒回復 3% 生命，隊友也回復" },
+  { id: "critb",    ic: "🎯", name: "暴擊之眼", kind: "buff", cd: 22, dur: 10, c1: "#ffedd5", c2: "#fb923c", c3: "#431407", sub: "BUFF：暴擊率 +35%" },
+  { id: "luck",     ic: "🍀", name: "幸運祝福", kind: "buff", cd: 26, dur: 12, c1: "#fef9c3", c2: "#84cc16", c3: "#1a2e05", sub: "BUFF：金幣 +50%、經驗 +30%、磁力大增" },
+  { id: "warcry",   ic: "📣", name: "戰意怒吼", kind: "buff", cd: 24, dur: 10, c1: "#fee2e2", c2: "#ef4444", c3: "#450a0a", sub: "BUFF：全隊攻擊大增，隊友 +60%" },
+  { id: "king",     ic: "👑", name: "王者威壓", kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#f59e0b", c3: "#451a03", sub: "BUFF：全場敵人減速 35%，自己受傷 -20%" }
+];
+function skillDef(id) { for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].id === id) return SKILLS[i]; return null; }
+function skillLv(id) { return (S && S.skillLv && S.skillLv[id]) || 1; }
+function skillMul(id) { return 1 + 0.3 * (skillLv(id) - 1); }       /* 技能等級越高傷害越大 */
+function buffPow(id) { return 1 + 0.12 * (skillLv(id) - 1); }       /* BUFF 等級越高效果越強 */
+function buffOn(id) { return !!(S && S.buffs && S.buffs[id] > 0); }
+function effAtk() { var p = S.player, m = 1;
+  if (buffOn("rage")) m *= 1 + 0.4 * buffPow("rage");
+  if (buffOn("warcry")) m *= 1 + 0.2 * buffPow("warcry");
+  return p.atk * m; }
+function teamMul() { var m = 1; /* BUFF 全隊共享：隊友也吃狂暴與戰意 */
+  if (buffOn("rage")) m *= 1 + 0.25 * buffPow("rage");
+  if (buffOn("warcry")) m *= 1 + 0.6 * buffPow("warcry");
+  return m; }
+function effCrit() { return S.player.crit + (buffOn("critb") ? 0.35 * buffPow("critb") : 0); }
+function effSpd() { return S.player.spd * (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); }
 
 function rand(a, b) { return a + Math.random() * (b - a); }
 function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
@@ -216,9 +288,10 @@ function pendingLoad() {
     if (d && typeof d === "object") return { gold: Math.max(0, Math.floor(Number(d.gold) || 0)),
       runes: Math.max(0, Math.floor(Number(d.runes) || 0)),
       runeAcc: Math.max(0, Number(d.runeAcc) || 0),
-      treasures: Array.isArray(d.treasures) ? d.treasures.slice(0, 60) : [] };
+      treasures: Array.isArray(d.treasures) ? d.treasures.slice(0, 60) : [],
+      items: Array.isArray(d.items) ? d.items.slice(0, 120) : [] };
   } catch (e) {}
-  return { gold: 0, runes: 0, runeAcc: 0, treasures: [] };
+  return { gold: 0, runes: 0, runeAcc: 0, treasures: [], items: [] };
 }
 function pendingSave(d) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(d)); } catch (e) {} }
 function bankGold(n) { /* 金幣即時回到主世界：主程式在就直接入帳，不在就寄放 */
@@ -243,22 +316,30 @@ function bankRunes(n) { /* 符元即時回到主世界持有餘額；主程式�
   if (b && b.runes) { try { b.runes(n); return; } catch (e) {} }
   var d = pendingLoad(); d.runes += n; pendingSave(d);
 }
-function bankTreasure(item, floor) { /* 寶物回到主世界：直接穿上／重覆強化／回收，主程式不在就寄放 */
-  var rec = { name: item.name, slot: item.slot || "accessory", floor: floor || (S ? S.floor : 1) };
+function bankTreasure(item, floor) { /* 武器／裝備／副手／飾品傳送到主世界：直接穿上／重覆強化／回收，主程式不在就寄放 */
+  var rec = { name: item.name, slot: item.slot || "accessory", quality: item.quality,
+    floor: floor || (S ? S.floor : 1) };
   var b = mainBridge();
   if (b && b.treasure) { try { return b.treasure(rec) || ""; } catch (e) {} }
   var d = pendingLoad(); d.treasures.push(rec); pendingSave(d);
   return "已寄放，進主世界自動領取穿上";
 }
-function flushPending() { /* 主程式載入後把寄放的金幣寶物一次領回主世界 */
+function bankItem(rec) { /* 各種物品傳送到主世界：藥水包／卷軸／技能書／變身卡／魔法娃娃／經驗寶珠，主程式不在就寄放 */
+  var b = mainBridge();
+  if (b && b.item) { try { return b.item(rec) || ""; } catch (e) {} }
+  var d = pendingLoad(); d.items.push(rec); pendingSave(d);
+  return "已傳送到主世界，進場自動領取";
+}
+function flushPending() { /* 主程式載入後把寄放的金幣寶物物品一次領回主世界 */
   var b = mainBridge(); if (!b) return;
-  var d = pendingLoad(); if (!d.gold && !d.runes && !d.runeAcc && !d.treasures.length) return;
-  pendingSave({ gold: 0, runes: 0, runeAcc: 0, treasures: [] });
+  var d = pendingLoad(); if (!d.gold && !d.runes && !d.runeAcc && !d.treasures.length && !d.items.length) return;
+  pendingSave({ gold: 0, runes: 0, runeAcc: 0, treasures: [], items: [] });
   try {
     if (d.gold) b.gold(d.gold);
     if (d.runeAcc && b.runeProgress) { var extra = b.runeProgress(d.runeAcc) || 0; if (extra) d.runes += extra; }
     if (d.runes && b.runes) b.runes(d.runes);
     d.treasures.forEach(function (t) { if (b.treasure) b.treasure(t); });
+    d.items.forEach(function (t) { if (b.item) b.item(t); });
   } catch (e) {}
 }
 function saveRun() { /* 保存100關進度：關卡、本趟能力、寶物清單（金幣已即時回主世界，不重覆記） */
@@ -266,6 +347,7 @@ function saveRun() { /* 保存100關進度：關卡、本趟能力、寶物清�
   var p = S.player;
   try { localStorage.setItem(RUN_KEY, JSON.stringify({
     floor: S.floor, best: S.best, kills: S.kills, gold: S.gold, runes: S.runes || 0, treasures: S.treasures.slice(0, 60),
+    skillLv: S.skillLv, itemsGot: S.itemsGot || 0, dropCycle: S.dropCycle || 0,
     player: { hp: Math.ceil(p.hp), maxHp: p.maxHp, atk: p.atk, rate: p.rate, spd: p.spd,
       crit: p.crit, shots: p.shots, magnet: p.magnet, regen: p.regen, cdr: p.cdr, area: p.area,
       level: p.level, xp: p.xp, xpNeed: p.xpNeed, legend: p.legend } })); } catch (e) {}
@@ -288,8 +370,9 @@ function newRun(saved) {
       level: 1, xp: 0, xpNeed: 8, face: -Math.PI / 2, hurtT: 0, legend: 0 },
     mates: [], foes: [], shots: [], parts: [], texts: [], loots: [], rings: [], beams: [],
     pillars: [], torches: [], toSpawn: 0, spawnT: 0, boss: null, portal: null,
-    skills: { fire: 0, bolt: 0, frost: 0 }
+    skills: {}, buffs: {}, skillLv: {}, autoCastT: 0, castIdx: 0, itemsGot: 0, dropCycle: 0
   };
+  SKILLS.forEach(function (sk, i) { S.skills[sk.id] = 0.4 + i * 0.35; S.skillLv[sk.id] = 1; }); /* 二十技能錯開冷卻，自動輪放不卡頓 */
   for (var i = 0; i < TEAM.length; i++) {
     var t = TEAM[i];
     S.mates.push({ x: W / 2 + (i - 1.5) * 70, y: H / 2 + 230, r: 20, hp: 260, maxHp: 260,
@@ -305,6 +388,11 @@ function newRun(saved) {
     S.gold = Math.max(0, Math.floor(Number(saved.gold) || 0));
     S.runes = Math.max(0, Math.floor(Number(saved.runes) || 0));
     S.treasures = Array.isArray(saved.treasures) ? saved.treasures.slice(0, 60) : [];
+    if (saved.skillLv && typeof saved.skillLv === "object") SKILLS.forEach(function (sk) {
+      var lv = Math.floor(Number(saved.skillLv[sk.id]) || 1);
+      if (lv > 1) S.skillLv[sk.id] = Math.min(30, lv); });
+    S.itemsGot = Math.max(0, Math.floor(Number(saved.itemsGot) || 0));
+    S.dropCycle = Math.max(0, Math.floor(Number(saved.dropCycle) || 0));
     S.best = Math.max(S.best, Math.floor(Number(saved.best) || 0));
     nextFloor(Math.max(1, Math.min(MAX_FLOOR, Math.floor(saved.floor) || 1)));
     toast("🌀 接續地牢進度", "第 " + S.floor + " / 100 關 · 寶物、金幣與💎符元都回到主世界");
@@ -421,9 +509,15 @@ function killFoe(f) {
   ring(f.x, f.y, f.boss ? 300 : 90, f.color);
   if (f.boss) {
     S.shake = 18;
-    dropLegend(f.x, f.y);
-    toast("🏆 BOSS倒下！", f.kind + " 被擊敗，寶物掉落 — 撿起就回到主世界");
+    dropEquip(f.x - 46, f.y, true);   /* BOSS 必掉兩件裝備（武器／裝備／副手／飾品輪替） */
+    dropEquip(f.x + 46, f.y, true);
+    dropItem(f.x, f.y + 54);          /* BOSS 必掉一種物品傳送主世界 */
+    toast("🏆 BOSS倒下！", f.kind + " 被擊敗，武器裝備與物品掉落 — 撿起就傳送到主世界");
     S.boss = null;
+  } else {
+    /* 固定累積掉落（除抽獎箱外不隨機）：每 9 殺掉一件武器／裝備／副手／飾品，每 13 殺掉一種物品 */
+    if (S.kills % 9 === 0) dropEquip(f.x, f.y, false);
+    if (S.kills % 13 === 0) dropItem(f.x + 30, f.y + 24);
   }
   /* 經驗寶石＋金幣＋偶爾藥水 */
   var gems = f.boss ? 10 : (f.xp >= 5 ? 3 : 1);
@@ -442,15 +536,34 @@ function killFoe(f) {
       ring(f.x, f.y, 130, "#67e8f9");
     }
   }
-  if (Math.random() < 0.05) {
+  if (S.kills % 18 === 0) {
     S.loots.push({ x: f.x, y: f.y, kind: "heal", val: 0.25, icon: "🧪", color: "#4ade80", t: 0 });
   }
-  if (!f.boss && Math.random() < 0.012) dropLegend(f.x, f.y);
 }
-function dropLegend(x, y) {
-  var item = LEGENDS[Math.floor(Math.random() * LEGENDS.length)];
-  S.loots.push({ x: x, y: y, kind: "legend", item: item, icon: "🎁", color: "#ffd75e", t: 0 });
+function dropQuality(boss) { /* 品質隨關卡提升：第1-25關優秀、26-50稀有、51-75史詩、76-100傳說，BOSS再+1（第100關神話） */
+  var q = 1 + Math.floor((S.floor - 1) / 25) + (boss ? 1 : 0);
+  return Math.max(1, Math.min(5, q));
+}
+function dropEquip(x, y, boss) { /* 武器→裝備→副手→飾品固定輪替掉落，撿起傳送到主世界 */
+  var slots = ["weapon", "armor", "offhand", "accessory"];
+  var slot = slots[(S.dropCycle || 0) % 4];
+  S.dropCycle = (S.dropCycle || 0) + 1;
+  var pool = EQUIP_DROPS[slot];
+  var base = pool[(S.floor + S.dropCycle) % pool.length];
+  var item = { name: base.name, slot: slot, atk: base.atk, hp: base.hp, spd: base.spd,
+    quality: dropQuality(boss) };
+  S.loots.push({ x: x, y: y, kind: "equip", item: item, icon: item.name.split(" ")[0],
+    color: item.quality >= 5 ? "#e879f9" : item.quality >= 4 ? "#ffd75e" : "#7dd3fc", t: 0 });
   ring(x, y, 150, "#ffd75e");
+  text(x, y - 44, "🎁 " + SLOT_LABEL[slot] + "掉落！", "#ffd75e", true);
+}
+function dropItem(x, y) { /* 各種物品固定輪替掉落：藥水包／卷軸／技能書／變身卡／魔法娃娃／經驗寶珠 */
+  var base = ITEM_DROPS[(S.itemsGot + (S.dropCycle || 0)) % ITEM_DROPS.length];
+  var rec = { kind: base.kind, name: base.name, val: base.kind === "xporb" ? 120 + S.floor * 30 : base.val,
+    grade: Math.min(5, Math.floor(S.floor / 20)), floor: S.floor };
+  S.loots.push({ x: x, y: y, kind: "item", rec: rec, icon: base.icon, color: base.color, t: 0 });
+  ring(x, y, 120, base.color);
+  text(x, y - 40, base.icon + " " + base.name.split(" ")[1] + "掉落！", base.color, true);
 }
 function gainXp(v) {
   var p = S.player;
@@ -467,7 +580,14 @@ function openLevelUp() {
   S.state = "levelup";
   $("dgLevelUpSub").textContent = "⭐ Lv." + S.player.level + " — 選一個強化，越刷越強" +
     (S.pendingLevels > 1 ? "（還有 " + S.pendingLevels + " 次）" : "");
-  var pool = UPGRADES.slice(), picks = [];
+  var pool = UPGRADES.slice();
+  SKILLS.forEach(function (sk) { /* 二十個技能+BUFF 都能用升級強化 */
+    pool.push({ ic: sk.ic, skillId: sk.id,
+      name: sk.name + " Lv." + (skillLv(sk.id) + 1),
+      sub: (sk.kind === "buff" ? "BUFF 強化：" : "技能強化：") + sk.sub,
+      apply: function () { S.skillLv[sk.id] = skillLv(sk.id) + 1; } });
+  });
+  var picks = [];
   for (var i = 0; i < 3; i++) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   var box = $("dgChoices");
   box.innerHTML = "";
@@ -480,6 +600,7 @@ function openLevelUp() {
       burst(S.player.x, S.player.y, "#ffd75e", 46, 300);
       ring(S.player.x, S.player.y, 200, "#ffd75e");
       text(S.player.x, S.player.y - 40, u.ic + " " + u.name, "#ffd75e", true);
+      if (u.skillId) refreshSkillBadges();
       if (S.pendingLevels > 0) openLevelUp();
       else { $("dgLevelUp").classList.remove("on"); S.state = "play"; }
       updateHud();
@@ -490,10 +611,10 @@ function openLevelUp() {
   updateHud();
 }
 
+function setCd(sk) { S.skills[sk.id] = sk.cd * S.player.cdr; }
 function castFire() {
-  if (!S || S.state !== "play" || S.skills.fire > 0) return;
-  var p = S.player, R = 240 * p.area;
-  S.skills.fire = 6 * p.cdr;
+  var p = S.player, R = 240 * p.area, sk = skillDef("fire");
+  setCd(sk);
   ring(p.x, p.y, R, "#f97316"); ring(p.x, p.y, R * 0.65, "#fbbf24");
   burst(p.x, p.y, "#fb923c", 70, 420); burst(p.x, p.y, "#fde68a", 36, 300);
   S.shake = Math.max(S.shake, 7);
@@ -501,43 +622,197 @@ function castFire() {
     if (dist(p, f) < R + f.r) {
       var a = Math.atan2(f.y - p.y, f.x - p.x);
       f.x += Math.cos(a) * 46; f.y += Math.sin(a) * 46;
-      hurtFoe(f, p.atk * 3.2, "#fb923c", false);
+      hurtFoe(f, effAtk() * 3.2 * skillMul("fire"), "#fb923c", false);
     }
   });
 }
 function castBolt() {
-  if (!S || S.state !== "play" || S.skills.bolt > 0) return;
   var p = S.player, from = { x: p.x, y: p.y - 30 }, hit = {};
   var any = false;
   for (var i = 0; i < 6; i++) {
-    var best = null, bd = 340 * p.area;
+    var best = null, bd = 340 * p.area, bj = -1;
     for (var j = 0; j < S.foes.length; j++) {
       var f = S.foes[j];
       if (hit[j]) continue;
       var d = dist(from, f);
-      if (d < bd) { bd = d; best = f; hit[j] = true; }
+      if (d < bd) { bd = d; best = f; bj = j; }
     }
     if (!best) break;
-    any = true;
+    hit[bj] = true; any = true;
     S.beams.push({ x1: from.x, y1: from.y, x2: best.x, y2: best.y - 10, t: 0, color: "#fde047" });
     burst(best.x, best.y, "#fde047", 16, 260);
-    hurtFoe(best, p.atk * 2.4, "#fde047", false);
+    hurtFoe(best, effAtk() * 2.4 * skillMul("bolt"), "#fde047", false);
     from = { x: best.x, y: best.y - 10 };
   }
-  if (any) S.skills.bolt = 5 * p.cdr;
-  else text(p.x, p.y - 40, "附近沒有敵人", "#e9d5ff", false);
+  if (any) setCd(skillDef("bolt"));
+  return any;
 }
 function castFrost() {
-  if (!S || S.state !== "play" || S.skills.frost > 0) return;
   var p = S.player, R = 300 * p.area;
-  S.skills.frost = 9 * p.cdr;
+  setCd(skillDef("frost"));
   ring(p.x, p.y, R, "#38bdf8"); ring(p.x, p.y, R * 0.7, "#bae6fd");
   burst(p.x, p.y, "#7dd3fc", 60, 340);
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) { f.slow = 3; hurtFoe(f, p.atk * 1.6, "#7dd3fc", false); }
+    if (dist(p, f) < R + f.r) { f.slow = 3; hurtFoe(f, effAtk() * 1.6 * skillMul("frost"), "#7dd3fc", false); }
   });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.08);
   text(p.x, p.y - 44, "❄️ 冰霜領域 · 回復", "#bae6fd", true);
+}
+function aoeCast(id, R, mul, color, color2, slow, knock) {
+  var p = S.player;
+  setCd(skillDef(id));
+  ring(p.x, p.y, R, color); ring(p.x, p.y, R * 0.62, color2);
+  burst(p.x, p.y, color, 64, 400); burst(p.x, p.y, color2, 30, 280);
+  S.foes.slice().forEach(function (f) {
+    if (dist(p, f) < R + f.r) {
+      if (slow) f.slow = Math.max(f.slow, slow);
+      if (knock) { var a = Math.atan2(f.y - p.y, f.x - p.x);
+        f.x += Math.cos(a) * knock; f.y += Math.sin(a) * knock; }
+      hurtFoe(f, effAtk() * mul * skillMul(id), color, false);
+    }
+  });
+}
+function castMeteor() { /* 隕石砸向怪群最密集處 */
+  var p = S.player, best = null, bestN = -1;
+  S.foes.forEach(function (f) {
+    if (dist(p, f) > 560) return;
+    var n = 0;
+    S.foes.forEach(function (g) { if (dist(f, g) < 190) n++; });
+    if (n > bestN) { bestN = n; best = f; }
+  });
+  if (!best) return false;
+  setCd(skillDef("meteor"));
+  var R = 195 * p.area;
+  S.beams.push({ x1: best.x - 130, y1: best.y - 380, x2: best.x, y2: best.y, t: 0, color: "#fb923c" });
+  ring(best.x, best.y, R, "#f97316"); ring(best.x, best.y, R * 0.6, "#fde68a");
+  burst(best.x, best.y, "#fb923c", 80, 460); burst(best.x, best.y, "#78716c", 30, 260);
+  S.shake = Math.max(S.shake, 11);
+  text(best.x, best.y - 60, "☄️ 烈焰隕石！", "#fdba74", true);
+  S.foes.slice().forEach(function (f) {
+    if (dist(best, f) < R + f.r) hurtFoe(f, effAtk() * 4.2 * skillMul("meteor"), "#fb923c", false);
+  });
+  return true;
+}
+function castThunder() {
+  var p = S.player;
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 480 * p.area; })
+    .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 8);
+  if (!targets.length) return false;
+  setCd(skillDef("thunder"));
+  targets.forEach(function (f) {
+    S.beams.push({ x1: f.x + rand(-36, 36), y1: f.y - 340, x2: f.x, y2: f.y - 8, t: 0, color: "#fde047" });
+    burst(f.x, f.y, "#fde047", 20, 300);
+    f.slow = Math.max(f.slow, 0.9);
+    hurtFoe(f, effAtk() * 2.1 * skillMul("thunder"), "#fde047", false);
+  });
+  text(p.x, p.y - 52, "🌩️ 雷霆萬鈞！", "#fef08a", true);
+  return true;
+}
+function castHoly() {
+  var p = S.player, R = 300 * p.area;
+  setCd(skillDef("holy"));
+  ring(p.x, p.y, R, "#fbbf24"); ring(p.x, p.y, R * 0.55, "#fffbeb");
+  burst(p.x, p.y, "#fde68a", 66, 360);
+  S.foes.slice().forEach(function (f) {
+    if (dist(p, f) < R + f.r) hurtFoe(f, effAtk() * 2.2 * skillMul("holy"), "#fde68a", false);
+  });
+  p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.12);
+  S.mates.forEach(function (m) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.22); });
+  text(p.x, p.y - 52, "✨ 聖光審判 · 全隊回復", "#fef3c7", true);
+}
+function castPoison() {
+  var p = S.player, R = 330 * p.area, any = false;
+  S.foes.slice().forEach(function (f) {
+    if (dist(p, f) < R + f.r) {
+      any = true;
+      f.poisonT = 5; f.poisonTick = 0.4;
+      f.poisonDps = effAtk() * 0.6 * skillMul("poison");
+      burst(f.x, f.y, "#a3e635", 10, 180);
+    }
+  });
+  if (!any) return false;
+  setCd(skillDef("poison"));
+  ring(p.x, p.y, R, "#65a30d"); ring(p.x, p.y, R * 0.6, "#a3e635");
+  burst(p.x, p.y, "#84cc16", 56, 330);
+  text(p.x, p.y - 52, "☠️ 毒霧沼澤！", "#bef264", true);
+  return true;
+}
+function castBarrage() {
+  var p = S.player;
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 460; })
+    .sort(function (a, b) { return dist(p, a) - dist(p, b); });
+  if (!targets.length) return false;
+  setCd(skillDef("barrage"));
+  var cols = ["#e879f9", "#38bdf8", "#fbbf24", "#4ade80", "#fb7185"];
+  for (var i = 0; i < 10; i++) {
+    var t = targets[i % targets.length];
+    S.shots.push({ x: p.x + rand(-26, 26), y: p.y - 30 - rand(0, 26), target: t, spd: 620,
+      dmg: effAtk() * 1.15 * skillMul("barrage"), color: cols[i % cols.length], r: 8,
+      friendly: true, crit: Math.random() < effCrit() });
+  }
+  text(p.x, p.y - 52, "🎆 追蹤魔彈！", "#f0abfc", true);
+  return true;
+}
+function castBuff(sk) { /* 8 個 BUFF：全隊共享，生效秒數顯示在技能格上方 */
+  var p = S.player;
+  setCd(sk);
+  S.buffs[sk.id] = sk.dur * (1 + 0.08 * (skillLv(sk.id) - 1));
+  ring(p.x, p.y, 170, sk.c2);
+  burst(p.x, p.y, sk.c2, 42, 300);
+  S.mates.forEach(function (m) { burst(m.x, m.y, sk.c2, 14, 190); });
+  text(p.x, p.y - 56, sk.ic + " " + sk.name + " BUFF！", "#f0abfc", true);
+  if (sk.id === "king") S.foes.slice().forEach(function (f) {
+    f.slow = Math.max(f.slow, 2.2);
+    hurtFoe(f, effAtk() * 1.2 * skillMul("king"), "#fbbf24", false);
+  });
+  updateHud();
+}
+function castSkill(id, manual) { /* 二十個技能+BUFF 統一施放口：手動點格／自動輪放共用 */
+  if (!S || S.state !== "play") return false;
+  var sk = skillDef(id);
+  if (!sk || S.skills[id] > 0) return false;
+  if (sk.kind === "buff") {
+    if (!manual && !S.foes.length) return false;
+    if (buffOn(id)) return false;
+    castBuff(sk);
+    return true;
+  }
+  var near = nearestFoe(S.player, sk.range * S.player.area + 40);
+  if (!near) {
+    if (manual) text(S.player.x, S.player.y - 44, "附近沒有敵人", "#e9d5ff", false);
+    return false;
+  }
+  var ok = true, p = S.player;
+  if (id === "fire") castFire();
+  else if (id === "bolt") ok = castBolt();
+  else if (id === "frost") castFrost();
+  else if (id === "meteor") ok = castMeteor();
+  else if (id === "blizzard") aoeCast(id, 330 * p.area, 1.9, "#7dd3fc", "#e0f2fe", 3.5, 0);
+  else if (id === "thunder") ok = castThunder();
+  else if (id === "shadow") aoeCast(id, 270 * p.area, 2.7, "#a855f7", "#e9d5ff", 0, 74);
+  else if (id === "holy") castHoly();
+  else if (id === "poison") ok = castPoison();
+  else if (id === "whirl") { aoeCast(id, 205 * p.area, 3.4, "#22d3ee", "#ecfeff", 0, 30);
+    S.shake = Math.max(S.shake, 6); }
+  else if (id === "barrage") ok = castBarrage();
+  else if (id === "quake") { aoeCast(id, 350 * p.area, 2.1, "#d97706", "#fde68a", 2.5, 0);
+    S.shake = Math.max(S.shake, 12); }
+  return ok;
+}
+function autoCast(dt) { /* 自動輪放二十個技能+BUFF：每 0.28 秒放一招，錯開不卡頓 */
+  S.autoCastT -= dt;
+  if (S.autoCastT > 0 || !S.foes.length) return;
+  for (var n = 0; n < SKILLS.length; n++) {
+    var sk = SKILLS[(S.castIdx + n) % SKILLS.length];
+    if (S.skills[sk.id] > 0) continue;
+    if (sk.kind === "buff" && buffOn(sk.id)) continue;
+    if (castSkill(sk.id, false)) {
+      S.castIdx = (S.castIdx + n + 1) % SKILLS.length;
+      S.autoCastT = 0.28;
+      return;
+    }
+  }
+  S.autoCastT = 0.18;
 }
 
 /* ---------- 更新 ---------- */
@@ -575,7 +850,7 @@ function update(dt) {
   }
   if ((mx || my)) {
     var ml = Math.sqrt(mx * mx + my * my);
-    p.x += mx / ml * p.spd * dt; p.y += my / ml * p.spd * dt;
+    p.x += mx / ml * effSpd() * dt; p.y += my / ml * effSpd() * dt;
     p.face = Math.atan2(my, mx);
   } else if (S.auto && S.state === "play") {
     var target = S.portal || nearestFoe(p, 1e9);
@@ -589,26 +864,25 @@ function update(dt) {
       var want = (goal === S.portal) ? 10 : (loot ? 6 : 215);
       var gd = dist(p, goal);
       if (gd > want) {
-        p.x += (goal.x - p.x) / gd * p.spd * dt;
-        p.y += (goal.y - p.y) / gd * p.spd * dt;
+        p.x += (goal.x - p.x) / gd * effSpd() * dt;
+        p.y += (goal.y - p.y) / gd * effSpd() * dt;
         p.face = Math.atan2(goal.y - p.y, goal.x - p.x);
       } else if (target && target !== S.portal) {
         p.face = Math.atan2(target.y - p.y, target.x - p.x);
         /* 太近就拉開距離放風箏 */
-        if (gd < 130 && !loot) { p.x -= (goal.x - p.x) / gd * p.spd * 0.7 * dt; p.y -= (goal.y - p.y) / gd * p.spd * 0.7 * dt; }
+        if (gd < 130 && !loot) { p.x -= (goal.x - p.x) / gd * effSpd() * 0.7 * dt; p.y -= (goal.y - p.y) / gd * effSpd() * 0.7 * dt; }
       }
     }
-    /* 自動放技能：怪多就放 */
-    var near = 0;
-    S.foes.forEach(function (f) { if (dist(p, f) < 250) near++; });
-    if (near >= 4) castFire();
-    if (S.foes.length >= 5) castBolt();
-    if (p.hp < p.maxHp * 0.55 && near >= 2) castFrost();
   }
+  if (S.auto && S.state === "play") autoCast(dt); /* 二十個技能+BUFF 自動輪放 */
   collide(p);
-  if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.regen * dt);
+  var regenRate = p.regen + (buffOn("regenb") ? 0.03 * buffPow("regenb") : 0);
+  if (regenRate) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * regenRate * dt);
   p.hurtT = Math.max(0, p.hurtT - dt);
-  ["fire", "bolt", "frost"].forEach(function (k) { S.skills[k] = Math.max(0, S.skills[k] - dt); });
+  SKILLS.forEach(function (sk) {
+    S.skills[sk.id] = Math.max(0, (S.skills[sk.id] || 0) - dt);
+    if (S.buffs[sk.id]) S.buffs[sk.id] = Math.max(0, S.buffs[sk.id] - dt);
+  });
 
   /* 玩家普攻 */
   p.cd -= dt;
@@ -618,10 +892,10 @@ function update(dt) {
     for (var si = 0; si < sorted.length && fired < p.shots; si++) {
       var sf = sorted[si];
       if (dist(p, sf) > 360) break;
-      S.shots.push({ x: p.x, y: p.y - 18, target: sf, spd: 640, dmg: p.atk, color: "#fbbf24", r: 7, friendly: true, crit: Math.random() < p.crit });
+      S.shots.push({ x: p.x, y: p.y - 18, target: sf, spd: 640, dmg: effAtk(), color: "#fbbf24", r: 7, friendly: true, crit: Math.random() < effCrit() });
       fired++;
     }
-    if (fired) { p.cd = p.rate; p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
+    if (fired) { p.cd = p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
     else p.cd = 0.08;
   }
   /* 隊友：跟隨站位＋自動攻擊 */
@@ -637,19 +911,25 @@ function update(dt) {
     m.cd -= dt;
     if (foe && dist(m, foe) <= m.range + foe.r && m.cd <= 0) {
       m.cd = m.rate; m.face = Math.atan2(foe.y - m.y, foe.x - m.x);
-      if (m.range < 150) hurtFoe(foe, p.atk * m.dmg, m.color, false);
-      else S.shots.push({ x: m.x, y: m.y - 16, target: foe, spd: 560, dmg: p.atk * m.dmg, color: m.color, r: 6, friendly: true, crit: false });
+      if (m.range < 150) hurtFoe(foe, p.atk * m.dmg * teamMul(), m.color, false);
+      else S.shots.push({ x: m.x, y: m.y - 16, target: foe, spd: 560, dmg: p.atk * m.dmg * teamMul(), color: m.color, r: 6, friendly: true, crit: false });
     }
-    m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.012 * dt);
+    m.hp = Math.min(m.maxHp, m.hp + m.maxHp * (0.012 + (buffOn("regenb") ? 0.03 * buffPow("regenb") : 0)) * dt);
   });
   /* 怪物 */
   S.foes.forEach(function (f) {
     f.flash = Math.max(0, f.flash - dt);
     f.slow = Math.max(0, f.slow - dt);
+    if (f.poisonT > 0) { /* 毒霧沼澤：持續中毒掉血 */
+      f.poisonT -= dt;
+      f.poisonTick = (f.poisonTick || 0) - dt;
+      if (f.poisonTick <= 0 && !f.dead) { f.poisonTick = 1; hurtFoe(f, f.poisonDps || 1, "#a3e635", false); }
+      if (f.dead) return;
+    }
     f.wob += dt * 6;
     var prey = p, pd = dist(f, p);
     S.mates.forEach(function (m) { var d = dist(f, m); if (d < pd * 0.75) { pd = d; prey = m; } });
-    var spd = f.spd * (f.slow > 0 ? 0.42 : 1);
+    var spd = f.spd * (f.slow > 0 ? 0.42 : 1) * (buffOn("king") ? 0.65 : 1); /* 王者威壓全場減速 */
     var wantD = f.ranged ? 250 : f.r + prey.r + 4;
     if (pd > wantD) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
     else if (f.ranged && pd < 170) { f.x -= (prey.x - f.x) / pd * spd * 0.8 * dt; f.y -= (prey.y - f.y) / pd * spd * 0.8 * dt; }
@@ -706,15 +986,17 @@ function update(dt) {
   S.loots.forEach(function (l) {
     l.t += dt * 4;
     var d = dist(l, p);
-    if (d < p.magnet || (l.kind === "legend" || l.kind === "rune") && d < p.magnet * 1.6) {
+    var magnet = p.magnet * (buffOn("luck") ? 1.8 : 1);
+    if (d < magnet || (l.kind === "equip" || l.kind === "item" || l.kind === "rune") && d < magnet * 1.6) {
       var pull = 560 * dt;
       l.x += (p.x - l.x) / Math.max(d, 1) * pull;
       l.y += (p.y - l.y) / Math.max(d, 1) * pull;
     }
     if (d < 42) {
       l.dead = true;
-      if (l.kind === "xp") { gainXp(l.val); burst(p.x, p.y - 20, "#38bdf8", 6, 150); }
-      else if (l.kind === "gold") { S.gold += l.val; bankGold(l.val); text(p.x, p.y - 34, "🪙 +" + l.val + " 回主世界", "#ffd75e", false); }
+      if (l.kind === "xp") { gainXp(Math.round(l.val * (buffOn("luck") ? 1.3 : 1))); burst(p.x, p.y - 20, "#38bdf8", 6, 150); }
+      else if (l.kind === "gold") { var gv = Math.round(l.val * (buffOn("luck") ? 1.5 : 1));
+        S.gold += gv; bankGold(gv); text(p.x, p.y - 34, "🪙 +" + gv + " 回主世界", "#ffd75e", false); }
       else if (l.kind === "rune") { S.runes = (S.runes || 0) + l.val; bankRunes(l.val);
         text(p.x, p.y - 46, "💎 +" + l.val + " 符元回主世界", "#67e8f9", true);
         burst(p.x, p.y, "#67e8f9", 30, 260); ring(p.x, p.y, 150, "#67e8f9");
@@ -723,18 +1005,29 @@ function update(dt) {
         p.hp = Math.min(p.maxHp, p.hp + p.maxHp * l.val);
         text(p.x, p.y - 40, "🧪 回復生命", "#4ade80", true);
         burst(p.x, p.y, "#4ade80", 26, 220);
-      } else if (l.kind === "legend") {
-        var it = l.item;
-        if (it.atk) p.atk *= 1 + it.atk;
-        if (it.hp) { p.maxHp = Math.round(p.maxHp * (1 + it.hp)); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); }
-        if (it.spd) p.spd *= 1 + it.spd;
+      } else if (l.kind === "equip") { /* 武器／裝備／副手／飾品：地牢加成＋傳送到主世界 */
+        var it = l.item, qMul = 0.5 + it.quality * 0.25;
+        if (it.atk) p.atk *= 1 + it.atk * qMul;
+        if (it.hp) { p.maxHp = Math.round(p.maxHp * (1 + it.hp * qMul)); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); }
+        if (it.spd) p.spd *= 1 + it.spd * qMul;
         p.legend++;
         S.treasures.push(it.name);
         var bankMsg = bankTreasure(it, S.floor);
-        lootToast("🎁 寶物：" + it.name + " → 回到主世界" + (bankMsg ? "（" + bankMsg + "）" : ""));
+        lootToast("🎁 【" + QUALITY_NAMES[it.quality] + "】" + it.name + "（" + SLOT_LABEL[it.slot] +
+          "）→ 傳送到主世界" + (bankMsg ? "（" + bankMsg + "）" : ""));
         saveRun();
         burst(p.x, p.y, "#ffd75e", 70, 360);
         ring(p.x, p.y, 230, "#ffd75e");
+      } else if (l.kind === "item") { /* 各種物品：傳送到主世界入袋／學技能／進場領取 */
+        S.itemsGot = (S.itemsGot || 0) + 1;
+        var itemMsg = bankItem(l.rec);
+        lootToast(l.rec.name + " → 傳送到主世界" + (itemMsg ? "（" + itemMsg + "）" : ""));
+        text(p.x, p.y - 48, l.rec.name + " 傳送主世界", "#f0abfc", true);
+        if (l.rec.kind === "potion") p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.2);
+        if (l.rec.kind === "xporb") gainXp(6 + S.floor);
+        saveRun();
+        burst(p.x, p.y, "#f0abfc", 46, 320);
+        ring(p.x, p.y, 190, "#f0abfc");
       }
       updateHud();
     }
@@ -771,7 +1064,8 @@ function dungeonClear() { /* 100關通關：結算本趟寶物金幣（都已即
   flushPending();
   var st = mainState();
   $("dgClearSub").innerHTML = "你打倒第100關BOSS，攻城經典天堂地牢100關通關！<br>" +
-    "⭐ Lv." + S.player.level + " · ⚔️ 擊殺 " + S.kills + " · 🎁 寶物 " + S.treasures.length + " 件" +
+    "⭐ Lv." + S.player.level + " · ⚔️ 擊殺 " + S.kills + " · 🎁 武器裝備副手飾品 " + S.treasures.length +
+    " 件 · 📦 各種物品 " + (S.itemsGot || 0) + " 件" +
     (S.treasures.length ? "（" + S.treasures.slice(-6).join("、") + "）" : "") +
     "<br>🪙 本趟金幣 " + S.gold + " · 💎 本趟符元 " + (S.runes || 0) + " 顆，已全部回到主世界" +
     (st.gold != null ? "，主世界目前共 " + st.gold + " 金幣" : "，進主世界自動領取");
@@ -784,6 +1078,8 @@ function dungeonClear() { /* 100關通關：結算本趟寶物金幣（都已即
 function hurtPlayer(dmg) {
   var p = S.player;
   if (S.state !== "play" || p.hurtT > 0.12) return;
+  if (buffOn("shield")) dmg *= Math.max(0.15, 1 - 0.6 * buffPow("shield")); /* 守護聖盾 */
+  if (buffOn("king")) dmg *= 0.8; /* 王者威壓 */
   p.hp -= dmg;
   p.hurtT = 0.35;
   S.shake = Math.max(S.shake, 5);
@@ -794,7 +1090,9 @@ function hurtPlayer(dmg) {
     S.state = "dead";
     saveRun(); /* 倒下也保存關卡進度，寶物金幣已回主世界不遺失 */
     $("dgDeadSub").innerHTML = "你倒在第 <b>" + S.floor + " / 100 關</b> · Lv." + p.level +
-      " · 擊殺 " + S.kills + " · 本趟金幣 " + S.gold + " · 💎符元 " + (S.runes || 0) + " 顆（已回主世界）· 寶物 " + p.legend + " 件<br>隊友還在等你，拉起來繼續刷！";
+      " · 擊殺 " + S.kills + " · 本趟金幣 " + S.gold + " · 💎符元 " + (S.runes || 0) +
+      " 顆（已傳送主世界）· 武器裝備 " + p.legend + " 件 · 各種物品 " + (S.itemsGot || 0) +
+      " 件<br>隊友還在等你，拉起來繼續刷！";
     $("dgDead").classList.add("on");
   }
   updateHud();
@@ -855,6 +1153,10 @@ function drawFigure(e, isPlayer) {
   if (e.slow > 0) {
     ctx.font = "18px sans-serif"; ctx.textAlign = "center";
     ctx.fillText("❄️", e.x + e.r, e.y - e.r);
+  }
+  if (e.poisonT > 0) {
+    ctx.font = "18px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("☠️", e.x - e.r, e.y - e.r);
   }
 }
 function draw() {
@@ -947,13 +1249,22 @@ function draw() {
   /* 掉落物 */
   S.loots.forEach(function (l) {
     var bobY = Math.sin(l.t) * 5;
-    var lg = ctx.createRadialGradient(l.x, l.y + bobY, 2, l.x, l.y + bobY, l.kind === "legend" ? 52 : 30);
+    var lg = ctx.createRadialGradient(l.x, l.y + bobY, 2, l.x, l.y + bobY, (l.kind === "equip" || l.kind === "item") ? 52 : 30);
     lg.addColorStop(0, l.color); lg.addColorStop(1, "rgba(0,0,0,0)");
     ctx.globalAlpha = 0.55; ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(l.x, l.y + bobY, l.kind === "legend" ? 52 : 30, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(l.x, l.y + bobY, (l.kind === "equip" || l.kind === "item") ? 52 : 30, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.font = (l.kind === "legend" ? 38 : l.kind === "rune" ? 34 : 25) + "px sans-serif";
+    ctx.font = ((l.kind === "equip" || l.kind === "item") ? 38 : l.kind === "rune" ? 34 : 25) + "px sans-serif";
     ctx.fillText(l.icon, l.x, l.y + bobY);
+    if (l.kind === "equip" || l.kind === "item") {
+      ctx.font = "900 14px 'Noto Sans TC',sans-serif";
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,20,32,.9)";
+      var lootLabel = l.kind === "equip"
+        ? "【" + QUALITY_NAMES[l.item.quality] + "】" + l.item.name.split(" ")[1] + "·" + SLOT_LABEL[l.item.slot]
+        : l.rec.name.split(" ")[1];
+      ctx.strokeText(lootLabel, l.x, l.y + bobY + 32);
+      ctx.fillStyle = "#ffe9a8"; ctx.fillText(lootLabel, l.x, l.y + bobY + 32);
+    }
     if (l.kind === "rune") {
       ctx.font = "900 15px 'Noto Sans TC',sans-serif";
       ctx.lineWidth = 4; ctx.strokeStyle = "rgba(8,20,32,.9)";
@@ -1043,11 +1354,21 @@ function updateHud() {
     $("dgBossFill").style.width = clamp(S.boss.hp / S.boss.maxHp * 100, 0, 100) + "%";
     $("dgBossText").textContent = Math.ceil(S.boss.hp) + " / " + S.boss.maxHp;
   } else bossBar.style.display = "none";
-  [["dgSkillFire", "fire"], ["dgSkillBolt", "bolt"], ["dgSkillFrost", "frost"]].forEach(function (pair) {
-    var cd = $(pair[0]).querySelector(".cd"), left = S.skills[pair[1]];
-    if (left > 0.05) { cd.style.display = "flex"; cd.textContent = Math.ceil(left); }
-    else cd.style.display = "none";
+  SKILLS.forEach(function (sk) {
+    var btn = skillBtns[sk.id];
+    if (!btn) return;
+    var left = S.skills[sk.id] || 0, shown = left > 0.05 ? Math.ceil(left) : 0;
+    if (btn._cdShown !== shown) {
+      btn._cdShown = shown;
+      var cd = btn.querySelector(".cd");
+      if (shown) { cd.style.display = "flex"; cd.textContent = shown; }
+      else cd.style.display = "none";
+    }
   });
+  var buffHtml = SKILLS.filter(function (sk) { return sk.kind === "buff" && buffOn(sk.id); })
+    .map(function (sk) { return '<span class="dgBuffChip">' + sk.ic + " " + sk.name +
+      " <b>" + Math.ceil(S.buffs[sk.id]) + "秒</b></span>"; }).join("");
+  if (buffHtml !== lastBuffHtml) { lastBuffHtml = buffHtml; $("dgBuffBar").innerHTML = buffHtml; }
 }
 
 /* ---------- 主迴圈／開關 ---------- */
@@ -1081,6 +1402,7 @@ function openDungeon() {
   if (!S || S.state === "clear") newRun(loadRun());
   else if (S.state === "dead") { $("dgDead").classList.add("on"); updateHud(); }
   else updateHud();
+  refreshSkillBadges();
   var st = mainState();
   S.heroName = st.name || S.heroName || "你"; /* 地牢和主地圖共同：同一個角色 */
   if (!running) { running = true; lastT = performance.now(); raf = requestAnimationFrame(loop); }
@@ -1143,9 +1465,44 @@ $("dgAuto").addEventListener("click", function () {
   this.textContent = S.auto ? "🤖 自動刷怪：開" : "🕹️ 自動刷怪：關（手動走位）";
   this.setAttribute("aria-pressed", S.auto ? "true" : "false");
 });
-$("dgSkillFire").addEventListener("click", castFire);
-$("dgSkillBolt").addEventListener("click", castBolt);
-$("dgSkillFrost").addEventListener("click", castFrost);
+function refreshSkillBadges() {
+  SKILLS.forEach(function (sk) {
+    var btn = skillBtns[sk.id];
+    if (btn) btn.querySelector(".lv").textContent = skillLv(sk.id);
+  });
+}
+(function buildSkillGrid() { /* 二十個技能+BUFF 技能格：點按施放，虛線邊框是 BUFF */
+  var grid = $("dgSkills");
+  SKILLS.forEach(function (sk) {
+    var b = el("button", null,
+      '<span class="ic">' + sk.ic + '</span><span class="nm">' + sk.name.slice(0, 4) +
+      '</span><span class="lv">1</span><span class="cd"></span>');
+    b.type = "button";
+    b.className = "dgSkill" + (sk.kind === "buff" ? " buffSkill" : "");
+    b.style.background = "radial-gradient(circle at 35% 30%," + sk.c1 + "," + sk.c2 + " 55%," + sk.c3 + ")";
+    b.title = sk.ic + " " + sk.name + "（" + (sk.kind === "buff" ? "BUFF" : "主動技能") + "）：" + sk.sub;
+    b.setAttribute("aria-label", sk.name + (sk.kind === "buff" ? "BUFF" : "技能"));
+    b.addEventListener("click", function () { castSkill(sk.id, true); });
+    grid.appendChild(b);
+    skillBtns[sk.id] = b;
+  });
+})();
+function openSkillPanel() {
+  if (!S || S.state !== "play") return;
+  S.state = "skills";
+  $("dgSkillList").innerHTML = SKILLS.map(function (sk, i) {
+    return '<div class="dgSkillRow"><span class="ic">' + sk.ic + '</span><div><b>' +
+      (i + 1) + ". " + sk.name + " Lv." + skillLv(sk.id) + '</b> <span class="tag">' +
+      (sk.kind === "buff" ? "BUFF · 持續 " + sk.dur + " 秒" : "主動技能") +
+      " · 冷卻 " + sk.cd + " 秒</span><small>" + sk.sub + "</small></div></div>";
+  }).join("");
+  $("dgSkillPanel").classList.add("on");
+}
+$("dgSkillPanelBtn").addEventListener("click", openSkillPanel);
+$("dgSkillPanelClose").addEventListener("click", function () {
+  $("dgSkillPanel").classList.remove("on");
+  if (S && S.state === "skills") S.state = "play";
+});
 
 /* 浮動搖桿：按住畫面任意處拖動 */
 canvas.addEventListener("pointerdown", function (e) {
@@ -1177,10 +1534,15 @@ document.addEventListener("keydown", function (e) {
   if (!root.classList.contains("on")) return;
   var k = String(e.key || "").toLowerCase();
   keys[k] = true;
-  if (k === "1") castFrost();
-  else if (k === "2") castBolt();
-  else if (k === "3") castFire();
-  else if (k === "escape") closeDungeon();
+  if (k === "1") castSkill("frost", true);
+  else if (k === "2") castSkill("bolt", true);
+  else if (k === "3") castSkill("fire", true);
+  else if (k === "escape") {
+    if ($("dgSkillPanel").classList.contains("on")) {
+      $("dgSkillPanel").classList.remove("on");
+      if (S && S.state === "skills") S.state = "play";
+    } else closeDungeon();
+  }
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
 });
 document.addEventListener("keyup", function (e) {
