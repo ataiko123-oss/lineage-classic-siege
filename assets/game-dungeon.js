@@ -2,8 +2,8 @@
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每五關打一BOSS（第5/10/15/…/100關），
    🎲 地牢也隨機：每關佈局／主題／層詞綴／敵人位置／精英怪／掉落／傳送門／BOSS種類都隨機；
-   ⏱️ 地牢X1速：整體就是原速（主世界攻速移速兩倍、地牢不跟著加速），公告半透明不擋畫面；
-   🤖 自動功能用圖示表現（🤖🎲圖示鍵＋旋轉光環＋自動施放徽章）：自動攻擊原速（不加速），
+   ⏱️ 地牢X0速：額外加速是0、整體就是原速（主世界攻速移速兩倍、地牢不跟著加速），公告半透明不擋畫面；
+   🤖 自動功能用圖示表現（🤖🎲圖示鍵＋旋轉光環＋自動施放徽章）：自動攻擊不加速（原速）（不加速），
    技能隨機施放，升級跳出來的技能選擇隨機三選一、自動模式自動隨機選一個；
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
@@ -119,7 +119,7 @@ if (intro) {
     '<div class="dbTitle">攻城經典天堂</div>' +
     '<div class="dbSub">🌀 地牢100關 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>⏱️X1速 · 每五關BOSS · 🎲隨機地牢 · 🤖自動原速攻擊隨機選 · 寶物傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>⏱️X0速（零加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動攻擊不加速隨機選 · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -129,7 +129,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：⏱️X1速 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：⏱️X0速（零加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -138,7 +138,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關（⏱️X1速、公告半透明）：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動原速攻擊、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關（⏱️X0速（零加速）、公告半透明）：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動攻擊不加速、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -151,7 +151,7 @@ root.innerHTML =
   '<canvas id="dungeonCanvas" aria-label="攻城經典天堂地牢100關遊戲畫面：按住拖動移動，自動攻擊，右下按鈕放技能"></canvas>' +
   '<div id="dgHud">' +
     '<span class="dgChip">🌀 第 <b id="dgFloor">1</b> / 100 關</span>' +
-    '<span class="dgChip" title="地牢X1速：整體原速不加速，公告半透明不擋畫面">⏱️ X1速</span>' +
+    '<span class="dgChip" title="地牢X0速：零加速、整體原速不加速，公告半透明不擋畫面">⏱️ X0速·零加速</span>' +
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
     '<span class="dgChip">⚔️ 敵人 <b id="dgRivals">5</b>/5</span>' +
@@ -169,14 +169,14 @@ root.innerHTML =
   '<div id="dgBossBar"><div id="dgBossName">👹 首領</div><div class="dgBar"><i id="dgBossFill"></i><span id="dgBossText"></span></div></div>' +
   '<div id="dgToast"><div class="t1"></div><div class="t2"></div></div>' +
   '<div id="dgLoot" role="status"></div>' +
-  '<button id="dgAuto" type="button" aria-pressed="true" aria-label="自動刷怪：開，點按切換手動" title="🤖🎲 自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選）"><span class="dgAutoIc" aria-hidden="true">🤖</span><span class="dgAutoDice" aria-hidden="true">🎲</span><span class="dgAutoState" aria-hidden="true">自動·開</span></button>' +
+  '<button id="dgAuto" type="button" aria-pressed="true" aria-label="自動刷怪：開，點按切換手動" title="🤖🎲 自動刷怪：開（攻擊不加速（原速）、技能隨機施放、升級自動隨機選）"><span class="dgAutoIc" aria-hidden="true">🤖</span><span class="dgAutoDice" aria-hidden="true">🎲</span><span class="dgAutoState" aria-hidden="true">自動·開</span></button>' +
   '<div id="dgAutoCast" role="status" aria-label="自動功能目前動作"></div>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動模式隨機施放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢X1速 · 📢公告半透明<br>🤖🎲 自動攻擊原速＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢X0速（零加速） · 📢公告半透明<br>🤖🎲 自動攻擊不加速（原速）＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！🎲</h2><p id="dgLevelUpSub">隨機三選一，越刷越強</p><p id="dgLevelUpAuto"></p><div class="dgChoices" id="dgChoices"></div></div></div>' +
-  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，🤖自動模式原速攻擊、隨機選擇施放，點右下技能格也能手動施放；升級跳出隨機三選一（2技能＋1強化），自動模式會自動隨機選一個。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
+  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，🤖自動模式攻擊不加速（原速）、隨機選擇施放，點右下技能格也能手動施放；升級跳出隨機三選一（2技能＋1強化），自動模式會自動隨機選一個。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
     '<button class="dgBigBtn" id="dgSkillPanelClose" type="button">✕ 關閉，繼續刷地牢</button></div></div>' +
   '<div class="dgOverlay" id="dgDead"><div class="dgCard"><h2>💀 倒在地牢裡…</h2><p id="dgDeadSub"></p>' +
     '<button class="dgBigBtn" id="dgRevive" type="button">✨ 隊友拉起我（滿血續刷本關）</button>' +
@@ -235,8 +235,8 @@ var FLOOR_MODS = [ /* 🎲 地牢也隨機：每關隨機抽一種層詞綴 */
   { ic: "⭐", name: "經驗層", desc: "經驗+50%", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1.5 },
   { ic: "🎁", name: "寶藏層", desc: "裝備/物品掉更勤 · 金幣+25%", foeSpd: 1, foeDmg: 1.05, gold: 1.25, xp: 1.15, equipEvery: 7, itemEvery: 10 }
 ];
-var DUNGEON_SPEED = 1;        /* ⏱️ 地牢X1速：整體原速，主世界攻速移速兩倍不套用到地牢 */
-var BASE_ATK_RATE = 0.42;      /* 🤖 自動攻擊原速：普攻間隔就是這個原速，自動模式不加速（只有攻速強化/疾風BUFF能改） */
+var DUNGEON_SPEED_BOOST = 0;   /* ⏱️ 地牢X0速：額外加速倍率是 0（零加速、不是凍結），dt 只乘 (1+0)，整體原速，主世界攻速移速兩倍不套用到地牢 */
+var BASE_ATK_RATE = 0.42;      /* 🤖 自動攻擊不加速：自動模式普攻間隔固定這個原速，攻速強化／疾風BUFF都不會把自動攻擊變快（手動才吃那些加成） */
 var AUTO_CAST_INTERVAL = 0.65; /* 自動放技能也是原速節奏：一招一招隨機放，不連珠炮加速 */
 var SLOT_LABEL = { weapon: "武器", armor: "裝備", offhand: "副手", accessory: "飾品" };
 var QUALITY_NAMES = ["普通", "優秀", "稀有", "史詩", "傳說", "神話"];
@@ -270,7 +270,7 @@ var ITEM_DROPS = [ /* 各種物品：撿起即傳送到主世界（入袋／學�
 var UPGRADES = [
   { ic: "⚔️", name: "攻擊 +20%", sub: "普攻與技能傷害提升", apply: function (p) { p.atk *= 1.2; } },
   { ic: "🏹", name: "多重射擊 +1", sub: "普攻多打一個目標", apply: function (p) { p.shots += 1; } },
-  { ic: "💨", name: "攻速 +18%", sub: "攻擊間隔縮短", apply: function (p) { p.rate *= 0.85; } },
+  { ic: "💨", name: "攻速 +18%", sub: "手動攻擊間隔縮短（自動攻擊不加速）", apply: function (p) { p.rate *= 0.85; } },
   { ic: "🎯", name: "暴擊 +12%", sub: "暴擊造成 2 倍傷害", apply: function (p) { p.crit += 0.12; } },
   { ic: "❤️", name: "生命 +30%", sub: "上限提升並回復一半", apply: function (p) { p.maxHp = Math.round(p.maxHp * 1.3); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.5); } },
   { ic: "🥾", name: "移速 +14%", sub: "跑得更快、躲首領技能", apply: function (p) { p.spd *= 1.14; } },
@@ -298,7 +298,7 @@ var SKILLS = [ /* 二十八個技能+BUFF：16 主動技能 + 12 BUFF，自動�
   { id: "vampire",  ic: "🦇", name: "吸血蝠群", kind: "atk",  cd: 9,  range: 440, c1: "#fae8ff", c2: "#a21caf", c3: "#3b0764", sub: "蝠群咬傷最多 6 個敵人並吸血回復" },
   { id: "rage",     ic: "🩸", name: "血之狂暴", kind: "buff", cd: 22, dur: 9,  c1: "#ffe4e6", c2: "#e11d48", c3: "#4c0519", sub: "BUFF：攻擊 +40%，隊友攻擊 +25%" },
   { id: "shield",   ic: "🛡️", name: "守護聖盾", kind: "buff", cd: 24, dur: 9,  c1: "#dbeafe", c2: "#3b82f6", c3: "#172554", sub: "BUFF：受到傷害 -60%" },
-  { id: "haste",    ic: "💨", name: "疾風步",   kind: "buff", cd: 20, dur: 9,  c1: "#ccfbf1", c2: "#14b8a6", c3: "#042f2e", sub: "BUFF：移動 +35%、攻速 +35%" },
+  { id: "haste",    ic: "💨", name: "疾風步",   kind: "buff", cd: 20, dur: 9,  c1: "#ccfbf1", c2: "#14b8a6", c3: "#042f2e", sub: "BUFF：移動 +35%、手動攻速 +35%（自動攻擊不加速）" },
   { id: "regenb",   ic: "🌿", name: "再生之泉", kind: "buff", cd: 24, dur: 10, c1: "#dcfce7", c2: "#22c55e", c3: "#052e16", sub: "BUFF：每秒回復 3% 生命，隊友也回復" },
   { id: "critb",    ic: "🎯", name: "暴擊之眼", kind: "buff", cd: 22, dur: 10, c1: "#ffedd5", c2: "#fb923c", c3: "#431407", sub: "BUFF：暴擊率 +35%" },
   { id: "luck",     ic: "🍀", name: "幸運祝福", kind: "buff", cd: 26, dur: 12, c1: "#fef9c3", c2: "#84cc16", c3: "#1a2e05", sub: "BUFF：金幣 +50%、經驗 +30%、磁力大增" },
@@ -425,7 +425,7 @@ function newRun(saved) {
     floor: 0, gold: 0, runes: 0, kills: 0, treasures: [], best: S ? Math.max(S.best || 0, S.floor || 0) : 0,
     auto: true, state: "play", time: 0, shake: 0, clearTimer: 0, pendingLevels: 0,
     player: { x: W / 2, y: H / 2 + 160, r: 22, icon: "👑", color: "#fbbf24", dark: "#92400e",
-      hp: 320, maxHp: 320, atk: 26, rate: BASE_ATK_RATE, cd: 0, /* 原速攻擊 */
+      hp: 320, maxHp: 320, atk: 26, rate: BASE_ATK_RATE, cd: 0, /* 攻擊不加速（原速） */
       spd: 265, crit: 0.12, shots: 1, magnet: 130, regen: 0, cdr: 1, area: 1,
       level: 1, xp: 0, xpNeed: 8, face: -Math.PI / 2, hurtT: 0, legend: 0 },
     mates: [], foes: [], shots: [], parts: [], texts: [], loots: [], rings: [], beams: [],
@@ -1065,7 +1065,7 @@ function update(dt) {
     if (S.buffs[sk.id]) S.buffs[sk.id] = Math.max(0, S.buffs[sk.id] - dt);
   });
 
-  /* 玩家普攻：🤖 自動攻擊原速——間隔就是 p.rate（原速0.42秒），自動開/關都不加速 */
+  /* 玩家普攻：🤖 自動攻擊不加速——自動模式間隔固定原速0.42秒，不吃攻速強化／疾風BUFF；手動才吃加成 */
   p.cd -= dt;
   if (p.cd <= 0 && S.state === "play") {
     var sorted = S.foes.slice().sort(function (a, b) { return dist(p, a) - dist(p, b); });
@@ -1076,7 +1076,7 @@ function update(dt) {
       S.shots.push({ x: p.x, y: p.y - 18, target: sf, spd: 640, dmg: effAtk(), color: "#fbbf24", r: 7, friendly: true, crit: Math.random() < effCrit() });
       fired++;
     }
-    if (fired) { p.cd = p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 只有疾風BUFF/攻速強化能改原速 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
+    if (fired) { p.cd = S.auto ? BASE_ATK_RATE : p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 🤖 自動攻擊不加速：固定原速間隔；手動才吃疾風BUFF/攻速強化 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
     else p.cd = 0.08;
   }
   /* 隊友：跟隨站位＋自動攻擊 */
@@ -1619,7 +1619,7 @@ function updateHud() {
 function loop(t) {
   if (!running) return;
   raf = requestAnimationFrame(loop);
-  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016) * DUNGEON_SPEED; /* ⏱️ X1速：dt 不放大 */
+  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016) * (1 + DUNGEON_SPEED_BOOST); /* ⏱️ X0速：額外加速 0 倍，dt 不放大也不凍結 */
   lastT = t;
   if (S.state === "play") update(dt);
   else {
@@ -1722,14 +1722,15 @@ function setAutoUI() { /* 自動鍵圖示表現：🤖🎲＋旋轉光環＝自�
   btn.querySelector(".dgAutoIc").textContent = S.auto ? "🤖" : "🕹️";
   btn.querySelector(".dgAutoState").textContent = S.auto ? "自動·開" : "自動·關";
   btn.setAttribute("aria-pressed", S.auto ? "true" : "false");
-  btn.setAttribute("aria-label", S.auto ? "自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選），點按切換手動" : "自動刷怪：關（手動走位），點按切換自動");
-  btn.title = S.auto ? "🤖🎲 自動刷怪：開（原速攻擊、技能隨機施放、升級自動隨機選）" : "🕹️ 自動刷怪：關（手動走位）";
+  btn.setAttribute("aria-label", S.auto ? "自動刷怪：開（攻擊不加速（原速）、技能隨機施放、升級自動隨機選），點按切換手動" : "自動刷怪：關（手動走位），點按切換自動");
+  btn.title = S.auto ? "🤖🎲 自動刷怪：開（攻擊不加速（原速）、技能隨機施放、升級自動隨機選）" : "🕹️ 自動刷怪：關（手動走位）";
 }
 $("dgAuto").addEventListener("click", function () {
   if (!S) return;
   S.auto = !S.auto;
+  if (S.auto) S.player.cd = Math.max(S.player.cd, BASE_ATK_RATE); /* 切回自動也守原速間隔，不吃手動加速的剩餘冷卻 */
   setAutoUI();
-  showAutoBadge(S.auto ? "🎲 自動開：原速攻擊＋隨機選" : "自動關：手動走位");
+  showAutoBadge(S.auto ? "🎲 自動開：攻擊不加速＋隨機選" : "自動關：手動走位");
   text(S.player.x, S.player.y - 56, S.auto ? "🤖🎲 自動·開" : "🕹️ 自動·關", "#f0abfc", true);
 });
 function refreshSkillBadges() {
