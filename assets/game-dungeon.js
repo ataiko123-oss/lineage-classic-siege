@@ -3,7 +3,7 @@
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每十關有BOSS（第10/20/…/100關），
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
-   二十個技能+BUFF（12主動技能＋8 BUFF，自動輪放、升級三選一可強化）；
+   二十八個技能+BUFF（16主動技能＋12 BUFF，自動隨機施放、升級隨機三選一可強化）；
    每關也有五名敵人（敵方五人小隊）一起打，被技能打飛會飛出去、落地後自動加速跑回來繼續打，不會卡在牆邊或消失；
    武器／裝備／副手／飾品與各種物品（藥水包／強化卷軸／祝福卷軸／技能書／變身卡／魔法娃娃／經驗寶珠）
    都會掉落，撿起即傳送到主世界（穿上／入袋／進場自動領取）。 */
@@ -44,7 +44,7 @@ var css = [
 "#dgToast .t1{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7cc,#ffd75e 45%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,10,90,.9)) drop-shadow(0 0 20px rgba(255,180,61,.6))}",
 "#dgToast .t2{margin-top:4px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#f3e8ff;text-shadow:0 2px 8px #000}",
 "#dgLoot{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.9);border:2px solid #ffd75e;box-shadow:0 0 26px rgba(255,215,94,.65);font-weight:900;color:#ffe9a8;display:none;pointer-events:none}",
-"#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(5,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(18,6,38,.62);border:1px solid rgba(192,132,252,.55)}",
+"#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(7,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(18,6,38,.62);border:1px solid rgba(192,132,252,.55)}",
 ".dgSkill{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 14px rgba(0,0,0,.5)}",
 ".dgSkill .ic{font-size:19px;display:block;line-height:1.05}",
 ".dgSkill .nm{font-size:9px;display:block;line-height:1.1;text-shadow:0 1px 3px #000}",
@@ -55,7 +55,13 @@ var css = [
 "#dgBuffBar{position:absolute;right:10px;bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(340px,72vw);pointer-events:none}",
 ".dgBuffChip{background:rgba(88,28,135,.88);border:1px solid #f0abfc;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:#fae8ff;box-shadow:0 0 12px rgba(192,38,211,.55)}",
 ".dgBuffChip b{color:#ffd75e}",
-"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;cursor:pointer;font-family:inherit}",
+"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;cursor:pointer;font-family:inherit;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #f0abfc;background:radial-gradient(circle at 35% 30%,#e879f9,#9333ea 55%,#312e81);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(217,70,239,.65);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}",
+"#dgAuto .dgAutoIc{font-size:28px;line-height:1;display:block}",
+"#dgAuto .dgAutoState{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);min-width:30px;padding:1px 7px;border-radius:999px;background:#22c55e;border:1px solid #bbf7d0;color:#052e16;font-size:11px;font-weight:900;line-height:1.35;white-space:nowrap}",
+"#dgAuto.off{border-color:rgba(255,255,255,.45);background:radial-gradient(circle at 35% 30%,#64748b,#334155 55%,#0f172a);box-shadow:0 6px 18px rgba(0,0,0,.55)}",
+"#dgAuto.off .dgAutoIc{filter:grayscale(1);opacity:.75}",
+"#dgAuto.off .dgAutoState{background:#475569;border-color:#94a3b8;color:#e2e8f0}",
+"#dgAuto:active{transform:scale(.93)}",
 "#dgSkillList{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin-top:10px}",
 ".dgSkillRow{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(192,132,252,.45)}",
 ".dgSkillRow .ic{font-size:24px}",
@@ -64,7 +70,7 @@ var css = [
 ".dgSkillRow .tag{color:#f0abfc}",
 "#dgJoy{position:absolute;z-index:4;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%)}",
 "#dgJoyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(192,132,252,.75);border:2px solid #f3e8ff;transform:translate(-50%,-50%)}",
-"#dgHint{position:absolute;left:12px;bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
+"#dgHint{position:absolute;left:12px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
 ".dgOverlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(10,3,26,.72);box-sizing:border-box}",
 ".dgOverlay.on{display:flex}",
 ".dgCard{width:min(620px,94vw);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(59,22,102,.97),rgba(22,8,44,.97));border:2px solid #c084fc;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 34px rgba(168,85,247,.45);padding:22px 18px;text-align:center;box-sizing:border-box}",
@@ -78,7 +84,7 @@ var css = [
 ".dgChoice:active{transform:scale(.97)}",
 ".dgBigBtn{display:block;width:min(360px,88vw);margin:10px auto 0;padding:15px 18px;border-radius:13px;border:2px solid #f0abfc;background:linear-gradient(180deg,#c026d3,#7c3aed 55%,#312e81);color:#fff;font-size:19px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}",
 ".dgGhostBtn{background:rgba(255,255,255,.08);border-color:rgba(192,132,252,.7)}",
-"@media (max-width:560px){#dgKillsChip{display:none}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(5,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
+"@media (max-width:560px){#dgKillsChip{display:none}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(7,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
 "@media (prefers-reduced-motion:reduce){#dgToast{transition:none}.dgBar i{transition:none}}"
 ].join("\n");
 var style = document.createElement("style");
@@ -97,9 +103,9 @@ var intro = document.getElementById("intro");
 if (intro) {
   var banner = el("div", "dungeonBanner",
     '<div class="dbTitle">攻城經典天堂</div>' +
-    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 五名敵人被打飛自動跑回來 · 二十技能+BUFF</div>');
+    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 五名敵人被打飛自動跑回來 · 二十八技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>五名敵人被打飛自動跑回來 · 二十技能+BUFF · 寶物傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>五名敵人被打飛自動跑回來 · 二十八技能+BUFF · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -109,7 +115,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：五名敵人被打飛自動跑回來 · 二十技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：五名敵人被打飛自動跑回來 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -118,7 +124,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：每關五名敵人（被打飛落地自動跑回來繼續打）、二十個技能+BUFF（12主動＋8 BUFF自動輪放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關：每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（16主動＋12 BUFF自動隨機施放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -137,7 +143,7 @@ root.innerHTML =
     '<span class="dgChip">🪙 主世界 <b id="dgGold">0</b></span>' +
     '<span class="dgChip">💎 符元 <b id="dgRunes">0</b></span>' +
     '<span class="dgChip" id="dgKillsChip">⚔️ 擊殺 <b id="dgKills">0</b></span>' +
-    '<button class="dgChip" id="dgSkillPanelBtn" type="button">✨ 二十技能+BUFF</button>' +
+    '<button class="dgChip" id="dgSkillPanelBtn" type="button">✨ 二十八技能+BUFF</button>' +
     '<button class="dgChip" id="dgExit" type="button">✕ 離開地牢</button>' +
   '</div>' +
   '<div id="dgBars">' +
@@ -147,13 +153,13 @@ root.innerHTML =
   '<div id="dgBossBar"><div id="dgBossName">👹 首領</div><div class="dgBar"><i id="dgBossFill"></i><span id="dgBossText"></span></div></div>' +
   '<div id="dgToast"><div class="t1"></div><div class="t2"></div></div>' +
   '<div id="dgLoot" role="status"></div>' +
-  '<button class="dgChip" id="dgAuto" type="button" aria-pressed="true">🤖 自動刷怪：開</button>' +
+  '<button id="dgAuto" type="button" aria-pressed="true" aria-label="自動刷怪：開，點按切換手動" title="🤖 自動刷怪：開（技能隨機施放）"><span class="dgAutoIc" aria-hidden="true">🤖</span><span class="dgAutoState" aria-hidden="true">自動·開</span></button>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
-  '<div id="dgSkills" aria-label="地牢二十個技能與BUFF，點按施放，自動模式自動輪放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十個技能+BUFF 自動輪放，點右下技能格也能放<br>⚔️ 每關五名敵人，被打飛落地會自動跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
+  '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動模式隨機施放"></div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十八個技能+BUFF 自動隨機施放，點右下技能格也能放<br>⚔️ 每關五名敵人，被打飛落地會自動跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！</h2><p id="dgLevelUpSub">選一個強化，越刷越強</p><div class="dgChoices" id="dgChoices"></div></div></div>' +
-  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十個技能+BUFF</h2><p>12 個主動技能＋8 個 BUFF，自動模式自動輪放，點右下技能格也能手動施放；升級三選一可以強化技能等級。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
+  '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，自動模式隨機選擇施放，點右下技能格也能手動施放；升級隨機三選一可以強化技能等級。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
     '<button class="dgBigBtn" id="dgSkillPanelClose" type="button">✕ 關閉，繼續刷地牢</button></div></div>' +
   '<div class="dgOverlay" id="dgDead"><div class="dgCard"><h2>💀 倒在地牢裡…</h2><p id="dgDeadSub"></p>' +
     '<button class="dgBigBtn" id="dgRevive" type="button">✨ 隊友拉起我（滿血續刷本關）</button>' +
@@ -241,7 +247,7 @@ var UPGRADES = [
   { ic: "🔥", name: "技能冷卻 -20%", sub: "火焰／閃電／冰霜更快好", apply: function (p) { p.cdr *= 0.8; } },
   { ic: "💥", name: "範圍 +25%", sub: "技能範圍變大", apply: function (p) { p.area *= 1.25; } }
 ];
-var SKILLS = [ /* 二十個技能+BUFF：12 主動技能 + 8 BUFF，自動輪放、升級可強化 */
+var SKILLS = [ /* 二十八個技能+BUFF：16 主動技能 + 12 BUFF，自動隨機施放、升級隨機三選一強化 */
   { id: "fire",     ic: "🔥", name: "火焰新星", kind: "atk",  cd: 6,  range: 300, c1: "#fde68a", c2: "#f97316", c3: "#991b1b", sub: "周身火焰爆炸，擊退並造成大傷害" },
   { id: "bolt",     ic: "⚡", name: "連鎖閃電", kind: "atk",  cd: 5,  range: 400, c1: "#fef9c3", c2: "#eab308", c3: "#7c3aed", sub: "閃電連鎖跳躍最多 6 個敵人" },
   { id: "frost",    ic: "❄️", name: "冰霜領域", kind: "atk",  cd: 9,  range: 360, c1: "#e0f2fe", c2: "#38bdf8", c3: "#1e3a8a", sub: "凍結周圍敵人減速並回復生命" },
@@ -254,6 +260,10 @@ var SKILLS = [ /* 二十個技能+BUFF：12 主動技能 + 8 BUFF，自動輪放
   { id: "whirl",    ic: "🌀", name: "旋風斬",   kind: "atk",  cd: 7,  range: 260, c1: "#ecfeff", c2: "#06b6d4", c3: "#164e63", sub: "近身旋風重擊周圍所有敵人" },
   { id: "barrage",  ic: "🎆", name: "追蹤魔彈", kind: "atk",  cd: 8,  range: 440, c1: "#fdf4ff", c2: "#d946ef", c3: "#701a75", sub: "射出 10 顆追蹤魔彈自動索敵" },
   { id: "quake",    ic: "💥", name: "大地裂擊", kind: "atk",  cd: 12, range: 400, c1: "#fef3c7", c2: "#d97706", c3: "#451a03", sub: "震裂大地，大範圍傷害並減速" },
+  { id: "dragon",   ic: "🐉", name: "龍焰吐息", kind: "atk",  cd: 9,  range: 380, c1: "#ffedd5", c2: "#dc2626", c3: "#450a0a", sub: "龍焰橫掃周圍敵人並打飛" },
+  { id: "tsunami",  ic: "🌊", name: "海嘯衝擊", kind: "atk",  cd: 10, range: 400, c1: "#e0f2fe", c2: "#0284c7", c3: "#082f49", sub: "海嘯沖飛周圍敵人並減速" },
+  { id: "starfall", ic: "🌠", name: "流星雨",   kind: "atk",  cd: 11, range: 540, c1: "#ede9fe", c2: "#8b5cf6", c3: "#2e1065", sub: "流星雨砸中最多 10 個敵人" },
+  { id: "vampire",  ic: "🦇", name: "吸血蝠群", kind: "atk",  cd: 9,  range: 440, c1: "#fae8ff", c2: "#a21caf", c3: "#3b0764", sub: "蝠群咬傷最多 6 個敵人並吸血回復" },
   { id: "rage",     ic: "🩸", name: "血之狂暴", kind: "buff", cd: 22, dur: 9,  c1: "#ffe4e6", c2: "#e11d48", c3: "#4c0519", sub: "BUFF：攻擊 +40%，隊友攻擊 +25%" },
   { id: "shield",   ic: "🛡️", name: "守護聖盾", kind: "buff", cd: 24, dur: 9,  c1: "#dbeafe", c2: "#3b82f6", c3: "#172554", sub: "BUFF：受到傷害 -60%" },
   { id: "haste",    ic: "💨", name: "疾風步",   kind: "buff", cd: 20, dur: 9,  c1: "#ccfbf1", c2: "#14b8a6", c3: "#042f2e", sub: "BUFF：移動 +35%、攻速 +35%" },
@@ -261,7 +271,11 @@ var SKILLS = [ /* 二十個技能+BUFF：12 主動技能 + 8 BUFF，自動輪放
   { id: "critb",    ic: "🎯", name: "暴擊之眼", kind: "buff", cd: 22, dur: 10, c1: "#ffedd5", c2: "#fb923c", c3: "#431407", sub: "BUFF：暴擊率 +35%" },
   { id: "luck",     ic: "🍀", name: "幸運祝福", kind: "buff", cd: 26, dur: 12, c1: "#fef9c3", c2: "#84cc16", c3: "#1a2e05", sub: "BUFF：金幣 +50%、經驗 +30%、磁力大增" },
   { id: "warcry",   ic: "📣", name: "戰意怒吼", kind: "buff", cd: 24, dur: 10, c1: "#fee2e2", c2: "#ef4444", c3: "#450a0a", sub: "BUFF：全隊攻擊大增，隊友 +60%" },
-  { id: "king",     ic: "👑", name: "王者威壓", kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#f59e0b", c3: "#451a03", sub: "BUFF：全場敵人減速 35%，自己受傷 -20%" }
+  { id: "king",     ic: "👑", name: "王者威壓", kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#f59e0b", c3: "#451a03", sub: "BUFF：全場敵人減速 35%，自己受傷 -20%" },
+  { id: "ironwall", ic: "🧱", name: "鐵壁護體", kind: "buff", cd: 24, dur: 10, c1: "#f5f5f4", c2: "#78716c", c3: "#1c1917", sub: "BUFF：受到傷害 -40%" },
+  { id: "manaflow", ic: "🔮", name: "魔力湧泉", kind: "buff", cd: 26, dur: 10, c1: "#ede9fe", c2: "#7c3aed", c3: "#2e1065", sub: "BUFF：技能冷卻回復速度 +80%" },
+  { id: "giant",    ic: "🦣", name: "巨人化",   kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#b45309", c3: "#451a03", sub: "BUFF：攻擊 +30%，隊友攻擊 +15%" },
+  { id: "thorns",   ic: "🌵", name: "荊棘反甲", kind: "buff", cd: 24, dur: 10, c1: "#dcfce7", c2: "#16a34a", c3: "#052e16", sub: "BUFF：受擊時荊棘反傷周圍敵人" }
 ];
 function skillDef(id) { for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].id === id) return SKILLS[i]; return null; }
 function skillLv(id) { return (S && S.skillLv && S.skillLv[id]) || 1; }
@@ -271,10 +285,12 @@ function buffOn(id) { return !!(S && S.buffs && S.buffs[id] > 0); }
 function effAtk() { var p = S.player, m = 1;
   if (buffOn("rage")) m *= 1 + 0.4 * buffPow("rage");
   if (buffOn("warcry")) m *= 1 + 0.2 * buffPow("warcry");
+  if (buffOn("giant")) m *= 1 + 0.3 * buffPow("giant");
   return p.atk * m; }
 function teamMul() { var m = 1; /* BUFF 全隊共享：隊友也吃狂暴與戰意 */
   if (buffOn("rage")) m *= 1 + 0.25 * buffPow("rage");
   if (buffOn("warcry")) m *= 1 + 0.6 * buffPow("warcry");
+  if (buffOn("giant")) m *= 1 + 0.15 * buffPow("giant");
   return m; }
 function effCrit() { return S.player.crit + (buffOn("critb") ? 0.35 * buffPow("critb") : 0); }
 function effSpd() { return S.player.spd * (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); }
@@ -381,7 +397,7 @@ function newRun(saved) {
     pillars: [], torches: [], toSpawn: 0, spawnT: 0, boss: null, portal: null,
     skills: {}, buffs: {}, skillLv: {}, autoCastT: 0, castIdx: 0, itemsGot: 0, dropCycle: 0
   };
-  SKILLS.forEach(function (sk, i) { S.skills[sk.id] = 0.4 + i * 0.35; S.skillLv[sk.id] = 1; }); /* 二十技能錯開冷卻，自動輪放不卡頓 */
+  SKILLS.forEach(function (sk, i) { S.skills[sk.id] = 0.4 + i * 0.35; S.skillLv[sk.id] = 1; }); /* 二十八技能錯開冷卻，自動隨機施放不卡頓 */
   for (var i = 0; i < TEAM.length; i++) {
     var t = TEAM[i];
     S.mates.push({ x: W / 2 + (i - 1.5) * 70, y: H / 2 + 230, r: 20, hp: 260, maxHp: 260,
@@ -619,7 +635,7 @@ function openLevelUp() {
   $("dgLevelUpSub").textContent = "⭐ Lv." + S.player.level + " — 選一個強化，越刷越強" +
     (S.pendingLevels > 1 ? "（還有 " + S.pendingLevels + " 次）" : "");
   var pool = UPGRADES.slice();
-  SKILLS.forEach(function (sk) { /* 二十個技能+BUFF 都能用升級強化 */
+  SKILLS.forEach(function (sk) { /* 二十八個技能+BUFF 都能用升級隨機三選一強化 */
     pool.push({ ic: sk.ic, skillId: sk.id,
       name: sk.name + " Lv." + (skillLv(sk.id) + 1),
       sub: (sk.kind === "buff" ? "BUFF 強化：" : "技能強化：") + sk.sub,
@@ -793,7 +809,36 @@ function castBarrage() {
   text(p.x, p.y - 52, "🎆 追蹤魔彈！", "#f0abfc", true);
   return true;
 }
-function castBuff(sk) { /* 8 個 BUFF：全隊共享，生效秒數顯示在技能格上方 */
+function castStarfall() {
+  var p = S.player;
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 540 * p.area; })
+    .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 10);
+  if (!targets.length) return false;
+  setCd(skillDef("starfall"));
+  targets.forEach(function (f) {
+    S.beams.push({ x1: f.x - 120, y1: f.y - 320, x2: f.x, y2: f.y - 8, t: 0, color: "#c4b5fd" });
+    burst(f.x, f.y, "#a78bfa", 22, 320); burst(f.x, f.y, "#fde68a", 10, 220);
+    hurtFoe(f, effAtk() * 1.9 * skillMul("starfall"), "#c4b5fd", false);
+  });
+  text(p.x, p.y - 52, "🌠 流星雨！", "#ddd6fe", true);
+  return true;
+}
+function castVampire() {
+  var p = S.player;
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 440 * p.area; })
+    .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 6);
+  if (!targets.length) return false;
+  setCd(skillDef("vampire"));
+  targets.forEach(function (f) {
+    S.beams.push({ x1: p.x, y1: p.y - 26, x2: f.x, y2: f.y - 10, t: 0, color: "#e879f9" });
+    burst(f.x, f.y, "#e879f9", 18, 280);
+    hurtFoe(f, effAtk() * 2.0 * skillMul("vampire"), "#f0abfc", false);
+  });
+  p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.03 * targets.length);
+  text(p.x, p.y - 52, "🦇 吸血蝠群 · 吸血回復", "#fae8ff", true);
+  return true;
+}
+function castBuff(sk) { /* 12 個 BUFF：全隊共享，生效秒數顯示在技能格上方 */
   var p = S.player;
   setCd(sk);
   S.buffs[sk.id] = sk.dur * (1 + 0.08 * (skillLv(sk.id) - 1));
@@ -807,7 +852,7 @@ function castBuff(sk) { /* 8 個 BUFF：全隊共享，生效秒數顯示在技�
   });
   updateHud();
 }
-function castSkill(id, manual) { /* 二十個技能+BUFF 統一施放口：手動點格／自動輪放共用 */
+function castSkill(id, manual) { /* 二十八個技能+BUFF 統一施放口：手動點格／自動隨機施放共用 */
   if (!S || S.state !== "play") return false;
   var sk = skillDef(id);
   if (!sk || S.skills[id] > 0) return false;
@@ -837,20 +882,26 @@ function castSkill(id, manual) { /* 二十個技能+BUFF 統一施放口：手�
   else if (id === "barrage") ok = castBarrage();
   else if (id === "quake") { aoeCast(id, 350 * p.area, 2.1, "#d97706", "#fde68a", 2.5, 42);
     S.shake = Math.max(S.shake, 12); }
+  else if (id === "dragon") { aoeCast(id, 300 * p.area, 2.6, "#dc2626", "#fdba74", 0, 60);
+    text(p.x, p.y - 52, "🐉 龍焰吐息！", "#fecaca", true); S.shake = Math.max(S.shake, 8); }
+  else if (id === "tsunami") { aoeCast(id, 340 * p.area, 2.0, "#0284c7", "#bae6fd", 2, 90);
+    text(p.x, p.y - 52, "🌊 海嘯衝擊！", "#bae6fd", true); }
+  else if (id === "starfall") ok = castStarfall();
+  else if (id === "vampire") ok = castVampire();
   return ok;
 }
-function autoCast(dt) { /* 自動輪放二十個技能+BUFF：每 0.28 秒放一招，錯開不卡頓 */
+function autoCast(dt) { /* 自動隨機選擇二十八個技能+BUFF：每 0.28 秒從冷卻好的裡隨機放一招，不卡頓 */
   S.autoCastT -= dt;
   if (S.autoCastT > 0 || !S.foes.length) return;
-  for (var n = 0; n < SKILLS.length; n++) {
-    var sk = SKILLS[(S.castIdx + n) % SKILLS.length];
-    if (S.skills[sk.id] > 0) continue;
-    if (sk.kind === "buff" && buffOn(sk.id)) continue;
-    if (castSkill(sk.id, false)) {
-      S.castIdx = (S.castIdx + n + 1) % SKILLS.length;
-      S.autoCastT = 0.28;
-      return;
-    }
+  var ready = SKILLS.filter(function (sk) {
+    return !(S.skills[sk.id] > 0) && !(sk.kind === "buff" && buffOn(sk.id));
+  });
+  for (var n = ready.length - 1; n > 0; n--) { /* 洗牌：隨機順序逐一試放 */
+    var j = Math.floor(Math.random() * (n + 1)), tmp = ready[n];
+    ready[n] = ready[j]; ready[j] = tmp;
+  }
+  for (var i = 0; i < ready.length; i++) {
+    if (castSkill(ready[i].id, false)) { S.autoCastT = 0.28; return; }
   }
   S.autoCastT = 0.18;
 }
@@ -914,13 +965,13 @@ function update(dt) {
       }
     }
   }
-  if (S.auto && S.state === "play") autoCast(dt); /* 二十個技能+BUFF 自動輪放 */
+  if (S.auto && S.state === "play") autoCast(dt); /* 二十八個技能+BUFF 自動隨機施放 */
   collide(p);
   var regenRate = p.regen + (buffOn("regenb") ? 0.03 * buffPow("regenb") : 0);
   if (regenRate) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * regenRate * dt);
   p.hurtT = Math.max(0, p.hurtT - dt);
   SKILLS.forEach(function (sk) {
-    S.skills[sk.id] = Math.max(0, (S.skills[sk.id] || 0) - dt);
+    S.skills[sk.id] = Math.max(0, (S.skills[sk.id] || 0) - dt * (buffOn("manaflow") ? 1 + 0.8 * buffPow("manaflow") : 1)); /* 魔力湧泉：冷卻回復加速 */
     if (S.buffs[sk.id]) S.buffs[sk.id] = Math.max(0, S.buffs[sk.id] - dt);
   });
 
@@ -1156,7 +1207,14 @@ function hurtPlayer(dmg) {
   if (S.state !== "play" || p.hurtT > 0.12) return;
   if (buffOn("shield")) dmg *= Math.max(0.15, 1 - 0.6 * buffPow("shield")); /* 守護聖盾 */
   if (buffOn("king")) dmg *= 0.8; /* 王者威壓 */
+  if (buffOn("ironwall")) dmg *= Math.max(0.3, 1 - 0.4 * buffPow("ironwall")); /* 鐵壁護體 */
   p.hp -= dmg;
+  if (buffOn("thorns")) { /* 荊棘反甲：受擊反傷周圍敵人 */
+    ring(p.x, p.y, 190, "#22c55e");
+    S.foes.slice().forEach(function (f) {
+      if (dist(p, f) < 190 + f.r) hurtFoe(f, effAtk() * 1.1 * skillMul("thorns"), "#4ade80", false);
+    });
+  }
   p.hurtT = 0.35;
   S.shake = Math.max(S.shake, 5);
   text(p.x, p.y - 40, "-" + Math.round(dmg), "#fda4af", false);
@@ -1550,10 +1608,14 @@ $("dgClearRestart").addEventListener("click", function () {
   clearRunSave();
   newRun();
 });
-$("dgAuto").addEventListener("click", function () {
+$("dgAuto").addEventListener("click", function () { /* 自動鍵圖示：🤖開／🕹️關 */
   S.auto = !S.auto;
-  this.textContent = S.auto ? "🤖 自動刷怪：開" : "🕹️ 自動刷怪：關（手動走位）";
+  this.classList.toggle("off", !S.auto);
+  this.querySelector(".dgAutoIc").textContent = S.auto ? "🤖" : "🕹️";
+  this.querySelector(".dgAutoState").textContent = S.auto ? "自動·開" : "自動·關";
   this.setAttribute("aria-pressed", S.auto ? "true" : "false");
+  this.setAttribute("aria-label", S.auto ? "自動刷怪：開，點按切換手動" : "自動刷怪：關（手動走位），點按切換自動");
+  this.title = S.auto ? "🤖 自動刷怪：開（技能隨機施放）" : "🕹️ 自動刷怪：關（手動走位）";
 });
 function refreshSkillBadges() {
   SKILLS.forEach(function (sk) {
@@ -1561,7 +1623,7 @@ function refreshSkillBadges() {
     if (btn) btn.querySelector(".lv").textContent = skillLv(sk.id);
   });
 }
-(function buildSkillGrid() { /* 二十個技能+BUFF 技能格：點按施放，虛線邊框是 BUFF */
+(function buildSkillGrid() { /* 二十八個技能+BUFF 技能格：點按施放，虛線邊框是 BUFF */
   var grid = $("dgSkills");
   SKILLS.forEach(function (sk) {
     var b = el("button", null,
