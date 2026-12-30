@@ -4,6 +4,7 @@
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
    二十個技能+BUFF（12主動技能＋8 BUFF，自動輪放、升級三選一可強化）；
+   每關也有五名敵人（敵方五人小隊）一起打，被技能打飛會飛出去、落地後自動加速跑回來繼續打，不會卡在牆邊或消失；
    武器／裝備／副手／飾品與各種物品（藥水包／強化卷軸／祝福卷軸／技能書／變身卡／魔法娃娃／經驗寶珠）
    都會掉落，撿起即傳送到主世界（穿上／入袋／進場自動領取）。 */
 (function () {
@@ -96,9 +97,9 @@ var intro = document.getElementById("intro");
 if (intro) {
   var banner = el("div", "dungeonBanner",
     '<div class="dbTitle">攻城經典天堂</div>' +
-    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 二十技能+BUFF · 武器裝備副手飾品傳送主世界</div>');
+    '<div class="dbSub">🌀 地牢100關 · 每十關BOSS · 五名敵人被打飛自動跑回來 · 二十技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>二十個技能+BUFF · 武器／裝備／副手／飾品與各種物品傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>五名敵人被打飛自動跑回來 · 二十技能+BUFF · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -108,7 +109,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：二十個技能+BUFF · 武器／裝備／副手／飾品與各種物品都傳送到主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：五名敵人被打飛自動跑回來 · 二十技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -117,7 +118,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關：二十個技能+BUFF（12主動＋8 BUFF自動輪放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關：每關五名敵人（被打飛落地自動跑回來繼續打）、二十個技能+BUFF（12主動＋8 BUFF自動輪放）、每十關BOSS、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -132,6 +133,7 @@ root.innerHTML =
     '<span class="dgChip">🌀 第 <b id="dgFloor">1</b> / 100 關</span>' +
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
+    '<span class="dgChip">⚔️ 敵人 <b id="dgRivals">5</b>/5</span>' +
     '<span class="dgChip">🪙 主世界 <b id="dgGold">0</b></span>' +
     '<span class="dgChip">💎 符元 <b id="dgRunes">0</b></span>' +
     '<span class="dgChip" id="dgKillsChip">⚔️ 擊殺 <b id="dgKills">0</b></span>' +
@@ -148,7 +150,7 @@ root.innerHTML =
   '<button class="dgChip" id="dgAuto" type="button" aria-pressed="true">🤖 自動刷怪：開</button>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十個技能與BUFF，點按施放，自動模式自動輪放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十個技能+BUFF 自動輪放，點右下技能格也能放<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）<br>✨ 二十個技能+BUFF 自動輪放，點右下技能格也能放<br>⚔️ 每關五名敵人，被打飛落地會自動跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界<br>🪙💎 金幣、符元回到主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！</h2><p id="dgLevelUpSub">選一個強化，越刷越強</p><div class="dgChoices" id="dgChoices"></div></div></div>' +
   '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十個技能+BUFF</h2><p>12 個主動技能＋8 個 BUFF，自動模式自動輪放，點右下技能格也能手動施放；升級三選一可以強化技能等級。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
@@ -180,6 +182,13 @@ var TEAM = [
   { name: "法師小焰", icon: "🔮", color: "#f472b6", dark: "#9d174d", range: 300, rate: 1.05, dmg: 1.25, spd: 225 },
   { name: "妖精疾風", icon: "🏹", color: "#4ade80", dark: "#166534", range: 340, rate: 0.55, dmg: 0.75, spd: 255 },
   { name: "暗影夜刃", icon: "🗡️", color: "#c084fc", dark: "#6b21a8", range: 90,  rate: 0.5,  dmg: 1.0,  spd: 275 }
+];
+var RIVALS = [ /* 地牢也有五名敵人：敵方五人小隊，每關都在，血量夠厚能被打飛好幾次、落地自動跑回來 */
+  { name: "⚔️敵·君主夜王", icon: "👑", color: "#f43f5e", dark: "#881337", r: 24, hp: 10.0, dmg: 1.25, spd: 218, xp: 8 },
+  { name: "⚔️敵·騎士鋼牙", icon: "🛡️", color: "#fb923c", dark: "#7c2d12", r: 24, hp: 11.0, dmg: 1.05, spd: 208, xp: 7 },
+  { name: "⚔️敵·妖精月影", icon: "🏹", color: "#e879f9", dark: "#701a75", r: 21, hp: 7.5, dmg: 0.95, spd: 242, xp: 7, ranged: true },
+  { name: "⚔️敵·法師炎姬", icon: "🔮", color: "#facc15", dark: "#713f12", r: 21, hp: 8.0, dmg: 1.15, spd: 226, xp: 8, ranged: true },
+  { name: "⚔️敵·刺客無痕", icon: "🗡️", color: "#38bdf8", dark: "#0c4a6e", r: 21, hp: 8.5, dmg: 1.3, spd: 252, xp: 8 }
 ];
 var FOES = [
   { kind: "史萊姆", icon: "🟢", color: "#4ade80", dark: "#15803d", r: 20, hp: 1.0, dmg: 0.7, spd: 78,  xp: 1 },
@@ -423,9 +432,10 @@ function nextFloor(n) {
   var isBoss = n % 10 === 0; /* 每十關有BOSS */
   S.toSpawn = isBoss ? 10 + n : Math.min(64, 12 + n * 4);
   S.spawnT = 0.4;
+  spawnRivals(); /* 每關五名敵人都在場：打倒五名敵人＋怪物才開傳送門 */
   if (isBoss) spawnBoss();
-  toast("🌀 第 " + n + " / 100 關", isBoss ? "👹 BOSS守在第 " + n + " 關，打倒牠拿寶物帶回主世界！" :
-    "👹 消滅 " + S.toSpawn + " 隻怪物，開啟下一關傳送門（第 " + (Math.ceil(n / 10) * 10) + " 關有BOSS）");
+  toast("🌀 第 " + n + " / 100 關", isBoss ? "👹 BOSS＋⚔️五名敵人守在第 " + n + " 關，敵人被打飛會自動跑回來！" :
+    "⚔️ 五名敵人＋👹 " + S.toSpawn + " 隻怪物全消滅開傳送門（敵人被打飛落地自動跑回來）");
   burst(p.x, p.y, "#c084fc", 42, 260);
   ring(p.x, p.y, 190, "#a855f7");
   updateHud();
@@ -456,6 +466,22 @@ function spawnBoss() {
   burst(boss.x, boss.y, "#f43f5e", 60, 320);
   ring(boss.x, boss.y, 260, "#e11d48");
   S.shake = 14;
+}
+
+function spawnRivals() { /* 五名敵人排在房間上方進場，之後全程追著玩家與隊友打，沒有活動範圍限制 */
+  var sc = foeScale();
+  for (var i = 0; i < RIVALS.length; i++) {
+    var b = RIVALS[i];
+    var x = W / 2 + (i - 2) * 168, y = 300 + Math.abs(i - 2) * 42;
+    var hp = Math.round(46 * b.hp * sc);
+    S.foes.push({ x: x, y: y, r: b.r, kind: b.name, name: b.name, icon: b.icon, color: b.color,
+      dark: b.dark, hp: hp, maxHp: hp,
+      dmg: 7 * b.dmg * Math.pow(1.035, S.floor - 1), spd: b.spd,
+      xp: b.xp, ranged: !!b.ranged, cd: 0.6 + i * 0.22, slow: 0, flash: 0, wob: i * 1.3,
+      rival: true, slot: i, face: Math.PI / 2, kx: 0, ky: 0, air: 0, airV: 0, flying: false, returnT: 0 });
+    burst(x, y, b.color, 18, 220);
+    ring(x, y, 90, b.color);
+  }
 }
 
 /* ---------- 特效 ---------- */
@@ -496,6 +522,17 @@ function nearestFoe(from, maxD) {
   }
   return best;
 }
+function knockFoe(f, angle, power) { /* 被打飛：真的飛出去（有高度與影子），撞牆彈回房內，落地後自動跑回來 */
+  if (!f || f.dead) return;
+  var mul = f.boss ? 0.32 : (f.rival ? 1 : 0.82); /* BOSS比較重、五名敵人飛得最明顯 */
+  var v = power * mul;
+  f.kx = (f.kx || 0) * 0.35 + Math.cos(angle) * v;
+  f.ky = (f.ky || 0) * 0.35 + Math.sin(angle) * v;
+  f.airV = Math.max(f.airV || 0, 250 + v * 0.34);
+  if (!f.flying && f.rival) text(f.x, f.y - f.r - 18, "💨 被打飛！", "#fda4af", true);
+  f.flying = true;
+  f.returnT = 0;
+}
 function hurtFoe(f, dmg, color, crit) {
   f.hp -= dmg; f.flash = 0.12;
   text(f.x, f.y - f.r, (crit ? "暴擊 " : "") + Math.round(dmg), crit ? "#ffd75e" : (color || "#fff"), crit);
@@ -515,6 +552,7 @@ function killFoe(f) {
     toast("🏆 BOSS倒下！", f.kind + " 被擊敗，武器裝備與物品掉落 — 撿起就傳送到主世界");
     S.boss = null;
   } else {
+    if (f.rival) text(f.x, f.y - 54, "⚔️ 擊敗敵人 " + f.name.replace("⚔️敵·", "") + "！", "#fda4af", true);
     /* 固定累積掉落（除抽獎箱外不隨機）：每 9 殺掉一件武器／裝備／副手／飾品，每 13 殺掉一種物品 */
     if (S.kills % 9 === 0) dropEquip(f.x, f.y, false);
     if (S.kills % 13 === 0) dropItem(f.x + 30, f.y + 24);
@@ -525,8 +563,8 @@ function killFoe(f) {
     S.loots.push({ x: f.x + rand(-34, 34), y: f.y + rand(-34, 34), kind: "xp",
       val: Math.ceil(f.xp * (1 + S.floor / 12) / gems), icon: "⭐", color: "#38bdf8", t: rand(0, 6) });
   }
-  if (Math.random() < 0.55 || f.boss) {
-    var goldVal = Math.round((6 + S.floor * 2) * rand(0.7, 1.6)) * (f.boss ? 8 : 1);
+  if (Math.random() < 0.55 || f.boss || f.rival) { /* 五名敵人必掉金幣（符元累積照算） */
+    var goldVal = Math.round((6 + S.floor * 2) * rand(0.7, 1.6)) * (f.boss ? 8 : (f.rival ? 3 : 1));
     S.loots.push({ x: f.x + rand(-30, 30), y: f.y + rand(-30, 30), kind: "gold",
       val: goldVal, icon: "🪙", color: "#ffd75e", t: rand(0, 6) });
     var runeN = runeProgress(goldVal); /* 💎 地牢也能打到符元：與主地圖共用固定累積 */
@@ -621,8 +659,8 @@ function castFire() {
   S.foes.slice().forEach(function (f) {
     if (dist(p, f) < R + f.r) {
       var a = Math.atan2(f.y - p.y, f.x - p.x);
-      f.x += Math.cos(a) * 46; f.y += Math.sin(a) * 46;
       hurtFoe(f, effAtk() * 3.2 * skillMul("fire"), "#fb923c", false);
+      knockFoe(f, a, 580); /* 火焰新星把敵人打飛，落地自動跑回來 */
     }
   });
 }
@@ -666,9 +704,8 @@ function aoeCast(id, R, mul, color, color2, slow, knock) {
   S.foes.slice().forEach(function (f) {
     if (dist(p, f) < R + f.r) {
       if (slow) f.slow = Math.max(f.slow, slow);
-      if (knock) { var a = Math.atan2(f.y - p.y, f.x - p.x);
-        f.x += Math.cos(a) * knock; f.y += Math.sin(a) * knock; }
       hurtFoe(f, effAtk() * mul * skillMul(id), color, false);
+      if (knock) knockFoe(f, Math.atan2(f.y - p.y, f.x - p.x), 360 + knock * 7); /* 打飛→落地→自動跑回來 */
     }
   });
 }
@@ -689,7 +726,10 @@ function castMeteor() { /* 隕石砸向怪群最密集處 */
   S.shake = Math.max(S.shake, 11);
   text(best.x, best.y - 60, "☄️ 烈焰隕石！", "#fdba74", true);
   S.foes.slice().forEach(function (f) {
-    if (dist(best, f) < R + f.r) hurtFoe(f, effAtk() * 4.2 * skillMul("meteor"), "#fb923c", false);
+    if (dist(best, f) < R + f.r) {
+      hurtFoe(f, effAtk() * 4.2 * skillMul("meteor"), "#fb923c", false);
+      knockFoe(f, Math.atan2(f.y - best.y, f.x - best.x), 640); /* 隕石把敵人炸飛 */
+    }
   });
   return true;
 }
@@ -795,7 +835,7 @@ function castSkill(id, manual) { /* 二十個技能+BUFF 統一施放口：手�
   else if (id === "whirl") { aoeCast(id, 205 * p.area, 3.4, "#22d3ee", "#ecfeff", 0, 30);
     S.shake = Math.max(S.shake, 6); }
   else if (id === "barrage") ok = castBarrage();
-  else if (id === "quake") { aoeCast(id, 350 * p.area, 2.1, "#d97706", "#fde68a", 2.5, 0);
+  else if (id === "quake") { aoeCast(id, 350 * p.area, 2.1, "#d97706", "#fde68a", 2.5, 42);
     S.shake = Math.max(S.shake, 12); }
   return ok;
 }
@@ -927,18 +967,51 @@ function update(dt) {
       if (f.dead) return;
     }
     f.wob += dt * 6;
+    /* 被打飛：空中滑行＋撞牆彈回房內（不會飛出地牢、不會卡牆），落地立刻自動跑回來 */
+    if (f.flying || Math.abs(f.kx || 0) > 24 || Math.abs(f.ky || 0) > 24 || (f.air || 0) > 0) {
+      f.x += (f.kx || 0) * dt; f.y += (f.ky || 0) * dt;
+      var decay = Math.exp(-3.1 * dt);
+      f.kx = (f.kx || 0) * decay; f.ky = (f.ky || 0) * decay;
+      f.air = Math.max(0, (f.air || 0) + (f.airV || 0) * dt);
+      f.airV = (f.airV || 0) - 980 * dt;
+      var minX = 70 + f.r, maxX = W - 70 - f.r, minY = 80 + f.r, maxY = H - 70 - f.r;
+      if (f.x < minX) { f.x = minX; f.kx = Math.abs(f.kx) * 0.45; }
+      if (f.x > maxX) { f.x = maxX; f.kx = -Math.abs(f.kx) * 0.45; }
+      if (f.y < minY) { f.y = minY; f.ky = Math.abs(f.ky) * 0.45; }
+      if (f.y > maxY) { f.y = maxY; f.ky = -Math.abs(f.ky) * 0.45; }
+      if (Math.abs(f.kx) > 40 || Math.abs(f.ky) > 40) f.face = Math.atan2(f.ky, f.kx);
+      if (f.air <= 0 && f.airV <= 0) {
+        f.air = 0; f.airV = 0;
+        if (f.flying) {
+          f.flying = false;
+          f.returnT = 2.6; /* 落地：自動加速跑回玩家身邊繼續打 */
+          burst(f.x, f.y + f.r * 0.7, "#d6d3d1", 12, 150);
+          if (f.rival && !f.dead) text(f.x, f.y - f.r - 18, "🏃 自動跑回來！", "#fda4af", true);
+        }
+      }
+      if (f.flying || f.air > 2) { f.cd = Math.max(f.cd, 0.25); return; } /* 空中不能攻擊 */
+    }
     var prey = p, pd = dist(f, p);
-    S.mates.forEach(function (m) { var d = dist(f, m); if (d < pd * 0.75) { pd = d; prey = m; } });
+    S.mates.forEach(function (m) { var d = dist(f, m); if (d < pd * (f.rival ? 0.55 : 0.75)) { pd = d; prey = m; } });
+    f.face = Math.atan2(prey.y - f.y, prey.x - f.x);
+    f.returnT = Math.max(0, (f.returnT || 0) - dt);
+    var returning = f.returnT > 0;
     var spd = f.spd * (f.slow > 0 ? 0.42 : 1) * (buffOn("king") ? 0.65 : 1); /* 王者威壓全場減速 */
-    var wantD = f.ranged ? 250 : f.r + prey.r + 4;
+    if (returning) spd *= f.rival ? 1.75 : 1.4; /* 跑回來時加速，保證追得上玩家、不會被甩在牆邊 */
+    var wantD = f.ranged ? (returning ? 185 : 250) : f.r + prey.r + 4;
     if (pd > wantD) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
-    else if (f.ranged && pd < 170) { f.x -= (prey.x - f.x) / pd * spd * 0.8 * dt; f.y -= (prey.y - f.y) / pd * spd * 0.8 * dt; }
+    else { f.returnT = 0; if (f.ranged && pd < 170 && !returning) { f.x -= (prey.x - f.x) / pd * spd * 0.8 * dt; f.y -= (prey.y - f.y) / pd * spd * 0.8 * dt; } }
+    if (f.rival) S.foes.forEach(function (g) { /* 五名敵人彼此拉開站位，不疊成一團 */
+      if (g === f || !g.rival || g.dead) return;
+      var dx = f.x - g.x, dy = f.y - g.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 0.01 && d < 56) { f.x += dx / d * (56 - d) * 0.5; f.y += dy / d * (56 - d) * 0.5; }
+    });
     collide(f);
     f.cd -= dt;
     if (f.cd <= 0 && pd <= wantD + 26) {
-      f.cd = f.ranged ? 1.7 : 0.95;
+      f.cd = f.rival ? (f.ranged ? 1.45 : 0.85) : (f.ranged ? 1.7 : 0.95);
       if (f.ranged) {
-        S.shots.push({ x: f.x, y: f.y - 14, tx: prey.x, ty: prey.y, spd: 330, dmg: f.dmg, color: "#e879f9", r: 8, friendly: false });
+        S.shots.push({ x: f.x, y: f.y - 14, tx: prey.x, ty: prey.y, spd: f.rival ? 390 : 330, dmg: f.dmg, color: f.rival ? f.color : "#e879f9", r: 8, friendly: false });
       } else if (prey === p) hurtPlayer(f.dmg);
       else prey.hp = Math.max(30, prey.hp - f.dmg);
     }
@@ -971,7 +1044,10 @@ function update(dt) {
     var dx = tx - s.x, dy = ty - s.y, d = Math.sqrt(dx * dx + dy * dy);
     if (d < 22) {
       s.dead = true;
-      if (s.friendly) hurtFoe(s.target, s.dmg * (s.crit ? 2 : 1), s.color, s.crit);
+      if (s.friendly) {
+        hurtFoe(s.target, s.dmg * (s.crit ? 2 : 1), s.color, s.crit);
+        if (s.crit) knockFoe(s.target, Math.atan2(s.target.y - p.y, s.target.x - p.x), 430); /* 暴擊也能把敵人打飛 */
+      }
       else if (dist(s, p) < 46) hurtPlayer(s.dmg);
       burst(s.x, s.y, s.color, 8, 170);
     } else {
@@ -1108,11 +1184,16 @@ function resize() {
 }
 function drawFigure(e, isPlayer) {
   var bob = Math.sin(S.time * 7 + e.x * 0.02) * 2.4;
+  var lift = e.air || 0; /* 被打飛的高度：身體升空、影子留在地面縮小 */
+  var shScale = Math.max(0.42, 1 - lift / 300);
   ctx.save();
   ctx.translate(e.x, e.y);
   /* 影子 */
-  ctx.fillStyle = "rgba(0,0,0,.42)";
-  ctx.beginPath(); ctx.ellipse(0, e.r * 0.82, e.r * 0.85, e.r * 0.34, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0," + (0.42 * shScale + 0.08) + ")";
+  ctx.beginPath(); ctx.ellipse(0, e.r * 0.82, e.r * 0.85 * shScale, e.r * 0.34 * shScale, 0, 0, 6.283); ctx.fill();
+  ctx.save();
+  ctx.translate(0, -lift);
+  if (lift > 2) ctx.rotate(Math.max(-0.65, Math.min(0.65, (e.kx || 0) / 950)) * Math.min(1, lift / 70));
   if (isPlayer) {
     ctx.strokeStyle = "rgba(255,215,94,.9)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(0, e.r * 0.82, e.r * 1.15, e.r * 0.46, 0, 0, 6.283); ctx.stroke();
@@ -1134,29 +1215,37 @@ function drawFigure(e, isPlayer) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(e.icon, 0, bob - 1);
   ctx.restore();
+  ctx.restore();
   /* 名字＋血條（隊友與首領；一般怪只顯示血條） */
   if (e.name || isPlayer) {
     ctx.font = "900 13px 'Noto Sans TC',sans-serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = isPlayer ? "#ffd75e" : "#f3e8ff";
+    ctx.fillStyle = isPlayer ? "#ffd75e" : (e.rival ? "#fda4af" : "#f3e8ff");
     ctx.shadowColor = "#000"; ctx.shadowBlur = 5;
-    ctx.fillText(isPlayer ? "⭐ " + (S.heroName || "你") + " Lv." + e.level : e.name, e.x, e.y - e.r - 22);
+    ctx.fillText(isPlayer ? "⭐ " + (S.heroName || "你") + " Lv." + e.level : e.name, e.x, e.y - lift - e.r - 22);
     ctx.shadowBlur = 0;
   }
   if (!isPlayer && e.maxHp) {
     var w = Math.max(42, e.r * 1.9), pct = clamp(e.hp / e.maxHp, 0, 1);
     ctx.fillStyle = "rgba(0,0,0,.68)";
-    ctx.fillRect(e.x - w / 2, e.y - e.r - 15, w, 7);
-    ctx.fillStyle = e.boss ? "#f43f5e" : (e.name ? "#4ade80" : "#fb7185");
-    ctx.fillRect(e.x - w / 2 + 1, e.y - e.r - 14, (w - 2) * pct, 5);
+    ctx.fillRect(e.x - w / 2, e.y - lift - e.r - 15, w, 7);
+    ctx.fillStyle = e.boss ? "#f43f5e" : (e.rival ? "#fb7185" : (e.name ? "#4ade80" : "#fb7185"));
+    ctx.fillRect(e.x - w / 2 + 1, e.y - lift - e.r - 14, (w - 2) * pct, 5);
+  }
+  if (e.flying || lift > 2) {
+    ctx.font = "20px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("💨", e.x + e.r + 4, e.y - lift - e.r - 6);
+  } else if (e.returnT > 0 && e.rival) {
+    ctx.font = "18px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🏃", e.x + e.r + 4, e.y - e.r - 6);
   }
   if (e.slow > 0) {
     ctx.font = "18px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("❄️", e.x + e.r, e.y - e.r);
+    ctx.fillText("❄️", e.x + e.r, e.y - lift - e.r);
   }
   if (e.poisonT > 0) {
     ctx.font = "18px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("☠️", e.x - e.r, e.y - e.r);
+    ctx.fillText("☠️", e.x - e.r, e.y - lift - e.r);
   }
 }
 function draw() {
@@ -1340,6 +1429,7 @@ function updateHud() {
   $("dgFloor").textContent = S.floor;
   $("dgLevel").textContent = p.level;
   $("dgLeft").textContent = S.toSpawn + S.foes.length;
+  var _rv = $("dgRivals"); if (_rv) _rv.textContent = S.foes.filter(function (f) { return f.rival && !f.dead; }).length;
   var _st = mainState(); $("dgGold").textContent = (_st.gold != null ? _st.gold : S.gold + pendingLoad().gold);
   var _dgRunes = $("dgRunes"); if (_dgRunes) _dgRunes.textContent = (_st.runes != null ? _st.runes : pendingLoad().runes);
   $("dgKills").textContent = S.kills;
@@ -1439,7 +1529,7 @@ $("dgRevive").addEventListener("click", function () {
   p.hp = p.maxHp;
   p.x = W / 2; p.y = H - 190;
   S.mates.forEach(function (m, i) { m.hp = m.maxHp; m.x = W / 2 + (i - 1.5) * 74; m.y = H - 120; });
-  S.foes.forEach(function (f) { if (dist(f, p) < 420) f.y = Math.max(150, f.y - 320); });
+  S.foes.forEach(function (f) { f.kx = 0; f.ky = 0; f.air = 0; f.airV = 0; f.flying = false; f.returnT = 2.6; if (dist(f, p) < 420) f.y = Math.max(150, f.y - 320); }); /* 敵人落地後照樣自動跑回來 */
   S.state = "play";
   $("dgDead").classList.remove("on");
   toast("✨ 隊友把你拉起來了", "滿血續刷第 " + S.floor + " / 100 關");
