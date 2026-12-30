@@ -1445,6 +1445,15 @@ function addRunes(n){n=Math.max(0,Math.floor(Number(n)||0));if(!n)return myRunes
   var total=myRunes()+n;permSave({runes:total});
   if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
   return total;}
+function spendRunes(n){ /* 💎 符元用在卡片：扣打到的持有符元（抽獎箱／變身卡抽卡），不足不扣 */
+  n=Math.max(0,Math.floor(Number(n)||0));if(!n)return true;
+  if(myRunes()<n)return false;
+  permSave({runes:myRunes()-n});
+  if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
+  return true;}
+function runePriceForGold(gold){ /* 卡片內符元定價：1符元=100金幣，不足100的部分進位1顆 */
+  return Math.max(1,Math.ceil(Math.max(0,Number(gold)||0)/100));}
+window.__cardRunes={balance:myRunes,spend:spendRunes,price:runePriceForGold}; /* 變身卡模組共用同一符元餘額 */
 function runeDropProgress(amount){ /* 戰鬥掉落額累積→回傳這次要掉的符元顆數（餘數保留下次） */
   amount=Math.max(0,Number(amount)||0);if(!amount)return 0;
   var acc=Math.max(0,Number(permLoad().runeAcc)||0)+amount;
@@ -3008,7 +3017,7 @@ function spArm(key){ /* 兩段確認：第一次按只武裝提示，4秒內再�
 function spRender(){
   var st=document.getElementById("spStatus"),wall=document.getElementById("spWall");
   var myLv=myVipLevel(),myTok=mySponsorTokens();
-  if(st)st.textContent="💎 持有符元 "+myRunes()+" 顆（地牢和主地圖都能打到：戰鬥掉落固定累積每滿300掉1顆，贊助／收費投票優先抵扣）"+
+  if(st)st.textContent="💎 持有符元 "+myRunes()+" 顆（地牢和主地圖都能打到：戰鬥掉落固定累積每滿300掉1顆；遊戲打到的符元可以用在卡片——商店抽獎箱、變身卡／魔法娃娃抽卡都能用符元付（1符元=100金幣），贊助／收費投票也優先抵扣）"+
     " · 🪙 我的金幣 "+coGold()+"（不足時可再兌換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 符元）"+
     " · 💎 我累計贊助創作者 "+myTok+" 符元"+(myLv>0
       ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok,myLv)+" 符元升 VIP"+(myLv+1))
@@ -3160,6 +3169,12 @@ function closeCoCreate(){
   if(spCopy)spCopy.addEventListener("click",spCopyLink);
   var spToCo=document.getElementById("spToCo");
   if(spToCo)spToCo.addEventListener("click",function(){openCoCreate();});
+  var spToShop=document.getElementById("spToShop"); /* 💎 符元用在卡片：去商店用符元開抽獎箱 */
+  if(spToShop)spToShop.addEventListener("click",function(){openShop("sponsor");});
+  var spToCard=document.getElementById("spToCard"); /* 💎 符元用在卡片：去抽變身卡／魔法娃娃 */
+  if(spToCard)spToCard.addEventListener("click",function(){
+    if(window.LW_OPEN)window.LW_OPEN();
+    else feed("🃏 變身卡系統載入中，稍等一下再按（或按 G 鍵）");});
   var spTiers=document.getElementById("spTiers");
   if(spTiers)spTiers.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("[data-sponsor]"):null;
@@ -3565,6 +3580,12 @@ function buyItem(u,id,opts){ /* 商店購買（玩家/電腦/遠端真人共用�
   if(!u||!u.cls)return{ok:false,msg:"找不到角色"};
   u.gold=u.gold||0;u.skills=u.skills||[];
   function pay(price){var tax=castleTaxFor(u,price),total=price+tax; /* 城堡稅收：含稅價，稅金進奪城血盟金庫 */
+    if(opts.runePaid){if(tax>0)addCastleTax(tax);return true;} /* 連線：符元已在買家卡片本機扣除，房主發貨不扣金幣（稅金照進金庫） */
+    if(opts.payRunes&&u.isPlayer){var rc=runePriceForGold(total); /* 💎 遊戲打到的符元可以用在卡片：抽獎箱改用符元付（1符元=100金幣、含稅進位） */
+      if(!spendRunes(rc))return false;
+      if(tax>0)addCastleTax(tax);
+      feed("💎 符元用在卡片：花 "+rc+" 顆打到的符元開抽獎箱（1符元=100金幣"+(tax>0?"，含城堡稅 "+tax:"")+"），持有符元剩 "+myRunes()+" 顆");
+      return true;}
     if(u.gold<total)return false;u.gold-=total;
     if(tax>0){addCastleTax(tax);
       if(u.isPlayer)feed("🏰 城堡稅收："+FACTIONS[crownHolder].name+"持有亞丁城、稅率"+castleTaxRatePct()+"%，本次多付稅金 "+tax+" 金幣進城堡金庫（每30秒分給奪城血盟）");}
@@ -3638,7 +3659,9 @@ function buyItem(u,id,opts){ /* 商店購買（玩家/電腦/遠端真人共用�
     equipItem(u,gitem);
     if(id==="god_weapon")persistPermWeapon(u);
   }else{ /* 抽獎箱：隨機裝備/技能書/藥水/強化（不含神武） */
-    if(!pay(it.price))return{ok:false,msg:"金幣不足（需要 "+(it.price+castleTaxFor(u,it.price))+(castleTaxFor(u,it.price)>0?"（含城堡稅"+castleTaxFor(u,it.price)+"）":"")+"，目前 "+u.gold+"）"};
+    if(!pay(it.price))return{ok:false,msg:opts.payRunes
+      ?"💎 符元不足（需要 "+runePriceForGold(it.price+castleTaxFor(u,it.price))+" 顆，目前持有 "+myRunes()+" 顆 — 去地牢或主地圖打怪打符元，或改用金幣買）"
+      :"金幣不足（需要 "+(it.price+castleTaxFor(u,it.price))+(castleTaxFor(u,it.price)>0?"（含城堡稅"+castleTaxFor(u,it.price)+"）":"")+"，目前 "+u.gold+"）"};
     var roll=Math.random(); /* 抽獎箱：保留隨機抽裝備/技能書/藥水/強化 */
     if(roll<.12){ /* 抽中技能書：自己職業未學技能隨機一招 */
       var pool=LEARNABLE_SKILLS.filter(function(sk){return !hasSkill(u,sk.id)&&(!sk.cls||sk.cls===u.cls);});
@@ -14282,7 +14305,8 @@ function openShop(from){
   
 }
 function closeShop(){
-  if(shopReturn==="mall"){showWin("winMall");renderMall();}
+  if(shopReturn==="sponsor"){showWin("winSponsor");spRender();} /* 💎 從贊助頁來用符元開箱，關商店回贊助頁 */
+  else if(shopReturn==="mall"){showWin("winMall");renderMall();}
   else if(shopReturn==="settings"){showWin("winSettings");syncSettingBtns();syncAutoBtn();}
   else if(shopReturn==="menu"&&joined&&matchState==="playing"){showWin("winMenu");renderMenuStandings();}
   else if(shopReturn==="wait"&&!joined){showWin("winWait");renderLobby();}
@@ -14296,7 +14320,7 @@ function renderShop(){
   var mySkills=joined&&player?(player.skills||[]):(playerSave.skills||[]);
   var gEl=$("shopGold");
   var clanTotal=clanGoldTotal(faction);
-  if(gEl)gEl.textContent="🪙 金幣 "+gold+"（商店只有抽獎箱：隨機抽裝備/技能書/藥水/強化，壓住連抽；神武只有商城現金賣、永久）";
+  if(gEl)gEl.textContent="🪙 金幣 "+gold+" · 💎 符元 "+myRunes()+" 顆（遊戲打到的符元可以用在卡片：每箱可改用符元付，1符元=100金幣、含稅進位，壓住連抽；商店只有抽獎箱，神武只有商城現金賣、永久）";
   var taxEl=$("shopTaxLine");if(taxEl)taxEl.textContent=castleTaxText()+(crownHolder>=0&&faction===crownHolder?"（你的血盟持有城堡，買東西免稅）":"");
   var html="",lastGroup="";
   SHOP_ITEMS.forEach(function(it){
@@ -14305,47 +14329,54 @@ function renderShop(){
     var slotEq=it.slot?(joined&&player?player.equip[it.slot]:null):null;
     var taxAmt=(crownHolder>=0&&faction!==crownHolder&&castleTaxRate>0)?Math.max(1,Math.round(it.price*castleTaxRate)):0; /* 城堡稅收：含稅價 */
     var dis=!joined||gold<it.price+taxAmt;
+    var runeCost=runePriceForGold(it.price+taxAmt),runeDis=!joined||myRunes()<runeCost; /* 💎 符元用在卡片：抽獎箱符元價 */
 var desc=it.desc+(taxAmt>0?"（含城堡稅 "+taxAmt+"，進"+FACTIONS[crownHolder].name+"金庫）":"");
     html+='<div class="shopItem'+(it.id.indexOf("god_")===0?" god":"")+'"><span class="sic">'+it.icon+'</span><span class="sinfo">'+
       '<span class="sname">'+it.name+'</span><br><span class="sdesc">'+desc+
       (!joined?"（加入對局後購買）":"")+'</span></span>'+
-      '<button type="button" data-buy="'+it.id+'"'+(dis?" disabled":"")+">🪙 "+(it.price+taxAmt)+(taxAmt>0?"（含稅"+taxAmt+"）":"")+"</button></div>";
+      '<button type="button" data-buy="'+it.id+'"'+(dis?" disabled":"")+">🪙 "+(it.price+taxAmt)+(taxAmt>0?"（含稅"+taxAmt+"）":"")+"</button>"+
+      '<button type="button" class="runeBtn" data-buy-rune="'+it.id+'"'+(runeDis?" disabled":"")+' title="用遊戲打到的符元付款（1符元=100金幣'+(taxAmt>0?"，含城堡稅":"")+'）：地牢和主地圖都能打到符元，壓住連抽">💎 '+runeCost+"符元</button></div>";
   });
   html+='<div class="shopGroup">🌌 神武只有🏬商城用儲值現金賣（現金買的永久保留、下一輪自動穿回）；抽獎箱不含神武</div>';
   var list=$("shopList");
   if(list&&list._htmlSig!==html){list._htmlSig=html;list.innerHTML=html;} /* 內容沒變不重建，商店點按/捲動不卡 */
 }
-function buyFromShop(id){
+function buyFromShop(id,payRunes){
   if(id==="god_weapon"){feed("🏬 神武只有商城用儲值現金購買（永久），遊戲金幣不能買（按 N 開商城）");return;}
   if(["box1","box2","box3","box4"].indexOf(id)<0){feed("🛒 商店只有抽獎箱");return;}
   if(!joined){feed("🛒 先選角色進入遊戲，再開抽獎箱");return;}
-  if(netRole==="client"){ /* 連線：房主扣金幣抽箱發貨，狀態同步回來 */
-    netSend({t:"buy",item:id});
-    feed("🎁 已開抽獎箱，同步中…");
+  if(netRole==="client"){ /* 連線：房主扣金幣抽箱發貨，狀態同步回來；符元在買家卡片本機先扣（同神武現金做法） */
+    if(payRunes){var itc=shopItemById(id),rc=runePriceForGold(itc.price+castleTaxFor(player,itc.price));
+      if(!spendRunes(rc)){feed("💎 符元不足（需要 "+rc+" 顆，目前持有 "+myRunes()+" 顆 — 去地牢或主地圖打怪打符元，或改用金幣買）");renderShop();return;}
+      netSend({t:"buy",item:id,runes:rc});
+      feed("💎 符元用在卡片：花 "+rc+" 顆打到的符元開抽獎箱，持有符元剩 "+myRunes()+" 顆，同步中…");
+    }else{netSend({t:"buy",item:id});feed("🎁 已開抽獎箱，同步中…");}
     setTimeout(function(){renderShop();updateHUD(true);},420);
     return;
   }
-  var r=buyItem(player,id);
+  var r=buyItem(player,id,{payRunes:!!payRunes});
   if(!r.ok)feed("🛒 "+r.msg);
   renderShop();updateHUD(true);
 }
 var shopHoldTimer=0,shopHoldDelay=0,shopHoldSuppressUntil=0;
 function stopShopHold(){if(shopHoldTimer){clearInterval(shopHoldTimer);shopHoldTimer=0;}if(shopHoldDelay){clearTimeout(shopHoldDelay);shopHoldDelay=0;}}
-function shopHoldCanRepeat(id){ /* 抽獎箱壓住連抽：金幣夠就繼續，放開停止 */
+function shopHoldCanRepeat(id,payRunes){ /* 抽獎箱壓住連抽：金幣或符元夠就繼續，放開停止 */
   if(["box1","box2","box3","box4"].indexOf(id)<0)return false;
-  var gold=joined&&player?(player.gold||0):0;
-  var it=shopItemById(id);return joined&&!!it&&gold>=it.price+castleTaxFor(player,it.price); /* 含城堡稅才連抽 */
+  var it=shopItemById(id);if(!joined||!it)return false;
+  if(payRunes)return myRunes()>=runePriceForGold(it.price+castleTaxFor(player,it.price));
+  var gold=player?(player.gold||0):0;
+  return gold>=it.price+castleTaxFor(player,it.price); /* 含城堡稅才連抽 */
 }
 $("shopList").addEventListener("pointerdown",function(e){ /* 抽獎箱壓住連抽，放開停止，不用一直按 */
-  var b=e.target&&e.target.closest?e.target.closest("[data-buy]"):null;
+  var b=e.target&&e.target.closest?e.target.closest("[data-buy],[data-buy-rune]"):null;
   if(!b||b.disabled)return;
   e.preventDefault();
-  var id=b.getAttribute("data-buy");
-  stopShopHold();buyFromShop(id);shopHoldSuppressUntil=Date.now()+650;
+  var payRunes=b.hasAttribute("data-buy-rune"),id=b.getAttribute(payRunes?"data-buy-rune":"data-buy");
+  stopShopHold();buyFromShop(id,payRunes);shopHoldSuppressUntil=Date.now()+650;
   shopHoldDelay=setTimeout(function(){
     shopHoldTimer=setInterval(function(){
-      if(!shopHoldCanRepeat(id)){stopShopHold();return;}
-      buyFromShop(id);shopHoldSuppressUntil=Date.now()+650;
+      if(!shopHoldCanRepeat(id,payRunes)){stopShopHold();return;}
+      buyFromShop(id,payRunes);shopHoldSuppressUntil=Date.now()+650;
     },320);
   },420);
 });
@@ -14354,8 +14385,9 @@ document.addEventListener("pointercancel",stopShopHold);
 $("shopList").addEventListener("click",function(e){
   var tab=e.target&&e.target.closest?e.target.closest("[data-spelltab]"):null;
   if(tab){window._shopSpellFilter=tab.getAttribute("data-spelltab");renderShop();return;}
-  var b=e.target&&e.target.closest?e.target.closest("[data-buy]"):null;
-  if(b&&!b.disabled&&Date.now()>=shopHoldSuppressUntil)buyFromShop(b.getAttribute("data-buy"));
+  var b=e.target&&e.target.closest?e.target.closest("[data-buy],[data-buy-rune]"):null;
+  if(b&&!b.disabled&&Date.now()>=shopHoldSuppressUntil)
+    buyFromShop(b.getAttribute(b.hasAttribute("data-buy-rune")?"data-buy-rune":"data-buy"),b.hasAttribute("data-buy-rune"));
 });
 $("closeShopBtn").addEventListener("click",closeShop);
 $("shopBtn").addEventListener("click",function(){openShop("game");});
@@ -15800,7 +15832,8 @@ if(unit.alive)applyDoll(unit,(unit.dollForm==null?-1:unit.dollForm)+1,true);
       }else if(msg.t==="travel"){ /* 真人世界地圖傳送：房主驗證階段後傳送 */
 if(unit.alive)travelUnit(unit,String(msg.kind||""));
       }else if(msg.t==="buy"){ /* 真人在商店購買：房主扣金幣發貨並同步 */
-        var br=buyItem(unit,String(msg.item||""),{remotePotion:true,cashPaid:(String(msg.item||"")==="god_weapon"&&msg.cash===1)}); /* 神武：儲值現金在買家本機扣除，房主依旗標發貨、不扣金幣 */
+        var br=buyItem(unit,String(msg.item||""),{remotePotion:true,cashPaid:(String(msg.item||"")==="god_weapon"&&msg.cash===1),
+          runePaid:(Number(msg.runes)>0&&["box1","box2","box3","box4"].indexOf(String(msg.item||""))>=0)}); /* 神武現金／抽獎箱符元都在買家卡片本機扣除，房主依旗標發貨、不扣金幣 */
         if(br.ok&&String(msg.item||"")==="god_weapon"&&msg.cash===1){unit.vvip=true; /* 買商城的玩家得 VVIP，同步給所有人 */
           if(rec){rec.vvip=true;}}
         if(br.ok)netBroadcast();

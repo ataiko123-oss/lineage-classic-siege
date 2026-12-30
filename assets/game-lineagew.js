@@ -73,6 +73,18 @@ function applyBonus(){
   try{if(typeof updateHUD==="function")updateHUD(true);}catch(e){}
 }
 function gold(){try{return (typeof joined!=="undefined"&&joined&&player)?(player.gold||0):((playerSave&&playerSave.gold)||0);}catch(e){return 0;}}
+function runes(){ /* 💎 遊戲打到的符元可以用在卡片：與主程式共用同一持有餘額 */
+  try{if(window.__cardRunes)return window.__cardRunes.balance();
+    var d=JSON.parse(localStorage.getItem("lineage-siege-permanent-v1")||"{}");
+    return Math.max(0,Math.floor(Number(d.runes)||0));}catch(e){return 0;}}
+function spendRunesLW(n){
+  try{if(window.__cardRunes)return window.__cardRunes.spend(n);
+    if(runes()<n)return false;
+    var d=JSON.parse(localStorage.getItem("lineage-siege-permanent-v1")||"{}");
+    d.runes=runes()-n;d.updatedAt=Date.now();
+    localStorage.setItem("lineage-siege-permanent-v1",JSON.stringify(d));
+    if(typeof updateHUD==="function")updateHUD(true);
+    return true;}catch(e){return false;}}
 function spend(n){
   if(gold()<n)return false;
   try{
@@ -92,9 +104,12 @@ function fixedChanceLW(key,p){if(!(p>0))return false;if(p>=1)return true;
   if(v>=1){st.fxAcc[key]=v-1;return true;}st.fxAcc[key]=v;return false;}
 function fixedCycleLW(key,n){st.fxN=st.fxN||{};var c=(st.fxN[key]=(st.fxN[key]||0)+1);return (c-1)%n;}
 function rollGrade(){var r=fixedSeqLW("grade"),acc=0;for(var g=0;g<6;g++){acc+=RATES[g];if(r<acc)return g;}return 0;}
-function draw(kind,count){
+function draw(kind,count,payRunes){
   var cost=count===10?2700:300;
-  if(!spend(cost)){msg("🪙 金幣不足！需要 "+cost+" 金幣，目前 "+gold()+" — 出村打怪、打世界王賺金幣再來抽。");return;}
+  var runeCost=Math.ceil(cost/100); /* 💎 符元抽卡：1符元=100金幣（×1=3顆、×10=27顆） */
+  if(payRunes){
+    if(!spendRunesLW(runeCost)){msg("💎 符元不足！抽"+(kind==="card"?"變身卡":"魔法娃娃")+"需要 "+runeCost+" 顆，目前持有 "+runes()+" 顆 — 去地牢或主地圖打怪打符元，或改用金幣抽。");return;}
+  }else if(!spend(cost)){msg("🪙 金幣不足！需要 "+cost+" 金幣，目前 "+gold()+" — 出村打怪、打世界王賺金幣再來抽。");return;}
   var got=[];
   for(var k=0;k<count;k++){
     var g=rollGrade(),i=fixedCycleLW("draw:"+kind+":"+g,4),id=idOf(g,i); /* 種類固定依序輪替 */
@@ -103,7 +118,8 @@ function draw(kind,count){
   }
   save();applyBonus();render();
   var best=got.slice().sort(function(a,b){return b.g-a.g;})[0];
-  msg("🎴 抽到："+got.map(function(x){return x.it.i+"【"+GRADES[x.g]+"】"+x.it.n;}).join("、")+
+  msg((payRunes?"💎 符元用在卡片：花 "+runeCost+" 顆打到的符元抽卡，持有符元剩 "+runes()+" 顆。<br>":"")+
+      "🎴 抽到："+got.map(function(x){return x.it.i+"【"+GRADES[x.g]+"】"+x.it.n;}).join("、")+
       (best.g>=3?"<br>🌟 恭喜抽到【"+GRADES[best.g]+"】"+best.it.n+"！點下方卡片即可穿戴。":""));
 }
 function synth(kind,g){
@@ -189,14 +205,16 @@ function synthHtml(kind){
 }
 function render(){
   if(!panel)return;
-  goldEl.textContent="🪙 金幣 "+gold()+"　·　天堂W系統總加成：攻擊 +"+Math.round(bonus()*100)+"%／生命 +"+Math.round(bonus()*50)+"%";
+  goldEl.textContent="🪙 金幣 "+gold()+"　·　💎 符元 "+runes()+" 顆（打到的符元可以用在卡片：抽變身卡／娃娃可改用符元付，1符元=100金幣）　·　天堂W系統總加成：攻擊 +"+Math.round(bonus()*100)+"%／生命 +"+Math.round(bonus()*50)+"%";
   panel.querySelectorAll(".lwTab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===tab);});
   var h="";
   if(tab==="card"||tab==="doll"){
     var kind=tab,name=kind==="card"?"變身卡":"魔法娃娃";
     h='<div class="lwRow"><button type="button" class="lwBtn" data-draw="'+kind+':1">🎴 抽'+name+' ×1（300金）</button>'+
-      '<button type="button" class="lwBtn" data-draw="'+kind+':10">🎴 抽'+name+' ×10（2700金）</button></div>'+
-      '<div class="lwNote">機率：一般55%／高級30%／稀有10%／英雄3.5%／傳說1.2%／神話0.3% · 穿戴最高等級的一張，點卡片穿戴／卸下</div>'+
+      '<button type="button" class="lwBtn" data-draw="'+kind+':10">🎴 抽'+name+' ×10（2700金）</button>'+
+      '<button type="button" class="lwBtn runeBtn" data-draw-rune="'+kind+':1"'+(runes()<3?" disabled":"")+' title="用遊戲打到的符元抽卡（地牢和主地圖都能打到符元）">💎 符元抽 ×1（3顆）</button>'+
+      '<button type="button" class="lwBtn runeBtn" data-draw-rune="'+kind+':10"'+(runes()<27?" disabled":"")+' title="用遊戲打到的符元抽卡（地牢和主地圖都能打到符元）">💎 符元抽 ×10（27顆）</button></div>'+
+      '<div class="lwNote">💎 遊戲打到的符元可以用在卡片：抽'+name+'可改用符元付（1符元=100金幣，持有 '+runes()+' 顆）· 機率：一般55%／高級30%／稀有10%／英雄3.5%／傳說1.2%／神話0.3% · 穿戴最高等級的一張，點卡片穿戴／卸下</div>'+
       '<div class="lwGrid">'+gridHtml(kind,false)+'</div>'+synthHtml(kind);
   }else if(tab==="enhance"){ /* 強化分武器/裝備/副手/飾品四部位，壓住按鈕連續強化不用一直按 */
     h='<div class="lwNote">強化分<b>武器／裝備／副手／飾品</b>四部位，各自強化到 +100（武器從+7、裝備從+6開始），每升1級固定成功間隔變長（+7約93%…+99約24%），+7後失敗固定累積會爆掉回起步值。<br>'+
@@ -252,6 +270,7 @@ function build(){
     if(t===panel||t.id==="lwClose"){closePanel();return;}
     var tabBtn=t.closest(".lwTab");if(tabBtn){tab=tabBtn.getAttribute("data-tab");msg("");render();return;}
     var dr=t.closest("[data-draw]");if(dr){var p=dr.getAttribute("data-draw").split(":");draw(p[0],+p[1]);return;}
+    var drr=t.closest("[data-draw-rune]");if(drr&&!drr.disabled){var q=drr.getAttribute("data-draw-rune").split(":");draw(q[0],+q[1],true);return;}
     var sy=t.closest("[data-synth]");if(sy){var q=sy.getAttribute("data-synth").split(":");synth(q[0],+q[1]);return;}
     var en=t.closest("[data-enh]");if(en){if(Date.now()<lwHoldSuppressUntil)return;var ep=en.getAttribute("data-enh").split(":");enhance(ep[1]==="1"||ep[0]==="1",ep[1]!==undefined?ep[0]:"weapon");return;}
     var it=t.closest(".lwItem");if(it&&!it.classList.contains("locked")){wear(it.getAttribute("data-kind"),it.getAttribute("data-id"));}

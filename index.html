@@ -23,7 +23,6 @@
 <meta property="og:image:alt" content="攻城經典天堂（國際版）新封面：血月下的亞丁城與六血盟大軍">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="cover.jpg">
-
 <link rel="icon" href="data:,">
 <title>攻城經典天堂（國際版）｜🌀地牢100關・每十關BOSS・寶物金幣符元回主世界・六血盟攻城搶王冠</title>
 <!-- 修卡片：不再載外部字型（任何網路開啟都不等字型、不閃字）；用裝置內建繁中字型，手機本來就有 Noto Sans TC -->
@@ -675,7 +674,7 @@ window.__loadGameModules=loadModules;
     <div id="joy" aria-hidden="true" title="移動式滾輪（浮動搖桿）：手指／滑鼠按住畫面任意處，滾輪就出現在那裡，跟著拖動、自由360度方向、半透明不遮擋畫面；放開消失並恢復全自動"><div id="joyLine"></div><div id="joyKnob"></div></div>
 <div id="weatherChip" title="白天／黃昏／夜晚循環與天氣：晴天、陰天、下雨、雷雨、下雪、起霧、灰燼雨固定輪替依階段變化，影響光影與能見度">☀️ 白天 · ☀️ 晴天</div>
     <button id="autoBadge" type="button" aria-pressed="true" title="自動練功圖示：點一下切換 手動／自動（F鍵也可以）。自動＝自己打怪殺人（主動索敵追打怪物與敵人）、攻城、半血撤退喝藥；手動＝自己走位（浮動搖桿/WASD/點地），靠近敵人自動攻擊施法喝藥、不自動跑圖不自動撤退"><span class="abIcon" aria-hidden="true">🤖</span><span class="abLabel">自動</span></button>
-    <button id="goldChip" type="button" title="金幣與符元（左上，血條魔條正下方）：打怪、BOSS、殺人掉落自動撿起，跨輪保留並自動同步在網站上（不用同步碼，遊戲空間／公開網站／itch.io 同一份記錄）；💎符元地牢和主地圖都能打到（戰鬥掉落固定累積每滿300掉1顆、BOSS多顆），贊助／收費投票優先抵扣；點開商店只有抽獎箱（神武只有商城現金賣、永久）">🪙 金幣 0 · 💎 符元 0</button>
+    <button id="goldChip" type="button" title="金幣與符元（左上，血條魔條正下方）：打怪、BOSS、殺人掉落自動撿起，跨輪保留並自動同步在網站上（不用同步碼，遊戲空間／公開網站／itch.io 同一份記錄）；💎符元地牢和主地圖都能打到（戰鬥掉落固定累積每滿300掉1顆、BOSS多顆），贊助／收費投票優先抵扣，遊戲打到的符元可以用在卡片（商店抽獎箱、變身卡／魔法娃娃抽卡都能用符元付，1符元=100金幣）；點開商店只有抽獎箱（神武只有商城現金賣、永久）">🪙 金幣 0 · 💎 符元 0</button>
     <button id="shopBtn" type="button" title="商店：商店只有抽獎箱：金幣隨機抽裝備/技能書/藥水/強化，抽不到神武；神武只有商城用現金買、永久（快捷鍵 B）">🛒 商店</button>
     <button id="recallBtn" type="button" title="回捲（快捷鍵 H，不讀秒）：買了盟屋按回捲直接回主村、沒盟屋回自己血盟村莊；持冠後按回捲直接回亞丁城王座大廳，全部瞬間滿血滿魔">📜 回捲 · 回村</button>
     <button id="castleBtn" type="button" title="回城：你的血盟持有王冠，按下直接傳送回亞丁城王座大廳守城並瞬間滿血滿魔（不讀秒，快捷鍵 C）；沒奪城時不顯示，回捲依盟屋回主村或自己村莊">👑 回城 · 王座大廳</button>
@@ -1102,6 +1101,13 @@ window.__loadGameModules=loadModules;
           <button class="spTier" type="button" data-sponsor="500"><span class="t1">💎 500 符元</span><span class="t2">🪙 50,000 金幣</span><span class="t3">贊助後 👑VIP10・傳奇贊助者</span></button>
         </div>
         <div id="spMsg" class="coMsg" role="status">按一次先確認金額，再按同一顆才會扣金幣贊助。</div>
+        <h2>💎 符元用在卡片</h2>
+        <div class="coNote">遊戲打到的符元可以直接用在卡片裡，不必先換金幣：<b>商店抽獎箱</b>每箱都有「💎 符元」付款鈕（精良3顆／稀有7顆／傳說16顆／神話40顆，含城堡稅進位），<b>變身卡／魔法娃娃抽卡</b>可用符元抽（×1＝3顆、×10＝27顆），換算都是 <b>1符元＝100金幣</b>。符元在地牢和主地圖打怪都能打到（固定累積每滿300掉1顆、BOSS多顆），跨輪保留；贊助創作者與收費投票照常優先扣持有符元。神武仍只有商城儲值現金賣，符元不能買神武。
+          <div class="setRow" style="margin-top:8px">
+            <button class="setBtn primary" id="spToShop" type="button">🎁 去商店用符元開抽獎箱</button>
+            <button class="setBtn" id="spToCard" type="button">🎴 去用符元抽變身卡／娃娃</button>
+          </div>
+        </div>
         <h2>🏆 贊助牆（創作者符元排行）</h2>
         <div id="spWall"><div class="coEmpty">載入贊助紀錄中…</div></div>
         <h2>🔗 贊助創作者符元連結</h2>
@@ -1117,7 +1123,7 @@ window.__loadGameModules=loadModules;
           <button class="setBtn primary" id="closeSponsor" type="button">返回</button>
           <button class="setBtn" id="spRefresh" type="button">🔄 重新整理贊助牆</button>
         </div>
-        <div class="keys">💎 符元規則：地牢和主地圖都能打到符元——兩邊戰鬥金幣掉落額固定累積（共用同一累積），每滿300掉1顆、BOSS／世界王一次多顆，地上💎自動撿起進持有餘額、跨輪保留；贊助與收費投票優先扣持有符元，不足再用金幣兌換（1符元＝100遊戲金幣）；收費投票每符元+2熱門分、每人每則建議收費上限50符元；贊助不限次數、累計上贊助牆，並依累計符元從👑VIP1升級到👑VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元滿級）。符元與金幣不足時先進地牢或主地圖打怪打符元／賺金幣。Y 鍵開關本視窗。</div>
+        <div class="keys">💎 符元規則：地牢和主地圖都能打到符元——兩邊戰鬥金幣掉落額固定累積（共用同一累積），每滿300掉1顆、BOSS／世界王一次多顆，地上💎自動撿起進持有餘額、跨輪保留；遊戲打到的符元可以用在卡片（商店抽獎箱、變身卡／魔法娃娃抽卡都能用符元付）；贊助與收費投票優先扣持有符元，不足再用金幣兌換（1符元＝100遊戲金幣）；收費投票每符元+2熱門分、每人每則建議收費上限50符元；贊助不限次數、累計上贊助牆，並依累計符元從👑VIP1升級到👑VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元滿級）。符元與金幣不足時先進地牢或主地圖打怪打符元／賺金幣。Y 鍵開關本視窗。</div>
       </section>
 
       <section class="winSec" id="winStory">

@@ -2399,3 +2399,8 @@ body:has(#centerWin:not([style*="none"]),#worldMap:not([hidden]),#lwPanel.on,#hn
 @media (orientation:landscape) and (max-height:560px){
  #dualPick{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(228px,44vw)}
 }
+
+/* 💎 符元用在卡片：抽獎箱／變身卡抽卡的符元付款鈕（青藍，與金幣鈕區分） */
+.shopItem{flex-wrap:wrap}
+.shopItem button.runeBtn,.lwBtn.runeBtn{background:linear-gradient(180deg,#155e75,#0b2e3d);border:1px solid #67e8f9;color:#cffafe}
+.shopItem button.runeBtn:hover:not(:disabled),.lwBtn.runeBtn:hover:not(:disabled){filter:brightness(1.35)}
