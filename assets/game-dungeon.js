@@ -2,7 +2,7 @@
    名稱還是《攻城經典天堂》：地牢和主地圖是同一個世界（主村地圖正中央有地牢入口），
    俯視角合作刷怪、四名血盟隊友一起刷、繽紛技能特效、共100關、每五關打一BOSS（第5/10/15/…/100關），
    🎲 地牢也隨機：每關佈局／主題／層詞綴／敵人位置／精英怪／掉落／傳送門／BOSS種類都隨機；
-   ⏱️ 地牢X0速：額外加速是0、整體就是原速（主世界攻速移速兩倍、地牢不跟著加速），公告半透明不擋畫面；
+   ⏱️ 地牢正常速度：正常速度不加速（主世界攻速移速兩倍、地牢不跟著加速），公告半透明不擋畫面；
    🤖 自動功能用圖示表現（🤖🎲圖示鍵＋旋轉光環＋自動施放徽章）：自動攻擊不加速（原速）（不加速），
    技能隨機施放，升級跳出來的技能選擇隨機三選一、自動模式自動隨機選一個；
    打到的寶物（傳說裝備）與金幣都即時回到主世界（主程式已載入直接入帳穿上，未載入先寄放、進主世界自動領取），
@@ -119,7 +119,7 @@ if (intro) {
     '<div class="dbTitle">攻城經典天堂</div>' +
     '<div class="dbSub">🌀 地牢100關 · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF</div>');
   intro.appendChild(banner);
-  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>⏱️X0速（零加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動攻擊不加速隨機選 · 寶物傳送主世界</small>");
+  var db = el("button", "dungeonBtn", "🌀 地牢100關<small>⏱️正常速度（不加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動攻擊不加速隨機選 · 寶物傳送主世界</small>");
   db.type = "button";
   db.setAttribute("aria-label", "進入攻城經典天堂地牢100關");
   db.addEventListener("click", function (ev) { ev.stopPropagation(); openDungeon(); });
@@ -129,7 +129,7 @@ if (intro) {
 }
 var storyLobby = document.getElementById("storyLobbyBtn");
 if (storyLobby && storyLobby.parentNode) {
-  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：⏱️X0速（零加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
+  var lb = el("button", "dungeonLobbyBtn", "🌀 地牢100關：⏱️正常速度（不加速） · 每五關BOSS · 🎲隨機地牢 · 🤖自動隨機選 · 二十八技能+BUFF · 武器／裝備／副手／飾品都傳送主世界");
   lb.type = "button";
   lb.addEventListener("click", function () { openDungeon(); });
   storyLobby.parentNode.insertBefore(lb, storyLobby.nextSibling);
@@ -138,7 +138,7 @@ var mmoMenu = document.getElementById("mmoMenu");
 if (mmoMenu) {
   var mb = el("button", "dungeonMenuBtn", "🌀 地牢");
   mb.type = "button";
-  mb.title = "地牢100關（⏱️X0速（零加速）、公告半透明）：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動攻擊不加速、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
+  mb.title = "地牢100關（⏱️正常速度（不加速）、公告半透明）：每五關打一BOSS（第5/10/…/100關）、🎲地牢每關隨機（佈局／敵人／掉落／層詞綴）、每關五名敵人（被打飛落地自動跑回來繼續打）、二十八個技能+BUFF（🤖自動攻擊不加速、技能隨機施放、升級隨機三選一自動隨機選）、武器／裝備／副手／飾品與各種物品、金幣與💎符元都傳送到主世界";
   mb.addEventListener("click", function () { openDungeon(); });
   mmoMenu.appendChild(mb);
 }
@@ -151,7 +151,7 @@ root.innerHTML =
   '<canvas id="dungeonCanvas" aria-label="攻城經典天堂地牢100關遊戲畫面：按住拖動移動，自動攻擊，右下按鈕放技能"></canvas>' +
   '<div id="dgHud">' +
     '<span class="dgChip">🌀 第 <b id="dgFloor">1</b> / 100 關</span>' +
-    '<span class="dgChip" title="地牢X0速：零加速、整體原速不加速，公告半透明不擋畫面">⏱️ X0速·零加速</span>' +
+    '<span class="dgChip" title="地牢正常速度：不加速也不變慢，公告半透明不擋畫面">⏱️ 正常速度·不加速</span>' +
     '<span class="dgChip">⭐ Lv.<b id="dgLevel">1</b></span>' +
     '<span class="dgChip">👹 剩 <b id="dgLeft">0</b></span>' +
     '<span class="dgChip">⚔️ 敵人 <b id="dgRivals">5</b>/5</span>' +
@@ -173,7 +173,7 @@ root.innerHTML =
   '<div id="dgAutoCast" role="status" aria-label="自動功能目前動作"></div>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動模式隨機施放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢X0速（零加速） · 📢公告半透明<br>🤖🎲 自動攻擊不加速（原速）＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢正常速度（不加速） · 📢公告半透明<br>🤖🎲 自動攻擊不加速（原速）＋二十八技能隨機施放，升級隨機三選一自動隨機選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！🎲</h2><p id="dgLevelUpSub">隨機三選一，越刷越強</p><p id="dgLevelUpAuto"></p><div class="dgChoices" id="dgChoices"></div></div></div>' +
   '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF，🤖自動模式攻擊不加速（原速）、隨機選擇施放，點右下技能格也能手動施放；升級跳出隨機三選一（2技能＋1強化），自動模式會自動隨機選一個。BUFF 全隊共享，生效中顯示在技能格上方。</p><div id="dgSkillList"></div>' +
@@ -235,7 +235,7 @@ var FLOOR_MODS = [ /* 🎲 地牢也隨機：每關隨機抽一種層詞綴 */
   { ic: "⭐", name: "經驗層", desc: "經驗+50%", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1.5 },
   { ic: "🎁", name: "寶藏層", desc: "裝備/物品掉更勤 · 金幣+25%", foeSpd: 1, foeDmg: 1.05, gold: 1.25, xp: 1.15, equipEvery: 7, itemEvery: 10 }
 ];
-var DUNGEON_SPEED_BOOST = 0;   /* ⏱️ 地牢X0速：額外加速倍率是 0（零加速、不是凍結），dt 只乘 (1+0)，整體原速，主世界攻速移速兩倍不套用到地牢 */
+var DUNGEON_SPEED = 1;         /* ⏱️ 地牢速度用正常速度（2026-12-31）：倍率就是 1，不加速也不變慢；主世界攻速移速兩倍不套用到地牢 */
 var BASE_ATK_RATE = 0.42;      /* 🤖 自動攻擊不加速：自動模式普攻間隔固定這個原速，攻速強化／疾風BUFF都不會把自動攻擊變快（手動才吃那些加成） */
 var AUTO_CAST_INTERVAL = 0.65; /* 自動放技能也是原速節奏：一招一招隨機放，不連珠炮加速 */
 var SLOT_LABEL = { weapon: "武器", armor: "裝備", offhand: "副手", accessory: "飾品" };
@@ -570,10 +570,10 @@ function burst(x, y, color, n, spd) {
       life: rand(0.35, 0.85), t: 0, r: rand(2, 6), color: color });
   }
 }
-function ring(x, y, maxR, color) { S.rings.push({ x: x, y: y, r: 12, maxR: maxR, color: color, t: 0 }); }
+function ring(x, y, maxR, color) { if (S.rings.length < 40) S.rings.push({ x: x, y: y, r: 12, maxR: maxR, color: color, t: 0 }); } /* 特效上限不LAG */
 function text(x, y, str, color, big) {
   if (S.texts.length > 46) S.texts.shift();
-  S.texts.push({ x: x + rand(-14, 14), y: y - 26, str: str, color: color, t: 0, big: !!big });
+  if (S.texts.length < 60) S.texts.push({ x: x + rand(-14, 14), y: y - 26, str: str, color: color, t: 0, big: !!big }); /* 浮字上限不LAG */
 }
 function toast(t1, t2) {
   var box = $("dgToast");
@@ -1616,22 +1616,31 @@ function updateHud() {
 }
 
 /* ---------- 主迴圈／開關 ---------- */
+var _dgAcc = 0, _dgHudAt = 0;
 function loop(t) {
   if (!running) return;
   raf = requestAnimationFrame(loop);
-  var dt = Math.min(0.05, (t - lastT) / 1000 || 0.016) * (1 + DUNGEON_SPEED_BOOST); /* ⏱️ X0速：額外加速 0 倍，dt 不放大也不凍結 */
+  /* ⏱️ 地牢正常速度不加速也不LAG：固定步進 1/60 秒、倍率1；掉幀時補步追回正常速度（最多補5步防螺旋），
+     不會因為卡一下就整體變慢，也不會暴衝加速；HUD 每100ms 更新一次，DOM 不塞住主執行緒。 */
+  var frame = Math.min(0.12, (t - lastT) / 1000 || 0.016) * DUNGEON_SPEED;
   lastT = t;
-  if (S.state === "play") update(dt);
-  else {
-    /* 升級／死亡畫面時特效照跑，畫面不凍結 */
-    S.time += dt;
-    S.parts.forEach(function (pt) { pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; });
-    S.parts = S.parts.filter(function (pt) { return pt.t < pt.life; });
-    S.rings.forEach(function (r) { r.t += dt; r.r += (r.maxR - r.r) * dt * 7; });
-    S.rings = S.rings.filter(function (r) { return r.t < 0.55; });
+  _dgAcc += frame;
+  var step = 1 / 60, steps = 0;
+  while (_dgAcc >= step && steps < 5) {
+    _dgAcc -= step; steps++;
+    if (S.state === "play") update(step);
+    else {
+      /* 升級／死亡畫面時特效照跑，畫面不凍結 */
+      S.time += step;
+      S.parts.forEach(function (pt) { pt.t += step; pt.x += pt.vx * step; pt.y += pt.vy * step; });
+      S.parts = S.parts.filter(function (pt) { return pt.t < pt.life; });
+      S.rings.forEach(function (r) { r.t += step; r.r += (r.maxR - r.r) * step * 7; });
+      S.rings = S.rings.filter(function (r) { return r.t < 0.55; });
+    }
   }
+  if (steps >= 5) _dgAcc = 0; /* 落後太多直接捨棄積壓，不螺旋卡死 */
   draw();
-  updateHud();
+  if (t - _dgHudAt >= 100) { _dgHudAt = t; updateHud(); }
 }
 function musicWanted() {
   try {
@@ -1650,7 +1659,7 @@ function openDungeon() {
   setAutoUI(); /* 自動圖示與目前自動狀態同步 */
   var st = mainState();
   S.heroName = st.name || S.heroName || "你"; /* 地牢和主地圖共同：同一個角色 */
-  if (!running) { running = true; lastT = performance.now(); raf = requestAnimationFrame(loop); }
+  if (!running) { running = true; lastT = performance.now(); _dgAcc = 0; _dgHudAt = 0; raf = requestAnimationFrame(loop); }
   /* 地牢音樂用卡片同一套打怪曲；登入音樂先停，離開再接回 */
   try {
     if (window.__introMusicEl && !window.__introMusicEl.paused) window.__introMusicEl.pause();
