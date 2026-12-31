@@ -4696,7 +4696,7 @@ function systemsDetailHtml(){
    ["⚔️ 職業與戰鬥","五職業：君主、騎士、魔法師、妖精、黑暗妖精；六血盟每盟5人共30人，空位電腦補滿。攻速移速兩倍、自動／手動練功（F鍵或右下圖示）、自動索敵打怪殺人、半血撤退喝藥（開場100瓶）。最高Lv.100，50級後難練，血盟共享經驗（隊友平分30%池）。"],
    ["✨ 魔法與BUFF","魔法欄20格全自動施放：普攻、職業魔法、強襲、範圍魔法、藥水＋十種BUFF（戰意／守護／疾風／再生／暴擊／回魔／經驗／金幣／抗控／幸運）全隊共享不限距離。商店抽技能書學新魔法進欄自動放。"],
    ["🎁 裝備與強化","打怪掉武器／盔甲／副手／飾品（普通～神話六品質），自動撿起穿更好的；重覆裝備自動強化+1到+100，附加固定能力（暴擊／閃避／移速／攻速／魔力）。打倒電腦與玩家也會掉金幣裝備。"],
-   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；其他血盟自由加入北／南陣營（選陣營面板已縮小、換邊冷卻20秒），重生與傳飛都在自己主城。"],
+   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；<b>選陣營固定 15 對 15</b>：每邊三支血盟共15人，真人進場替代電腦位、換邊時玩家血盟替代目標邊一支全電腦血盟整盟換邊維持15對15（目標邊三盟都有真人則不能拆真人盟），選陣營面板縮小顯示每邊真人／電腦人數、換邊冷卻20秒，重生與傳飛都在自己主城。<b>遊戲視窗變小不互相擋、每個視窗右上角「－」可縮小成小標籤、點「＋」還原</b>（狀態／任務／時間／小地圖／選單／魔法欄／陣營與大視窗都可以）。"],
    ["🪙 金幣・符元・商店","金幣跨輪保留；地牢和主地圖都能打到符元（固定累積每滿300金幣掉落額掉1顆、BOSS多顆）。商店（B鍵）：金幣換符元1:100免稅、符元裝（武器60／盔甲50／副手40／飾品40符元、永久收藏重覆購買強化）、四種抽獎箱（金幣或符元付、壓住連抽）。神武只有商城（N鍵）現金賣、永久。"],
    ["🏠 盟屋與稅收","主村亞丁城鎮（地圖正中央）買盟屋8000金幣（血盟總金幣達8000自動集資）：回捲直接回主村、攻城在主村復活、全盟加成。奪城血盟收城堡稅（君主調0–20%、六村稅收每30秒分紅、君主雙份、自己血盟免稅；<b>得兩城後商店稅與六村稅都雙倍</b>）。回捲（H鍵）不讀秒瞬間滿血滿魔，持冠改回城（C鍵）。"],
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF隨機施放升級三選一。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
@@ -5397,7 +5397,7 @@ function musTrack(mode){
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
     var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
-     if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
+    if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
     a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
@@ -8461,6 +8461,36 @@ function computeDualSides(){
     maxHp:DUAL_CASTLE_HP,winner:-1,cannonT:0,_fxAt:0};
 }
 function dualSideCount(side){return dualSideFactions(side).length*5;} /* 該陣營人數（每盟 5 人） */
+/* ===== ⚔️ 選陣營 15 對 15・玩家替代電腦（2026-12-31）=====
+   雙城永遠 15 對 15：每邊固定三支血盟（3盟×5人）。開戰自動分邊三對三；
+   真人換邊時若目標邊已滿 15 人，不再變成 20 對 10——由目標邊一支
+   「全電腦血盟」被替代、整盟換到另一邊，玩家血盟進駐，維持 15 對 15。
+   目標邊三盟都有真人時不拆真人盟，提示已滿。真人進場本來就換掉一個電腦位，
+   陣營面板即時顯示每邊真人／電腦人數。 */
+function factionHumanCount(f){var n=0;if(typeof units!=="undefined")for(var i=0;i<units.length;i++)if(units[i].faction===f&&(units[i].isPlayer||units[i].human))n++;return n;}
+function dualHumanCount(side){var n=0;dualSideFactions(side).forEach(function(f){n+=factionHumanCount(f);});return n;}
+function dualBotCount(side){return Math.max(0,dualSideCount(side)-dualHumanCount(side));}
+function dualBalanceText(){return "北城 "+dualSideCount(0)+" 人（真人 "+dualHumanCount(0)+"＋電腦 "+dualBotCount(0)+"）對南城 "+dualSideCount(1)+" 人（真人 "+dualHumanCount(1)+"＋電腦 "+dualBotCount(1)+"）";}
+function dualRallyFaction(f,side){ /* 整盟傳飛到該邊主城王座大廳列隊（血量不重置、抱冠先掉） */
+  units.forEach(function(u){if(u.faction===f)crownCarrierDrop(u,"換陣營");});
+  units.forEach(function(u){
+    if(u.faction!==f)return;
+    u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;u.retreat=false;u.fleeing=false;
+    if(u.alive){var rp=dualRallyPos(u);u.x=rp.x;u.y=rp.y;u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;
+      burst(u.x,u.y,side===0?"#ffd75e":"#c4b5fd",12,130,{vz:140});}
+  });}
+function dualRebalanceSides(side,north,south){ /* 舊快照人數失衡時拉回 15 對 15：只搬全電腦自由盟，不拆城主與真人盟 */
+  var guard=0;
+  while(guard++<6){
+    var c0=0,c1=0;side.forEach(function(s){if(s===0)c0++;else c1++;});
+    if(c0===3&&c1===3)break;
+    var from=c0>3?0:1,to=1-from,moved=false;
+    for(var f=0;f<6;f++){
+      if(side[f]!==from||f===north||f===south)continue;
+      if(factionHumanCount(f)>0)continue;
+      side[f]=to;moved=true;break;}
+    if(!moved)break;}
+  return side;}
 function dualJoinSide(f,side,byUnit){ /* 自由加入陣營：全盟換邊並傳飛到新陣營主城王座大廳（血量不重置） */
   if(!dualActive()||f<0||f>=6||(side!==0&&side!==1))return false;
   var mine=byUnit&&byUnit.isPlayer;
@@ -8474,18 +8504,25 @@ function dualJoinSide(f,side,byUnit){ /* 自由加入陣營：全盟換邊並傳
   if(now<DUAL_JOIN_CD[f]){
     if(mine)feed("⏳ 剛換過陣營 — "+Math.ceil((DUAL_JOIN_CD[f]-now)/1000)+" 秒後可再自由換邊");
     return false;}
+  /* 15 對 15：目標邊已滿三盟（15人）時，玩家替代電腦——找目標邊一支全電腦自由盟整盟換到另一邊 */
+  var swapF=-1;
+  if(dualSideFactions(side).length>=3){
+    var cands=dualSideFactions(side).filter(function(x){return x!==DUAL.north&&x!==DUAL.south&&x!==f&&factionHumanCount(x)===0;});
+    if(!cands.length){
+      if(mine)feed("⚔️ "+dualCastleName(side)+"陣營已滿 15 人且三支血盟都有真人玩家 — 不能拆真人盟換邊，維持 15 對 15；等有人換邊或下一輪再選");
+      return false;}
+    swapF=cands[0];}
   DUAL_JOIN_CD[f]=now+20000;
-  units.forEach(function(u){if(u.faction===f)crownCarrierDrop(u,"換陣營");}); /* 抱冠者換邊先掉王冠，不能帶冠傳飛 */
+  if(swapF>=0)DUAL_JOIN_CD[swapF]=now+20000; /* 被替代的電腦盟同冷卻，不來回跳 */
   DUAL.side[f]=side;
-  units.forEach(function(u){
-    if(u.faction!==f)return;
-    u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;u.retreat=false;u.fleeing=false;
-    if(u.alive){var rp=dualRallyPos(u);u.x=rp.x;u.y=rp.y;u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;
-      burst(u.x,u.y,side===0?"#ffd75e":"#c4b5fd",12,130,{vz:140});}
-  });
+  if(swapF>=0)DUAL.side[swapF]=1-side;
+  dualRallyFaction(f,side);
+  if(swapF>=0)dualRallyFaction(swapF,1-side);
   if(player&&joined&&player.faction===f){var pp=iso(player.x,player.y);cam.x=pp.x;cam.y=pp.y;}
-  feed("🛡️ "+FACTIONS[f].name+" 自由加入"+dualCastleName(side)+"陣營！現在北城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）— 全盟已傳飛到"+dualCastleName(side)+"主城王座大廳，攻打"+dualCastleName(1-side)+"搶王冠！");
-  addBlock("自由加入陣營",FACTIONS[f].name+"加入"+dualCastleName(side)+"陣營｜北城 "+dualSideCount(0)+" 人對南城 "+dualSideCount(1)+" 人",false);
+  feed("🛡️ "+FACTIONS[f].name+" 自由加入"+dualCastleName(side)+"陣營！⚔️ 15 對 15："+dualBalanceText()+"（北城 "+dualSideNames(0)+"；南城 "+dualSideNames(1)+"）"
+    +(swapF>=0?" — 玩家替代電腦：全電腦的"+FACTIONS[swapF].name+"被替代、整盟換到"+dualCastleName(1-side)+"邊，維持 15 對 15":"")
+    +"。全盟已傳飛到"+dualCastleName(side)+"主城王座大廳，攻打"+dualCastleName(1-side)+"搶王冠！");
+  addBlock("選陣營15對15",FACTIONS[f].name+"加入"+dualCastleName(side)+"陣營"+(swapF>=0?"（玩家替代電腦盟"+FACTIONS[swapF].name+"）":"")+"｜"+dualBalanceText(),false);
   if(typeof updateDualPick==="function")updateDualPick(true);
   updateHUD(true);
   return true;
@@ -8502,7 +8539,7 @@ var _dualPickSig="";
 function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯示，自由加入北城／南城 */
   var bar=$("dualPick");if(!bar)return;
   var show=!!(joined&&player&&dualActive());
-  var sig=show?DUAL.side.join("")+"|"+DUAL.north+DUAL.south+"|"+BOTH_CITY_F+"|"+player.faction+"|"+
+  var sig=show?DUAL.side.join("")+"|"+DUAL.north+DUAL.south+"|"+BOTH_CITY_F+"|"+player.faction+"|h"+dualHumanCount(0)+","+dualHumanCount(1)+"|"+
     Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000)):"hide";
   if(!force&&sig===_dualPickSig)return;
   _dualPickSig=sig;
@@ -8511,11 +8548,12 @@ function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯
   var mySide=dualSideOf(player.faction),isOwner=player.faction===DUAL.north||player.faction===DUAL.south;
   var cd=Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000));
   var lab=$("dualPickLabel");
-  if(lab)lab.textContent=isOwner?"🏰 "+(mySide===0?"北":"南")+"城主 · 選陣營"
-    :"🛡️ 陣營 · "+(mySide===0?"北城":"南城")+"邊"+(cd>0?" · 冷卻"+cd+"秒":""); /* 選陣營選項縮小：短標籤不擋畫面 */
+  if(lab)lab.textContent=(isOwner?"🏰 "+(mySide===0?"北":"南")+"城主":"🛡️ "+(mySide===0?"北城":"南城")+"邊")
+    +" · 15對15"+(cd>0?" · 冷卻"+cd+"秒":""); /* 選陣營 15 對 15：短標籤不擋畫面 */
   [0,1].forEach(function(sd){
     var b=$(sd===0?"dualJoinNorth":"dualJoinSouth");if(!b)return;
-    b.textContent=(sd===0?"👑 北城":"🏰 南城")+" "+dualSideCount(sd)+"人"+(mySide===sd?" ✓":""); /* 縮小按鈕文字 */
+    b.textContent=(sd===0?"👑北城":"🏰南城")+" "+dualSideCount(sd)+"人·真人"+dualHumanCount(sd)+(mySide===sd?" ✓":"");
+    b.title=dualCastleName(sd)+"陣營 "+dualSideCount(sd)+" 人（真人 "+dualHumanCount(sd)+"＋電腦 "+dualBotCount(sd)+"，"+dualSideNames(sd)+"）；選陣營固定 15 對 15，換邊時玩家替代一支全電腦血盟維持人數";
     b.classList.toggle("on",mySide===sd);
     b.disabled=isOwner||mySide===sd||cd>0;
     b.setAttribute("aria-pressed",mySide===sd?"true":"false");
@@ -8540,13 +8578,14 @@ function dualPayload(){return DUAL?[DUAL.north,DUAL.south,DUAL.side.slice(),
   [Math.round(DUAL.score[0]*10)/10,Math.round(DUAL.score[1]*10)/10],
   [Math.round(DUAL.hp[0]),Math.round(DUAL.hp[1])],DUAL.winner,crownDropsPayload(),
   [BOTH_CITY_F,BOTH_CITY_SIDE]]:null;} /* 雙城持有同步：得兩城/稅金雙倍/英雄 */
-function applyDualPayload(a){ /* 房主/快照陣營歸屬覆蓋本地推導（自由加入、人數不強制平均），不傳送、不跳位 */
+function applyDualPayload(a){ /* 房主/快照陣營歸屬覆蓋本地推導（選陣營固定 15 對 15），不傳送、不跳位 */
   if(!Array.isArray(a)||a.length<6)return false;
   var north=Math.floor(Number(a[0])),south=Math.floor(Number(a[1]));
   if(!(north>=0&&north<6&&south>=0&&south<6&&north!==south))return false;
   if(!Array.isArray(a[2])||a[2].length!==6)return false;
   var side=a[2].map(function(v){return Number(v)===1?1:0;});
   if(side[north]!==0||side[south]!==1)return false; /* 兩位城主固定守自己的城，其餘自由加入 */
+  dualRebalanceSides(side,north,south); /* 15 對 15：舊版失衡快照只搬全電腦盟拉回三對三 */
   DUAL={north:north,south:south,side:side,
     score:[Math.max(0,Number(a[3]&&a[3][0])||0),Math.max(0,Number(a[3]&&a[3][1])||0)],
     hp:[clamp(Number(a[4]&&a[4][0])||0,0,DUAL_CASTLE_HP),clamp(Number(a[4]&&a[4][1])||0,0,DUAL_CASTLE_HP)],
@@ -8731,8 +8770,8 @@ function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分�
   SIEGE_CARS=[]; /* 攻城車退場 */
   startDualWar();
   announce("⚔️ 攻城結束！雙城對戰 3 分鐘 · 互相搶王冠",
-    "北城·亞丁城（"+dualSideNames(0)+"）對南城·艾爾摩城（"+dualSideNames(1)+"）— 其他血盟自由加入陣營！雙方在自己主城重生與傳飛，破對方外城門→內城門→打破守護塔，王冠掉地上撿起抱回自己主城王座獲勝",true);
-  feed("⚔️ 雙城對戰開始：北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。其他血盟自由加入陣營（電腦自由選邊加入人少的一邊、真人點左下陣營鈕隨時換邊）；兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，城門關閉要打破才能進；雙城互相搶王冠：打破對方守護塔王冠掉地上可以撿，撿起抱回自己主城王座獲勝，守方撿回自己王冠守護塔半血重建，抱冠者陣亡王冠掉原地、不能傳飛；雙方重生和傳飛都在自己主城，時間到比比分；擊殺敵邊 +10 分；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
+    "⚔️ 15 對 15：北城·亞丁城（"+dualSideNames(0)+"）對南城·艾爾摩城（"+dualSideNames(1)+"），玩家替代電腦維持每邊15人！雙方在自己主城重生與傳飛，破對方外城門→內城門→打破守護塔，王冠掉地上撿起抱回自己主城王座獲勝",true);
+  feed("⚔️ 雙城對戰開始：北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。選陣營固定 15 對 15（每邊三盟、真人進場替代電腦位、換邊時玩家血盟替代一支全電腦血盟維持 15 對 15，真人點左下陣營鈕換邊）；兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，城門關閉要打破才能進；雙城互相搶王冠：打破對方守護塔王冠掉地上可以撿，撿起抱回自己主城王座獲勝，守方撿回自己王冠守護塔半血重建，抱冠者陣亡王冠掉原地、不能傳飛；雙方重生和傳飛都在自己主城，時間到比比分；擊殺敵邊 +10 分；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
   if(player&&joined)feed("🛡️ 你在"+(dualSideOf(player.faction)===0?"北城":"南城")+"陣營：盟友 "+dualSideNames(dualSideOf(player.faction))+"，目標攻打"+dualCastleName(1-dualSideOf(player.faction))+"！"+
     (player.faction===DUAL.north||player.faction===DUAL.south?"你是城主，守自己的城。":"想換邊點左下「加入北城／加入南城」自由加入另一陣營（全盟一起換）。")+"陣亡重生與回捲傳飛都在自己主城王座大廳滿血");
   addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"），其他血盟自由加入陣營",false);

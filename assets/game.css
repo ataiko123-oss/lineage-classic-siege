@@ -2517,3 +2517,114 @@ body #hnBadge{left:auto!important;right:6px!important;transform:none!important;
  top:calc(402px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:18!important}
 @media (orientation:landscape) and (max-height:560px){
  body #hnBadge{top:calc(302px + env(safe-area-inset-top,0px))!important}}
+
+/* ===== 🪟 遊戲視窗變小不要互相擋＋視窗可以縮小（2026-12-31）=====
+   分區固定、整體縮小：左欄狀態/金幣/三段時間/任務，右欄小地圖/選單/獎勵，
+   左下陣營/量測/天氣，右下回捲/商店/公頻/回城，底部魔法欄讓出左右欄，
+   中央只留計時/人數/公告走廊。大視窗寬度上限下修、內容捲動。
+   每個視窗右上角「－」可縮小成小標籤（樣式在 index 視窗管理器），點「＋」還原。 */
+#hud #playerBars{width:188px;padding-left:42px;top:calc(6px + env(safe-area-inset-top,0px));left:6px}
+#portrait{width:36px;height:36px;font-size:19px}
+#pNameLine{font-size:10.5px;line-height:14px}
+.pbar2{height:11px}.pbar2.mp{height:7px}.pbar2 span{line-height:11px;font-size:8.5px}.pbar2.mp span{line-height:7px}
+#goldChip{left:48px;top:calc(46px + env(safe-area-inset-top,0px));font-size:11px;padding:1px 0}
+#phaseClock{left:6px;top:calc(70px + env(safe-area-inset-top,0px));gap:3px;font-size:10px}
+#phaseClock .pcSeg{padding:2px 5px}
+#hud #questTrack:not(.hudHidden){top:calc(100px + env(safe-area-inset-top,0px));left:6px;width:184px;max-height:112px;padding:5px 30px 6px 7px;font-size:11px;line-height:1.45}
+#hud #questShow:not([hidden]){top:calc(100px + env(safe-area-inset-top,0px));left:6px}
+#maintBanner{top:calc(220px + env(safe-area-inset-top,0px));left:6px;width:184px;max-width:184px;padding:5px 8px}
+#miniWrap{right:6px;top:calc(6px + env(safe-area-inset-top,0px));width:88px}
+#miniMap{width:88px;height:88px}
+#miniZone{max-width:88px;font-size:9.5px;padding:1px 6px}
+#hud #mmoMenu{right:6px;top:calc(122px + env(safe-area-inset-top,0px));width:100px;gap:3px}
+#hud #mmoMenu button{min-height:30px!important;padding:3px 1px!important;font-size:10.5px!important}
+body #hnBadge{right:6px;top:calc(302px + env(safe-area-inset-top,0px))!important;width:84px;font-size:10.5px;padding:5px 3px}
+#dualPick{left:6px;bottom:calc(242px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(164px,46vw);padding:3px 4px 4px}
+.dualPickBtns button{min-height:30px;font-size:10px}
+#perfChip{left:6px;bottom:calc(206px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:200px;font-size:10px}
+#weatherChip{left:6px;bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;max-width:200px;font-size:10px}
+#recallBtn,#shopBtn,#castleBtn{right:6px;width:112px;min-height:34px;padding:6px 4px;font-size:12px}
+#recallBtn{bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#shopBtn{bottom:calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatBar,#chatBar:not(.min){right:6px;bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#chatBar.min{width:112px}#chatMini{min-height:34px}
+#castleBtn{bottom:calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#autoBadge{right:124px;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:48px!important;height:48px}
+#danmaku{right:6px;bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(300px,36vw);height:56px}
+#magicBar{left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 360px));max-width:calc(100vw - 360px);bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#magicBar #magicSlots{max-width:100%;margin:0 auto}
+#magicBar .mslot{width:34px;height:34px}
+#magicBar .mslot .mic{font-size:14px}
+#magicBar .mslot .mname{font-size:7px}
+.eslot{width:44px;min-height:30px}
+#equipSum,#magicCap{font-size:9px;max-width:min(520px,calc(100vw - 360px))}
+#buffBar{min-height:16px;margin:1px 0 2px}
+#centerWin .card{width:min(660px,calc(100vw - 16px));max-height:calc(100svh - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#worldMap .wmCard{width:min(620px,calc(100vw - 16px));max-height:calc(100svh - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#lwCard,#hnCard,.dgCard{width:min(620px,calc(100vw - 16px))!important;max-height:calc(100svh - 16px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:980px){
+ #magicBar{left:6px;transform:none;width:min(500px,calc(100vw - 190px));max-width:calc(100vw - 190px)}
+ #equipSum,#magicCap{max-width:calc(100vw - 190px)}
+ #danmaku{width:min(260px,38vw)}
+}
+@media (max-width:760px){
+ #hud #playerBars{width:164px;padding-left:38px}
+ #portrait{width:32px;height:32px;font-size:17px}
+ #goldChip{left:44px;top:calc(42px + env(safe-area-inset-top,0px));font-size:10.5px}
+ #phaseClock{top:calc(66px + env(safe-area-inset-top,0px));font-size:9.5px}
+ #hud #questTrack:not(.hudHidden){top:calc(94px + env(safe-area-inset-top,0px));width:158px;max-height:92px;font-size:10.5px}
+ #hud #questShow:not([hidden]){top:calc(94px + env(safe-area-inset-top,0px))}
+ #maintBanner{top:calc(194px + env(safe-area-inset-top,0px));width:158px;max-width:158px}
+ #netChip{left:50%;right:auto;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));max-width:118px;font-size:9px;text-align:center}
+ #ticker{left:50%;right:auto;transform:translateX(-50%);top:calc(32px + env(safe-area-inset-top,0px));max-width:170px;font-size:9.5px;text-align:center}
+ #miniWrap{width:64px}#miniMap{width:64px;height:64px}#miniZone{max-width:64px;font-size:9px}
+ #hud #mmoMenu{top:calc(92px + env(safe-area-inset-top,0px));width:92px}
+ #hud #mmoMenu button{min-height:30px!important;font-size:10px!important}
+ body #hnBadge{top:calc(268px + env(safe-area-inset-top,0px))!important;width:76px}
+ #dualPick{bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(152px,44vw)}
+ #perfChip{bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:170px}
+ #weatherChip{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;max-width:170px}
+ #recallBtn,#shopBtn,#castleBtn{width:100px;min-height:34px;font-size:11.5px}
+ #chatBar.min{width:100px}
+ #autoBadge{right:6px;bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:46px!important;height:46px}
+ #danmaku{bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(220px,56vw);height:42px}
+ #magicBar{left:6px;transform:none;width:calc(100vw - 118px);max-width:calc(100vw - 118px)}
+ #magicBar .mslot{width:calc((100vw - 142px)/10);height:32px}
+ #equipSum,#magicCap{display:none!important}
+ .eslot{width:38px;min-height:27px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #hud #playerBars{width:172px;padding-left:38px}
+ #portrait{width:32px;height:32px;font-size:17px}
+ #goldChip{left:44px;top:calc(42px + env(safe-area-inset-top,0px));font-size:10.5px}
+ #phaseClock{top:calc(64px + env(safe-area-inset-top,0px));font-size:9.5px}
+ #hud #questTrack:not(.hudHidden){top:calc(90px + env(safe-area-inset-top,0px));width:164px;max-height:86px;font-size:10.5px}
+ #hud #questShow:not([hidden]){top:calc(90px + env(safe-area-inset-top,0px))}
+ #maintBanner{top:calc(184px + env(safe-area-inset-top,0px));width:164px;max-width:164px}
+ #miniWrap{width:56px}#miniMap{width:56px;height:56px}#miniZone{max-width:56px;font-size:9px}
+ #hud #mmoMenu{top:calc(82px + env(safe-area-inset-top,0px));width:92px}
+ #hud #mmoMenu button{min-height:26px!important;font-size:10px!important}
+ body #hnBadge{right:104px;top:calc(82px + env(safe-area-inset-top,0px))!important;width:76px}
+ #dualPick{bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(152px,36vw)}
+ #perfChip{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:150px}
+ #weatherChip{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;max-width:150px}
+ #recallBtn,#shopBtn,#castleBtn{width:96px;min-height:30px;font-size:11px}
+ #recallBtn{bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #shopBtn{bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #chatBar,#chatBar:not(.min){bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #chatBar.min{width:96px}#chatMini{min-height:30px}
+ #castleBtn{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #autoBadge{right:108px;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:44px!important;height:44px}
+ #danmaku{right:108px;bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(240px,34vw);height:42px}
+ #magicBar{left:50%;transform:translateX(-50%);width:auto;max-width:calc(100vw - 380px)}
+ #magicBar .mslot{width:30px;height:30px}
+}
+@media (max-width:760px){
+ /* 人數牌移右欄獎勵徽章下方、提示字手機不顯示：不壓左上狀態/任務視窗 */
+ #netChip{left:auto;right:6px;transform:none;top:calc(316px + env(safe-area-inset-top,0px));width:92px;max-width:92px;font-size:9px;line-height:1.35;text-align:center}
+ #ticker{display:none!important}
+}
+
+/* 自動功能左中半透明（2027-01-01）：左側置中、半透明不擋畫面、可點切換 */
+#autoBadge{left:6px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:52px!important;height:52px!important;border-radius:50%!important;opacity:.55!important;background:rgba(10,26,18,.45)!important;pointer-events:auto!important;z-index:7!important}
+#autoBadge:active{opacity:.9!important}
