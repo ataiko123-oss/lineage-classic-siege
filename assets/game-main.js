@@ -1867,7 +1867,7 @@ function applySavedEquip(u,arr){ /* 把本機/雲端同步的裝備穿回角色�
   if(!u||!Array.isArray(arr)||typeof EQUIP_SLOTS==="undefined")return;
   var cur=null;try{cur=encodeEquip(u);}catch(e){}
   u.equip=decodeEquip(mergeEquipArr(cur,arr));}
-function sanitizeLW(d){ /* 天堂W系統記錄（變身卡/娃娃/收藏/強化/卷軸）同步用清理 */
+function sanitizeLW(d){ /* 天堂M系統記錄（變身卡/娃娃/收藏/強化/卷軸）同步用清理 */
   if(!d||typeof d!=="object")return null;
   function bag(o){var out={};if(o&&typeof o==="object")Object.keys(o).slice(0,60).forEach(function(k){
     if(/^[0-5]-[0-3]$/.test(k))out[k]=Math.max(0,Math.min(9999,Math.floor(Number(o[k])||0)));});
@@ -2513,7 +2513,7 @@ function renderSyncUI(){
       (typeof crownHolder!=="undefined"&&crownHolder>=0)?"👑 奪冠守城":
       (typeof phase!=="undefined"&&phase===2)?"⚔️ 攻城階段":"🌿 野外階段";
     var musicTxt2=(typeof MUSIC_LABEL!=="undefined"&&typeof musicMode!=="undefined")?MUSIC_LABEL[musicMode]:"🎵 音樂";
-    if(window.__introOpen)musicTxt2="🎬 開場音樂天W風攻城史詩《中世紀重金屬》（固定四段：野外管弦／攻城戰鼓／奪冠合唱只有奪冠隊伍聽得到／榮耀管弦，固定後不再改變）";
+    if(window.__introOpen)musicTxt2="🎬 開場音樂暗黑哥德攻城史詩《中世紀重金屬》（固定四段：野外管弦／攻城戰鼓／奪冠合唱只有奪冠隊伍聽得到／榮耀管弦，固定後不再改變）";
     gs.innerHTML="👥 上線人數：真人 "+(typeof netHumans!=="undefined"?netHumans:0)+" 人<br>"+
       "📈 記錄自動同步（不用同步碼）："+syncMsg+"<br>"+
       "♾️ 永遠只有一局循環（第 "+(typeof matchDisp==="function"?matchDisp():1)+" 局，玩家隨時加入）· "+phaseTxt+
@@ -4730,10 +4730,11 @@ function systemsDetailHtml(){
    ["🏠 盟屋與稅收","主村亞丁城鎮（地圖正中央）買盟屋8000金幣（血盟總金幣達8000自動集資）：回捲直接回主村、攻城在主村復活、全盟加成。奪城血盟收城堡稅（君主調0–20%、六村稅收每30秒分紅、君主雙份、自己血盟免稅）。回捲（H鍵）不讀秒瞬間滿血滿魔，持冠改回城（C鍵）。"],
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF隨機施放升級三選一。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
    ["👑 VIP與贊助","贊助累計符元升VIP1–VIP10（門檻10～500符元），每級經驗／金幣／攻擊生命／藥水加成與稅收優惠，升級禮包只領一次；買商城神武得VVIP再疊加。贊助與收費投票（Y鍵）優先扣持有符元、不足金幣兌換。"],
+   ["🔨 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）＋製作黑鋼武器／龍鱗盔甲／血盟徽章／強化卷軸包（J鍵、主畫面右上🔨製作），製作等級永久收藏、攻擊生命加成實際套用到角色；血盟攻城、世界王、狩獵場照常。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場。"],
-   ["🎵 音樂音效","固定四段天W風史詩重混音：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦，天W風重擊音效小於音樂、有人聲播報。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
+   ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG","解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
-   ["⌨️ 快捷鍵","空白/Q順移 · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · G系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
+   ["⌨️ 快捷鍵","空白/Q順移 · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
   return '<div style="text-align:left;line-height:1.65;font-size:13.5px">'
    +'<p style="margin:0 0 8px;color:#ffe9a8;font-weight:900">目前：'+phaseTxt+' · 真人 '+siegeHumanCount()+' 人 · '+mercTxt+'</p>'
@@ -5345,11 +5346,11 @@ function labelScale(){return clamp(.62/zoomF(),1.2,2.35);} /* 遠景下名牌/�
 /* ================= 階段過場動畫：攻城開始／奪冠／結算／下一輪（電影式黑邊＋徽章＋標題＋音樂標示，不擋操作） =================
    有人聲：四段真實樂器音樂＋錄音感音效＋合唱吶喊與中文播報（下方 sfx 引擎）。 */
 var ptQueue=[],ptBusy=false,ptLastKind="",ptLastAt=0;
-var PT_MUSIC={hunt:"♪ 天W風野外史詩《亞丁原野》重混音（固定一首，不再改變）",next:"♪ 天W風野外史詩《亞丁原野》重混音（固定一首，不再改變）",
- siege:"♪ 天W風攻城史詩《中世紀重金屬》重混音（固定一首，不再改變）",crown:"♪ 天W風奪冠史詩《王冠凱旋》重混音（固定一首，只有奪冠隊伍聽得到）",post:"♪ 天W風榮耀史詩《城牆凱旋》重混音（固定一首）",settle:"♪ 天W風榮耀史詩《城牆凱旋》重混音（固定一首，結算）"};
+var PT_MUSIC={hunt:"♪ 暗黑哥德野外史詩《亞丁原野》重混音（固定一首，不再改變）",next:"♪ 暗黑哥德野外史詩《亞丁原野》重混音（固定一首，不再改變）",
+ siege:"♪ 暗黑哥德攻城史詩《中世紀重金屬》重混音（固定一首，不再改變）",crown:"♪ 暗黑哥德奪冠史詩《王冠凱旋》重混音（固定一首，只有奪冠隊伍聽得到）",post:"♪ 暗黑哥德榮耀史詩《城牆凱旋》重混音（固定一首）",settle:"♪ 暗黑哥德榮耀史詩《城牆凱旋》重混音（固定一首，結算）"};
 function ptMusicLabel(kind){ /* 顯示隨機選到的實際曲目 */
   if(kind==="crown"&&typeof isChampionTeam==="function"&&!isChampionTeam())
-    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 天W風野外史詩《亞丁原野》重混音（攻城結束雙城對戰；天W風榮耀史詩《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 天W風攻城史詩《中世紀重金屬》重混音（天W風奪冠史詩只有奪冠隊伍聽得到）";
+    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 暗黑哥德野外史詩《亞丁原野》重混音（攻城結束雙城對戰；暗黑哥德榮耀史詩《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 暗黑哥德攻城史詩《中世紀重金屬》重混音（暗黑哥德奪冠史詩只有奪冠隊伍聽得到）";
   return "♪ "+(MUSIC_LABEL[musicMode]||PT_MUSIC[kind]||"音樂播放中");
 }
 function playTransition(kind,title,sub,icon){window.__ptSince=Date.now();
@@ -5398,8 +5399,8 @@ var musicOn=GAME_SETTINGS.musicOn!==false; /* 自動存檔的音樂設定，下�
 var musicUnlocked=false; /* 手動關閉開場（使用者手勢）後解鎖：未加入前登入畫面也依階段播野外/攻城/奪冠/奪冠後音樂 */
 var musicMode="hunt"; /* hunt=野外田野風 siege2=攻城重金屬 crown=奪冠史詩風 victory=攻城結束榮耀風 */
 var MUSIC_VOL={hunt:.66,siege2:.70,crown:.82,victory:.68}; /* 奪冠史詩風最大聲 */ /* 音樂音量大於音效（音效上限.30、預設.20） */
-var MUSIC_LABEL={hunt:"🎻 天W風野外史詩《亞丁原野》管弦重混音（固定一首・真實樂器）",siege2:"⚔️ 天W風攻城史詩《中世紀重金屬》戰鼓低頻重混音（固定一首）",crown:"👑 天W風奪冠史詩《王冠凱旋》管弦合唱重混音（固定一首・只有奪冠血盟聽得到）",victory:"🏰 天W風榮耀史詩《城牆凱旋》管弦合唱重混音（固定一首・攻城結束雙城對戰＋結算）"};
-var MUSIC_SRC={hunt:"assets/music-w-field.mp3",siege2:"assets/music-w-siege.mp3",crown:"assets/music-w-crown.mp3",victory:"assets/music-w-victory.mp3"};
+var MUSIC_LABEL={hunt:"🎻 暗黑哥德野外史詩《亞丁原野》管弦重混音（固定一首・真實樂器）",siege2:"⚔️ 暗黑哥德攻城史詩《中世紀重金屬》戰鼓低頻重混音（固定一首）",crown:"👑 暗黑哥德奪冠史詩《王冠凱旋》管弦合唱重混音（固定一首・只有奪冠血盟聽得到）",victory:"🏰 暗黑哥德榮耀史詩《城牆凱旋》管弦合唱重混音（固定一首・攻城結束雙城對戰＋結算）"};
+var MUSIC_SRC={hunt:"assets/music-d4-field.mp3",siege2:"assets/music-d4-siege.mp3",crown:"assets/music-d4-crown.mp3",victory:"assets/music-d4-victory.mp3"};
 var MUSIC_FIXED={hunt:"hunt",siege:"siege2",crown:"crown",post:"victory",victory:"victory"};
  /* 🎵 四段固定後不再改變：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，每段就這一首；
     奪冠史詩風與攻城結束榮耀風（雙城對戰時）只有奪冠血盟聽得到，其他血盟攻城聽重金屬、攻城結束聽田野風。
@@ -5538,10 +5539,10 @@ function sfxLoadRec(){
   if(typeof slowNet==="function"&&slowNet()&&!sfxLoadRec._deferred){ /* 慢網路：音效包延後載，音樂與遊戲先跑；載入前用合成備援音效 */
     sfxLoadRec._deferred=true;setTimeout(sfxLoadRec,15000);return;}
   SFX_REC_LOADING=true;
-  try{fetch("assets/sfx-w-sprite.mp3").then(function(r){return r.arrayBuffer();})
+  try{fetch("assets/sfx-d4-sprite.mp3").then(function(r){return r.arrayBuffer();})
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_REC=buf;}).catch(function(){SFX_REC_LOADING=false;});
-    fetch("assets/sfx-w-fanfare.mp3").then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
+    fetch("assets/sfx-d4-fanfare.mp3").then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_FANFARE=buf;}).catch(function(){});}catch(e){SFX_REC_LOADING=false;}
 }
@@ -5551,10 +5552,10 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
     sfxCtx=new AC();
-    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol*.68:0; /* 天W風重擊：刀劍破門更有重量，仍小於音樂 */
+    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol*.68:0; /* 暗黑哥德重擊：刀劍破門更有重量，仍小於音樂 */
     var comp=sfxCtx.createDynamicsCompressor();
     comp.threshold.value=-26;comp.knee.value=30;comp.ratio.value=12;comp.attack.value=.004;comp.release.value=.24;
-    var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=7600;soft.Q=.35; /* 天W風金屬刃口與魔法尾音清楚、不刺耳 */
+    var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=7600;soft.Q=.35; /* 暗黑哥德金屬刃口與魔法尾音清楚、不刺耳 */
     sfxMaster.connect(soft);soft.connect(comp);comp.connect(sfxCtx.destination);
     /* 天堂W大廳殘響：音效送入程式合成殘響，刀劍魔法更有空間感 */
     try{var _vl=Math.floor(sfxCtx.sampleRate*.9) /* 音效殘響縮短省 CPU 不卡頓 */,_vir=sfxCtx.createBuffer(2,_vl,sfxCtx.sampleRate);
@@ -5562,7 +5563,7 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
         for(var _vi=0;_vi<_vl;_vi++)_vd[_vi]=(fixed01()*2-1)*Math.pow(1-_vi/_vl,2.8);}
       var _verb=sfxCtx.createConvolver();_verb.buffer=_vir;
       var _vg=sfxCtx.createGain();_vg.gain.value=.5;
-      sfxVerbSend=sfxCtx.createGain();sfxVerbSend.gain.value=.30; /* 天W風石城大廳殘響 */
+      sfxVerbSend=sfxCtx.createGain();sfxVerbSend.gain.value=.30; /* 暗黑哥德石城大廳殘響 */
       sfxVerbSend.connect(_verb);_verb.connect(_vg);_vg.connect(sfxMaster);}catch(e2){}
     var len=sfxCtx.sampleRate;sfxNoiseBuf=sfxCtx.createBuffer(1,len,sfxCtx.sampleRate);
     var d=sfxNoiseBuf.getChannelData(0);
@@ -5575,12 +5576,12 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
 function sfxPersist(){try{localStorage.setItem("lineage-siege-sfx-vol",String(sfxVol));
   localStorage.setItem("lineage-siege-sfx-on",sfxOn?"1":"0");}catch(e){}
   if(typeof saveSettings==="function")saveSettings();} /* 音效設定自動存檔 */
-function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol*.68:0;} /* 天W風重擊音效 */
+function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol*.68:0;} /* 暗黑哥德重擊音效 */
 function sfxSetVol(v){sfxVol=clamp(v,0,.30); /* 音效小於音樂聲 */if(sfxVol>0)sfxOn=true;sfxPersist();sfxInit();sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();}
 function sfxToggle(){sfxOn=!sfxOn;sfxPersist();if(sfxOn)sfxInit();else{voiceClipStop();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();
-  feed(sfxOn?"🔊 天W風重擊音效開啟（黑鋼刀劍／破門低頻／弓箭／魔法火焰冰雷／金幣＋號角合唱吶喊人聲＋中文播報，與史詩管弦音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
+  feed(sfxOn?"🔊 暗黑哥德重擊音效開啟（黑鋼刀劍／破門低頻／弓箭／魔法火焰冰雷／金幣＋號角合唱吶喊人聲＋中文播報，與史詩管弦音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
 document.addEventListener("pointerdown",function(){ /* 自動允許：首次觸碰即解鎖音樂/音效＋防熄屏，不用另外確認（開場動畫仍須手動按關閉） */
   musicUnlocked=true;sfxInit();voicePreload();if(musicOn&&!paused)startMusic();autoAllowWakeLock();});
 document.addEventListener("keydown",function(){musicUnlocked=true;sfxInit();if(musicOn&&!paused)startMusic();});
@@ -5763,8 +5764,8 @@ function voicePick(){
 try{if(window.speechSynthesis){voicePick();speechSynthesis.onvoiceschanged=voicePick;}}catch(e){}
 /* 📢 公告人聲錄音檔（預錄男聲短句，assets/voice-*.mp3）：重要公告直接播錄音，
    不依賴裝置語音；沒有對應錄音的動態公告（血盟名等）才用下方裝置中文男聲唸（優先台灣男聲、無男聲壓低音調）。 */
-var VOICE_CLIPS={siege:"assets/w-voice-siege.mp3",crown:"assets/w-voice-crown.mp3",gate:"assets/w-voice-gate.mp3",
-  settle:"assets/w-voice-settle.mp3",next:"assets/w-voice-next.mp3",post:"assets/w-voice-post.mp3"};
+var VOICE_CLIPS={siege:"assets/d4-voice-siege.mp3",crown:"assets/d4-voice-crown.mp3",gate:"assets/d4-voice-gate.mp3",
+  settle:"assets/d4-voice-settle.mp3",next:"assets/d4-voice-next.mp3",post:"assets/d4-voice-post.mp3"};
 var voiceClipEls={},voiceClipNow=null;
 function voiceClipKey(text){
   text=String(text||"");
@@ -6228,11 +6229,12 @@ function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔�
   u.bonusSpd=Math.min(.30,bSpd);u.bonusAspd=Math.min(.35,bAspd);u.bonusMp=Math.min(400,Math.round(bMp));
   var sq=Math.sqrt(progTotal(u));
   var houses=clanHouseCount(u.faction); /* 盟屋加成：每間盟屋全血盟攻擊+5%／生命+5%／防禦+1% */
-  var lwB=(u.isPlayer&&window.LW_BONUS)?window.LW_BONUS:0; /* 天堂W系統：變身卡/娃娃/收藏/強化加成 */
+  var lwB=(u.isPlayer&&window.LW_BONUS)?window.LW_BONUS:0; /* 天堂M系統：變身卡/娃娃/收藏/強化加成 */
+  var lmB=(u.isPlayer&&window.LM_BONUS)?window.LM_BONUS:{atk:0,hp:0}; /* 天堂M製作：武器/盔甲/徽章加成 */
   var vipStat=1+vipRewards(u).statPct/100; /* 🎁 VIP/VVIP專屬獎勵：攻擊與生命加成（電腦無VIP不加） */
-  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5)*vipStat)+hp;
+  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5+lmB.hp)*vipStat)+hp;
   u.maxMp=c.mp+Math.round(14*sq)+(u.bonusMp||0); /* 附加魔力上限生效 */
-  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB)*vipStat; /* 總進度＋盟屋＋裝備＋VIP獎勵攻擊疊加 */
+  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB+lmB.atk)*vipStat; /* 總進度＋盟屋＋裝備＋VIP獎勵攻擊疊加 */
   u.def=Math.min(.62,sq*.013+houses*.01+def); /* 總進度＋盟屋＋裝備防禦為減傷比例（上限62%） */
   if(u.hp>u.maxHp)u.hp=u.maxHp;
 }
@@ -8928,14 +8930,14 @@ function startSiegePhase(){
   feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破王冠掉地上撿起奪冠）— 左門或右門進攻；兩城各八名弓手、十名步兵警衛（內城四名、外城六名）！");
   feed("🏰 兩座城大小一樣：北城叫亞丁城、反王肯恩守王座；南城叫艾爾摩城、賽尼斯在南城守王座，艾爾摩城有兩個外城門和一個內城門，南城城門也是要打破才能進，破外城門進庭院、破內城門進內城，守護塔打破掉王冠。兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，兩位城主都會攻擊、都會放技能（肯恩：君主重擊／黑王斬擊／王者威壓／黑王回復；賽尼斯：黑魔法回復／詛咒新星／黑魔法彈）— 打破任一城守護塔掉王冠可奪，不需先殺君主！");
-  feed("🎵 天W風野外史詩《亞丁原野》重混音 → 天W風攻城史詩《中世紀重金屬》重混音；天W風奪冠史詩《王冠凱旋》只有奪冠的隊伍才聽得到！");
+  feed("🎵 暗黑哥德野外史詩《亞丁原野》重混音 → 暗黑哥德攻城史詩《中世紀重金屬》重混音；暗黑哥德奪冠史詩《王冠凱旋》只有奪冠的隊伍才聽得到！");
   chatLine("神話","myth",null,null,"🌌 傳說級攻城階段開始："+lvText,"myth");feed("🌌 傳說級攻城階段開始");
   feed("🔥 敢來的都是勇者！六支血盟全軍衝鋒壓城 — 進去被鎖定也要衝，倒下復活再衝，人海一波接一波，攻城中每25秒勇者衝鋒集結喊話、全軍加速！");
   addBlock("攻城階段","打怪升級結束，攻城開始（"+siegeScaleText()+"＋攻城結束後 3 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   syncPhaseMusic(); /* 野外音樂 → 攻城音樂自動切換 */
   playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"，結束銜接攻城結束後雙城對戰3分 — "+(isBigSiege()?"四台攻城車（左門兩台、右門兩台）":"兩台攻城車（左門一台、右門一台）")+"分攻外城左門與右門，電腦會自己打怪打人，破外城左／右門與內城一門、打中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
   maybeStartOrUpgradeSiege();
-  feed("🎵 音樂切換：天W風野外史詩重混音 → 天W風攻城史詩《中世紀重金屬》重混音（四段固定一首不再改變）；奪冠血盟專屬天W風奪冠史詩只有奪冠隊伍聽得到！");
+  feed("🎵 音樂切換：暗黑哥德野外史詩重混音 → 暗黑哥德攻城史詩《中世紀重金屬》重混音（四段固定一首不再改變）；奪冠血盟專屬暗黑哥德奪冠史詩只有奪冠隊伍聽得到！");
   updateHUD(true);
   var ally0=units.filter(function(o){return o.alive&&!o.isPlayer&&player&&o.faction===player.faction&&o.cls==="knight";})[0];
   if(ally0)setTimeout(function(){aiShout(ally0,"升級完成！拼命搶城！破外城左／右門、破內城門、打中庭守護塔掉皇冠！","clan");},800);
@@ -10161,7 +10163,7 @@ function groundEllipse(x,y,r,fill,stroke,lw){
 var view={x0:0,x1:0,y0:0,y1:0};
 /* 地面材質：ambientCG 免費授權 CC0（Grass001 草地／Ground025 泥土官道／PavingStones046 石板），
    亮色調校後以等角投影平鋪，呈現陰鬱荒原地面；未使用官方圖檔。載入失敗時自動退回原本色塊地面。 */
-var TEX_SRC={grass:"assets/w-ground.jpg",dirt:"assets/w-floor.jpg",stone:"assets/w-floor.jpg"}; /* 2D備援同經典土黃地面 */
+var TEX_SRC={grass:"assets/d4-ground.jpg",dirt:"assets/w-floor.jpg",stone:"assets/w-floor.jpg"}; /* 2D備援同經典土黃地面 */
 var TEX_PERIOD={grass:580,dirt:500,stone:440};
 var texImgs={},texPatterns={},groundCache=null;
 Object.keys(TEX_SRC).forEach(function(k){var im=new Image();im.onload=function(){groundCache=null;};im.src=TEX_SRC[k];texImgs[k]=im;}); /* 材質載入後重建地面快取 */
@@ -10447,14 +10449,14 @@ three.js 為本地 assets/three.min.js（免費授權），地面材質沿用 CC
 var G3={ready:false};
 function MAT3(opts){ /* 真實材質：高/中畫質用 PBR 標準材質（粗糙度/金屬感/凹凸貼圖，真實光影反射），低畫質自動退回輕量材質不LAG */
 opts=opts||{};
-if(opts.vertexColors&&opts.color===undefined&&!opts.emissive)opts.color=0xb8b4aa; /* 天W風：冷灰去飽和，黑鋼／石材／古金層次 */
+if(opts.vertexColors&&opts.color===undefined&&!opts.emissive)opts.color=0xb8b4aa; /* 暗黑哥德：冷灰去飽和，黑鋼／石材／古金層次 */
 /* 暗黑破壞神風格：建築與野外材質全面壓暗、去飽和，發光材質除外 */
 if(opts.color!==undefined&&!opts.emissive&&typeof THREE!=="undefined"){
   var _c=new THREE.Color(opts.color),_h={};_c.getHSL(_h);
-  _c.setHSL(_h.h,_h.s*.58,_h.l*.86);opts.color=_c; /* 天W風電影調色：低飽和、暗部沉穩、火光與古金跳出 */
+  _c.setHSL(_h.h,_h.s*.58,_h.l*.86);opts.color=_c; /* 暗黑哥德電影調色：低飽和、暗部沉穩、火光與古金跳出 */
 }
 if(typeof THREE!=="undefined"&&QUALITY.tier<=1){
-  if(opts.roughness===undefined)opts.roughness=.78; /* 天W風黑鋼與濕石材：粗糙但有方向高光 */
+  if(opts.roughness===undefined)opts.roughness=.78; /* 暗黑哥德黑鋼與濕石材：粗糙但有方向高光 */
   if(opts.metalness===undefined)opts.metalness=.22;
   if(opts.map&&!opts.bumpMap){opts.bumpMap=opts.map;opts.bumpScale=.62;} /* 草地泥土石板磚牆凹凸更深，光影起伏明顯 */
   return new THREE.MeshStandardMaterial(opts);
@@ -10539,7 +10541,7 @@ function charGeos(cls,faction,king){
 var key=cls+"|"+faction+"|"+(king?1:0);
 if(charGeoCache[key])return charGeoCache[key];
 var F=king?"#7a1020":FACTIONS[faction].color,D=king?"#8a1420":FACTIONS[faction].dark;
-var skin=0xd8b28c,gold=0xa8843c,steel=0x6f7a86,darkSteel=0x30363f,wood=0x3d2818; /* 天W風：黑鋼、古金、深皮革、冷銀刃 */
+var skin=0xd8b28c,gold=0xa8843c,steel=0x6f7a86,darkSteel=0x30363f,wood=0x3d2818; /* 暗黑哥德：黑鋼、古金、深皮革、冷銀刃 */
 var body=new Batch3(),glow=new Batch3(),armR=new Batch3(),armL=new Batch3(),legL=new Batch3(),legR=new Batch3();
 var robe=(cls==="mage");
 /* 腿（髖部為原點，向下） */
@@ -10798,7 +10800,7 @@ rig.ring.material.opacity=ringArg===undefined?.8:ringArg;
 var rp=1+Math.sin(now*3.4+(u.id||0))*.05;
 rig.ring.scale.set(rp,rp,1);
 var dollOn=u.dollUntil&&u.dollUntil>performance.now(); /* 變身卡：放大、翅膀展開扇動、光環變色 */
-if(dollOn)rig.inner.scale.set(.98,1.24,.98);else rig.inner.scale.set(.9,1.16,.9); /* 天W風成人比例：高挑修長、肩甲武器醒目 */
+if(dollOn)rig.inner.scale.set(.98,1.24,.98);else rig.inner.scale.set(.9,1.16,.9); /* 暗黑哥德成人比例：高挑修長、肩甲武器醒目 */
 if(rig.wingL&&rig.wingR){
 rig.wingL.visible=rig.wingR.visible=dollOn||rig.king; /* 未變身不畫翅膀：每人少4個draw call，混戰30人少240個 */
 var wsc=dollOn?1.28:(moving?.72:.55);
@@ -10906,7 +10908,7 @@ cn(b,0x5e4e7a,.34,1.9,-1.8,11.1,0,0,0,1.15);cn(b,0x5e4e7a,.34,1.9,1.8,11.1,0,0,0
 [-1,1].forEach(function(s){bx(b,0x7a3a8a,.34,3.1,.11,s*2.35,4.0,.35,.5);});
 eyes(0,10.8,1.1,0x33241a);
 }
-/* 天W風魔物細節：角、背刺、破甲與傷痕（合併幾何，不增繪製呼叫） */
+/* 暗黑哥德魔物細節：角、背刺、破甲與傷痕（合併幾何，不增繪製呼叫） */
 if(type==="wolf"){cn(b,0xd8d2c4,.22,1.5,-.72,3.55,5.35,2.7);cn(b,0xd8d2c4,.22,1.5,.72,3.55,5.35,2.7);for(var wi=0;wi<5;wi++)cn(b,0x2c2119,.42,1.5-wi*.12,0,5.5-wi*.28,2.4-wi*1.35,-.35);}
 else if(type==="spider"){for(var si=0;si<6;si++)cn(b,0x17131f,.34,1.7,0,5.6,1.4-si*1.05,-.45);cn(b,0xd8d2c4,.24,1.6,-.62,2.45,4.35,2.75);cn(b,0xd8d2c4,.24,1.6,.62,2.45,4.35,2.75);}
 else{var bulk2=type==="troll"?1.5:type==="orc"?1.22:type==="gargoyle"?1.15:type==="wraith"?1.08:type==="goblin"?.82:.95;
@@ -10918,7 +10920,7 @@ monGeoCache[type]=out;return out;
 }
 function makeMonRig(type){
 var g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-if(type==="wolf"||type==="spider")inner.scale.set(1.12,1.02,1.12);else inner.scale.set(.94,1.14,.94); /* 天W風怪物：高挑壓迫、非圓潤短身 */
+if(type==="wolf"||type==="spider")inner.scale.set(1.12,1.02,1.12);else inner.scale.set(.94,1.14,.94); /* 暗黑哥德怪物：高挑壓迫、非圓潤短身 */
 var mat=new MAT3({vertexColors:true});if(mat.roughness!==undefined){mat.roughness=.85;mat.metalness=.02;}
 var geos=monGeos(type);
 var body=new THREE.Mesh(geos.body,mat);body.castShadow=true;inner.add(body);
@@ -10976,15 +10978,15 @@ cv.addEventListener("webglcontextrestored",function(){ /* 驅動恢復：重建3
 renderer.shadowMap.enabled=QUALITY.tier<=1&&!QUALITY.mobile; /* 修卡片：手機完全關陰影遍(每幀多畫一遍場景)，桌機高/中畫質保留 */ /* 真實陰影：角色/建築/樹木在地面投下影子，畫面立體落地；低畫質自動關主光陰影不LAG */
 renderer.shadowMap.type=QUALITY.tier===0?THREE.PCFSoftShadowMap:THREE.PCFShadowMap; /* 高畫質柔邊軟陰影，中低畫質用較省的PCF陰影穩幀不LAG（視覺差異小） */
 renderer.shadowMap.autoUpdate=false; /* 隔幀更新陰影省效能（見 draw3D） */
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02; /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
 var scene=new THREE.Scene();G3.scene=scene;
 scene.background=new THREE.Color(0x39434f); /* 經典灰藍天（晝夜天氣系統即時調整） */
-scene.fog=new THREE.Fog(0x59636d,165,455); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
+scene.fog=new THREE.Fog(0x2c3036,120,380); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
 var camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,600); /* 不LAG地圖設定：只渲染鏡頭附近，遠處入霧不送GPU */ /* 遠裁切面縮小：畫面外地圖物件直接不送 GPU */G3.camera=camera;
 /* 光影：月光主光（陰影跟隨鏡頭）＋天光＋火把點光池 */
-var hemi3=new THREE.HemisphereLight(0x8fa3b8,0x1c241d,.46);scene.add(hemi3);G3.hemi=hemi3;
+var hemi3=new THREE.HemisphereLight(0x8b96a4,0x1a1c20,.52);scene.add(hemi3);G3.hemi=hemi3;
 var amb3=new THREE.AmbientLight(0x5c6672,.08);scene.add(amb3);G3.amb=amb3;
-var moon=new THREE.DirectionalLight(0xf0d7ae,4.25); /* 強主光：建築/野外明暗對比拉大 */ /* 陽光主光（真實方向光＋陰影），晝夜循環調整 */
+var moon=new THREE.DirectionalLight(0xd9c6a8,3.7); /* 強主光：建築/野外明暗對比拉大 */ /* 陽光主光（真實方向光＋陰影），晝夜循環調整 */
 moon.castShadow=QUALITY.tier<=1&&!QUALITY.mobile;
 moon.shadow.mapSize.set(QUALITY.tier<=1?1024:640,QUALITY.tier<=1?1024:640); /* 解析度回歸正常：高/中畫質陰影圖1024 */ /* 陰影解析度提高，邊緣更清楚 */ /* 不LAG陰影圖 */ /* 陰影圖收一級不LAG */ /* 陰影圖收一級：邊緣依然清晰，GPU負擔與耗電明顯下降 */ /* 陰影更銳利逼真（低畫質自動關陰影不卡） */ /* 陰影貼圖解析度依畫質 */
 moon.shadow.camera.left=-95;moon.shadow.camera.right=95;
@@ -10993,7 +10995,7 @@ moon.shadow.radius=2;
 moon.shadow.camera.near=10;moon.shadow.camera.far=340;
 moon.shadow.bias=-0.0004;moon.shadow.normalBias=.6; /* 消除陰影痤瘡、貼合地形 */
 scene.add(moon);scene.add(moon.target);G3.moon=moon;
-var rim3=new THREE.DirectionalLight(0x7fa6c9,.85); /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
+var rim3=new THREE.DirectionalLight(0x9a3434,.9); /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
 G3.torchLights=[];
 for(var tli=0;tli<(QUALITY.tier>=2?0:QUALITY.tier>=1?1:2);tli++){ /* 修進場卡住：低/省電畫質不建點光源（火焰光暈貼圖仍在）；火把點光源1盞：點光源是手機 GPU 大負擔，省下給解析度清晰度，火焰光暈貼圖仍在 */
 var pl=new THREE.PointLight(0xff9a3c,0,88,1.7); /* 火把暖光照亮建築牆面與野外地面 */ /* 火把光（強度由最近火把指派） */scene.add(pl);G3.torchLights.push(pl);
@@ -11020,10 +11022,10 @@ transparent:true,opacity:1,depthWrite:false,fog:false}));
 moonCore.scale.set(46,46,1);G3.moonCore=moonCore;moonCore.position.copy(moonSpr.position);scene.add(moonCore);
 })();
 /* 地面：CC0 草地材質平鋪＋遠景暗原＋環山 */
-var grassMat=new MAT3({map:tex3("assets/w-ground.jpg",62,47) /* 細粒土黃地面，照經典影片地表比例 */,color:0xffffff}); /* 經典版地面：土黃泥地＋橄欖草叢，大塊平鋪不重複不糊 */ /* 清晰優先：草地紋理本身偏暗，主題色用淺色調相乘才看得清地形 */G3.grassMat=grassMat; /* 陰鬱荒原地面（🗺️ 固定地圖主題色調） */
+var grassMat=new MAT3({map:tex3("assets/d4-ground.jpg",62,47) /* 細粒土黃地面，照經典影片地表比例 */,color:0xffffff}); /* 經典版地面：土黃泥地＋橄欖草叢，大塊平鋪不重複不糊 */ /* 清晰優先：草地紋理本身偏暗，主題色用淺色調相乘才看得清地形 */G3.grassMat=grassMat; /* 陰鬱荒原地面（🗺️ 固定地圖主題色調） */
 var ground=flatMesh(new THREE.PlaneGeometry(980,740),grassMat,CX,CY,0); /* 大地圖地面放大 */
 scene.add(ground);
-var outerMat=new MAT3({map:tex3("assets/w-ground.jpg",90,90),color:0x596052});G3.outerMat=outerMat;
+var outerMat=new MAT3({map:tex3("assets/d4-ground.jpg",90,90),color:0x596052});G3.outerMat=outerMat;
 var outer=flatMesh(new THREE.PlaneGeometry(1950,1950), /* 外圈地面隨大地圖放大 */
 outerMat,CX,CY,-2.2);
 scene.add(outer);
@@ -11184,7 +11186,7 @@ try{scene.traverse(function(o){if(o.isInstancedMesh){o.matrixAutoUpdate=false;o.
 G3._building=false;
 }
 function buildCastle3(scene){
-var stoneTexBase=tex3("assets/w-wall.jpg",1,1); /* 經典版灰石大磚城牆材質（512px共用於城牆/城塔，不LAG） */
+var stoneTexBase=tex3("assets/d4-wall.jpg",1,1); /* 經典版灰石大磚城牆材質（512px共用於城牆/城塔，不LAG） */
 G3.southWallMats=[];G3.innerWallMats=[];
 var crenels=[];
 WALLS.forEach(function(w){
@@ -11211,7 +11213,7 @@ new MAT3({map:tex3("assets/w-floor.jpg",8,1),color:0x8a9096}));
 setPos3(walk,w.x+w.w/2,w.y+w.h/2,(hgt+.27)*10);scene.add(walk);
 });
 var crenelMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(2.0,1.8,.95),
-new MAT3({map:tex3("assets/w-wall.jpg",1,1),color:0x9aa2ac}),crenels.length);
+new MAT3({map:tex3("assets/d4-wall.jpg",1,1),color:0x9aa2ac}),crenels.length);
 var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1);
 crenels.forEach(function(c,i){
 e.set(0,c.rot,0);q.setFromEuler(e);
@@ -11219,7 +11221,7 @@ m4.compose(new THREE.Vector3((c.x-CX)*S3,c.h+.75,(c.y-CY)*S3),q,one);
 crenelMesh.setMatrixAt(i,m4);
 });
 crenelMesh.castShadow=true;scene.add(crenelMesh);
-/* 天W風城牆：扶壁＋尖拱火窗＋牆基（實例化，兩城共用不LAG） */
+/* 暗黑哥德城牆：扶壁＋尖拱火窗＋牆基（實例化，兩城共用不LAG） */
 (function(){
 var butts=[],wins=[];
 WALLS.forEach(function(w){
@@ -11228,7 +11230,7 @@ WALLS.forEach(function(w){
   butts.push({x:horiz?w.x+t*w.w:w.x+w.w/2,y:horiz?w.y+w.h/2:w.y+t*w.h,rot:horiz?0:Math.PI/2,h:(w.side==="s"||w.side==="southn")?13.5:(w.side==="inner"||w.side==="southinner")?12.6:15.2});
   wins.push({x:horiz?w.x+t*w.w:w.x+w.w/2,y:horiz?w.y+w.h/2:w.y+t*w.h,rot:horiz?0:Math.PI/2});}
 });
-var bm=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,1,3.4),new MAT3({map:tex3("assets/w-wall.jpg",1,3),color:0x7d858e}),butts.length);
+var bm=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,1,3.4),new MAT3({map:tex3("assets/d4-wall.jpg",1,3),color:0x7d858e}),butts.length);
 var wm=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.15,3.1),new THREE.MeshBasicMaterial({color:0xffa63d,side:THREE.DoubleSide}),wins.length);
 var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
 butts.forEach(function(b,i){e.set(0,b.rot,0);q.setFromEuler(e);
@@ -11303,7 +11305,7 @@ var rim=new THREE.Mesh(new THREE.CylinderGeometry(r*1.18,r*1.18,1.2,14),
 new MAT3({color:0x2c333c}));
 rim.position.y=h+.45;g.add(rim);
 var roof=new THREE.Mesh(new THREE.ConeGeometry(r*1.34,10.5,14),
-new MAT3({map:tex3("assets/w-roof.jpg",6,3),color:[0x5b6b7d,0x4a1016,0x334155,0x3d3428][ti%4]})); /* 天W風板岩高尖塔 */
+new MAT3({map:tex3("assets/w-roof.jpg",6,3),color:[0x5b6b7d,0x4a1016,0x334155,0x3d3428][ti%4]})); /* 暗黑哥德板岩高尖塔 */
 roof.position.y=h+6.45;roof.castShadow=true;g.add(roof);
 var pole2=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.6,6),
 new MAT3({color:0x5a3c22}));
@@ -11467,7 +11469,7 @@ m4.compose(v.set((x-CX)*S3,h,(y-CY)*S3),q,new THREE.Vector3(sx||1,sy||1,sz||1));
 }
 /* 房屋：牆體/屋頂/煙囪/窗/門 全部實例化 */
 var wallIM=inst(new THREE.BoxGeometry(8.2,5.8,7.0),
-new MAT3({map:tex3("assets/w-wall.jpg",2,1.4),color:0xb8b2a4}),HOUSES,function(h,i){ /* 石磚屋牆寫實質感 */
+new MAT3({map:tex3("assets/d4-wall.jpg",2,1.4),color:0xb8b2a4}),HOUSES,function(h,i){ /* 石磚屋牆寫實質感 */
 var near=null,nd=1e12;
 ALL_SAFE.forEach(function(vv){var d=Math.hypot(h.x-vv.x,h.y-vv.y);if(d<nd){nd=d;near=vv;}});
 h._rot=nd<760?Math.atan2(near.x-h.x,near.y-h.y):(i*2.399)%Math.PI;
@@ -11479,14 +11481,14 @@ wallIM.setColorAt(i,col3([0x9a958a,0x8a857c,0xa39c90,0x7d7a72,0x948d80,0x86817a]
 });
 if(wallIM.instanceColor)wallIM.instanceColor.needsUpdate=true;
 var roofIM=inst(new THREE.ConeGeometry(6.7,5.6,4),
-new MAT3({map:tex3("assets/w-roof.jpg",3,2),color:0xffffff}),HOUSES,function(h){ /* 天W風陡峭板岩尖頂 */
+new MAT3({map:tex3("assets/w-roof.jpg",3,2),color:0xffffff}),HOUSES,function(h){ /* 暗黑哥德陡峭板岩尖頂 */
 matAt(h.x,h.y,8.55*h._sc,h._rot+Math.PI/4,h._sc,h._sc,h._sc*.88);
 });
 HOUSES.forEach(function(h,i){
 roofIM.setColorAt(i,col3([0x6e2a24,0x334155,0x4a3a28,0x5c2420,0x27364a,0x3d3428][i%6])); /* 經典版屋頂：紅瓦/藍灰瓦/茅草 */
 });
 if(roofIM.instanceColor)roofIM.instanceColor.needsUpdate=true;
-/* 天W風村莊建築：深木骨架、陡頂金尖飾、拱窗火光（實例化各一次繪製） */
+/* 暗黑哥德村莊建築：深木骨架、陡頂金尖飾、拱窗火光（實例化各一次繪製） */
 var beamList=[];HOUSES.forEach(function(h){[-3.6,-1.2,1.2,3.6].forEach(function(off){beamList.push({h:h,off:off});});});
 inst(new THREE.BoxGeometry(.34,5.9,.24),new MAT3({color:0x241812}),beamList,function(w){
 var h=w.h,fx=Math.sin(h._rot),fy=Math.cos(h._rot),rx=Math.cos(h._rot),ry=-Math.sin(h._rot);
@@ -11605,7 +11607,7 @@ function buildNature3(scene){
 var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3();
 var trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.42,.68,4.6,7),
 new MAT3({color:0x5a3c22}),TREES.length);
-var canopyIM=new THREE.InstancedMesh(new THREE.ConeGeometry(3.25,7.4,9), /* 天W風針葉／枯木尖冠 */
+var canopyIM=new THREE.InstancedMesh(new THREE.ConeGeometry(3.25,7.4,9), /* 暗黑哥德針葉／枯木尖冠 */
 new MAT3({color:0xffffff}),TREES.length);
 var canopy2IM=new THREE.InstancedMesh(new THREE.ConeGeometry(2.3,6.2,9),
 new MAT3({color:0xffffff}),TREES.length);
@@ -14351,7 +14353,7 @@ function updateWeather(dt){
     if(G3.amb){setRGB(G3.amb.color,cur.amb);G3.amb.intensity=cur.ai*.5;} /* 清晰優先：環境光補足暗部，主光方向感與陰影立體感仍在 */
     if(G3.moon){setRGB(G3.moon.color,cur.sun);WEATHER.baseSi=cur.si*1.6; /* 主光拉強，明暗對比明顯 */G3.moon.intensity=WEATHER.baseSi;}
     if(G3.rim){WEATHER.baseRim=.35+cur.moon*.6; /* 冷藍輪廓光 */G3.rim.intensity=WEATHER.baseRim;}
-    if(G3.renderer){WEATHER.baseExpo=cur.expo*.98; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
+    if(G3.renderer){WEATHER.baseExpo=cur.expo*.9; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
     if(G3.moonSpr)G3.moonSpr.material.opacity=.16+cur.moon*.79;
     if(G3.moonCore)G3.moonCore.material.opacity=.2+cur.moon*.8;
     if(G3.stars)G3.stars.material.opacity=cur.star;
@@ -14909,7 +14911,9 @@ function goStartScreen(){ /* 設定鍵連結開始介面：離開對局回選角
   var card=document.querySelector("#centerWin .card");if(card)card.scrollTop=0;
 }
 $("mallBtn").addEventListener("click",function(){openMall("game");});
-$("settingsBtn").addEventListener("click",function(){openSettings("game");});
+var _sysTapAt=0;function _sysTap(fn){var n=Date.now();if(n-_sysTapAt<450)return;_sysTapAt=n;fn();} /* 主畫面系統/設定不能按修復：pointerdown按下即開＋click備援，450ms防連開兩次 */
+$("settingsBtn").addEventListener("pointerdown",function(ev){ev.stopPropagation();_sysTap(function(){openSettings("game");});});
+$("settingsBtn").addEventListener("click",function(){_sysTap(function(){openSettings("game");});});
 $("mallBtnWait").addEventListener("click",function(){openMall("wait");});
 $("menuMallBtn").addEventListener("click",function(){openMall("menu");});
 $("menuSettingsBtn").addEventListener("click",function(){openSettings("menu");});
@@ -14985,7 +14989,7 @@ function cycleScreenMode(){ /* 遊戲內更改畫面：原本→明亮→電影�
 function toggleMusic(){
   musicOn=!musicOn;syncSettingBtns();autoSaveAll("設定",true); /* 設定立即生效＋自動存檔，免確認 */
   if(musicOn){musicUnlocked=true;if(running&&!paused)startMusic();}else stopMusic();
-  feed(musicOn?"🎵 音樂開啟（固定四段天W風史詩：野外管弦／攻城戰鼓／奪冠合唱／榮耀管弦，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
+  feed(musicOn?"🎵 音樂開啟（固定四段暗黑哥德史詩：野外管弦／攻城戰鼓／奪冠合唱／榮耀管弦，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
   renderMenuStandings();
 }
 function setSpeed(n){ /* 登入介面調速度1-5倍：立即生效＋自動上鏈紀錄＋同步在網站上（真人連線對局全線固定×1，設定保留給單機） */
@@ -15112,7 +15116,7 @@ if($("dualJoinSouth"))$("dualJoinSouth").addEventListener("click",function(){pla
 $("recallBtn").addEventListener("click",function(){recallPlayer();});
 if($("blinkBtn"))$("blinkBtn").addEventListener("click",function(){blinkPlayer();}); /* 順移按鈕 */
 if($("mercBtn"))$("mercBtn").addEventListener("click",function(){hireMercenaryOne(player);}); /* 奪城隊伍雇傭兵（上限十名跟在身上） */
-if($("sysBtn"))$("sysBtn").addEventListener("click",function(){openSystems();}); /* 系統總覽：所有系統和功能詳細 */ /* 回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村 */
+if($("sysBtn")){$("sysBtn").addEventListener("pointerdown",function(ev){ev.stopPropagation();_sysTap(openSystems);});$("sysBtn").addEventListener("click",function(){_sysTap(openSystems);});} /* 系統總覽：所有系統和功能詳細 */ /* 回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村 */
 $("castleBtn").addEventListener("click",function(){flyPlayerToCastle();}); /* 回城（奪城後持冠血盟才顯示，瞬間滿血滿魔） */
 /* 左邊兩個視窗可關閉：✕ 隱藏視窗、原位置留小按鈕重新打開（各自獨立，遊戲進行不受影響） */
 function setLeftPanel(panelId,closeId,showId,open){

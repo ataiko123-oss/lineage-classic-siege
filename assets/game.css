@@ -2468,3 +2468,52 @@ button:hover:not(:disabled),.setBtn:hover:not(:disabled),#mmoMenu button:hover{b
 canvas#game,canvas#game3d{filter:saturate(.82) contrast(1.06) brightness(.98)}
 body.screenBright canvas#game,body.screenBright canvas#game3d{filter:saturate(.9) contrast(1.04) brightness(1.12)}
 body.screenCinema canvas#game,body.screenCinema canvas#game3d{filter:saturate(.72) contrast(1.13) brightness(.94)}
+
+/* ===== 暗黑哥德寫實畫面＋天堂M系統＋主畫面系統不能按修復（2026-12-31）=====
+   畫面：灰燼/乾血/骨白低飽和、冷霧暗角、黑鋼古金介面（原創素材，不用官方圖檔音樂）。
+   按鈕：右上選單改兩欄大按鈕、層級高於獎勵徽章/提示/裝飾層，系統/設定血紅標示好按。 */
+:root{--d4-ash:#141517;--d4-iron:#22252a;--d4-blood:#6d141c;--d4-bone:#e6dcc4;--d4-gold:#a8843c}
+body{background:#0a0b0d;color:var(--d4-bone)}
+canvas#game,canvas#game3d{filter:saturate(.72) contrast(1.1) brightness(1.05) sepia(.12)!important}
+body.screenBright canvas#game,body.screenBright canvas#game3d{filter:saturate(.78) contrast(1.08) brightness(1.08) sepia(.1)!important}
+body.screenCinema canvas#game,body.screenCinema canvas#game3d{filter:saturate(.55) contrast(1.18) brightness(.88) sepia(.16)!important}
+#vignette{background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(4,4,6,.52) 80%,rgba(0,0,0,.88) 100%)!important;pointer-events:none!important}
+#nightTint{background:linear-gradient(180deg,rgba(20,8,10,.34),rgba(6,6,9,.12) 46%,rgba(10,6,5,.36))!important;pointer-events:none!important}
+.card,#centerWin .card,.wmCard,#lwCard,#hnCard,.dgCard{
+ background:linear-gradient(180deg,rgba(24,25,29,.97),rgba(9,9,11,.98))!important;
+ border:1px solid var(--d4-gold)!important;outline:1px solid #000;border-radius:2px!important;
+ box-shadow:inset 0 0 0 1px rgba(168,132,60,.16),inset 0 0 70px rgba(0,0,0,.78),0 24px 70px rgba(0,0,0,.88)!important}
+button,.setBtn,.lwBtn,.hnBtn,.wmBtns button,#mmoMenu button,.shopItem button{
+ border-radius:2px!important;border-color:rgba(168,132,60,.75)!important;color:#f0e6cf!important;
+ background:linear-gradient(180deg,rgba(38,40,46,.96),rgba(14,14,17,.98))!important;
+ box-shadow:inset 0 1px 0 rgba(255,233,168,.14),inset 0 0 18px rgba(0,0,0,.6),0 5px 16px rgba(0,0,0,.55)!important}
+#enterGameBtn,#introSkip,.primaryBtn,.lwTab.on,.hnTab.on,#mmoMenu button.on{
+ background:linear-gradient(180deg,#7d1820,#4a0d13 55%,#24060a)!important;border-color:#c9a44a!important;color:#ffe9a8!important}
+/* 主畫面右上系統選單：兩欄大按鈕、不擠字、永遠在最上層可按 */
+#hud #mmoMenu{position:absolute;right:6px;top:calc(150px + env(safe-area-inset-top,0px));width:112px;
+ display:grid!important;grid-template-columns:1fr 1fr;gap:4px;z-index:40!important;pointer-events:auto!important}
+#hud #mmoMenu button{min-height:40px!important;padding:5px 2px!important;font-size:11.5px!important;font-weight:900;
+ white-space:nowrap;overflow:hidden;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
+#hud #mmoMenu #sysBtn,#hud #mmoMenu #settingsBtn{
+ background:linear-gradient(180deg,#7d1820,#420c12)!important;border-color:#e8c877!important;color:#ffe9a8!important}
+body #hnBadge{z-index:18!important}
+body #hnToast{z-index:19!important;pointer-events:none!important}
+#danmaku,#phaseTransition,#edgeGlow,#flash,#announce,#zoneBanner,#ticker,#camHint,#weatherCanvas,#joy{
+ pointer-events:none!important}
+@media (max-width:760px){
+ #hud #mmoMenu{top:calc(138px + env(safe-area-inset-top,0px));width:104px}
+ #hud #mmoMenu button{min-height:38px!important;font-size:11px!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #hud #mmoMenu{top:calc(96px + env(safe-area-inset-top,0px));width:100px;gap:3px}
+ #hud #mmoMenu button{min-height:32px!important;font-size:10.5px!important}
+}
+/* 血條暗黑紅、魔條深藍，邊框古金 */
+#playerBars .bar.hp span{background:linear-gradient(180deg,#c0272d,#6d141c)!important}
+#playerBars .bar.mp span{background:linear-gradient(180deg,#2b5ea7,#12283f)!important}
+
+/* 獎勵徽章移到選單下方，不再蓋住系統/設定按鈕（主畫面系統不能按真兇） */
+body #hnBadge{left:auto!important;right:6px!important;transform:none!important;
+ top:calc(402px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:18!important}
+@media (orientation:landscape) and (max-height:560px){
+ body #hnBadge{top:calc(302px + env(safe-area-inset-top,0px))!important}}
