@@ -198,23 +198,23 @@ function factionOfSlot(slot){for(var i=TEAM_OFFSETS.length-1;i>=0;i--)if(slot>=T
 /* ⚡ 攻速移速兩倍：五職業移速×2、普攻間隔減半（攻速×2），真人與電腦、傭兵一體適用；怪物/BOSS/守護者固定強度不變 */
 var CLASSES={
  prince:{name:"君主",icon:"👑",role:"唯一能奪取王冠",hp:700,mp:130,dmg:32,range:76,speed:462,atkCd:.24,crit:.10,dodge:.06,
-   desc:"君主（紅獅傳說·特羅斯王子）：鮮紅短髮、銀白華麗鎧甲配深紅紋飾與白紅大披風、手持金護手大劍，紅髮獅子杜克德比之子，為奪回亞坦王位而戰。君主光環提升隊友攻擊；打破外城左門或右門與內城唯一城門、打破中庭守護塔王冠掉地上可以撿，撿起王冠的血盟奪冠稱王。",
+   desc:"君主（紅獅傳說·特羅斯王子）：深紅長髮、黑鋼古金重甲配深紅戰披風、手持金護手大劍，紅髮獅子杜克德比之子，為奪回亞坦王位而戰。君主光環提升隊友攻擊；打破外城左門或右門與內城唯一城門、打破中庭守護塔王冠掉地上可以撿，撿起王冠的血盟奪冠稱王。",
    s1:{name:"君主光環",key:"Q",cd:14,mp:30,ic:"✨"},s2:{name:"君主治癒",key:"E",cd:16,mp:40,ic:"💚"},
    s3:{name:"君主重擊",cd:9,mp:14,ic:"⚜️"},s4:{name:"君主威壓",cd:15,mp:22,ic:"🌟"}},
  knight:{name:"騎士",icon:"🛡️",role:"前排坦克 · 近戰",hp:1020,mp:85,dmg:38,range:74,speed:456,atkCd:.26,crit:.08,dodge:.04,
-   desc:"粉紫長髮、銀白重甲與大盾的騎士，血量最高，移到敵人旁邊才以衝擊之暈暈眩敵人，是城門口的壁壘。",
+   desc:"灰金長髮、黑鋼重甲與大盾的騎士，血量最高，移到敵人旁邊才以衝擊之暈暈眩敵人，是城門口的壁壘。",
    s1:{name:"衝擊之暈",key:"Q",cd:8,mp:20,ic:"💥"},s2:{name:"鋼鐵防禦",key:"E",cd:18,mp:25,ic:"🛡️"},
    s3:{name:"破甲斬",cd:9,mp:14,ic:"🪓"},s4:{name:"旋風斬",cd:14,mp:22,ic:"🌪️"}},
  mage:{name:"魔法師",icon:"🔮",role:"範圍魔法 · 治癒 · 射程1.5倍",hp:470,mp:230,dmg:42,range:411, /* 射程 274×1.5=411 */speed:438,atkCd:.365,crit:.12,dodge:.05,
-   desc:"深色長髮、紫金華麗法袍與寶石法杖的魔法師，射程為原本1.5倍，閃電鏈跳躍敵群，火牢引爆魔法陣。",
+   desc:"深色長髮、午夜藍黑金法袍與藍晶法杖的魔法師，射程為原本1.5倍，閃電鏈跳躍敵群，火牢引爆魔法陣。",
    s1:{name:"火牢",key:"Q",cd:6,mp:35,ic:"🔥"},s2:{name:"治癒術",key:"E",cd:10,mp:45,ic:"✚"},
    s3:{name:"極道落雷",cd:10,mp:20,ic:"☄️"},s4:{name:"冰矛",cd:15,mp:26,ic:"❄️"}},
  elf:{name:"妖精",icon:"🏹",role:"遠程射手 · 高速 · 射程2倍",hp:560,mp:115,dmg:26,range:612, /* 射程 306×2=612 */speed:528,atkCd:.175,crit:.16,dodge:.12,
-desc:"金色長髮、玫瑰金輕甲與尖耳的妖精，射程為原本2倍、全場最遠、攻速最快，三重矢齊射壓制城門。",
+desc:"銀金長髮、深林黑銀輕甲與尖耳的妖精，射程為原本2倍、全場最遠、攻速最快，三重矢齊射壓制城門。",
 s1:{name:"三重矢",key:"Q",cd:7,mp:25,ic:"🏹"},s2:{name:"疾風步",key:"E",cd:12,mp:20,ic:"🍃"},
 s3:{name:"穿透箭",cd:8,mp:14,ic:"🎯"},s4:{name:"箭雨",cd:14,mp:22,ic:"🌠"}},
 rogue:{name:"黑暗妖精",icon:"🗡️",role:"三叉爪 · 暗影隱身背刺",hp:430,mp:125,dmg:24,range:72,speed:594,atkCd:.14,crit:.35,critMul:2.1,dodge:.24,
-desc:"深紫長髮、黑色華麗輕甲、三叉利爪與短刀的黑暗妖精：移動與攻速最快、暴擊與背刺傷害高、閃避高但血量低。暗影隱身接近敵人現身背刺，毒刃讓敵人中毒持續掉血，專屬雙刀裝備掉落。",
+desc:"黑銀長髮、黑鋼輕甲、三叉利爪與短刀的黑暗妖精：移動與攻速最快、暴擊與背刺傷害高、閃避高但血量低。暗影隱身接近敵人現身背刺，毒刃讓敵人中毒持續掉血，專屬雙刀裝備掉落。",
 s1:{name:"暗影隱身",key:"Q",cd:16,mp:22,ic:"👤"},s2:{name:"毒刃",key:"E",cd:10,mp:18,ic:"☠️"},
 s3:{name:"背刺",cd:8,mp:14,ic:"🗡️"},s4:{name:"暗影連斬",cd:14,mp:22,ic:"🌑"}}
 };
@@ -328,14 +328,14 @@ function teamComp(f){return TEAM_COMPS[((f%TEAM_COMPS.length)+TEAM_COMPS.length)
    每輪換暗黑主題（地面/樹冠/獵場光環色調）、十五獵場位置與怪物組成、世界王出現點、
    樹林/岩石/灌木位置、晝夜起始時段與天氣傾向。村莊/城堡/官道位置固定（公平攻城）。 */
 var MAP_THEMES=[ /* 經典版美術：土黃泥地＋橄欖草叢＋灰石城牆（照經典攻城影片配色），每輪只微調色溫不換風格 */
-{name:"奇岩平原",icon:"🏰",grass:0xffffff,outer:0x6a6248,ring:0xb01e24,canopy:[0x3e5c2e,0x4a6a34,0x35502c,0x55763c],weather:"clear"},
-{name:"說話之島草原",icon:"🌿",grass:0xf4ecd8,outer:0x5c6644,ring:0x2e7a44,canopy:[0x40663a,0x4c7440,0x385c34,0x5a8048],weather:"clear"},
-{name:"古魯丁荒原",icon:"🌾",grass:0xf8e8cc,outer:0x70644a,ring:0x9a5a24,canopy:[0x4a5c2e,0x5a6a36,0x42542a,0x66763e],weather:"overcast"},
-{name:"海音海岸",icon:"🌊",grass:0xeef0e2,outer:0x5e6a58,ring:0x2e7a9a,canopy:[0x3c603e,0x48704a,0x345638,0x548052],weather:"clear"},
-{name:"歐瑞雪原",icon:"❄️",grass:0xe8ecec,outer:0x6a7272,ring:0x7dd3fc,canopy:[0x3a5048,0x466258,0x32463e,0x527064],weather:"snow"},
-{name:"風木原野",icon:"🍃",grass:0xf2eeda,outer:0x64684a,ring:0x65a30d,canopy:[0x46622e,0x527038,0x3e582a,0x5e7c42],weather:"clear"},
-{name:"亞丁近郊",icon:"⚔️",grass:0xf6ead2,outer:0x6c6046,ring:0xb87714,canopy:[0x425e30,0x4e6c38,0x3a542c,0x5a7840],weather:"overcast"},
-{name:"龍之谷外圍",icon:"🐲",grass:0xf0e2c8,outer:0x665a44,ring:0x8a1420,canopy:[0x3e562c,0x4a6434,0x364c28,0x546e3c],weather:"fog"}];
+{name:"奇岩平原",icon:"🏰",grass:0xffffff,outer:0x8a9078,ring:0xb01e24,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
+{name:"說話之島草原",icon:"🌿",grass:0xf4ecd8,outer:0x7d8a6c,ring:0x2e7a44,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
+{name:"古魯丁荒原",icon:"🌾",grass:0xf8e8cc,outer:0x94876c,ring:0x9a5a24,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"overcast"},
+{name:"海音海岸",icon:"🌊",grass:0xeef0e2,outer:0x82907c,ring:0x2e7a9a,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
+{name:"歐瑞雪原",icon:"❄️",grass:0xe8ecec,outer:0x929a9a,ring:0x7dd3fc,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"snow"},
+{name:"風木原野",icon:"🍃",grass:0xf2eeda,outer:0x88906c,ring:0x65a30d,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
+{name:"亞丁近郊",icon:"⚔️",grass:0xf6ead2,outer:0x908468,ring:0xb87714,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"overcast"},
+{name:"龍之谷外圍",icon:"🐲",grass:0xf0e2c8,outer:0x8a7c64,ring:0x8a1420,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"fog"}];
 var MAP={match:-1,seed:0,theme:MAP_THEMES[0],name:MAP_THEMES[0].name,icon:MAP_THEMES[0].icon,timeOff:260};
 HUNT_ZONES.slice(VILLAGES.length).forEach(function(z){z.x=Math.round(z.x*0.955);z.y=Math.round(z.y*0.955);z.r=Math.round(z.r*1.0);}); /* 野外獵場隨大地圖放大分散 */
 BOSS_SPOTS.forEach(function(b){if(b.x!==CX)b.x=Math.round(b.x*0.955);b.y=Math.round(b.y*0.955);}); /* 世界王出現點隨大地圖放大 */
@@ -2513,7 +2513,7 @@ function renderSyncUI(){
       (typeof crownHolder!=="undefined"&&crownHolder>=0)?"👑 奪冠守城":
       (typeof phase!=="undefined"&&phase===2)?"⚔️ 攻城階段":"🌿 野外階段";
     var musicTxt2=(typeof MUSIC_LABEL!=="undefined"&&typeof musicMode!=="undefined")?MUSIC_LABEL[musicMode]:"🎵 音樂";
-    if(window.__introOpen)musicTxt2="🎬 開場音樂攻城重金屬《中世紀重金屬》（固定四段：野外田野風／攻城重金屬／奪冠隊伍史詩風只有奪冠隊伍聽得到／攻城結束榮耀風，固定後不再改變）";
+    if(window.__introOpen)musicTxt2="🎬 開場音樂天W風攻城史詩《中世紀重金屬》（固定四段：野外管弦／攻城戰鼓／奪冠合唱只有奪冠隊伍聽得到／榮耀管弦，固定後不再改變）";
     gs.innerHTML="👥 上線人數：真人 "+(typeof netHumans!=="undefined"?netHumans:0)+" 人<br>"+
       "📈 記錄自動同步（不用同步碼）："+syncMsg+"<br>"+
       "♾️ 永遠只有一局循環（第 "+(typeof matchDisp==="function"?matchDisp():1)+" 局，玩家隨時加入）· "+phaseTxt+
@@ -4731,7 +4731,7 @@ function systemsDetailHtml(){
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF隨機施放升級三選一。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
    ["👑 VIP與贊助","贊助累計符元升VIP1–VIP10（門檻10～500符元），每級經驗／金幣／攻擊生命／藥水加成與稅收優惠，升級禮包只領一次；買商城神武得VVIP再疊加。贊助與收費投票（Y鍵）優先扣持有符元、不足金幣兌換。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場。"],
-   ["🎵 音樂音效","固定四段真實樂器音樂：野外田野風／攻城重金屬／奪冠史詩風（只有奪冠隊伍聽得到）／攻城結束榮耀風，音效小於音樂、有人聲播報。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
+   ["🎵 音樂音效","固定四段天W風史詩重混音：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦，天W風重擊音效小於音樂、有人聲播報。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG","解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
    ["⌨️ 快捷鍵","空白/Q順移 · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · G系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
@@ -5345,11 +5345,11 @@ function labelScale(){return clamp(.62/zoomF(),1.2,2.35);} /* 遠景下名牌/�
 /* ================= 階段過場動畫：攻城開始／奪冠／結算／下一輪（電影式黑邊＋徽章＋標題＋音樂標示，不擋操作） =================
    有人聲：四段真實樂器音樂＋錄音感音效＋合唱吶喊與中文播報（下方 sfx 引擎）。 */
 var ptQueue=[],ptBusy=false,ptLastKind="",ptLastAt=0;
-var PT_MUSIC={hunt:"♪ 野外音樂田野風《亞丁原野》（固定一首，不再改變）",next:"♪ 野外音樂田野風《亞丁原野》（固定一首，不再改變）",
- siege:"♪ 攻城音樂重金屬《中世紀重金屬》（固定一首，不再改變）",crown:"♪ 奪冠隊伍音樂史詩風《王冠凱旋》（固定一首，只有奪冠隊伍聽得到）",post:"♪ 攻城結束音樂榮耀風《城牆凱旋》（固定一首）",settle:"♪ 攻城結束音樂榮耀風《城牆凱旋》（固定一首，結算）"};
+var PT_MUSIC={hunt:"♪ 天W風野外史詩《亞丁原野》重混音（固定一首，不再改變）",next:"♪ 天W風野外史詩《亞丁原野》重混音（固定一首，不再改變）",
+ siege:"♪ 天W風攻城史詩《中世紀重金屬》重混音（固定一首，不再改變）",crown:"♪ 天W風奪冠史詩《王冠凱旋》重混音（固定一首，只有奪冠隊伍聽得到）",post:"♪ 天W風榮耀史詩《城牆凱旋》重混音（固定一首）",settle:"♪ 天W風榮耀史詩《城牆凱旋》重混音（固定一首，結算）"};
 function ptMusicLabel(kind){ /* 顯示隨機選到的實際曲目 */
   if(kind==="crown"&&typeof isChampionTeam==="function"&&!isChampionTeam())
-    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 野外音樂田野風《亞丁原野》（攻城結束雙城對戰；榮耀風《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 攻城音樂重金屬《中世紀重金屬》（奪冠史詩風只有奪冠隊伍聽得到）";
+    return (typeof postSiege!=="undefined"&&postSiege)?"♪ 天W風野外史詩《亞丁原野》重混音（攻城結束雙城對戰；天W風榮耀史詩《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 天W風攻城史詩《中世紀重金屬》重混音（天W風奪冠史詩只有奪冠隊伍聽得到）";
   return "♪ "+(MUSIC_LABEL[musicMode]||PT_MUSIC[kind]||"音樂播放中");
 }
 function playTransition(kind,title,sub,icon){window.__ptSince=Date.now();
@@ -5398,8 +5398,8 @@ var musicOn=GAME_SETTINGS.musicOn!==false; /* 自動存檔的音樂設定，下�
 var musicUnlocked=false; /* 手動關閉開場（使用者手勢）後解鎖：未加入前登入畫面也依階段播野外/攻城/奪冠/奪冠後音樂 */
 var musicMode="hunt"; /* hunt=野外田野風 siege2=攻城重金屬 crown=奪冠史詩風 victory=攻城結束榮耀風 */
 var MUSIC_VOL={hunt:.66,siege2:.70,crown:.82,victory:.68}; /* 奪冠史詩風最大聲 */ /* 音樂音量大於音效（音效上限.30、預設.20） */
-var MUSIC_LABEL={hunt:"🌿🎻 野外音樂田野風《亞丁原野》（固定一首・真實樂器錄音）",siege2:"⚔️🎸 攻城音樂重金屬《中世紀重金屬》Medieval Metal（固定一首・重金屬錄音）",crown:"👑🎻 奪冠隊伍音樂史詩風《王冠凱旋》史詩管弦＋人聲合唱（固定一首・只有奪冠血盟聽得到）",victory:"🏰🎻 攻城結束音樂榮耀風《城牆凱旋》原創管弦合唱（固定一首・攻城結束雙城對戰＋結算）"};
-var MUSIC_SRC={hunt:"assets/music-hunt.mp3",siege2:"assets/music-siege2.mp3",crown:"assets/music-crown.mp3",victory:"assets/music-victory.mp3"};
+var MUSIC_LABEL={hunt:"🎻 天W風野外史詩《亞丁原野》管弦重混音（固定一首・真實樂器）",siege2:"⚔️ 天W風攻城史詩《中世紀重金屬》戰鼓低頻重混音（固定一首）",crown:"👑 天W風奪冠史詩《王冠凱旋》管弦合唱重混音（固定一首・只有奪冠血盟聽得到）",victory:"🏰 天W風榮耀史詩《城牆凱旋》管弦合唱重混音（固定一首・攻城結束雙城對戰＋結算）"};
+var MUSIC_SRC={hunt:"assets/music-w-field.mp3",siege2:"assets/music-w-siege.mp3",crown:"assets/music-w-crown.mp3",victory:"assets/music-w-victory.mp3"};
 var MUSIC_FIXED={hunt:"hunt",siege:"siege2",crown:"crown",post:"victory",victory:"victory"};
  /* 🎵 四段固定後不再改變：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，每段就這一首；
     奪冠史詩風與攻城結束榮耀風（雙城對戰時）只有奪冠血盟聽得到，其他血盟攻城聽重金屬、攻城結束聽田野風。
@@ -5538,10 +5538,10 @@ function sfxLoadRec(){
   if(typeof slowNet==="function"&&slowNet()&&!sfxLoadRec._deferred){ /* 慢網路：音效包延後載，音樂與遊戲先跑；載入前用合成備援音效 */
     sfxLoadRec._deferred=true;setTimeout(sfxLoadRec,15000);return;}
   SFX_REC_LOADING=true;
-  try{fetch("assets/sfx-sprite.mp3").then(function(r){return r.arrayBuffer();})
+  try{fetch("assets/sfx-w-sprite.mp3").then(function(r){return r.arrayBuffer();})
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_REC=buf;}).catch(function(){SFX_REC_LOADING=false;});
-    fetch("assets/sfx-fanfare.mp3").then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
+    fetch("assets/sfx-w-fanfare.mp3").then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_FANFARE=buf;}).catch(function(){});}catch(e){SFX_REC_LOADING=false;}
 }
@@ -5551,10 +5551,10 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
     sfxCtx=new AC();
-    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol*.55:0; /* 柔和不吵：主增益降低 */
+    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol*.68:0; /* 天W風重擊：刀劍破門更有重量，仍小於音樂 */
     var comp=sfxCtx.createDynamicsCompressor();
     comp.threshold.value=-26;comp.knee.value=30;comp.ratio.value=12;comp.attack.value=.004;comp.release.value=.24;
-    var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=5200;soft.Q.value=.4; /* 去掉刺耳高頻，刀劍魔法更柔和 */
+    var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=7600;soft.Q=.35; /* 天W風金屬刃口與魔法尾音清楚、不刺耳 */
     sfxMaster.connect(soft);soft.connect(comp);comp.connect(sfxCtx.destination);
     /* 天堂W大廳殘響：音效送入程式合成殘響，刀劍魔法更有空間感 */
     try{var _vl=Math.floor(sfxCtx.sampleRate*.9) /* 音效殘響縮短省 CPU 不卡頓 */,_vir=sfxCtx.createBuffer(2,_vl,sfxCtx.sampleRate);
@@ -5562,7 +5562,7 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
         for(var _vi=0;_vi<_vl;_vi++)_vd[_vi]=(fixed01()*2-1)*Math.pow(1-_vi/_vl,2.8);}
       var _verb=sfxCtx.createConvolver();_verb.buffer=_vir;
       var _vg=sfxCtx.createGain();_vg.gain.value=.5;
-      sfxVerbSend=sfxCtx.createGain();sfxVerbSend.gain.value=.18;
+      sfxVerbSend=sfxCtx.createGain();sfxVerbSend.gain.value=.30; /* 天W風石城大廳殘響 */
       sfxVerbSend.connect(_verb);_verb.connect(_vg);_vg.connect(sfxMaster);}catch(e2){}
     var len=sfxCtx.sampleRate;sfxNoiseBuf=sfxCtx.createBuffer(1,len,sfxCtx.sampleRate);
     var d=sfxNoiseBuf.getChannelData(0);
@@ -5575,12 +5575,12 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
 function sfxPersist(){try{localStorage.setItem("lineage-siege-sfx-vol",String(sfxVol));
   localStorage.setItem("lineage-siege-sfx-on",sfxOn?"1":"0");}catch(e){}
   if(typeof saveSettings==="function")saveSettings();} /* 音效設定自動存檔 */
-function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol*.55:0;} /* 柔和不吵 */
+function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol*.68:0;} /* 天W風重擊音效 */
 function sfxSetVol(v){sfxVol=clamp(v,0,.30); /* 音效小於音樂聲 */if(sfxVol>0)sfxOn=true;sfxPersist();sfxInit();sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();}
 function sfxToggle(){sfxOn=!sfxOn;sfxPersist();if(sfxOn)sfxInit();else{voiceClipStop();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();
-  feed(sfxOn?"🔊 真實錄音音效開啟（刀劍交擊／木門／弓箭／魔法火焰冰雷／金幣＋豎琴號角合唱吶喊人聲＋中文播報，與真實樂器音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
+  feed(sfxOn?"🔊 天W風重擊音效開啟（黑鋼刀劍／破門低頻／弓箭／魔法火焰冰雷／金幣＋號角合唱吶喊人聲＋中文播報，與史詩管弦音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
 document.addEventListener("pointerdown",function(){ /* 自動允許：首次觸碰即解鎖音樂/音效＋防熄屏，不用另外確認（開場動畫仍須手動按關閉） */
   musicUnlocked=true;sfxInit();voicePreload();if(musicOn&&!paused)startMusic();autoAllowWakeLock();});
 document.addEventListener("keydown",function(){musicUnlocked=true;sfxInit();if(musicOn&&!paused)startMusic();});
@@ -5763,8 +5763,8 @@ function voicePick(){
 try{if(window.speechSynthesis){voicePick();speechSynthesis.onvoiceschanged=voicePick;}}catch(e){}
 /* 📢 公告人聲錄音檔（預錄男聲短句，assets/voice-*.mp3）：重要公告直接播錄音，
    不依賴裝置語音；沒有對應錄音的動態公告（血盟名等）才用下方裝置中文男聲唸（優先台灣男聲、無男聲壓低音調）。 */
-var VOICE_CLIPS={siege:"assets/voice-siege.mp3",crown:"assets/voice-crown.mp3",gate:"assets/voice-gate.mp3",
-  settle:"assets/voice-settle.mp3",next:"assets/voice-next.mp3",post:"assets/voice-post.mp3"};
+var VOICE_CLIPS={siege:"assets/w-voice-siege.mp3",crown:"assets/w-voice-crown.mp3",gate:"assets/w-voice-gate.mp3",
+  settle:"assets/w-voice-settle.mp3",next:"assets/w-voice-next.mp3",post:"assets/w-voice-post.mp3"};
 var voiceClipEls={},voiceClipNow=null;
 function voiceClipKey(text){
   text=String(text||"");
@@ -8928,14 +8928,14 @@ function startSiegePhase(){
   feed("🌌⚔️ 打怪時間到，"+siegeScaleText()+"（電腦會自己打怪打人，結束銜接攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營））！你目前 "+(player?progLabel(player):"Lv.1")+"，六支血盟拼命搶城、全軍分攻外城左門與右門（目前真人 "+siegeHumanCount()+" 名）！");
   feed("🏰 外城左右兩門（各 "+GATE_MAX+" 血）→ 🚪 內城一門（各 "+INNER_MAX+" 血）→ 🗼 中庭守護塔（"+TOWER_MAX+" 血，打破王冠掉地上撿起奪冠）— 左門或右門進攻；兩城各八名弓手、十名步兵警衛（內城四名、外城六名）！");
   feed("🏰 兩座城大小一樣：北城叫亞丁城、反王肯恩守王座；南城叫艾爾摩城、賽尼斯在南城守王座，艾爾摩城有兩個外城門和一個內城門，南城城門也是要打破才能進，破外城門進庭院、破內城門進內城，守護塔打破掉王冠。兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，兩位城主都會攻擊、都會放技能（肯恩：君主重擊／黑王斬擊／王者威壓／黑王回復；賽尼斯：黑魔法回復／詛咒新星／黑魔法彈）— 打破任一城守護塔掉王冠可奪，不需先殺君主！");
-  feed("🎵 野外音樂田野風《亞丁原野》 → 攻城音樂重金屬《中世紀重金屬》；奪冠隊伍史詩風《王冠凱旋》只有奪冠的隊伍才聽得到！");
+  feed("🎵 天W風野外史詩《亞丁原野》重混音 → 天W風攻城史詩《中世紀重金屬》重混音；天W風奪冠史詩《王冠凱旋》只有奪冠的隊伍才聽得到！");
   chatLine("神話","myth",null,null,"🌌 傳說級攻城階段開始："+lvText,"myth");feed("🌌 傳說級攻城階段開始");
   feed("🔥 敢來的都是勇者！六支血盟全軍衝鋒壓城 — 進去被鎖定也要衝，倒下復活再衝，人海一波接一波，攻城中每25秒勇者衝鋒集結喊話、全軍加速！");
   addBlock("攻城階段","打怪升級結束，攻城開始（"+siegeScaleText()+"＋攻城結束後 3 分鐘）｜"+lvText+"｜玩家 Lv."+(player?player.level:1),false);
   syncPhaseMusic(); /* 野外音樂 → 攻城音樂自動切換 */
   playTransition("siege",(isBigSiege()?"🔥 大攻城開始！":"⚔️ 一般攻城開始！")+"敢來的都是勇者！",siegeScaleText()+"，結束銜接攻城結束後雙城對戰3分 — "+(isBigSiege()?"四台攻城車（左門兩台、右門兩台）":"兩台攻城車（左門一台、右門一台）")+"分攻外城左門與右門，電腦會自己打怪打人，破外城左／右門與內城一門、打中庭守護塔掉皇冠可奪，不需再殺君主","⚔️");
   maybeStartOrUpgradeSiege();
-  feed("🎵 音樂切換：野外田野風 → 攻城重金屬《中世紀重金屬》（四段固定一首不再改變）；奪冠血盟專屬史詩風只有奪冠隊伍聽得到！");
+  feed("🎵 音樂切換：天W風野外史詩重混音 → 天W風攻城史詩《中世紀重金屬》重混音（四段固定一首不再改變）；奪冠血盟專屬天W風奪冠史詩只有奪冠隊伍聽得到！");
   updateHUD(true);
   var ally0=units.filter(function(o){return o.alive&&!o.isPlayer&&player&&o.faction===player.faction&&o.cls==="knight";})[0];
   if(ally0)setTimeout(function(){aiShout(ally0,"升級完成！拼命搶城！破外城左／右門、破內城門、打中庭守護塔掉皇冠！","clan");},800);
@@ -9601,7 +9601,7 @@ function drawCharacter(c,o){
     var royal=o.cls==="prince";
     var cg=c.createLinearGradient(0,-88,0,-2);
     if(royal){cg.addColorStop(0,"#f2ead8");cg.addColorStop(.55,"#d8cbb2");cg.addColorStop(.85,"#8a1420");cg.addColorStop(1,"rgba(110,15,28,.97)");} /* 白披風深紅下襬 */
-    else if(o.cls==="rogue"){cg.addColorStop(0,"#5e4e7a");cg.addColorStop(.6,"#4a3570");cg.addColorStop(1,"rgba(124,92,191,.95)");} /* 黑暗妖精薰衣草短斗篷 */
+    else if(o.cls==="rogue"){cg.addColorStop(0,"#20242c");cg.addColorStop(.6,"#11141a");cg.addColorStop(1,"rgba(58,16,22,.97)");} /* 黑暗妖精黑鋼斗篷 */
     else{cg.addColorStop(0,dark);cg.addColorStop(1,"rgba(10,8,14,.92)");}
     c.fillStyle=cg;
     var cw=royal?45:30,cb=royal?-1:-12+Math.sin(o.walk*.7)*2;
@@ -9625,7 +9625,7 @@ function drawCharacter(c,o){
   /* 妖精長髮（身後） */
   if(o.cls==="elf"){
     var hg=c.createLinearGradient(0,-112,0,-44);
-    hg.addColorStop(0,"#f3e2ac");hg.addColorStop(1,"#c9a45c");
+    hg.addColorStop(0,"#cbb98d");hg.addColorStop(1,"#c9a45c");
     c.fillStyle=hg;
     c.beginPath();
     c.moveTo(-14,-104);
@@ -9641,14 +9641,14 @@ function drawCharacter(c,o){
     c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
     c.strokeStyle="#d8c49a";c.lineWidth=2;
     [-3.5,0,3.5].forEach(function(x){c.beginPath();c.moveTo(x,-14);c.lineTo(x,-26);c.stroke();});
-    c.fillStyle="#f3e2ac";
+    c.fillStyle="#cbb98d";
     [-3.5,0,3.5].forEach(function(x){
       c.beginPath();c.moveTo(x,-30);c.lineTo(x-3,-22);c.lineTo(x+3,-22);c.closePath();c.fill();});
     c.restore();
   }
   /* 腿與靴（魔法師長袍遮住） */
   if(o.cls!=="mage"){
-    var legCol=o.cls==="knight"?"#525c68":o.cls==="prince"?"#7d93ad":o.cls==="rogue"?"#33284e":"#7fb069";
+    var legCol=o.cls==="knight"?"#525c68":o.cls==="prince"?"#7d93ad":o.cls==="rogue"?"#33284e":"#40543a";
     limb(c,-7,-42,-8-legSwing,-8,10.5,legCol);
     limb(c,7,-42,8+legSwing,-8,10.5,legCol);
     c.fillStyle=o.cls==="knight"?"#a8bdd0":"#5a3c22"; /* 靴子 */
@@ -9666,7 +9666,7 @@ function drawCharacter(c,o){
     }
   }
   /* 後手臂 */
-  var sleeve=o.cls==="mage"?"#4a2a6e":o.cls==="elf"?"#9a3a4e":o.cls==="prince"?"#c8ccd4":o.cls==="rogue"?"#1e1a26":"#8a949e";
+  var sleeve=o.cls==="mage"?"#4a2a6e":o.cls==="elf"?"#263f35":o.cls==="prince"?"#7d8794":o.cls==="rogue"?"#1e1a26":"#8a949e";
   limb(c,-15,-76,-23,-52+armSwing,10,sleeve);
   c.fillStyle=skin;ellPath(c,-23,-50+armSwing,5,5);c.fill();
 
@@ -9674,7 +9674,7 @@ function drawCharacter(c,o){
   var bg;
   if(o.cls==="mage"){
     bg=c.createLinearGradient(0,-84,0,-2);
-    bg.addColorStop(0,"#4a3570");bg.addColorStop(.55,"#9775fa");bg.addColorStop(1,"#2e2148");
+    bg.addColorStop(0,"#1d2738");bg.addColorStop(.55,"#2e3d55");bg.addColorStop(1,"#0b0e16");
     c.fillStyle=bg;
     var sway=o.moving?Math.sin(o.walk)*3:0;
     c.beginPath();
@@ -9941,7 +9941,7 @@ function drawCharacter(c,o){
     c.strokeStyle="rgba(35,41,54,.55)";c.lineWidth=1.7;
     [-5,0,5].forEach(function(x){c.beginPath();c.moveTo(x,-91);c.lineTo(x,-85.5);c.stroke();});
     c.fillStyle="#ffd75e";ellPath(c,0,-110,2.6,2.6);c.fill();
-    c.fillStyle="#e8a0c0"; /* 粉紫長髮垂肩 */
+    c.fillStyle="#8a7a62"; /* 灰金長髮垂肩 */
     c.beginPath();c.moveTo(-14,-98);c.bezierCurveTo(-17,-84,-16,-72,-13,-64);c.bezierCurveTo(-10,-76,-10,-88,-10,-97);c.closePath();c.fill();
     c.beginPath();c.moveTo(14,-98);c.bezierCurveTo(17,-84,16,-72,13,-64);c.bezierCurveTo(10,-76,10,-88,10,-97);c.closePath();c.fill();
   }else if(o.cls==="mage"){ /* 深色長髮＋金頭環紫寶石（照參考圖紫金法師） */
@@ -9968,7 +9968,7 @@ function drawCharacter(c,o){
     c.beginPath();c.moveTo(-7.8,-100.6);c.lineTo(-2,-99.4);c.stroke();
     c.beginPath();c.moveTo(7.8,-100.6);c.lineTo(2,-99.4);c.stroke();
   }else{ /* elf */
-    c.fillStyle="#f3e2ac";
+    c.fillStyle="#cbb98d";
     c.beginPath();c.arc(0,-99,13.6,Math.PI*1.0,Math.PI*2.0);
     c.quadraticCurveTo(6,-107,0,-104);c.quadraticCurveTo(-7,-107,-13.6,-99);
     c.closePath();c.fill();
@@ -10161,7 +10161,7 @@ function groundEllipse(x,y,r,fill,stroke,lw){
 var view={x0:0,x1:0,y0:0,y1:0};
 /* 地面材質：ambientCG 免費授權 CC0（Grass001 草地／Ground025 泥土官道／PavingStones046 石板），
    亮色調校後以等角投影平鋪，呈現陰鬱荒原地面；未使用官方圖檔。載入失敗時自動退回原本色塊地面。 */
-var TEX_SRC={grass:"assets/ground-classic.jpg",dirt:"assets/ground-dirt.jpg",stone:"assets/ground-stone.jpg"}; /* 2D備援同經典土黃地面 */
+var TEX_SRC={grass:"assets/w-ground.jpg",dirt:"assets/w-floor.jpg",stone:"assets/w-floor.jpg"}; /* 2D備援同經典土黃地面 */
 var TEX_PERIOD={grass:580,dirt:500,stone:440};
 var texImgs={},texPatterns={},groundCache=null;
 Object.keys(TEX_SRC).forEach(function(k){var im=new Image();im.onload=function(){groundCache=null;};im.src=TEX_SRC[k];texImgs[k]=im;}); /* 材質載入後重建地面快取 */
@@ -10447,16 +10447,16 @@ three.js 為本地 assets/three.min.js（免費授權），地面材質沿用 CC
 var G3={ready:false};
 function MAT3(opts){ /* 真實材質：高/中畫質用 PBR 標準材質（粗糙度/金屬感/凹凸貼圖，真實光影反射），低畫質自動退回輕量材質不LAG */
 opts=opts||{};
-if(opts.vertexColors&&opts.color===undefined&&!opts.emissive)opts.color=0xd8ccb8; /* 清晰優先：頂點色只輕微暖調，不壓暗建築角色 */
+if(opts.vertexColors&&opts.color===undefined&&!opts.emissive)opts.color=0xb8b4aa; /* 天W風：冷灰去飽和，黑鋼／石材／古金層次 */
 /* 暗黑破壞神風格：建築與野外材質全面壓暗、去飽和，發光材質除外 */
 if(opts.color!==undefined&&!opts.emissive&&typeof THREE!=="undefined"){
   var _c=new THREE.Color(opts.color),_h={};_c.getHSL(_h);
-  _c.setHSL(_h.h,_h.s*.88,_h.l*.94);opts.color=_c; /* 清晰優先：只輕微去飽和保留暗黑氛圍，不把畫面壓成灰黑 */
+  _c.setHSL(_h.h,_h.s*.58,_h.l*.86);opts.color=_c; /* 天W風電影調色：低飽和、暗部沉穩、火光與古金跳出 */
 }
 if(typeof THREE!=="undefined"&&QUALITY.tier<=1){
-  if(opts.roughness===undefined)opts.roughness=.93; /* 石木布料霧面，不塑膠反光 */
-  if(opts.metalness===undefined)opts.metalness=.06;
-  if(opts.map&&!opts.bumpMap){opts.bumpMap=opts.map;opts.bumpScale=.95;} /* 草地泥土石板磚牆凹凸更深，光影起伏明顯 */
+  if(opts.roughness===undefined)opts.roughness=.78; /* 天W風黑鋼與濕石材：粗糙但有方向高光 */
+  if(opts.metalness===undefined)opts.metalness=.22;
+  if(opts.map&&!opts.bumpMap){opts.bumpMap=opts.map;opts.bumpScale=.62;} /* 草地泥土石板磚牆凹凸更深，光影起伏明顯 */
   return new THREE.MeshStandardMaterial(opts);
 }
 return new THREE.MeshLambertMaterial(opts);
@@ -10539,25 +10539,25 @@ function charGeos(cls,faction,king){
 var key=cls+"|"+faction+"|"+(king?1:0);
 if(charGeoCache[key])return charGeoCache[key];
 var F=king?"#7a1020":FACTIONS[faction].color,D=king?"#8a1420":FACTIONS[faction].dark;
-var skin=0xe0b98f,gold=0xb8912f,steel=0x8a949e,darkSteel=0x525c68,wood=0x5e4028; /* 天堂W：白皙膚、亮金、銀白甲、深色木 */
+var skin=0xd8b28c,gold=0xa8843c,steel=0x6f7a86,darkSteel=0x30363f,wood=0x3d2818; /* 天W風：黑鋼、古金、深皮革、冷銀刃 */
 var body=new Batch3(),glow=new Batch3(),armR=new Batch3(),armL=new Batch3(),legL=new Batch3(),legR=new Batch3();
 var robe=(cls==="mage");
 /* 腿（髖部為原點，向下） */
 [legL,legR].forEach(function(leg,i){
-var pant=cls==="knight"||cls==="prince"?0x7d93ad:cls==="rogue"?0x33284e:cls==="elf"?0x7fb069:0x2a3a52;
-if(robe){cy(leg,0x3a2058,.62,.8,5.4,0,-2.6,0);} /* 紫色長袍下襬 */
-else{bx(leg,pant,.98,4.6,1.05,0,-2.5,0);bx(leg,0x5a3c22,1.05,.8,1.5,0,-5.0,.22);} /* 腿＋棕靴 */
+var pant=cls==="knight"||cls==="prince"?0x39434f:cls==="rogue"?0x171a20:cls==="elf"?0x24382e:0x1d2738;
+if(robe){cy(leg,0x162033,.58,.86,5.4,0,-2.6,0);bx(leg,gold,.18,4.8,.18,0,-2.6,.72);} /* 午夜藍法袍＋金線 */
+else{bx(leg,pant,.86,4.6,.94,0,-2.5,0);bx(leg,darkSteel,.94,1.15,1.02,0,-3.9,.04);bx(leg,gold,.96,.18,1.04,0,-3.28,.05);bx(leg,0x241812,.98,.78,1.55,0,-5.0,.25);} /* 修長腿＋黑鋼脛甲＋戰靴 */
 });
 /* 軀幹 */
-if(robe){cy(body,0x4a2a6e,1.55,2.35,4.9,0,7.1,0,0,0,0,12);bx(body,gold,1.2,3.6,.24,0,7.4,1.55);} /* 紫金法袍 */
-else if(cls==="rogue"){bx(body,0x1e1a26,2.8,4.2,1.7,0,7.5,0,0.14);bx(body,0x6a2a6e,2.9,.7,1.8,0,5.7,0);bx(body,gold,.5,3.4,.22,0,7.5,1.0);} /* 黑甲紫金飾 */
-else if(cls==="elf"){bx(body,0x9a3a4e,2.9,4.3,1.75,0,7.5,0);bx(body,gold,3.0,.5,1.85,0,8.6,0);bx(body,F,3.0,.85,1.85,0,6.1,0);} /* 玫瑰金輕甲 */
-else{bx(body,king?gold:0xc8ccd4,3.25,4.5,2.0,0,7.5,0); /* 銀白華麗胸甲 */
-bx(body,F,3.35,1.15,2.1,0,8.35,0); /* 血盟色胸飾 */
-bx(body,gold,.9,1.5,.24,0,7.6,1.08);} /* 胸前紋章 */
+if(robe){cy(body,0x1b2942,1.42,2.2,4.9,0,7.1,0,0,0,0,12);bx(body,0x0d1320,2.35,3.9,.28,0,7.45,1.28);bx(body,gold,.34,3.7,.3,0,7.4,1.48);bx(body,gold,1.7,.28,.3,0,8.95,1.42);} /* 午夜藍黑金法袍 */
+else if(cls==="rogue"){bx(body,0x14171d,2.62,4.25,1.58,0,7.5,0,0.14);bx(body,0x3a1016,2.72,.72,1.68,0,5.7,0);bx(body,gold,.28,3.5,.22,0,7.5,.9);bx(body,darkSteel,2.2,.42,.2,0,8.75,.86);} /* 黑鋼刺客甲＋暗紅腰封 */
+else if(cls==="elf"){bx(body,0x22382e,2.66,4.3,1.6,0,7.5,0);bx(body,steel,2.2,2.5,.24,0,7.75,.88);bx(body,gold,2.75,.34,1.72,0,8.72,0);bx(body,F,2.75,.72,1.72,0,6.05,0);} /* 深林黑銀輕甲 */
+else{bx(body,king?0x6e5426:0x454e59,2.92,4.55,1.82,0,7.5,0); /* 黑鋼重甲 */
+bx(body,steel,2.35,3.15,.26,0,7.72,.98);bx(body,F,3.02,.82,1.92,0,8.72,0); /* 血盟色胸飾 */
+bx(body,gold,.52,1.65,.3,0,7.55,1.14);bx(body,gold,1.55,.24,.3,0,8.18,1.14);} /* 古金十字紋章 */
 if(cls==="prince"||cls==="knight"||king){ /* 銀白甲飾邊＋腰側藥劑袋 */
-bx(body,0xffffff,3.3,.22,2.06,0,8.95,0);bx(body,0xffffff,3.3,.22,2.06,0,6.65,0);
-bx(body,0xffffff,.22,4.4,2.06,0,7.5,0);
+bx(body,gold,3.0,.2,1.9,0,8.98,0);bx(body,gold,3.0,.2,1.9,0,6.62,0);
+bx(body,darkSteel,.24,4.4,1.9,0,7.5,0);bx(body,steel,2.55,.34,.22,0,6.15,1.0);bx(body,steel,2.3,.32,.22,0,5.82,1.02); /* 層疊裙甲 */
 [-1.35,-.7,.7,1.35].forEach(function(rx){sp(body,gold,.24,.24,.24,rx,8.95,1.06);sp(body,gold,.24,.24,.24,rx,6.65,1.06);});
 bx(body,0x5e4028,.85,1.05,.7,1.85,5.15,.55);bx(body,0x8a1420,.6,.75,.55,-1.85,5.25,.5);}
 bx(body,0x4e3420,3.0,.62,1.95,0,5.45,0); /* 腰帶 */
@@ -10566,25 +10566,25 @@ sp(body,gold,.85,.9,.55,0,5.5,1.12);sp(glow,0x8a1420,.34,.34,.3,0,5.5,1.45); /* 
 /* 肩甲 */
 [-1,1].forEach(function(s){
 sp(body,cls==="prince"||king?gold:cls==="knight"?steel:col3(F).multiplyScalar(.9).getHex(),
-2.3,1.8,2.3,s*1.95,9.35,0); /* 圓潤肩甲 */
-sp(body,0xffffff,.62,.62,.62,s*2.35,10.15,0); /* 肩甲小圓飾 */
+2.05,1.55,2.05,s*1.82,9.35,0); /* 層疊黑鋼肩甲 */
+bx(body,gold,1.65,.28,1.8,s*1.95,8.72,0,0,0,s*.18);cn(body,gold,.34,1.15,s*2.55,10.25,-.15,0,0,s*-.35); /* 肩甲金邊＋尖飾 */
 });
 /* 披風（君主深紅大披風、騎士血盟色、黑暗妖精暗紫、魔法師長披肩） */
 if(cls==="prince"||king||cls==="knight"||cls==="rogue"||cls==="mage"){
-var cape=king?0x6e0f1c:cls==="prince"?0xe6ded0:cls==="rogue"?0x241a33:col3(D).multiplyScalar(.92).getHex(); /* 君主白披風紅邊/黑妖黑披風 */
+var cape=king?0x4a0a12:cls==="prince"?0x64101a:cls==="rogue"?0x101319:col3(D).multiplyScalar(.72).getHex(); /* 君主深紅戰披風／黑妖黑披風 */
 bx(body,cape,3.5,6.9,.34,0,6.15,-1.28,0.10);
 bx(body,gold,3.5,.4,.4,0,9.35,-1.05,0.10);
-bx(body,cls==="prince"?0x8a1420:0xffffff,3.5,.5,.36,0,2.85,-1.5,0.12); /* 君主披風深紅下襬 */
+bx(body,cls==="prince"?gold:0x8a7a62,3.5,.42,.36,0,2.85,-1.5,0.12);bx(body,0x0b0d11,.28,6.2,.38,-1.05,6.0,-1.34,.1);bx(body,0x0b0d11,.28,6.2,.38,1.05,6.0,-1.34,.1); /* 披風褶皺與古金下襬 */
 }
 if(cls==="elf"){cy(body,wood,.55,.62,3.4,-1.15,8.0,-1.25,0.35,0,0.3); /* 箭袋 */
-bx(body,0x2e5a34,3.3,6.2,.32,0,6.4,-1.3,0.10); /* 經典妖精深綠披風 */
+bx(body,0x17291f,3.3,6.2,.32,0,6.4,-1.3,0.10); /* 妖精深林披風 */
 bx(body,gold,3.3,.42,.38,0,2.95,-1.52,0.12);}
 /* 頭 */
-sp(body,skin,2.75,2.95,2.65,0,10.85,0); /* 寫實比例頭部 */
-if(cls!=="knight"&&cls!=="rogue"){sp(glow,0x33241a,.42,.55,.3,-.62,10.95,1.66);sp(glow,0x33241a,.42,.55,.3,.62,10.95,1.66); /* 寫實比例銳利眼睛 */sp(glow,0xffffff,.16,.16,.12,-.55,11.12,1.86);sp(glow,0xffffff,.16,.16,.12,.69,11.12,1.86);sp(body,0x6e1e2e,.55,.34,.2,-1.15,10.35,1.5);sp(body,0x6e1e2e,.55,.34,.2,1.15,10.35,1.5);} /* 眼睛亮點＋腮紅 */
+sp(body,skin,2.18,2.55,2.12,0,10.92,0);bx(body,skin,.72,.72,.72,0,9.72,.18); /* 成人寫實比例頭頸 */
+if(cls!=="knight"&&cls!=="rogue"){sp(glow,0x33241a,.42,.55,.3,-.62,10.95,1.66);sp(glow,0x33241a,.42,.55,.3,.62,10.95,1.66); /* 寫實比例銳利眼睛 */sp(glow,0xffffff,.16,.16,.12,-.55,11.12,1.86);sp(glow,0xffffff,.16,.16,.12,.69,11.12,1.86);bx(body,0x5c2a24,.42,.12,.16,0,10.28,1.28);} /* 銳利眼神＋薄唇，無腮紅 */
 if(cls==="prince"||king){
-sp(body,0xb81f16,2.7,2.2,2.7,0,11.5,-.25); /* 鮮紅短髮（照參考圖中央君主） */
-bx(body,0x8a140f,2.4,2.2,.7,0,10.4,-1.15); /* 紅髮披背 */
+sp(body,0x8f1d12,2.25,2.0,2.25,0,11.58,-.22); /* 深紅長髮 */
+bx(body,0x641008,2.0,3.6,.62,0,9.85,-1.02);bx(body,0xa82a16,.42,2.7,.5,-1.02,10.25,.55);bx(body,0xa82a16,.42,2.7,.5,1.02,10.25,.55); /* 紅髮披背與兩側髮束 */
 cy(body,gold,1.05,1.1,.55,0,11.9,0,0,0,0,12); /* 王冠 */
 for(var ci=0;ci<6;ci++){var ca=ci/6*Math.PI*2;
 cn(body,gold,.3,1.25,Math.cos(ca)*.98,12.75,Math.sin(ca)*.98);} /* 王冠尖角 */
@@ -10594,24 +10594,24 @@ cy(body,steel,1.5,1.58,2.0,0,11.3,0,0,0,0,12); /* 銀白圓盔 */
 bx(body,darkSteel,2.1,.45,.3,0,10.55,1.24); /* 面甲縫 */
 sp(glow,0x33241a,.36,.3,.2,-.62,10.95,1.72);sp(glow,0x33241a,.36,.3,.2,.62,10.95,1.72); /* 盔下銳利眼睛 */
 sp(body,0xa8894a,.7,.7,.7,-1.8,12.15,0);sp(body,0xa8894a,.7,.7,.7,1.8,12.15,0); /* 盔側小翅飾 */
-bx(body,0xe8a0c0,.55,1.6,2.9,0,12.75,-.25,0.25); /* 粉紫盔纓 */
-bx(body,0xe8a0c0,.6,3.2,.8,-1.55,9.9,-.7);bx(body,0xe8a0c0,.6,3.2,.8,1.55,9.9,-.7); /* 粉紫長髮垂肩 */
+bx(body,0x64101a,.5,1.7,2.9,0,12.75,-.25,0.25); /* 深紅盔纓 */
+bx(body,0x8a7a62,.52,3.4,.7,-1.38,9.85,-.65);bx(body,0x8a7a62,.52,3.4,.7,1.38,9.85,-.65); /* 灰金長髮垂肩 */
 }else if(cls==="mage"){
-sp(body,0x2a1c22,2.7,2.3,2.7,0,11.55,-.3); /* 深色長髮 */
-bx(body,0x2a1c22,2.5,4.6,.7,0,9.4,-1.2); /* 長髮披背 */
-cy(body,0x3a2058,2.05,2.2,.34,0,12.35,0,0,0,0,14); /* 經典魔法師寬帽簷 */
-cn(body,0x4a2a6e,1.55,3.6,0,14.2,-.25,0.16); /* 經典魔法師紫色尖帽 */
-sp(glow,0xc084fc,.6,.6,.6,0,12.1,1.45); /* 額前紫寶石 */
+sp(body,0x21161a,2.25,2.05,2.25,0,11.62,-.28); /* 深色長髮 */
+bx(body,0x21161a,2.05,4.8,.62,0,9.35,-1.05); /* 長髮披背 */
+cy(body,0x101827,1.9,2.05,.32,0,12.38,0,0,0,0,14); /* 午夜藍寬帽簷 */
+cn(body,0x1b2942,1.42,3.7,0,14.25,-.28,0.16);bx(body,gold,2.25,.3,2.25,0,12.62,-.1); /* 黑金尖帽 */
+sp(glow,0x7dd3fc,.5,.62,.5,0,12.08,1.22); /* 額前藍寶石 */
 }else if(cls==="elf"){
-sp(body,0xe3b85e,2.65,2.25,2.65,0,11.55,-.28); /* 金色長髮 */
-bx(body,0xd9a84a,2.35,4.4,.65,0,9.5,-1.15);
+sp(body,0xcbb98d,2.22,2.05,2.22,0,11.62,-.28); /* 銀金長髮 */
+bx(body,0xb8a888,1.95,4.7,.6,0,9.42,-1.02);
 cn(body,skin,.3,1.7,-1.45,11.1,0,0,0,1.15);cn(body,skin,.3,1.7,1.45,11.1,0,0,0,-1.15); /* 尖耳 */
 cy(body,gold,1.3,1.34,.4,0,12.05,0,0,0,0,12); /* 金頭環 */
-sp(body,0x8a1420,.55,.55,.55,-1.55,12.35,-.2);sp(body,0x8a1420,.55,.55,.55,1.55,12.35,-.2); /* 髮飾花 */
+cn(body,gold,.28,1.0,-1.35,12.35,-.2,0,0,.5);cn(body,gold,.28,1.0,1.35,12.35,-.2,0,0,-.5); /* 金葉髮飾 */
 }else if(cls==="rogue"){
-sp(body,0x3a2438,2.75,2.35,2.75,0,11.5,-.3); /* 深紫長髮 */
-bx(body,0x3a2438,2.45,4.4,.7,0,9.5,-1.18); /* 長髮披背 */
-cn(body,0x241a33,1.95,2.6,0,12.9,-.55,0.34); /* 經典黑暗妖精暗色兜帽 */
+sp(body,0x171a20,2.28,2.08,2.28,0,11.58,-.3); /* 黑銀長髮 */
+bx(body,0x171a20,2.0,4.7,.62,0,9.42,-1.05); /* 長髮披背 */
+cn(body,0x0d1016,1.78,2.7,0,12.92,-.55,0.34); /* 黑暗妖精兜帽 */
 cn(body,skin,.3,1.6,-1.45,11.1,0,0,0,1.15);cn(body,skin,.3,1.6,1.45,11.1,0,0,0,-1.15); /* 尖耳 */
 sp(glow,0x33241a,.4,.5,.3,-.62,11.0,1.62);sp(glow,0x33241a,.4,.5,.3,.62,11.0,1.62); /* 黑暗妖精銳利眼睛 */
 sp(body,0xc9a227,.5,.5,.5,0,12.85,-.3); /* 兜帽小星飾 */
@@ -10619,7 +10619,7 @@ sp(body,0xc9a227,.5,.5,.5,0,12.85,-.3); /* 兜帽小星飾 */
 /* 手臂（肩部為原點）＋武器 */
 function armBase(arm,sleeve){
 bx(arm,sleeve,.92,3.3,.98,0,-1.75,0);
-bx(arm,0xffffff,1.05,.85,1.1,0,-2.95,.05); /* 白護腕 */
+bx(arm,darkSteel,1.02,1.25,1.06,0,-2.85,.05);bx(arm,gold,1.08,.22,1.12,0,-3.38,.05); /* 黑鋼護腕＋金邊 */
 sp(arm,skin,.92,.92,.92,0,-3.55,.1);
 }
 var sleeve=cls==="knight"||cls==="prince"?steel:cls==="rogue"?0x3a2a52:
@@ -10633,13 +10633,13 @@ bx(glow,0x2e5e8a,.16,len*.92,.2,0,-4.8-len/2,.15); /* 天空藍符文刃 */
 cn(arm,bladeCol,.3,.8,0,-4.8-len-.35,.15,Math.PI);
 }
 if(cls==="prince"||cls==="knight"||king){
-sword(armR,king?4.6:cls==="prince"?4.7:3.9,0xd4d9e2); /* 君主大劍 */
+sword(armR,king?5.2:cls==="prince"?5.3:4.4,0xaeb8c2); /* 修長大劍 */
 bx(armL,F,2.5,3.6,.34,-.55,-2.7,.85); /* 盾 */
 bx(armL,gold,2.5,.5,.4,-.55,-1.15,.85);bx(armL,gold,.55,2.6,.4,-.55,-2.7,.9);
 sp(glow,0x8a1420,.6,.6,.6,-.55,-2.7,1.15); /* 盾心血寶石 */
 }else if(cls==="mage"){
 cy(armR,wood,.17,.21,8.4,0,-1.5,.35); /* 法杖 */
-sp(glow,0xa855f7,1.25,1.25,1.25,0,3.05,.35); /* 紫寶石法杖 */
+sp(glow,0x38bdf8,1.15,1.45,1.15,0,3.05,.35); /* 藍晶法杖 */
 sp(armR,0xc9a227,.85,.9,.85,0,1.55,.35); /* 星星法杖頭 */
 cn(armR,gold,.42,1.1,0,2.15,.35,Math.PI);
 bx(armL,0x8a1420,1.7,2.2,.55,-.4,-3.3,.7,0.3); /* 深紅魔法書 */
@@ -10798,7 +10798,7 @@ rig.ring.material.opacity=ringArg===undefined?.8:ringArg;
 var rp=1+Math.sin(now*3.4+(u.id||0))*.05;
 rig.ring.scale.set(rp,rp,1);
 var dollOn=u.dollUntil&&u.dollUntil>performance.now(); /* 變身卡：放大、翅膀展開扇動、光環變色 */
-if(dollOn)rig.inner.scale.set(1.13,1.23,1.13);else rig.inner.scale.set(1.05,1.15,1.05); /* 大地圖人物放大一點、經典版比例看得清 */
+if(dollOn)rig.inner.scale.set(.98,1.24,.98);else rig.inner.scale.set(.9,1.16,.9); /* 天W風成人比例：高挑修長、肩甲武器醒目 */
 if(rig.wingL&&rig.wingR){
 rig.wingL.visible=rig.wingR.visible=dollOn||rig.king; /* 未變身不畫翅膀：每人少4個draw call，混戰30人少240個 */
 var wsc=dollOn?1.28:(moving?.72:.55);
@@ -10817,7 +10817,7 @@ var monGeoCache={};
 function monGeos(type){
 if(monGeoCache[type])return monGeoCache[type];
 var b=new Batch3(),glow=new Batch3();
-function eyes(x,y,z,c){sp(glow,c||0x33241a,.44,.52,.36,x-.5,y,z+.3);sp(glow,c||0x33241a,.44,.52,.36,x+.5,y,z+.3);sp(glow,0xffffff,.15,.15,.12,x-.42,y+.16,z+.55);sp(glow,0xffffff,.15,.15,.12,x+.58,y+.16,z+.55);sp(b,0x6e1e2e,.5,.3,.2,x-.95,y-.42,z+.18);sp(b,0x6e1e2e,.5,.3,.2,x+.95,y-.42,z+.18);} /* 寫實比例銳利眼睛＋腮紅 */
+function eyes(x,y,z,c){sp(glow,c||0xff3b30,.34,.26,.28,x-.5,y,z+.34);sp(glow,c||0xff3b30,.34,.26,.28,x+.5,y,z+.34);bx(b,0x120d0b,1.55,.28,.28,x,y+.42,z+.34);} /* 發光獸瞳＋怒眉，無腮紅 */
 function humanoid(skin,cloth,bulk,h){
 bulk=bulk||1;h=h||1;
 bx(b,cloth,3.0*bulk,4.4*h,1.9*bulk,0,7.4*h,0);
@@ -10827,7 +10827,7 @@ bx(b,cloth,1.05*bulk,4.9*h,1.1*bulk,s*.88*bulk,2.7*h,0);
 bx(b,skin,1.15*bulk,3.6*h,1.15*bulk,s*2.05*bulk,7.2*h,0,0,0,s*.14);
 sp(b,skin,1.15*bulk,1.15*bulk,1.15*bulk,s*2.35*bulk,5.2*h,0);
 });
-sp(b,skin,3.05*bulk,3.25*h,2.95*bulk,0,10.75*h,0); /* 寫實比例圓頭 */
+sp(b,skin,2.55*bulk,2.9*h,2.5*bulk,0,10.82*h,0);bx(b,skin,1.15*bulk,.8*h,1.05*bulk,0,9.55*h,.35); /* 成人／魔物頭頸比例 */
 }
 if(type==="wolf"){
 sp(b,0x6a4e34,3.6,3.4,6.4,0,3.6,-.4);
@@ -10885,7 +10885,7 @@ cy(b,0x5e4028,.5,.75,5.6,4.1,6.2,.4,.7); /* 木棒 */
 cn(b,0xffffff,.36,1.2,-.9,11.2,1.7,-.4);cn(b,0xffffff,.36,1.2,.9,11.2,1.7,-.4);
 eyes(0,12.65,1.6,0x33241a);
 }else if(type==="gargoyle"){
-humanoid(0xa8a4ce,0x5e4e7a,1.15,1.0); /* 薰衣草石像鬼 */
+humanoid(0x59616b,0x252b33,1.15,1.0); /* 黑石石像鬼 */
 cn(b,0x6e1e2e,.45,1.6,-1.15,12.7,0,0,0,.4);cn(b,0x6e1e2e,.45,1.6,1.15,12.7,0,0,0,-.4); /* 粉小角 */
 cy(b,0xa8a4ce,.36,.6,4.4,0,4.4,-2.6,1.1);
 bx(b,0x5e4e7a,3.9,1.2,2.4,0,9.2,0);
@@ -10900,26 +10900,25 @@ bx(b,0xc4b5fd,.46,5.2,.14,2.85,4.3,.4,.45);
 eyes(0,11.35,1.42,0x33241a);
 }else{ /* darkelf */
 humanoid(0x5e4e7a,0x8a1420,.92,1.0); /* 黑暗妖精斥候 */
-sp(b,0xffafcc,3.3,2.9,3.3,0,11.6,-.35); /* 深紅髮 */
-bx(b,0xffafcc,2.9,4.6,.65,0,9.3,-1.35);
+sp(b,0x8f1d12,2.75,2.45,2.75,0,11.68,-.35); /* 深紅長髮 */
+bx(b,0x641008,2.35,4.8,.62,0,9.25,-1.2);
 cn(b,0x5e4e7a,.34,1.9,-1.8,11.1,0,0,0,1.15);cn(b,0x5e4e7a,.34,1.9,1.8,11.1,0,0,0,-1.15);
 [-1,1].forEach(function(s){bx(b,0x7a3a8a,.34,3.1,.11,s*2.35,4.0,.35,.5);});
 eyes(0,10.8,1.1,0x33241a);
 }
-/* 寫實比例寫實配件：頭上小花／蝴蝶結／星星（依體型） */
-if(type==="wolf"){sp(b,0x8a1420,.62,.62,.62,-.95,6.35,2.2);sp(b,0xc9a227,.4,.4,.4,-.95,6.5,2.55);} /* 耳邊小花 */
-else if(type==="spider"){sp(b,0x8a1420,.66,.66,.66,1.15,5.5,.6);sp(b,0xc9a227,.42,.42,.42,1.15,5.68,.95);}
+/* 天W風魔物細節：角、背刺、破甲與傷痕（合併幾何，不增繪製呼叫） */
+if(type==="wolf"){cn(b,0xd8d2c4,.22,1.5,-.72,3.55,5.35,2.7);cn(b,0xd8d2c4,.22,1.5,.72,3.55,5.35,2.7);for(var wi=0;wi<5;wi++)cn(b,0x2c2119,.42,1.5-wi*.12,0,5.5-wi*.28,2.4-wi*1.35,-.35);}
+else if(type==="spider"){for(var si=0;si<6;si++)cn(b,0x17131f,.34,1.7,0,5.6,1.4-si*1.05,-.45);cn(b,0xd8d2c4,.24,1.6,-.62,2.45,4.35,2.75);cn(b,0xd8d2c4,.24,1.6,.62,2.45,4.35,2.75);}
 else{var bulk2=type==="troll"?1.5:type==="orc"?1.22:type==="gargoyle"?1.15:type==="wraith"?1.08:type==="goblin"?.82:.95;
-var hy2=type==="troll"?14.6:type==="goblin"?9.9:12.6;
-sp(b,0x8a1420,.62*bulk2,.62*bulk2,.62*bulk2,1.15*bulk2,hy2,.4); /* 頭上小花 */
-sp(b,0xc9a227,.4*bulk2,.4*bulk2,.4*bulk2,1.15*bulk2,hy2+.18,.75);
-sp(glow,0xc9a227,.4,.4,.34,0,hy2-3.4,1.15*bulk2);} /* 胸口星星 */
+var hy2=type==="troll"?14.2:type==="goblin"?9.65:12.35;
+[-1,1].forEach(function(sd){cn(b,0xb8b0a0,.3*bulk2,1.65*bulk2,sd*1.18*bulk2,hy2,0,0,0,sd*-.48);bx(b,0x30363f,1.35*bulk2,.42,1.25*bulk2,sd*1.72*bulk2,hy2-3.05,.18,0,0,sd*.22);});
+bx(b,0x6e1420,.22,2.3,.18,.72*bulk2,hy2-4.65,1.02*bulk2,0,0,.38);sp(glow,0xff3b30,.34,.34,.3,0,hy2-3.55,1.08*bulk2);}
 var out={body:b.build(),glow:glow.build()};
 monGeoCache[type]=out;return out;
 }
 function makeMonRig(type){
 var g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-if(type==="wolf"||type==="spider")inner.scale.set(1.08,.96,1.08);else inner.scale.set(1.06,.96,1.06); /* 寫實比例怪物比例：圓潤短身 */
+if(type==="wolf"||type==="spider")inner.scale.set(1.12,1.02,1.12);else inner.scale.set(.94,1.14,.94); /* 天W風怪物：高挑壓迫、非圓潤短身 */
 var mat=new MAT3({vertexColors:true});if(mat.roughness!==undefined){mat.roughness=.85;mat.metalness=.02;}
 var geos=monGeos(type);
 var body=new THREE.Mesh(geos.body,mat);body.castShadow=true;inner.add(body);
@@ -10977,15 +10976,15 @@ cv.addEventListener("webglcontextrestored",function(){ /* 驅動恢復：重建3
 renderer.shadowMap.enabled=QUALITY.tier<=1&&!QUALITY.mobile; /* 修卡片：手機完全關陰影遍(每幀多畫一遍場景)，桌機高/中畫質保留 */ /* 真實陰影：角色/建築/樹木在地面投下影子，畫面立體落地；低畫質自動關主光陰影不LAG */
 renderer.shadowMap.type=QUALITY.tier===0?THREE.PCFSoftShadowMap:THREE.PCFShadowMap; /* 高畫質柔邊軟陰影，中低畫質用較省的PCF陰影穩幀不LAG（視覺差異小） */
 renderer.shadowMap.autoUpdate=false; /* 隔幀更新陰影省效能（見 draw3D） */
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08; /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02; /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
 var scene=new THREE.Scene();G3.scene=scene;
-scene.background=new THREE.Color(0x7e8c98); /* 經典灰藍天（晝夜天氣系統即時調整） */
-scene.fog=new THREE.Fog(0x9a9484,190,500); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
-var camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,1,600); /* 不LAG地圖設定：只渲染鏡頭附近，遠處入霧不送GPU */ /* 遠裁切面縮小：畫面外地圖物件直接不送 GPU */G3.camera=camera;
+scene.background=new THREE.Color(0x39434f); /* 經典灰藍天（晝夜天氣系統即時調整） */
+scene.fog=new THREE.Fog(0x59636d,165,455); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
+var camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,600); /* 不LAG地圖設定：只渲染鏡頭附近，遠處入霧不送GPU */ /* 遠裁切面縮小：畫面外地圖物件直接不送 GPU */G3.camera=camera;
 /* 光影：月光主光（陰影跟隨鏡頭）＋天光＋火把點光池 */
-var hemi3=new THREE.HemisphereLight(0x9a8a72,0x2c3826,.5);scene.add(hemi3);G3.hemi=hemi3;
-var amb3=new THREE.AmbientLight(0x8a7a62,.1);scene.add(amb3);G3.amb=amb3;
-var moon=new THREE.DirectionalLight(0xe8d4ae,4.6); /* 強主光：建築/野外明暗對比拉大 */ /* 陽光主光（真實方向光＋陰影），晝夜循環調整 */
+var hemi3=new THREE.HemisphereLight(0x8fa3b8,0x1c241d,.46);scene.add(hemi3);G3.hemi=hemi3;
+var amb3=new THREE.AmbientLight(0x5c6672,.08);scene.add(amb3);G3.amb=amb3;
+var moon=new THREE.DirectionalLight(0xf0d7ae,4.25); /* 強主光：建築/野外明暗對比拉大 */ /* 陽光主光（真實方向光＋陰影），晝夜循環調整 */
 moon.castShadow=QUALITY.tier<=1&&!QUALITY.mobile;
 moon.shadow.mapSize.set(QUALITY.tier<=1?1024:640,QUALITY.tier<=1?1024:640); /* 解析度回歸正常：高/中畫質陰影圖1024 */ /* 陰影解析度提高，邊緣更清楚 */ /* 不LAG陰影圖 */ /* 陰影圖收一級不LAG */ /* 陰影圖收一級：邊緣依然清晰，GPU負擔與耗電明顯下降 */ /* 陰影更銳利逼真（低畫質自動關陰影不卡） */ /* 陰影貼圖解析度依畫質 */
 moon.shadow.camera.left=-95;moon.shadow.camera.right=95;
@@ -10994,7 +10993,7 @@ moon.shadow.radius=2;
 moon.shadow.camera.near=10;moon.shadow.camera.far=340;
 moon.shadow.bias=-0.0004;moon.shadow.normalBias=.6; /* 消除陰影痤瘡、貼合地形 */
 scene.add(moon);scene.add(moon.target);G3.moon=moon;
-var rim3=new THREE.DirectionalLight(0x8a9ab8,.55); /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
+var rim3=new THREE.DirectionalLight(0x7fa6c9,.85); /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
 G3.torchLights=[];
 for(var tli=0;tli<(QUALITY.tier>=2?0:QUALITY.tier>=1?1:2);tli++){ /* 修進場卡住：低/省電畫質不建點光源（火焰光暈貼圖仍在）；火把點光源1盞：點光源是手機 GPU 大負擔，省下給解析度清晰度，火焰光暈貼圖仍在 */
 var pl=new THREE.PointLight(0xff9a3c,0,88,1.7); /* 火把暖光照亮建築牆面與野外地面 */ /* 火把光（強度由最近火把指派） */scene.add(pl);G3.torchLights.push(pl);
@@ -11021,10 +11020,10 @@ transparent:true,opacity:1,depthWrite:false,fog:false}));
 moonCore.scale.set(46,46,1);G3.moonCore=moonCore;moonCore.position.copy(moonSpr.position);scene.add(moonCore);
 })();
 /* 地面：CC0 草地材質平鋪＋遠景暗原＋環山 */
-var grassMat=new MAT3({map:tex3("assets/ground-classic.jpg",62,47) /* 細粒土黃地面，照經典影片地表比例 */,color:0xffffff}); /* 經典版地面：土黃泥地＋橄欖草叢，大塊平鋪不重複不糊 */ /* 清晰優先：草地紋理本身偏暗，主題色用淺色調相乘才看得清地形 */G3.grassMat=grassMat; /* 陰鬱荒原地面（🗺️ 固定地圖主題色調） */
+var grassMat=new MAT3({map:tex3("assets/w-ground.jpg",62,47) /* 細粒土黃地面，照經典影片地表比例 */,color:0xffffff}); /* 經典版地面：土黃泥地＋橄欖草叢，大塊平鋪不重複不糊 */ /* 清晰優先：草地紋理本身偏暗，主題色用淺色調相乘才看得清地形 */G3.grassMat=grassMat; /* 陰鬱荒原地面（🗺️ 固定地圖主題色調） */
 var ground=flatMesh(new THREE.PlaneGeometry(980,740),grassMat,CX,CY,0); /* 大地圖地面放大 */
 scene.add(ground);
-var outerMat=new MAT3({color:0x33402e});G3.outerMat=outerMat;
+var outerMat=new MAT3({map:tex3("assets/w-ground.jpg",90,90),color:0x596052});G3.outerMat=outerMat;
 var outer=flatMesh(new THREE.PlaneGeometry(1950,1950), /* 外圈地面隨大地圖放大 */
 outerMat,CX,CY,-2.2);
 scene.add(outer);
@@ -11034,19 +11033,19 @@ function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 for(var i=0;i<34;i++){
 var a=i/34*Math.PI*2+rnd()*.1,r=640+rnd()*175; /* 環山隨大地圖外移 */
 var mx=Math.cos(a)*r,mz=Math.sin(a)*r*.82,h=55+rnd()*75;
-cn(b,i%3?0x5a6658:0x68745f,58+rnd()*55,h,mx,h/2-4,mz,0,rnd()*3,0,7);
-cn(b,0xffffff,16,h*.32,mx,h-h*.16-4,mz,0,rnd()*3,0,7); /* 白雪峰頂 */
+cn(b,i%3?0x303943:0x3b454f,58+rnd()*55,h,mx,h/2-4,mz,0,rnd()*3,0,7);
+cn(b,0x9aa7b2,15,h*.3,mx,h-h*.15-4,mz,0,rnd()*3,0,7); /* 冷灰岩峰 */
 }
 scene.add(new THREE.Mesh(b.build(),new MAT3({vertexColors:true})));
 })();
 /* 路線樞紐（CC0 泥土材質）：六村→地圖正中央主村、主村→北城、主村→南城共八段，固定對齊（applyVillageVisual） */
-var dirtTex=tex3("assets/ground-dirt.jpg",1,1);
+var dirtTex=tex3("assets/w-floor.jpg",1,1);
 G3.roads=[];
 roadSegments().forEach(function(seg,vi){
 var dx=seg.bx-seg.ax,dy=seg.by-seg.ay,len=Math.hypot(dx,dy)||1;
 var dt2=dirtTex.clone();dt2.needsUpdate=true;dt2.repeat.set(len/68,1.15);
 var road=flatMesh(new THREE.PlaneGeometry(len*S3,11.5),
-new MAT3({map:dt2,color:0xb09a78}),
+new MAT3({map:dt2,color:0xcac4b8}),
 (seg.ax+seg.bx)/2,(seg.ay+seg.by)/2,0.7);
 road.rotation.z=0;road.rotation.order="YXZ";
 road.rotation.y=-Math.atan2(dy,dx);road.rotation.x=-Math.PI/2;
@@ -11059,11 +11058,11 @@ setPos3(edge,(seg.ax+seg.bx)/2,(seg.ay+seg.by)/2,0.95);scene.add(edge);
 G3.roads.push({road:road,edge:edge,baseLen:len,tex:dt2});
 });
 /* 村莊廣場＋安全區光環 */
-var stoneTex=tex3("assets/ground-stone.jpg",13,9);
+var stoneTex=tex3("assets/w-floor.jpg",13,9);
 G3.safeRings=[];G3.safeVisuals=[];
 ALL_SAFE.forEach(function(v,vi){
 var plaza=flatMesh(new THREE.CircleGeometry(1,44),
-new MAT3({map:stoneTex,color:0xb8a888}),v.x,v.y,0.8);
+new MAT3({map:stoneTex,color:0xd0ccc2}),v.x,v.y,0.8);
 plaza.scale.set(v.rx*S3,v.ry*S3,1);scene.add(plaza);
 var ring=flatMesh(new THREE.RingGeometry(.965,1,56),
 new THREE.MeshBasicMaterial({color:v.main?0xffd75e:FACTIONS[vi].color,
@@ -11087,7 +11086,7 @@ await yield3();
 /* 城內地板＋紅毯＋王座大廳（整座主城進群組，每輪隨機落點整體平移） */
 G3.castleGroup=new THREE.Group();G3.castleBuildOff={x:castleOff.x,y:castleOff.y};scene.add(G3.castleGroup);
 var castleFloor=flatMesh(new THREE.PlaneGeometry(CASTLE.w*S3,CASTLE.h*S3),
-new MAT3({map:tex3("assets/ground-stone.jpg",31,23),color:0x9a948a}),
+new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0xc4c8cc}),
 CASTLE.x+CASTLE.w/2,CASTLE.y+CASTLE.h/2,0.85);
 G3.castleGroup.add(castleFloor);
 var hall=flatMesh(new THREE.PlaneGeometry((INNER_CASTLE.w-40)*S3,(INNER_CASTLE.h-40)*S3),
@@ -11102,7 +11101,7 @@ new MAT3({color:0xc9a227}),CX,(CROWN.y+GATE.y)/2,1.35);
 G3.castleGroup.add(carpetTrim);
 /* 南城艾爾摩城地面＋內城區＋北門紫毯＋主塔（與北城同群組，牆塔由 buildCastle3 一併建） */
 var castle2Floor=flatMesh(new THREE.PlaneGeometry(CASTLE2.w*S3,CASTLE2.h*S3),
-new MAT3({map:tex3("assets/ground-stone.jpg",31,23),color:0x9a94a8}), /* 與北城地板同尺寸同貼圖密度 */
+new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0xb4b8c8}), /* 與北城地板同尺寸同貼圖密度 */
 CASTLE2.x+CASTLE2.w/2,CASTLE2.y+CASTLE2.h/2,0.85);
 G3.castleGroup.add(castle2Floor);
 var hall2=flatMesh(new THREE.PlaneGeometry((CASTLE2_INNER.w-40)*S3,(CASTLE2_INNER.h-40)*S3),
@@ -11185,14 +11184,14 @@ try{scene.traverse(function(o){if(o.isInstancedMesh){o.matrixAutoUpdate=false;o.
 G3._building=false;
 }
 function buildCastle3(scene){
-var stoneTexBase=tex3("assets/wall-stone.jpg",1,1); /* 經典版灰石大磚城牆材質（512px共用於城牆/城塔，不LAG） */
+var stoneTexBase=tex3("assets/w-wall.jpg",1,1); /* 經典版灰石大磚城牆材質（512px共用於城牆/城塔，不LAG） */
 G3.southWallMats=[];G3.innerWallMats=[];
 var crenels=[];
 WALLS.forEach(function(w){
 var horiz=w.w>w.h,len=(horiz?w.w:w.h)*S3;
 var hgt=(w.side==="s"||w.side==="southn")?13.5:(w.side==="inner"||w.side==="southinner")?12.6:15.2; /* 兩城城牆同高：正面牆13.5、內城牆12.6、其餘15.2 */
 var t=stoneTexBase.clone();t.needsUpdate=true;t.repeat.set(len/3.4,hgt/3.4); /* 大石磚比例照經典城牆 */
-var mat=new MAT3({map:t,color:0xe2e6ea}); /* 經典灰石城牆：明亮灰藍石磚 */
+var mat=new MAT3({map:t,color:0xd2d8de}); /* 經典灰石城牆：明亮灰藍石磚 */
 if(w.side==="s"||w.side==="southn"){mat.transparent=true;G3.southWallMats.push(mat);} /* 兩城正面牆：玩家在自己城裡時半透明不擋視線 */
 if(w.side==="inner"){mat.transparent=true;G3.innerWallMats.push(mat);}
 var wall=new THREE.Mesh(new THREE.BoxGeometry(w.w*S3,hgt,w.h*S3),mat);
@@ -11208,11 +11207,11 @@ crenels.push({x:fx,y:fy,h:hgt,rot:horiz?0:Math.PI/2});
 /* 牆頂步道 */
 var walk=new THREE.Mesh(new THREE.BoxGeometry(
 horiz?w.w*S3:w.w*S3+.9,.55,horiz?w.h*S3+.9:w.h*S3),
-new MAT3({color:0x7a7264}));
+new MAT3({map:tex3("assets/w-floor.jpg",8,1),color:0x8a9096}));
 setPos3(walk,w.x+w.w/2,w.y+w.h/2,(hgt+.27)*10);scene.add(walk);
 });
 var crenelMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(2.0,1.8,.95),
-new MAT3({color:0x9aa2ac}),crenels.length);
+new MAT3({map:tex3("assets/w-wall.jpg",1,1),color:0x9aa2ac}),crenels.length);
 var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1);
 crenels.forEach(function(c,i){
 e.set(0,c.rot,0);q.setFromEuler(e);
@@ -11220,6 +11219,24 @@ m4.compose(new THREE.Vector3((c.x-CX)*S3,c.h+.75,(c.y-CY)*S3),q,one);
 crenelMesh.setMatrixAt(i,m4);
 });
 crenelMesh.castShadow=true;scene.add(crenelMesh);
+/* 天W風城牆：扶壁＋尖拱火窗＋牆基（實例化，兩城共用不LAG） */
+(function(){
+var butts=[],wins=[];
+WALLS.forEach(function(w){
+ var horiz=w.w>w.h,len=horiz?w.w:w.h,n=Math.max(1,Math.floor(len/260));
+ for(var i=0;i<n;i++){var t=(i+.5)/n;
+  butts.push({x:horiz?w.x+t*w.w:w.x+w.w/2,y:horiz?w.y+w.h/2:w.y+t*w.h,rot:horiz?0:Math.PI/2,h:(w.side==="s"||w.side==="southn")?13.5:(w.side==="inner"||w.side==="southinner")?12.6:15.2});
+  wins.push({x:horiz?w.x+t*w.w:w.x+w.w/2,y:horiz?w.y+w.h/2:w.y+t*w.h,rot:horiz?0:Math.PI/2});}
+});
+var bm=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,1,3.4),new MAT3({map:tex3("assets/w-wall.jpg",1,3),color:0x7d858e}),butts.length);
+var wm=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.15,3.1),new THREE.MeshBasicMaterial({color:0xffa63d,side:THREE.DoubleSide}),wins.length);
+var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+butts.forEach(function(b,i){e.set(0,b.rot,0);q.setFromEuler(e);
+ m4.compose(new THREE.Vector3((b.x-CX)*S3,b.h/2,(b.y-CY)*S3),q,new THREE.Vector3(1,b.h,1));bm.setMatrixAt(i,m4);});
+wins.forEach(function(w,i){e.set(0,w.rot,0);q.setFromEuler(e);
+ m4.compose(new THREE.Vector3((w.x-CX)*S3,8.7,(w.y-CY)*S3),q,new THREE.Vector3(1,1,1));wm.setMatrixAt(i,m4);});
+bm.castShadow=true;bm.receiveShadow=true;scene.add(bm);scene.add(wm);
+})();
 /* 經典版城牆垂掛旗幟：外城牆面每隔一段掛深紅垂幟＋金邊（實例化，參考天堂經典版城堡旗幟） */
 (function(){
 var spots=[];
@@ -11251,12 +11268,12 @@ TOWERS.forEach(function(t,ti){
 var g=new THREE.Group();setPos3(g,t.x,t.y,0);
 if(t.gate){ g.scale.setScalar(1.22); /* 大城堡門塔放大：經典版兩層門樓 */
 
-var b=new Batch3(),stone=0x9a8a72,stone2=0x8a7a62,trim=0x6e1e2e,gold=0xb8912f;
-cy(b,stone,5.4,6.0,7.4,0,3.7,0,0,0,0,14);            /* 一層塔身 */
+var b=new Batch3(),stone=0x646c74,stone2=0x4c545e,trim=0x3a1016,gold=0xa8843c;
+cy(b,stone2,6.7,7.5,1.5,0,.75,0,0,0,0,14);cy(b,stone,5.4,6.0,7.4,0,3.7,0,0,0,0,14);for(var bi=0;bi<8;bi++){var ba=bi/8*Math.PI*2;bx(b,stone2,1.15,6.8,1.15,Math.cos(ba)*5.75,3.5,Math.sin(ba)*5.75,0,-ba,.08);} /* 哥德扶壁 */            /* 一層塔身 */
 cy(b,trim,6.1,6.1,1.0,0,7.7,0,0,0,0,14);             /* 一層平台邊 */
 cy(b,stone2,4.2,4.7,6.2,0,11.0,0,0,0,0,14);          /* 二層塔身 */
 cy(b,trim,4.9,4.9,1.0,0,14.4,0,0,0,0,14);            /* 二層平台邊 */
-cn(b,t.inner?0x4e3a70:0x8a1420,5.6,5.4,0,17.6,0,0,0,0,14); /* 尖頂（內門紫、外門深紅） */
+cn(b,t.inner?0x27364a:0x4a0a12,5.7,7.2,0,18.5,0,0,0,0,14);for(var si2=0;si2<8;si2++){var sa2=si2/8*Math.PI*2;cn(b,gold,.34,1.7,Math.cos(sa2)*4.65,15.65,Math.sin(sa2)*4.65);} /* 高聳尖塔＋金色小尖飾 */
 cy(b,gold,.55,.55,1.4,0,20.6,0,0,0,0,8);
 sp(b,gold,1.1,1.1,1.1,0,21.6,0);
 [-2.6,0,2.6].forEach(function(off){ /* 一層箭孔 */
@@ -11280,20 +11297,20 @@ scene.add(g);return;
 var r=6.3,h=23; /* 四角塔再加大加高（經典版城角高塔） */
 var tt=stoneTexBase.clone();tt.needsUpdate=true;tt.repeat.set(10,h/2.1);
 var tower=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.14,h,14),
-new MAT3({map:tt,color:0x7a6a52}));
+new MAT3({map:tt,color:0x8b939c}));
 tower.position.y=h/2;tower.castShadow=true;tower.receiveShadow=true;g.add(tower);
 var rim=new THREE.Mesh(new THREE.CylinderGeometry(r*1.18,r*1.18,1.2,14),
-new MAT3({color:0x6e1e2e}));
+new MAT3({color:0x2c333c}));
 rim.position.y=h+.45;g.add(rim);
-var roof=new THREE.Mesh(new THREE.ConeGeometry(r*1.34,7.4,14),
-new MAT3({color:[0x3a4a68,0x44557a,0x35425e,0x4e5e84][ti%4]})); /* 經典版藍灰尖塔頂 */
-roof.position.y=h+4.9;roof.castShadow=true;g.add(roof);
+var roof=new THREE.Mesh(new THREE.ConeGeometry(r*1.34,10.5,14),
+new MAT3({map:tex3("assets/w-roof.jpg",6,3),color:[0x5b6b7d,0x4a1016,0x334155,0x3d3428][ti%4]})); /* 天W風板岩高尖塔 */
+roof.position.y=h+6.45;roof.castShadow=true;g.add(roof);
 var pole2=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.6,6),
 new MAT3({color:0x5a3c22}));
-pole2.position.y=h+10.2;g.add(pole2);
+pole2.position.y=h+13.2;g.add(pole2);
 var flag2=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.7),
 new THREE.MeshBasicMaterial({color:0x7a1020,side:THREE.DoubleSide}));
-flag2.position.set(1.6,h+11.5,0);g.add(flag2);G3.flags.push(flag2);
+flag2.position.set(1.6,h+14.5,0);g.add(flag2);G3.flags.push(flag2);
 scene.add(g);
 });
 /* 外城左右兩門＋內城一門（可開合的 3D 大門，各自破損） */
@@ -11419,11 +11436,10 @@ return{g:g,intact:intact,rubble:rubble,crown:crown,crystal:crystal,beam:beam,glo
 function buildPlot3(scene,pl){ /* 主村盟屋：不顯示任何血盟圖示（無旗幟、無血盟色環、無招牌名牌），八間共用同一幾何/材質不卡頓 */
 var g=new THREE.Group();setPos3(g,pl.x,pl.y,0);
 if(!buildPlot3._platGeo){buildPlot3._platGeo=new THREE.CircleGeometry(6.4,24);
-buildPlot3._platMat=new MAT3({map:tex3("assets/ground-stone.jpg",3,3),color:0xa89880});
+buildPlot3._platMat=new MAT3({map:tex3("assets/w-floor.jpg",3,3),color:0xc4c8cc});
 var b=new Batch3();
-bx(b,0xe8dcc4,9.6,6.4,8.2,0,3.2,0); /* 中性石牆 */
-bx(b,0x4a3a28,9.8,1.5,8.4,0,5.6,0);
-cn(b,0x5a4632,7.6,4.6,0,8.7,0,0,Math.PI/4,0,4); /* 中性木瓦屋頂（無血盟色） */
+bx(b,0x777d84,9.6,6.4,8.2,0,3.2,0);bx(b,0x2c2119,10.0,.55,8.6,0,6.15,0);[-4.2,-1.4,1.4,4.2].forEach(function(tx){bx(b,0x241812,.42,6.2,.3,tx,3.2,4.22);});bx(b,0x241812,9.7,.42,.3,0,4.9,4.24); /* 石牆＋深木骨架 */
+cn(b,0x27364a,7.7,6.2,0,9.5,0,0,Math.PI/4,0,4);cn(b,0xa8843c,.42,1.8,0,13.3,0); /* 板岩陡頂＋金尖飾（無血盟色） */
 bx(b,0x5a3c22,2.0,3.6,.4,0,1.8,4.25);
 bx(b,0xb08a3a,1.5,1.7,.3,-2.9,3.6,4.2);bx(b,0xb08a3a,1.5,1.7,.3,2.9,3.6,4.2);
 buildPlot3._houseGeo=b.build();buildPlot3._houseMat=new MAT3({vertexColors:true});}
@@ -11451,7 +11467,7 @@ m4.compose(v.set((x-CX)*S3,h,(y-CY)*S3),q,new THREE.Vector3(sx||1,sy||1,sz||1));
 }
 /* 房屋：牆體/屋頂/煙囪/窗/門 全部實例化 */
 var wallIM=inst(new THREE.BoxGeometry(8.2,5.8,7.0),
-new MAT3({map:tex3("assets/wall-stone.jpg",2,1.4),color:0xe8e2d4}),HOUSES,function(h,i){ /* 石磚屋牆寫實質感 */
+new MAT3({map:tex3("assets/w-wall.jpg",2,1.4),color:0xb8b2a4}),HOUSES,function(h,i){ /* 石磚屋牆寫實質感 */
 var near=null,nd=1e12;
 ALL_SAFE.forEach(function(vv){var d=Math.hypot(h.x-vv.x,h.y-vv.y);if(d<nd){nd=d;near=vv;}});
 h._rot=nd<760?Math.atan2(near.x-h.x,near.y-h.y):(i*2.399)%Math.PI;
@@ -11459,17 +11475,24 @@ h._sc=1.08+((i*37)%10)/34; /* 大村莊房屋放大 */
 matAt(h.x,h.y,2.9*h._sc,h._rot,h._sc,h._sc,h._sc);
 });
 HOUSES.forEach(function(h,i){
-wallIM.setColorAt(i,col3([0xd8cdb4,0xcbbfa2,0xe2d8c2,0xbfae90,0xd2c4a8,0xc4b294][i%6])); /* 經典版村莊：米白石牆/灰泥牆 */
+wallIM.setColorAt(i,col3([0x9a958a,0x8a857c,0xa39c90,0x7d7a72,0x948d80,0x86817a][i%6])); /* 經典版村莊：米白石牆/灰泥牆 */
 });
 if(wallIM.instanceColor)wallIM.instanceColor.needsUpdate=true;
-var roofIM=inst(new THREE.ConeGeometry(6.6,4.0,4),
-new MAT3({map:tex3("assets/ground-stone.jpg",3,2),color:0xffffff}),HOUSES,function(h){ /* 石瓦屋頂 */
-matAt(h.x,h.y,7.75*h._sc,h._rot+Math.PI/4,h._sc,h._sc,h._sc*.88);
+var roofIM=inst(new THREE.ConeGeometry(6.7,5.6,4),
+new MAT3({map:tex3("assets/w-roof.jpg",3,2),color:0xffffff}),HOUSES,function(h){ /* 天W風陡峭板岩尖頂 */
+matAt(h.x,h.y,8.55*h._sc,h._rot+Math.PI/4,h._sc,h._sc,h._sc*.88);
 });
 HOUSES.forEach(function(h,i){
-roofIM.setColorAt(i,col3([0x9a4a34,0x44557a,0x8a6a3e,0xa85a3c,0x3e4e6e,0x7a5a34][i%6])); /* 經典版屋頂：紅瓦/藍灰瓦/茅草 */
+roofIM.setColorAt(i,col3([0x6e2a24,0x334155,0x4a3a28,0x5c2420,0x27364a,0x3d3428][i%6])); /* 經典版屋頂：紅瓦/藍灰瓦/茅草 */
 });
 if(roofIM.instanceColor)roofIM.instanceColor.needsUpdate=true;
+/* 天W風村莊建築：深木骨架、陡頂金尖飾、拱窗火光（實例化各一次繪製） */
+var beamList=[];HOUSES.forEach(function(h){[-3.6,-1.2,1.2,3.6].forEach(function(off){beamList.push({h:h,off:off});});});
+inst(new THREE.BoxGeometry(.34,5.9,.24),new MAT3({color:0x241812}),beamList,function(w){
+var h=w.h,fx=Math.sin(h._rot),fy=Math.cos(h._rot),rx=Math.cos(h._rot),ry=-Math.sin(h._rot);
+matAt(h.x+(fx*3.56+rx*w.off)*10,h.y+(fy*3.56+ry*w.off)*10,2.95*h._sc,h._rot,h._sc,h._sc,1);});
+inst(new THREE.ConeGeometry(.34,1.7,8),new MAT3({color:0xa8843c}),HOUSES,function(h){
+matAt(h.x,h.y,11.65*h._sc,h._rot,h._sc,h._sc,h._sc);});
 inst(new THREE.BoxGeometry(1.1,2.6,1.1),new MAT3({color:0x7a6c54}),
 HOUSES,function(h){
 var ox=Math.cos(h._rot)*2.4-Math.sin(h._rot)*1.6,oy=-Math.sin(h._rot)*2.4-Math.cos(h._rot)*1.6;
@@ -11582,20 +11605,20 @@ function buildNature3(scene){
 var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3();
 var trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.42,.68,4.6,7),
 new MAT3({color:0x5a3c22}),TREES.length);
-var canopyIM=new THREE.InstancedMesh(new THREE.SphereGeometry(3.2,10,8), /* 圓潤樹冠 */
+var canopyIM=new THREE.InstancedMesh(new THREE.ConeGeometry(3.25,7.4,9), /* 天W風針葉／枯木尖冠 */
 new MAT3({color:0xffffff}),TREES.length);
-var canopy2IM=new THREE.InstancedMesh(new THREE.SphereGeometry(2.25,10,8),
+var canopy2IM=new THREE.InstancedMesh(new THREE.ConeGeometry(2.3,6.2,9),
 new MAT3({color:0xffffff}),TREES.length);
 TREES.forEach(function(t,i){
 var sc=(t.r/30)*(.85+t.s*.6)*.66; /* 樹木比例縮小，不遮擋角色與戰鬥 */
 e.set(0,t.s*6.28,0);q.setFromEuler(e);
 m4.compose(v.set((t.x-CX)*S3,2.3*sc,(t.y-CY)*S3),q,new THREE.Vector3(sc,sc,sc));
 trunkIM.setMatrixAt(i,m4);
-m4.compose(v.set((t.x-CX)*S3,7.3*sc,(t.y-CY)*S3),q,new THREE.Vector3(sc,sc*.92,sc));
+m4.compose(v.set((t.x-CX)*S3,7.8*sc,(t.y-CY)*S3),q,new THREE.Vector3(sc,sc,sc));
 canopyIM.setMatrixAt(i,m4);
-m4.compose(v.set((t.x-CX)*S3,10.3*sc,(t.y-CY)*S3),q,new THREE.Vector3(sc,sc*.92,sc));
+m4.compose(v.set((t.x-CX)*S3,11.4*sc,(t.y-CY)*S3),q,new THREE.Vector3(sc,sc,sc));
 canopy2IM.setMatrixAt(i,m4);
-var c=col3([0x3e5c2e,0x4a6a34,0x35502c,0x55763c,0x40663a,0x4c7440][i%6]); /* 經典橄欖綠樹冠 */
+var c=col3([0x1f3328,0x263d2c,0x1a2c24,0x2e4530,0x24382e,0x31402c][i%6]); /* 經典橄欖綠樹冠 */
 canopyIM.setColorAt(i,c);canopy2IM.setColorAt(i,c.clone().multiplyScalar(1.18));
 });
 [trunkIM,canopyIM,canopy2IM].forEach(function(im){
@@ -11631,7 +11654,7 @@ new MAT3({color:0xffffff,flatShading:true}),shrubs.length);
 shrubs.forEach(function(r,i){e.set(0,r.r,0);q.setFromEuler(e);
 m4.compose(v.set((r.x-CX)*S3,.95*r.s,(r.y-CY)*S3),q,new THREE.Vector3(r.s,r.s*.78,r.s));
 shrubIM.setMatrixAt(i,m4);
-shrubIM.setColorAt(i,col3([0x4a6a34,0x5a7c3c,0x3e5c2e,0x8a9a4a,0x66884a][i%5]));}); /* 草叢灌木 */
+shrubIM.setColorAt(i,col3([0x263d2c,0x31402c,0x1f3328,0x4a4a34,0x2e4530][i%5]));}); /* 草叢灌木 */
 if(shrubIM.instanceColor)shrubIM.instanceColor.needsUpdate=true;
 shrubIM.castShadow=true;scene.add(shrubIM);G3.shrubIM=shrubIM;G3.shrubCount=shrubs.length;
 var boneIM=new THREE.InstancedMesh(new THREE.SphereGeometry(.62,8,6),
@@ -14962,7 +14985,7 @@ function cycleScreenMode(){ /* 遊戲內更改畫面：原本→明亮→電影�
 function toggleMusic(){
   musicOn=!musicOn;syncSettingBtns();autoSaveAll("設定",true); /* 設定立即生效＋自動存檔，免確認 */
   if(musicOn){musicUnlocked=true;if(running&&!paused)startMusic();}else stopMusic();
-  feed(musicOn?"🎵 音樂開啟（固定四段：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
+  feed(musicOn?"🎵 音樂開啟（固定四段天W風史詩：野外管弦／攻城戰鼓／奪冠合唱／榮耀管弦，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
   renderMenuStandings();
 }
 function setSpeed(n){ /* 登入介面調速度1-5倍：立即生效＋自動上鏈紀錄＋同步在網站上（真人連線對局全線固定×1，設定保留給單機） */

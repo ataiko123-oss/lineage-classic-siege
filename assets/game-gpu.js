@@ -45,7 +45,7 @@ setInterval(function(){ /* 驅動重置重建 renderer 後自動再包上 */
   var warm=function(){
     if(HWACCEL.mode==="off")return; /* 硬體加速關：不做圖片硬體解碼預熱 */
     if(typeof joined==="undefined"||!joined){if(++warmTries<3)setTimeout(scheduleWarm,20000);return;} /* 修登入卡住：未進場不預熱解碼封面/開場圖搶頻寬與CPU */
-    ["assets/ground-classic.jpg","assets/wall-stone.jpg"].forEach(function(src){
+    ["assets/w-ground.jpg","assets/w-wall.jpg","assets/w-floor.jpg","assets/w-roof.jpg","assets/w-wood.jpg"].forEach(function(src){
       try{
         if(window.createImageBitmap&&window.fetch){
           fetch(src).then(function(r){return r.blob();})

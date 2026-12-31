@@ -2430,3 +2430,41 @@ body:has(#centerWin:not([style*="none"]),#worldMap:not([hidden]),#lwPanel.on,#hn
  #blinkBtn{bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #mercBtn{bottom:calc(340px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ===== 天W風美術／介面（2026-12-31）=====
+   原創暗黑史詩：黑鋼、冷灰石、古金、深紅；哥德尖角框、襯線標題、低飽和 HUD。
+   不使用官方圖檔／音樂；主視覺與材質皆原創。 */
+:root{--w-ink:#07090e;--w-steel:#171b22;--w-steel2:#232a34;--w-gold:#c9a44a;--w-gold2:#8a6d2f;--w-blood:#7f1d1d;--w-bone:#e8dcc3}
+body{background:#07090e;color:var(--w-bone)}
+h1,h2,.dbTitle,#centerWin h1,#lwCard h1,#hnCard h1{font-family:"Noto Serif TC","PMingLiU","Songti TC",serif!important;letter-spacing:3px}
+.card,#centerWin .card,.wmCard,#lwCard,#hnCard,.dgCard{
+ background:linear-gradient(180deg,rgba(23,27,34,.97),rgba(7,9,14,.98))!important;
+ border:1px solid var(--w-gold2)!important;outline:1px solid #000;border-radius:2px!important;
+ box-shadow:inset 0 0 0 1px rgba(201,164,74,.18),inset 0 0 70px rgba(0,0,0,.72),0 24px 70px rgba(0,0,0,.85)!important;
+ clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+#centerWin{background:linear-gradient(180deg,rgba(4,5,9,.34),rgba(3,4,8,.76)),url(w-keyart.jpg) center/cover no-repeat!important}
+@media (max-width:700px){#centerWin{background-image:linear-gradient(180deg,rgba(4,5,9,.38),rgba(3,4,8,.8)),url(w-keyart-mobile.jpg)!important}}
+button,.setBtn,.lwBtn,.hnBtn,.wmBtns button,#mmoMenu button,.shopItem button{
+ border-radius:2px!important;border-color:rgba(201,164,74,.72)!important;color:#f3ead2!important;
+ background:linear-gradient(180deg,rgba(42,48,58,.96),rgba(13,16,22,.98))!important;
+ box-shadow:inset 0 1px 0 rgba(255,233,168,.16),inset 0 0 18px rgba(0,0,0,.55),0 5px 16px rgba(0,0,0,.5)!important;
+ text-shadow:0 1px 2px #000}
+button:hover:not(:disabled),.setBtn:hover:not(:disabled),#mmoMenu button:hover{border-color:var(--w-gold)!important;filter:brightness(1.18)}
+#enterGameBtn,#introSkip,.primaryBtn,.lwTab.on,.hnTab.on,#mmoMenu button.on{
+ background:linear-gradient(180deg,#8f1d22,#571016 55%,#2b070b)!important;border-color:var(--w-gold)!important;color:#ffe9a8!important;
+ box-shadow:inset 0 1px 0 rgba(255,233,168,.35),inset 0 0 26px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.75)!important}
+.classCard,.factionPick button,.lwItem,.lwEnhCard,.shopItem,.hnRow,.dgSkillRow{
+ background:linear-gradient(180deg,rgba(35,42,52,.88),rgba(10,12,17,.94))!important;
+ border:1px solid rgba(138,109,47,.72)!important;border-radius:2px!important;
+ box-shadow:inset 0 0 24px rgba(0,0,0,.55)!important}
+.classCard:hover,.classCard.on,.factionPick button.on,.lwItem.worn{border-color:var(--w-gold)!important;box-shadow:0 0 0 1px rgba(201,164,74,.35),0 0 22px rgba(127,29,29,.5)!important}
+#hud .chip,#goldChip,#questTrack,#playerBars,#phaseClock,#weatherChip,#perfChip,#netChip{
+ background:linear-gradient(180deg,rgba(18,22,29,.88),rgba(7,9,14,.9))!important;
+ border:1px solid rgba(201,164,74,.58)!important;border-radius:2px!important;box-shadow:inset 0 0 18px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.55)!important}
+.bar,.pbar2,.dgBar{background:#0a0c10!important;border:1px solid rgba(201,164,74,.65)!important;border-radius:1px!important}
+.slot,.mslot,.dgSkill{border-radius:2px!important;border-color:rgba(201,164,74,.78)!important;background:linear-gradient(180deg,rgba(35,42,52,.94),rgba(8,10,14,.96))!important;box-shadow:inset 0 0 16px rgba(0,0,0,.7),0 5px 14px rgba(0,0,0,.55)!important}
+#vignette{background:radial-gradient(ellipse at center,transparent 48%,rgba(3,5,9,.62) 100%)!important}
+#announce,#zoneBanner,#phaseTransition .ptInner{text-shadow:0 2px 0 #000,0 0 22px rgba(163,22,33,.65)!important}
+canvas#game,canvas#game3d{filter:saturate(.82) contrast(1.06) brightness(.98)}
+body.screenBright canvas#game,body.screenBright canvas#game3d{filter:saturate(.9) contrast(1.04) brightness(1.12)}
+body.screenCinema canvas#game,body.screenCinema canvas#game3d{filter:saturate(.72) contrast(1.13) brightness(.94)}

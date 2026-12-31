@@ -18,20 +18,20 @@ window.__dungeonLoaded = true;
 
 /* ---------- 樣式 ---------- */
 var css = [
-"#intro::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(24,6,46,.55) 78%,rgba(8,2,20,.88)),linear-gradient(180deg,rgba(88,28,135,.28),transparent 34%,transparent 62%,rgba(8,2,20,.72))}",
+"#intro::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 30%,rgba(5,6,10,.55) 78%,rgba(3,4,7,.88)),linear-gradient(180deg,rgba(74,10,18,.28),transparent 34%,transparent 62%,rgba(3,4,7,.72))}",
 "#dungeonBanner{position:absolute;left:50%;transform:translateX(-50%);top:calc(8vh + 6px);z-index:10;width:min(560px,92vw);text-align:center;pointer-events:none;color:#fff}",
-"#dungeonBanner .dbTitle{font-size:clamp(38px,9vw,64px);font-weight:900;letter-spacing:6px;line-height:1.05;background:linear-gradient(180deg,#fff7cc,#ffd75e 38%,#ff8a3d 68%,#ff3d7f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,10,90,.9)) drop-shadow(0 0 22px rgba(255,138,61,.55))}",
-"#dungeonBanner .dbSub{margin-top:6px;display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(30,8,58,.78);border:1px solid rgba(192,132,252,.75);box-shadow:0 0 18px rgba(168,85,247,.5);font-size:clamp(13px,3.6vw,16px);font-weight:900;letter-spacing:1px;color:#f3e8ff}",
-"#dungeonBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(242px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:10;width:min(430px,88vw);min-height:64px;padding:12px 20px;font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;background:linear-gradient(180deg,#c026d3,#7c3aed 52%,#312e81);border:2px solid #f0abfc;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.65),0 0 28px rgba(192,38,211,.65),inset 0 1px 0 rgba(255,255,255,.45);touch-action:manipulation;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}",
-"#dungeonBtn small{display:block;font-size:13px;letter-spacing:1px;color:#fae8ff;margin-top:2px}",
+"#dungeonBanner .dbTitle{font-size:clamp(38px,9vw,64px);font-weight:900;letter-spacing:6px;line-height:1.05;font-family:'Noto Serif TC','PMingLiU',serif;background:linear-gradient(180deg,#fff8dc,#e8c877 42%,#a8843c 72%,#6e5426);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(43,7,11,.9)) drop-shadow(0 0 22px rgba(255,138,61,.55))}",
+"#dungeonBanner .dbSub{margin-top:6px;display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(12,10,12,.78);border:1px solid rgba(201,164,74,.75);box-shadow:0 0 18px rgba(163,22,33,.5);font-size:clamp(13px,3.6vw,16px);font-weight:900;letter-spacing:1px;color:#f3ead2}",
+"#dungeonBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(242px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:10;width:min(430px,88vw);min-height:64px;padding:12px 20px;font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;background:linear-gradient(180deg,#7f1d1d,#2b2118 52%,#111318);border:2px solid #c9a44a;border-radius:2px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);box-shadow:0 12px 34px rgba(0,0,0,.65),0 0 28px rgba(163,22,33,.65),inset 0 1px 0 rgba(255,255,255,.45);touch-action:manipulation;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}",
+"#dungeonBtn small{display:block;font-size:13px;letter-spacing:1px;color:#f3ead2;margin-top:2px}",
 "#dungeonBtn:active{transform:translateX(-50%) scale(.98)}",
-"#dungeonLobbyBtn{display:block;width:100%;margin-top:8px;padding:13px 14px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#c026d3,#7c3aed 55%,#312e81);border:2px solid #f0abfc;border-radius:10px;box-shadow:0 0 20px rgba(192,38,211,.45);cursor:pointer;font-family:inherit;touch-action:manipulation}",
-"#dungeonMenuBtn{background:linear-gradient(180deg,#a21caf,#581c87)!important;border-color:#f0abfc!important;color:#fff!important}",
-"#dungeon{position:fixed;inset:0;z-index:20000;display:none;overflow:hidden;background:#120826;color:#fff;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}",
+"#dungeonLobbyBtn{display:block;width:100%;margin-top:8px;padding:13px 14px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#7f1d1d,#2b2118 55%,#111318);border:2px solid #c9a44a;border-radius:10px;box-shadow:0 0 20px rgba(163,22,33,.45);cursor:pointer;font-family:inherit;touch-action:manipulation}",
+"#dungeonMenuBtn{background:linear-gradient(180deg,#5c1016,#2b070b)!important;border-color:#c9a44a!important;color:#fff!important}",
+"#dungeon{position:fixed;inset:0;z-index:20000;display:none;overflow:hidden;background:#07090e;color:#fff;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}",
 "#dungeon.on{display:block}",
 "#dungeonCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}",
 "#dgHud{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;pointer-events:none}",
-".dgChip{pointer-events:auto;background:rgba(24,8,48,.82);border:1px solid rgba(192,132,252,.7);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900;color:#f3e8ff;box-shadow:0 4px 14px rgba(0,0,0,.45)}",
+".dgChip{pointer-events:auto;background:rgba(10,10,13,.82);border:1px solid rgba(201,164,74,.7);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900;color:#f3ead2;box-shadow:0 4px 14px rgba(0,0,0,.45)}",
 ".dgChip b{color:#ffd75e}",
 "#dgExit{margin-left:auto;cursor:pointer;font-family:inherit}",
 "#dgBars{position:absolute;top:calc(88px + env(safe-area-inset-top,0px));left:10px;z-index:5;width:min(280px,58vw);pointer-events:none}",
@@ -39,65 +39,65 @@ var css = [
 ".dgBar i{display:block;height:100%;width:100%;transition:width .15s}",
 ".dgBar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:900;line-height:16px;text-shadow:0 1px 2px #000}",
 "#dgHpFill{background:linear-gradient(90deg,#22c55e,#a3e635)}",
-"#dgXpFill{background:linear-gradient(90deg,#38bdf8,#c084fc)}",
+"#dgXpFill{background:linear-gradient(90deg,#38bdf8,#d8b25a)}",
 "#dgBossBar{position:absolute;top:calc(140px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;width:min(560px,86vw);display:none;text-align:center;pointer-events:none}",
-"#dgBossBar .dgBar{height:18px;border-color:#f0abfc}",
+"#dgBossBar .dgBar{height:18px;border-color:#c9a44a}",
 "#dgBossFill{background:linear-gradient(90deg,#e11d48,#f97316)}",
 "#dgBossName{font-size:14px;font-weight:900;letter-spacing:2px;color:#fecdd3;text-shadow:0 2px 6px #000;margin-bottom:3px}",
-"#dgToast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);z-index:6;width:min(560px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:14px 18px;border-radius:16px;background:rgba(18,6,38,.42);border:1px solid rgba(240,171,252,.45);box-shadow:0 8px 28px rgba(0,0,0,.35);box-sizing:border-box}" /* 📢 地牢公告半透明：面板透出戰場、文字保持清楚 */,
-"#dgToast .t1{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7cc,#ffd75e 45%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(60,10,90,.9)) drop-shadow(0 0 20px rgba(255,180,61,.6))}",
-"#dgToast .t2{margin-top:4px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#f3e8ff;text-shadow:0 2px 8px #000}",
+"#dgToast{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%);z-index:6;width:min(560px,92vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;padding:14px 18px;border-radius:16px;background:rgba(8,8,11,.42);border:1px solid rgba(201,164,74,.45);box-shadow:0 8px 28px rgba(0,0,0,.35);box-sizing:border-box}" /* 📢 地牢公告半透明：面板透出戰場、文字保持清楚 */,
+"#dgToast .t1{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff7cc,#ffd75e 45%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(43,7,11,.9)) drop-shadow(0 0 20px rgba(255,180,61,.6))}",
+"#dgToast .t2{margin-top:4px;font-size:clamp(13px,3.8vw,17px);font-weight:900;color:#f3ead2;text-shadow:0 2px 8px #000}",
 "#dgLoot{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:6;max-width:92vw;text-align:center;padding:8px 18px;border-radius:12px;background:rgba(58,32,4,.5);border:2px solid rgba(255,215,94,.65);box-shadow:0 0 18px rgba(255,215,94,.4);font-weight:900;color:#ffe9a8;text-shadow:0 2px 6px #000;display:none;pointer-events:none}" /* 掉落公告也半透明 */,
-"#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(7,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(18,6,38,.62);border:1px solid rgba(192,132,252,.55)}",
+"#dgSkills{position:absolute;right:10px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:grid;grid-template-columns:repeat(7,46px);gap:6px;padding:8px;border-radius:16px;background:rgba(8,8,11,.62);border:1px solid rgba(201,164,74,.55)}",
 ".dgSkill{position:relative;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);color:#fff;font-family:inherit;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 14px rgba(0,0,0,.5)}",
 ".dgSkill .ic{font-size:19px;display:block;line-height:1.05}",
 ".dgSkill .nm{font-size:9px;display:block;line-height:1.1;text-shadow:0 1px 3px #000}",
 ".dgSkill .lv{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:#ffd75e;color:#451a03;font-size:10px;line-height:17px;text-align:center;border:1px solid #fff3c4}",
 ".dgSkill .cd{position:absolute;inset:0;border-radius:50%;background:rgba(5,2,16,.72);display:none;align-items:center;justify-content:center;font-size:17px}",
-".dgSkill.buffSkill{border-color:#f0abfc;border-style:dashed}",
+".dgSkill.buffSkill{border-color:#c9a44a;border-style:dashed}",
 ".dgSkill:active{transform:scale(.92)}",
 "#dgBuffBar{position:absolute;right:10px;bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:min(340px,72vw);pointer-events:none}",
-".dgBuffChip{background:rgba(88,28,135,.88);border:1px solid #f0abfc;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:#fae8ff;box-shadow:0 0 12px rgba(192,38,211,.55)}",
+".dgBuffChip{background:rgba(74,10,18,.88);border:1px solid #c9a44a;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:#f3ead2;box-shadow:0 0 12px rgba(163,22,33,.55)}",
 ".dgBuffChip b{color:#ffd75e}",
-"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;cursor:pointer;font-family:inherit;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #f0abfc;background:radial-gradient(circle at 35% 30%,#e879f9,#9333ea 55%,#312e81);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(217,70,239,.65);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}",
+"#dgAuto{position:absolute;left:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;cursor:pointer;font-family:inherit;width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #c9a44a;background:radial-gradient(circle at 35% 30%,#a31621,#4a0a12 55%,#111318);box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(185,28,28,.65);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}",
 "#dgAuto .dgAutoIc{font-size:28px;line-height:1;display:block}",
 "#dgAuto .dgAutoState{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);min-width:30px;padding:1px 7px;border-radius:999px;background:#22c55e;border:1px solid #bbf7d0;color:#052e16;font-size:11px;font-weight:900;line-height:1.35;white-space:nowrap}",
 "#dgAuto.off{border-color:rgba(255,255,255,.45);background:radial-gradient(circle at 35% 30%,#64748b,#334155 55%,#0f172a);box-shadow:0 6px 18px rgba(0,0,0,.55)}",
 "#dgAuto.off .dgAutoIc{filter:grayscale(1);opacity:.75}",
 "#dgAuto.off .dgAutoState{background:#475569;border-color:#94a3b8;color:#e2e8f0}",
 "#dgAuto:active{transform:scale(.93)}",
-"#dgAuto::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px dashed rgba(240,171,252,.9);animation:dgAutoSpin 7s linear infinite;pointer-events:none}",
+"#dgAuto::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px dashed rgba(201,164,74,.9);animation:dgAutoSpin 7s linear infinite;pointer-events:none}",
 "#dgAuto.off::before{border-color:rgba(148,163,184,.35);animation:none}",
 "@keyframes dgAutoSpin{to{transform:rotate(360deg)}}",
 "#dgAuto .dgAutoDice{position:absolute;top:-9px;right:-9px;font-size:21px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}",
 "#dgAuto.off .dgAutoDice{filter:grayscale(1);opacity:.45}",
-"#dgAutoCast{position:absolute;left:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;display:none;max-width:62vw;padding:6px 12px;border-radius:999px;background:rgba(88,28,135,.5);border:1.5px solid rgba(240,171,252,.65);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 12px rgba(217,70,239,.35);text-shadow:0 2px 6px #000;font-size:14px;font-weight:900;color:#fae8ff;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+"#dgAutoCast{position:absolute;left:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;display:none;max-width:62vw;padding:6px 12px;border-radius:999px;background:rgba(74,10,18,.5);border:1.5px solid rgba(201,164,74,.65);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 12px rgba(185,28,28,.35);text-shadow:0 2px 6px #000;font-size:14px;font-weight:900;color:#f3ead2;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
 "#dgAutoCast.on{display:block}",
-".dgChoice.picked{border-color:#ffd75e;background:linear-gradient(180deg,rgba(217,119,6,.75),rgba(124,58,237,.75));box-shadow:0 0 26px rgba(255,215,94,.8);transform:scale(1.06)}",
+".dgChoice.picked{border-color:#ffd75e;background:linear-gradient(180deg,rgba(217,119,6,.75),rgba(92,16,22,.75));box-shadow:0 0 26px rgba(255,215,94,.8);transform:scale(1.06)}",
 ".dgChoice.dim{opacity:.42}",
-"#dgLevelUpAuto{color:#f0abfc;font-size:15px}",
+"#dgLevelUpAuto{color:#c9a44a;font-size:15px}",
 "#dgSkillList{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin-top:10px}",
-".dgSkillRow{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(192,132,252,.45)}",
+".dgSkillRow{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(201,164,74,.45)}",
 ".dgSkillRow .ic{font-size:24px}",
 ".dgSkillRow b{color:#ffe9a8;font-size:14px}",
-".dgSkillRow small{display:block;color:#e9d5ff;font-weight:800;line-height:1.45}",
-".dgSkillRow .tag{color:#f0abfc}",
+".dgSkillRow small{display:block;color:#e8dcc3;font-weight:800;line-height:1.45}",
+".dgSkillRow .tag{color:#c9a44a}",
 "#dgJoy{position:absolute;z-index:4;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);display:none;pointer-events:none;transform:translate(-50%,-50%)}",
-"#dgJoyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(192,132,252,.75);border:2px solid #f3e8ff;transform:translate(-50%,-50%)}",
-"#dgHint{position:absolute;left:12px;bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e9d5ff;text-shadow:0 2px 6px #000;pointer-events:none}",
-".dgOverlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(10,3,26,.72);box-sizing:border-box}",
+"#dgJoyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(201,164,74,.75);border:2px solid #f3ead2;transform:translate(-50%,-50%)}",
+"#dgHint{position:absolute;left:12px;bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;max-width:44vw;font-size:12px;font-weight:800;line-height:1.55;color:#e8dcc3;text-shadow:0 2px 6px #000;pointer-events:none}",
+".dgOverlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(3,4,7,.72);box-sizing:border-box}",
 ".dgOverlay.on{display:flex}",
-".dgCard{width:min(620px,94vw);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(59,22,102,.97),rgba(22,8,44,.97));border:2px solid #c084fc;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 34px rgba(168,85,247,.45);padding:22px 18px;text-align:center;box-sizing:border-box}",
+".dgCard{width:min(620px,94vw);max-height:100%;overflow-y:auto;background:linear-gradient(180deg,rgba(35,28,22,.97),rgba(10,9,12,.97));border:2px solid #d8b25a;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.8),0 0 34px rgba(163,22,33,.45);padding:22px 18px;text-align:center;box-sizing:border-box}",
 ".dgCard h2{margin:0 0 6px;font-size:clamp(26px,7vw,38px);letter-spacing:3px;color:#ffd75e}",
-".dgCard p{margin:0 0 14px;color:#e9d5ff;font-weight:800;line-height:1.65;font-size:14px}",
+".dgCard p{margin:0 0 14px;color:#e8dcc3;font-weight:800;line-height:1.65;font-size:14px}",
 ".dgChoices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}",
-".dgChoice{flex:1 1 150px;max-width:190px;padding:16px 10px;border-radius:14px;border:2px solid #a855f7;background:linear-gradient(180deg,rgba(124,58,237,.55),rgba(49,46,129,.65));color:#fff;font-family:inherit;cursor:pointer;touch-action:manipulation}",
+".dgChoice{flex:1 1 150px;max-width:190px;padding:16px 10px;border-radius:14px;border:2px solid #8a6d2f;background:linear-gradient(180deg,rgba(92,16,22,.55),rgba(17,19,24,.65));color:#fff;font-family:inherit;cursor:pointer;touch-action:manipulation}",
 ".dgChoice .ic{font-size:36px;display:block}",
 ".dgChoice b{display:block;font-size:17px;margin:6px 0 4px;color:#ffe9a8}",
-".dgChoice small{color:#e9d5ff;font-weight:800;line-height:1.5}",
+".dgChoice small{color:#e8dcc3;font-weight:800;line-height:1.5}",
 ".dgChoice:active{transform:scale(.97)}",
-".dgBigBtn{display:block;width:min(360px,88vw);margin:10px auto 0;padding:15px 18px;border-radius:13px;border:2px solid #f0abfc;background:linear-gradient(180deg,#c026d3,#7c3aed 55%,#312e81);color:#fff;font-size:19px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}",
-".dgGhostBtn{background:rgba(255,255,255,.08);border-color:rgba(192,132,252,.7)}",
+".dgBigBtn{display:block;width:min(360px,88vw);margin:10px auto 0;padding:15px 18px;border-radius:13px;border:2px solid #c9a44a;background:linear-gradient(180deg,#7f1d1d,#2b2118 55%,#111318);color:#fff;font-size:19px;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;touch-action:manipulation}",
+".dgGhostBtn{background:rgba(255,255,255,.08);border-color:rgba(201,164,74,.7)}",
 "@media (max-width:560px){#dgKillsChip{display:none}#dgBars{top:calc(134px + env(safe-area-inset-top,0px))}#dgBossBar{top:calc(188px + env(safe-area-inset-top,0px))}.dgChip{font-size:12px;padding:4px 9px}#dgHud{gap:4px;padding-left:6px;padding-right:6px}#dgSkills{grid-template-columns:repeat(7,40px);gap:5px;padding:6px}.dgSkill{width:40px;height:40px}.dgSkill .ic{font-size:16px}#dgBuffBar{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#dgHint{display:none}#dgSkillList{grid-template-columns:1fr}}",
 "@media (prefers-reduced-motion:reduce){#dgToast{transition:none}.dgBar i{transition:none}#dgAuto::before{animation:none}}"
 ].join("\n");
@@ -202,23 +202,23 @@ var skillBtns = {}, lastBuffHtml = "__init__";
 
 var TEAM = [
   { name: "騎士阿鎧", icon: "🛡️", color: "#60a5fa", dark: "#1d4ed8", range: 95,  rate: 0.85, dmg: 0.9,  spd: 235 },
-  { name: "法師小焰", icon: "🔮", color: "#f472b6", dark: "#9d174d", range: 300, rate: 1.05, dmg: 1.25, spd: 225 },
+  { name: "法師小焰", icon: "🔮", color: "#b91c1c", dark: "#9d174d", range: 300, rate: 1.05, dmg: 1.25, spd: 225 },
   { name: "妖精疾風", icon: "🏹", color: "#4ade80", dark: "#166534", range: 340, rate: 0.55, dmg: 0.75, spd: 255 },
-  { name: "暗影夜刃", icon: "🗡️", color: "#c084fc", dark: "#6b21a8", range: 90,  rate: 0.5,  dmg: 1.0,  spd: 275 }
+  { name: "暗影夜刃", icon: "🗡️", color: "#d8b25a", dark: "#6b21a8", range: 90,  rate: 0.5,  dmg: 1.0,  spd: 275 }
 ];
 var RIVALS = [ /* 地牢也有五名敵人：敵方五人小隊，每關都在，血量夠厚能被打飛好幾次、落地自動跑回來 */
   { name: "⚔️敵·君主夜王", icon: "👑", color: "#f43f5e", dark: "#881337", r: 24, hp: 10.0, dmg: 1.25, spd: 218, xp: 8 },
   { name: "⚔️敵·騎士鋼牙", icon: "🛡️", color: "#fb923c", dark: "#7c2d12", r: 24, hp: 11.0, dmg: 1.05, spd: 208, xp: 7 },
-  { name: "⚔️敵·妖精月影", icon: "🏹", color: "#e879f9", dark: "#701a75", r: 21, hp: 7.5, dmg: 0.95, spd: 242, xp: 7, ranged: true },
+  { name: "⚔️敵·妖精月影", icon: "🏹", color: "#a31621", dark: "#701a75", r: 21, hp: 7.5, dmg: 0.95, spd: 242, xp: 7, ranged: true },
   { name: "⚔️敵·法師炎姬", icon: "🔮", color: "#facc15", dark: "#713f12", r: 21, hp: 8.0, dmg: 1.15, spd: 226, xp: 8, ranged: true },
   { name: "⚔️敵·刺客無痕", icon: "🗡️", color: "#38bdf8", dark: "#0c4a6e", r: 21, hp: 8.5, dmg: 1.3, spd: 252, xp: 8 }
 ];
 var FOES = [
   { kind: "史萊姆", icon: "🟢", color: "#4ade80", dark: "#15803d", r: 20, hp: 1.0, dmg: 0.7, spd: 78,  xp: 1 },
   { kind: "骷髏兵", icon: "💀", color: "#e7e5e4", dark: "#78716c", r: 20, hp: 1.4, dmg: 1.0, spd: 92,  xp: 2 },
-  { kind: "洞窟蝙蝠", icon: "🦇", color: "#a78bfa", dark: "#5b21b6", r: 17, hp: 0.8, dmg: 0.8, spd: 150, xp: 2 },
+  { kind: "洞窟蝙蝠", icon: "🦇", color: "#a8843c", dark: "#5b21b6", r: 17, hp: 0.8, dmg: 0.8, spd: 150, xp: 2 },
   { kind: "獸人戰士", icon: "👺", color: "#84cc16", dark: "#3f6212", r: 26, hp: 2.6, dmg: 1.6, spd: 82,  xp: 4 },
-  { kind: "邪教法師", icon: "🧙", color: "#f472b6", dark: "#831843", r: 21, hp: 1.8, dmg: 1.4, spd: 88,  xp: 5, ranged: true },
+  { kind: "邪教法師", icon: "🧙", color: "#b91c1c", dark: "#831843", r: 21, hp: 1.8, dmg: 1.4, spd: 88,  xp: 5, ranged: true },
   { kind: "石像鬼", icon: "🗿", color: "#94a3b8", dark: "#475569", r: 28, hp: 4.2, dmg: 2.0, spd: 66,  xp: 7 }
 ];
 var MAX_FLOOR = 100; /* 共100關 */
@@ -226,7 +226,7 @@ var BOSSES = ["深淵魔王", "骷髏君王", "熔火巨獸", "暗影女王", "�
   "地獄三頭犬", "亡靈大法師", "鋼鐵巨像", "毒霧女巫", "狂戰獸王", "星界吞噬者", "腐化聖騎士", "深海利維坦", "詛咒人偶師", "熔岩鳳凰",
   "地牢最終BOSS·混沌魔神"]; /* 每五關打一BOSS：第5/10/15/…/100關共20隻，前19隻隨機抽、第100關固定最終BOSS */
 var BOSS_ICONS = ["👹", "👺", "🐉", "🦖", "👾", "💀", "🧌", "🦑"];
-var BOSS_COLORS = [["#e11d48", "#4c0519"], ["#7c3aed", "#2e1065"], ["#ea580c", "#431407"], ["#0891b2", "#082f49"], ["#65a30d", "#1a2e05"], ["#db2777", "#500724"]];
+var BOSS_COLORS = [["#e11d48", "#4c0519"], ["#2b2118", "#17110d"], ["#ea580c", "#431407"], ["#0891b2", "#082f49"], ["#65a30d", "#1a2e05"], ["#db2777", "#500724"]];
 var FLOOR_MODS = [ /* 🎲 地牢也隨機：每關隨機抽一種層詞綴 */
   { ic: "🌙", name: "平靜層", desc: "怪物原速原攻", foeSpd: 1, foeDmg: 1, gold: 1, xp: 1 },
   { ic: "💨", name: "疾風層", desc: "怪移速+15% · 金幣+20%", foeSpd: 1.15, foeDmg: 1, gold: 1.2, xp: 1 },
@@ -261,8 +261,8 @@ var EQUIP_DROPS = { /* 地牢可以打到武器、裝備、副手、飾品：撿
 var ITEM_DROPS = [ /* 各種物品：撿起即傳送到主世界（入袋／學技能／進場自動領取） */
   { kind: "potion",    name: "🧪 藥水包",   icon: "🧪", color: "#fca5a5", val: 20, sub: "主世界藥水 +20 瓶" },
   { kind: "scroll",    name: "📜 強化卷軸", icon: "📜", color: "#fde68a", val: 1,  sub: "主世界強化卷軸 +1" },
-  { kind: "skillbook", name: "📚 技能書",   icon: "📚", color: "#c084fc", val: 1,  sub: "主世界學一招新技能" },
-  { kind: "card",      name: "🃏 變身卡",   icon: "🃏", color: "#f0abfc", val: 1,  sub: "主世界變身卡 +1" },
+  { kind: "skillbook", name: "📚 技能書",   icon: "📚", color: "#d8b25a", val: 1,  sub: "主世界學一招新技能" },
+  { kind: "card",      name: "🃏 變身卡",   icon: "🃏", color: "#c9a44a", val: 1,  sub: "主世界變身卡 +1" },
   { kind: "doll",      name: "🧸 魔法娃娃", icon: "🧸", color: "#f9a8d4", val: 1,  sub: "主世界魔法娃娃 +1" },
   { kind: "bless",     name: "✨ 祝福卷軸", icon: "✨", color: "#fef08a", val: 1,  sub: "主世界祝福卷軸 +1" },
   { kind: "xporb",     name: "🌟 經驗寶珠", icon: "🌟", color: "#a3e635", val: 0,  sub: "主世界經驗大增" }
@@ -281,12 +281,12 @@ var UPGRADES = [
 ];
 var SKILLS = [ /* 二十八個技能+BUFF：16 主動技能 + 12 BUFF，自動隨機施放、升級隨機三選一強化 */
   { id: "fire",     ic: "🔥", name: "火焰新星", kind: "atk",  cd: 6,  range: 300, c1: "#fde68a", c2: "#f97316", c3: "#991b1b", sub: "周身火焰爆炸，擊退並造成大傷害" },
-  { id: "bolt",     ic: "⚡", name: "連鎖閃電", kind: "atk",  cd: 5,  range: 400, c1: "#fef9c3", c2: "#eab308", c3: "#7c3aed", sub: "閃電連鎖跳躍最多 6 個敵人" },
+  { id: "bolt",     ic: "⚡", name: "連鎖閃電", kind: "atk",  cd: 5,  range: 400, c1: "#fef9c3", c2: "#eab308", c3: "#2b2118", sub: "閃電連鎖跳躍最多 6 個敵人" },
   { id: "frost",    ic: "❄️", name: "冰霜領域", kind: "atk",  cd: 9,  range: 360, c1: "#e0f2fe", c2: "#38bdf8", c3: "#1e3a8a", sub: "凍結周圍敵人減速並回復生命" },
   { id: "meteor",   ic: "☄️", name: "烈焰隕石", kind: "atk",  cd: 8,  range: 560, c1: "#ffedd5", c2: "#ea580c", c3: "#7f1d1d", sub: "隕石砸向怪群最密集處，大範圍傷害" },
   { id: "blizzard", ic: "🌨️", name: "暴風雪",   kind: "atk",  cd: 10, range: 380, c1: "#f0f9ff", c2: "#7dd3fc", c3: "#155e75", sub: "大範圍冰雪傷害並強力減速" },
   { id: "thunder",  ic: "🌩️", name: "雷霆萬鈞", kind: "atk",  cd: 9,  range: 480, c1: "#fefce8", c2: "#facc15", c3: "#713f12", sub: "天雷同時劈中最多 8 個敵人" },
-  { id: "shadow",   ic: "🌑", name: "暗影新星", kind: "atk",  cd: 8,  range: 320, c1: "#e9d5ff", c2: "#9333ea", c3: "#2e1065", sub: "暗影爆發傷害並擊退周圍敵人" },
+  { id: "shadow",   ic: "🌑", name: "暗影新星", kind: "atk",  cd: 8,  range: 320, c1: "#e8dcc3", c2: "#4a0a12", c3: "#17110d", sub: "暗影爆發傷害並擊退周圍敵人" },
   { id: "holy",     ic: "✨", name: "聖光審判", kind: "atk",  cd: 11, range: 360, c1: "#fffbeb", c2: "#fbbf24", c3: "#92400e", sub: "聖光傷害敵人，治療自己與隊友" },
   { id: "poison",   ic: "☠️", name: "毒霧沼澤", kind: "atk",  cd: 10, range: 400, c1: "#ecfccb", c2: "#65a30d", c3: "#1a2e05", sub: "毒霧使範圍內敵人持續中毒掉血" },
   { id: "whirl",    ic: "🌀", name: "旋風斬",   kind: "atk",  cd: 7,  range: 260, c1: "#ecfeff", c2: "#06b6d4", c3: "#164e63", sub: "近身旋風重擊周圍所有敵人" },
@@ -294,8 +294,8 @@ var SKILLS = [ /* 二十八個技能+BUFF：16 主動技能 + 12 BUFF，自動�
   { id: "quake",    ic: "💥", name: "大地裂擊", kind: "atk",  cd: 12, range: 400, c1: "#fef3c7", c2: "#d97706", c3: "#451a03", sub: "震裂大地，大範圍傷害並減速" },
   { id: "dragon",   ic: "🐉", name: "龍焰吐息", kind: "atk",  cd: 9,  range: 380, c1: "#ffedd5", c2: "#dc2626", c3: "#450a0a", sub: "龍焰橫掃周圍敵人並打飛" },
   { id: "tsunami",  ic: "🌊", name: "海嘯衝擊", kind: "atk",  cd: 10, range: 400, c1: "#e0f2fe", c2: "#0284c7", c3: "#082f49", sub: "海嘯沖飛周圍敵人並減速" },
-  { id: "starfall", ic: "🌠", name: "流星雨",   kind: "atk",  cd: 11, range: 540, c1: "#ede9fe", c2: "#8b5cf6", c3: "#2e1065", sub: "流星雨砸中最多 10 個敵人" },
-  { id: "vampire",  ic: "🦇", name: "吸血蝠群", kind: "atk",  cd: 9,  range: 440, c1: "#fae8ff", c2: "#a21caf", c3: "#3b0764", sub: "蝠群咬傷最多 6 個敵人並吸血回復" },
+  { id: "starfall", ic: "🌠", name: "流星雨",   kind: "atk",  cd: 11, range: 540, c1: "#ede9fe", c2: "#8b5cf6", c3: "#17110d", sub: "流星雨砸中最多 10 個敵人" },
+  { id: "vampire",  ic: "🦇", name: "吸血蝠群", kind: "atk",  cd: 9,  range: 440, c1: "#f3ead2", c2: "#5c1016", c3: "#3b0764", sub: "蝠群咬傷最多 6 個敵人並吸血回復" },
   { id: "rage",     ic: "🩸", name: "血之狂暴", kind: "buff", cd: 22, dur: 9,  c1: "#ffe4e6", c2: "#e11d48", c3: "#4c0519", sub: "BUFF：攻擊 +40%，隊友攻擊 +25%" },
   { id: "shield",   ic: "🛡️", name: "守護聖盾", kind: "buff", cd: 24, dur: 9,  c1: "#dbeafe", c2: "#3b82f6", c3: "#172554", sub: "BUFF：受到傷害 -60%" },
   { id: "haste",    ic: "💨", name: "疾風步",   kind: "buff", cd: 20, dur: 9,  c1: "#ccfbf1", c2: "#14b8a6", c3: "#042f2e", sub: "BUFF：移動 +35%、手動攻速 +35%（自動攻擊不加速）" },
@@ -305,7 +305,7 @@ var SKILLS = [ /* 二十八個技能+BUFF：16 主動技能 + 12 BUFF，自動�
   { id: "warcry",   ic: "📣", name: "戰意怒吼", kind: "buff", cd: 24, dur: 10, c1: "#fee2e2", c2: "#ef4444", c3: "#450a0a", sub: "BUFF：全隊攻擊大增，隊友 +60%" },
   { id: "king",     ic: "👑", name: "王者威壓", kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#f59e0b", c3: "#451a03", sub: "BUFF：全場敵人減速 35%，自己受傷 -20%" },
   { id: "ironwall", ic: "🧱", name: "鐵壁護體", kind: "buff", cd: 24, dur: 10, c1: "#f5f5f4", c2: "#78716c", c3: "#1c1917", sub: "BUFF：受到傷害 -40%" },
-  { id: "manaflow", ic: "🔮", name: "魔力湧泉", kind: "buff", cd: 26, dur: 10, c1: "#ede9fe", c2: "#7c3aed", c3: "#2e1065", sub: "BUFF：技能冷卻回復速度 +80%" },
+  { id: "manaflow", ic: "🔮", name: "魔力湧泉", kind: "buff", cd: 26, dur: 10, c1: "#ede9fe", c2: "#2b2118", c3: "#17110d", sub: "BUFF：技能冷卻回復速度 +80%" },
   { id: "giant",    ic: "🦣", name: "巨人化",   kind: "buff", cd: 26, dur: 10, c1: "#fef3c7", c2: "#b45309", c3: "#451a03", sub: "BUFF：攻擊 +30%，隊友攻擊 +15%" },
   { id: "thorns",   ic: "🌵", name: "荊棘反甲", kind: "buff", cd: 24, dur: 10, c1: "#dcfce7", c2: "#16a34a", c3: "#052e16", sub: "BUFF：受擊時荊棘反傷周圍敵人" }
 ];
@@ -503,8 +503,8 @@ function nextFloor(n) {
   toast("🌀 第 " + n + " / 100 關" + (isBoss ? " · 👹 BOSS關" : ""),
     "🎲 隨機地牢 · " + S.floorMod.ic + S.floorMod.name + "（" + S.floorMod.desc + "）" +
     (isBoss ? " · 👹 BOSS＋⚔️五名敵人守關！" : " · ⚔️五名敵人＋👹" + S.toSpawn + "隻怪物 · 下一隻BOSS在第" + nextBossFloor + "關"));
-  burst(p.x, p.y, "#c084fc", 42, 260);
-  ring(p.x, p.y, 190, "#a855f7");
+  burst(p.x, p.y, "#d8b25a", 42, 260);
+  ring(p.x, p.y, 190, "#8a6d2f");
   updateHud();
 }
 
@@ -668,7 +668,7 @@ function dropEquip(x, y, boss) { /* 🎲 隨機掉落：武器/裝備/副手/飾
   var item = { name: base.name, slot: slot, atk: base.atk, hp: base.hp, spd: base.spd,
     quality: dropQuality(boss) };
   S.loots.push({ x: x, y: y, kind: "equip", item: item, icon: item.name.split(" ")[0],
-    color: item.quality >= 5 ? "#e879f9" : item.quality >= 4 ? "#ffd75e" : "#7dd3fc", t: 0 });
+    color: item.quality >= 5 ? "#a31621" : item.quality >= 4 ? "#ffd75e" : "#7dd3fc", t: 0 });
   ring(x, y, 150, "#ffd75e");
   text(x, y - 44, "🎁 " + SLOT_LABEL[slot] + "掉落！", "#ffd75e", true);
 }
@@ -889,14 +889,14 @@ function castBarrage() {
     .sort(function (a, b) { return dist(p, a) - dist(p, b); });
   if (!targets.length) return false;
   setCd(skillDef("barrage"));
-  var cols = ["#e879f9", "#38bdf8", "#fbbf24", "#4ade80", "#fb7185"];
+  var cols = ["#a31621", "#38bdf8", "#fbbf24", "#4ade80", "#fb7185"];
   for (var i = 0; i < 10; i++) {
     var t = targets[i % targets.length];
     S.shots.push({ x: p.x + rand(-26, 26), y: p.y - 30 - rand(0, 26), target: t, spd: 620,
       dmg: effAtk() * 1.15 * skillMul("barrage"), color: cols[i % cols.length], r: 8,
       friendly: true, crit: Math.random() < effCrit() });
   }
-  text(p.x, p.y - 52, "🎆 追蹤魔彈！", "#f0abfc", true);
+  text(p.x, p.y - 52, "🎆 追蹤魔彈！", "#c9a44a", true);
   return true;
 }
 function castStarfall() {
@@ -906,9 +906,9 @@ function castStarfall() {
   if (!targets.length) return false;
   setCd(skillDef("starfall"));
   targets.forEach(function (f) {
-    S.beams.push({ x1: f.x - 120, y1: f.y - 320, x2: f.x, y2: f.y - 8, t: 0, color: "#c4b5fd" });
-    burst(f.x, f.y, "#a78bfa", 22, 320); burst(f.x, f.y, "#fde68a", 10, 220);
-    hurtFoe(f, effAtk() * 1.9 * skillMul("starfall"), "#c4b5fd", false);
+    S.beams.push({ x1: f.x - 120, y1: f.y - 320, x2: f.x, y2: f.y - 8, t: 0, color: "#cbb98d" });
+    burst(f.x, f.y, "#a8843c", 22, 320); burst(f.x, f.y, "#fde68a", 10, 220);
+    hurtFoe(f, effAtk() * 1.9 * skillMul("starfall"), "#cbb98d", false);
   });
   text(p.x, p.y - 52, "🌠 流星雨！", "#ddd6fe", true);
   return true;
@@ -920,12 +920,12 @@ function castVampire() {
   if (!targets.length) return false;
   setCd(skillDef("vampire"));
   targets.forEach(function (f) {
-    S.beams.push({ x1: p.x, y1: p.y - 26, x2: f.x, y2: f.y - 10, t: 0, color: "#e879f9" });
-    burst(f.x, f.y, "#e879f9", 18, 280);
-    hurtFoe(f, effAtk() * 2.0 * skillMul("vampire"), "#f0abfc", false);
+    S.beams.push({ x1: p.x, y1: p.y - 26, x2: f.x, y2: f.y - 10, t: 0, color: "#a31621" });
+    burst(f.x, f.y, "#a31621", 18, 280);
+    hurtFoe(f, effAtk() * 2.0 * skillMul("vampire"), "#c9a44a", false);
   });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.03 * targets.length);
-  text(p.x, p.y - 52, "🦇 吸血蝠群 · 吸血回復", "#fae8ff", true);
+  text(p.x, p.y - 52, "🦇 吸血蝠群 · 吸血回復", "#f3ead2", true);
   return true;
 }
 function castBuff(sk) { /* 12 個 BUFF：全隊共享，生效秒數顯示在技能格上方 */
@@ -935,7 +935,7 @@ function castBuff(sk) { /* 12 個 BUFF：全隊共享，生效秒數顯示在技
   ring(p.x, p.y, 170, sk.c2);
   burst(p.x, p.y, sk.c2, 42, 300);
   S.mates.forEach(function (m) { burst(m.x, m.y, sk.c2, 14, 190); });
-  text(p.x, p.y - 56, sk.ic + " " + sk.name + " BUFF！", "#f0abfc", true);
+  text(p.x, p.y - 56, sk.ic + " " + sk.name + " BUFF！", "#c9a44a", true);
   if (sk.id === "king") S.foes.slice().forEach(function (f) {
     f.slow = Math.max(f.slow, 2.2);
     hurtFoe(f, effAtk() * 1.2 * skillMul("king"), "#fbbf24", false);
@@ -954,7 +954,7 @@ function castSkill(id, manual) { /* 二十八個技能+BUFF 統一施放口：�
   }
   var near = nearestFoe(S.player, sk.range * S.player.area + 40);
   if (!near) {
-    if (manual) text(S.player.x, S.player.y - 44, "附近沒有敵人", "#e9d5ff", false);
+    if (manual) text(S.player.x, S.player.y - 44, "附近沒有敵人", "#e8dcc3", false);
     return false;
   }
   var ok = true, p = S.player;
@@ -964,7 +964,7 @@ function castSkill(id, manual) { /* 二十八個技能+BUFF 統一施放口：�
   else if (id === "meteor") ok = castMeteor();
   else if (id === "blizzard") aoeCast(id, 330 * p.area, 1.9, "#7dd3fc", "#e0f2fe", 3.5, 0);
   else if (id === "thunder") ok = castThunder();
-  else if (id === "shadow") aoeCast(id, 270 * p.area, 2.7, "#a855f7", "#e9d5ff", 0, 74);
+  else if (id === "shadow") aoeCast(id, 270 * p.area, 2.7, "#8a6d2f", "#e8dcc3", 0, 74);
   else if (id === "holy") castHoly();
   else if (id === "poison") ok = castPoison();
   else if (id === "whirl") { aoeCast(id, 205 * p.area, 3.4, "#22d3ee", "#ecfeff", 0, 30);
@@ -1152,7 +1152,7 @@ function update(dt) {
     if (f.cd <= 0 && pd <= wantD + 26) {
       f.cd = f.rival ? (f.ranged ? 1.45 : 0.85) : (f.ranged ? 1.7 : 0.95);
       if (f.ranged) {
-        S.shots.push({ x: f.x, y: f.y - 14, tx: prey.x, ty: prey.y, spd: f.rival ? 390 : 330, dmg: f.dmg, color: f.rival ? f.color : "#e879f9", r: 8, friendly: false });
+        S.shots.push({ x: f.x, y: f.y - 14, tx: prey.x, ty: prey.y, spd: f.rival ? 390 : 330, dmg: f.dmg, color: f.rival ? f.color : "#a31621", r: 8, friendly: false });
       } else if (prey === p) hurtPlayer(f.dmg);
       else prey.hp = Math.max(30, prey.hp - f.dmg);
     }
@@ -1239,12 +1239,12 @@ function update(dt) {
         S.itemsGot = (S.itemsGot || 0) + 1;
         var itemMsg = bankItem(l.rec);
         lootToast(l.rec.name + " → 傳送到主世界" + (itemMsg ? "（" + itemMsg + "）" : ""));
-        text(p.x, p.y - 48, l.rec.name + " 傳送主世界", "#f0abfc", true);
+        text(p.x, p.y - 48, l.rec.name + " 傳送主世界", "#c9a44a", true);
         if (l.rec.kind === "potion") p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.2);
         if (l.rec.kind === "xporb") gainXp(6 + S.floor);
         saveRun();
-        burst(p.x, p.y, "#f0abfc", 46, 320);
-        ring(p.x, p.y, 190, "#f0abfc");
+        burst(p.x, p.y, "#c9a44a", 46, 320);
+        ring(p.x, p.y, 190, "#c9a44a");
       }
       updateHud();
     }
@@ -1372,7 +1372,7 @@ function drawFigure(e, isPlayer) {
   if (e.name || isPlayer) {
     ctx.font = "900 13px 'Noto Sans TC',sans-serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = isPlayer ? "#ffd75e" : (e.rival ? "#fda4af" : "#f3e8ff");
+    ctx.fillStyle = isPlayer ? "#ffd75e" : (e.rival ? "#fda4af" : "#f3ead2");
     ctx.shadowColor = "#000"; ctx.shadowBlur = 5;
     ctx.fillText(isPlayer ? "⭐ " + (S.heroName || "你") + " Lv." + e.level : e.name, e.x, e.y - lift - e.r - 22);
     ctx.shadowBlur = 0;
@@ -1403,7 +1403,7 @@ function drawFigure(e, isPlayer) {
 function draw() {
   var p = S.player;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  ctx.fillStyle = "#120826";
+  ctx.fillStyle = "#07090e";
   ctx.fillRect(0, 0, view.w, view.h);
   var camX = clamp(p.x - view.w / 2, 0, Math.max(0, W - view.w));
   var camY = clamp(p.y - view.h / 2, 0, Math.max(0, H - view.h));
@@ -1415,21 +1415,21 @@ function draw() {
   ctx.translate(-camX + shx, -camY + shy);
   /* 地牢地板：石磚＋彩色符文光暈 */
   var theme = (S.theme || 0) % 6; /* 🎲 每關隨機主題 */
-  var floorCols = [["#2a1b4a", "#241640"], ["#123332", "#0d2928"], ["#3d1a2e", "#331527"], ["#1c2a4a", "#16223d"],
-                   ["#3a2a12", "#2e2110"], ["#14301c", "#102716"]][theme];
+  var floorCols = [["#171b22", "#11151c"], ["#14201f", "#0e1918"], ["#241318", "#1a0e12"], ["#151d2b", "#101722"],
+                   ["#241c12", "#1a140d"], ["#142016", "#0f1811"]][theme]; /* 天W風黑石地牢六種冷色石材 */
   ctx.fillStyle = floorCols[0];
   ctx.fillRect(0, 0, W, H);
   var tile = 86;
   for (var tx = 0; tx < W / tile; tx++) for (var ty = 0; ty < H / tile; ty++) {
     if ((tx + ty) % 2 === 0) { ctx.fillStyle = floorCols[1]; ctx.fillRect(tx * tile, ty * tile, tile, tile); }
   }
-  ctx.strokeStyle = "rgba(192,132,252,.13)"; ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(201,164,74,.13)"; ctx.lineWidth = 2;
   for (var gx = 0; gx <= W; gx += tile) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
   for (var gy = 0; gy <= H; gy += tile) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
   /* 中央魔法陣 */
   ctx.save();
   ctx.translate(W / 2, H / 2); ctx.rotate(S.time * 0.12);
-  ctx.strokeStyle = "rgba(192,132,252,.4)"; ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(201,164,74,.4)"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(0, 0, 190, 0, 6.283); ctx.stroke();
   ctx.strokeStyle = "rgba(56,189,248,.35)";
   ctx.beginPath(); ctx.arc(0, 0, 150, 0, 6.283); ctx.stroke();
@@ -1440,13 +1440,13 @@ function draw() {
   }
   ctx.restore();
   /* 牆壁 */
-  ctx.fillStyle = "#17102e";
+  ctx.fillStyle = "#0b0e13";
   ctx.fillRect(0, 0, W, 64); ctx.fillRect(0, H - 56, W, 56);
   ctx.fillRect(0, 0, 56, H); ctx.fillRect(W - 56, 0, 56, H);
-  ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 5;
+  ctx.strokeStyle = "#2b2118"; ctx.lineWidth = 5;
   ctx.strokeRect(58, 66, W - 116, H - 124);
   ctx.font = "900 30px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center";
-  ctx.fillStyle = "#c4b5fd";
+  ctx.fillStyle = "#cbb98d";
   ctx.fillText("攻城經典天堂 · 地牢第 " + S.floor + " / 100 關" + (S.floor % 5 === 0 ? " · 👹BOSS關" : "") + " · 🎲" + floorMod().ic + floorMod().name, W / 2, 42);
   /* 火把光暈 */
   S.torches.forEach(function (t) {
@@ -1465,7 +1465,7 @@ function draw() {
     pg.addColorStop(0, "#a8a29e"); pg.addColorStop(0.55, "#57534e"); pg.addColorStop(1, "#292524");
     ctx.fillStyle = pg;
     ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, 6.283); ctx.fill();
-    ctx.strokeStyle = "rgba(192,132,252,.55)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = "rgba(201,164,74,.55)"; ctx.lineWidth = 3; ctx.stroke();
     ctx.font = Math.round(pl.r * 0.9) + "px sans-serif";
     ctx.fillText("🏛️", pl.x, pl.y + 2);
   });
@@ -1474,13 +1474,13 @@ function draw() {
     var po = S.portal, pulse = 1 + Math.sin(S.time * 5) * 0.1;
     var og = ctx.createRadialGradient(po.x, po.y, 6, po.x, po.y, 96 * pulse);
     og.addColorStop(0, "rgba(224,242,254,.95)"); og.addColorStop(0.45, "rgba(56,189,248,.75)");
-    og.addColorStop(1, "rgba(124,58,237,0)");
+    og.addColorStop(1, "rgba(92,16,22,0)");
     ctx.fillStyle = og;
     ctx.beginPath(); ctx.arc(po.x, po.y, 96 * pulse, 0, 6.283); ctx.fill();
     ctx.save(); ctx.translate(po.x, po.y); ctx.rotate(S.time * 1.6);
     ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, 48 * pulse, 0, 4.4); ctx.stroke();
-    ctx.strokeStyle = "#c084fc";
+    ctx.strokeStyle = "#d8b25a";
     ctx.beginPath(); ctx.arc(0, 0, 34 * pulse, 3.1, 7.5); ctx.stroke();
     ctx.restore();
     ctx.font = "900 19px 'Noto Sans TC',sans-serif"; ctx.fillStyle = "#e0f2fe";
@@ -1664,7 +1664,7 @@ function openDungeon() {
   try {
     if (window.__introMusicEl && !window.__introMusicEl.paused) window.__introMusicEl.pause();
     if (musicWanted()) {
-      if (!music) { music = new Audio("assets/music-hunt.mp3"); music.loop = true; music.volume = 0.42; }
+      if (!music) { music = new Audio("assets/music-w-field.mp3"); music.loop = true; music.volume = 0.42; }
       var pr = music.play(); if (pr && pr.catch) pr.catch(function () {});
     }
   } catch (e) {}
@@ -1740,7 +1740,7 @@ $("dgAuto").addEventListener("click", function () {
   if (S.auto) S.player.cd = Math.max(S.player.cd, BASE_ATK_RATE); /* 切回自動也守原速間隔，不吃手動加速的剩餘冷卻 */
   setAutoUI();
   showAutoBadge(S.auto ? "🎲 自動開：攻擊不加速＋隨機選" : "自動關：手動走位");
-  text(S.player.x, S.player.y - 56, S.auto ? "🤖🎲 自動·開" : "🕹️ 自動·關", "#f0abfc", true);
+  text(S.player.x, S.player.y - 56, S.auto ? "🤖🎲 自動·開" : "🕹️ 自動·關", "#c9a44a", true);
 });
 function refreshSkillBadges() {
   SKILLS.forEach(function (sk) {
