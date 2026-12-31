@@ -2404,3 +2404,7 @@ body:has(#centerWin:not([style*="none"]),#worldMap:not([hidden]),#lwPanel.on,#hn
 .shopItem{flex-wrap:wrap}
 .shopItem button.runeBtn,.lwBtn.runeBtn{background:linear-gradient(180deg,#155e75,#0b2e3d);border:1px solid #67e8f9;color:#cffafe}
 .shopItem button.runeBtn:hover:not(:disabled),.lwBtn.runeBtn:hover:not(:disabled){filter:brightness(1.35)}
+
+/* 💎 金幣交換符元列：說明佔整列、五顆交換鈕在下方均分（手機不擠成直條） */
+.shopItem.exchangeItem .sinfo{flex:1 1 calc(100% - 34px)}
+.shopItem.exchangeItem button{flex:1 1 0;min-width:52px}

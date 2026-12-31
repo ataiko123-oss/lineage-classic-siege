@@ -163,7 +163,7 @@ var GUIDE=[
   done:function(){return !!st.guide.shop;}},
  {id:"siege",ic:"🏰",name:"進入攻城階段",desc:"一般攻城 3 分鐘（有三名玩家變大攻城 5 分鐘）破外城左／右門（攻城音樂）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟兩邊站隊15對15）（其他血盟兩邊站隊15對15、兩城各八名弓手、八名城堡警衛守城）；破門路線：外城左／右門→內城一門→打破中庭守護塔掉皇冠可奪，不需再殺君主",
   done:function(){return !!st.guide.siege||careerVal("matches")>0;}},
- {id:"finish",ic:"🏆",name:"完成一場攻城戰",desc:"結算後電腦自動開下一輪；等級每輪歸1級，只有金幣跨輪保留，技能/裝備每輪歸0",
+ {id:"finish",ic:"🏆",name:"完成一場攻城戰",desc:"結算後電腦自動開下一輪；等級每輪歸1級，金幣、符元、永久神武與符元裝跨輪保留，一般技能/裝備每輪歸0",
   done:function(){return careerVal("matches")>0;}},
  {id:"claim",ic:"🎁",name:"領取任務／成就獎勵",desc:"在本面板（K 鍵）領每日任務與成就金幣",
   done:function(){return Object.keys(st.claimedDaily).length>0||claimedAchCount()>0;}}

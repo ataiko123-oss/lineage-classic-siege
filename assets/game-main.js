@@ -162,8 +162,8 @@ function roadSegments(){
 var ALL_SAFE=VILLAGES.concat([MAIN_VILLAGE]); /* 全部安全區：六血盟村莊＋主村亞丁城鎮（主村在地圖正中央） */
 /* 商店 NPC：每個村莊一名（站在村裡有招牌），亞丁城鎮兩名（道具裝備商人／技能導師）；點 NPC 或商店按鈕開商店 */
 var SHOP_NPCS=[];
-VILLAGES.forEach(function(v,vi){SHOP_NPCS.push({x:v.x+125,y:v.y-30,f:vi,vil:vi,cls:"mage",label:"🛒 商店NPC",sub:"只有抽獎箱"});});
-SHOP_NPCS.push({x:MAIN_VILLAGE.x-205,y:MAIN_VILLAGE.y-72,ox:-205,oy:-72,main:true,f:4,cls:"mage",label:"🛒 抽獎箱商人",sub:"只有抽獎箱"});
+VILLAGES.forEach(function(v,vi){SHOP_NPCS.push({x:v.x+125,y:v.y-30,f:vi,vil:vi,cls:"mage",label:"🛒 商店NPC",sub:"金幣換符元・符元裝・抽獎箱"});});
+SHOP_NPCS.push({x:MAIN_VILLAGE.x-205,y:MAIN_VILLAGE.y-72,ox:-205,oy:-72,main:true,f:4,cls:"mage",label:"🛒 符元商人",sub:"金幣換符元・符元裝・抽獎箱"});
 SHOP_NPCS.push({x:MAIN_VILLAGE.x+205,y:MAIN_VILLAGE.y-72,ox:205,oy:-72,main:true,f:3,cls:"prince",label:"📚 技能導師",sub:"學新技能·自動施放"});
 /* 盟屋空地：只有主村亞丁城鎮六塊（六組各一塊），血盟村莊不賣盟屋；
    買下後盟屋不顯示任何血盟圖示，成員在盟屋範圍回血更快＋能力加成、按回捲直接回主村，盟屋每輪歸0 */
@@ -1453,7 +1453,85 @@ function spendRunes(n){ /* 💎 符元用在卡片：扣打到的持有符元（
   return true;}
 function runePriceForGold(gold){ /* 卡片內符元定價：1符元=100金幣，不足100的部分進位1顆 */
   return Math.max(1,Math.ceil(Math.max(0,Number(gold)||0)/100));}
-window.__cardRunes={balance:myRunes,spend:spendRunes,price:runePriceForGold}; /* 變身卡模組共用同一符元餘額 */
+window.__cardRunes={balance:myRunes,spend:spendRunes,price:runePriceForGold,exchange:exchangeGoldForRunes}; /* 變身卡模組共用同一符元餘額 */
+/* ===== 💎 金幣交換符元＋符元裝（2026-12-31）=====
+   玩家可以用金幣交換符元（1符元=100金幣、免城堡稅，交換到的符元進持有餘額、跨輪保留，
+   跟地牢／主地圖打到的符元同一餘額，可贊助／收費投票／開抽獎箱／抽變身卡／買符元裝）；
+   商店另賣四件符元裝（武器／盔甲／副手／飾品，只能用符元買、傳說品質固定數值不隨機），
+   買下存入永久收藏、每輪自動穿回（不蓋現金神武），重覆購買同一件＝收藏強化+1（最高+100）。 */
+var RUNE_GOLD_PRICE=100; /* 金幣交換符元匯率：1符元=100金幣（與贊助／收費投票兌換同一匯率） */
+var RUNE_EXCHANGE_AMOUNTS=[1,10,50,100];
+function exchangeGoldForRunes(amount){ /* 玩家用金幣交換符元：amount=顆數（1/10/50/100）或"all"全部金幣換完 */
+  var gold=(typeof coGold==="function")?coGold():0;
+  var n=(amount==="all")?Math.floor(gold/RUNE_GOLD_PRICE):Math.floor(Number(amount)||0);
+  if(amount!=="all"&&RUNE_EXCHANGE_AMOUNTS.indexOf(n)<0){feed("💎 交換數量只能選 1／10／50／100 符元或全部");return 0;}
+  if(n<=0){feed("💎 金幣不足：交換 1 符元要 🪙"+RUNE_GOLD_PRICE+" 金幣，目前金幣 "+gold+" — 先打怪賺金幣再來交換");return 0;}
+  var cost=n*RUNE_GOLD_PRICE;
+  if(gold<cost){feed("💎 金幣不足：交換 "+n+" 符元要 🪙"+cost+" 金幣，目前金幣 "+gold+" — 先打怪賺金幣再來交換");return 0;}
+  if(typeof netRole!=="undefined"&&netRole==="client"&&typeof joined!=="undefined"&&joined){
+    netSend({t:"buy",item:"rune_exchange",runes:n}); /* 連線：金幣由房主扣並同步回來，符元進本機持有餘額 */
+  }else if(!coSpendGold(cost)){feed("💎 金幣不足：交換 "+n+" 符元要 🪙"+cost+" 金幣，目前金幣 "+coGold());return 0;}
+  var total=addRunes(n);
+  feed("💎 金幣交換符元：🪙"+cost+" 金幣換 💎"+n+" 符元（1符元=100金幣、免城堡稅），持有符元共 "+total+" 顆 — 可買符元裝／開抽獎箱／抽變身卡／贊助升VIP");
+  if(typeof updateHUD==="function")try{updateHUD(true);}catch(e){}
+  return n;}
+var RUNE_GEAR=[ /* 符元裝四件：只能用符元買、傳說品質固定數值（不隨機、弱於現金神武與神話裝） */
+ {id:"rune_weapon",slot:"weapon",icon:"💎",label:"符元武器",runes:60,score:330},
+ {id:"rune_armor",slot:"armor",icon:"💎",label:"符元盔甲",runes:50,score:315},
+ {id:"rune_offhand",slot:"offhand",icon:"💎",label:"符元副手",runes:40,score:300},
+ {id:"rune_accessory",slot:"accessory",icon:"💎",label:"符元飾品",runes:40,score:300}];
+function runeGearById(id){for(var i=0;i<RUNE_GEAR.length;i++)if(RUNE_GEAR[i].id===id)return RUNE_GEAR[i];return null;}
+function runeGearTaxRunes(u,gear){ /* 符元裝城堡稅：照金幣等值收稅、換算符元進位（VIP5半價、VIP10／VVIP免稅同商店規則） */
+  if(typeof castleTaxFor!=="function"||!u)return 0;
+  return Math.ceil(castleTaxFor(u,gear.runes*RUNE_GOLD_PRICE)/RUNE_GOLD_PRICE);}
+function makeRuneGearItem(cls,gear){ /* 符元裝固定數值：傳說品質、依職業名稱、附加固定能力值、武器+7／防具+6起步 */
+  var slot=gear.slot,tier=4,c=cls||"prince";
+  var base=(slot==="weapon"||slot==="offhand")?ITEM_NAMES[slot][c][tier]:ITEM_NAMES[slot][tier];
+  var score=gear.score;
+  var item={slot:slot,quality:4,score:score,enhance:startEnhanceFor(slot),
+    baseName:"符元·"+base,name:"符元·"+base,
+    icon:(slot==="weapon"||slot==="offhand")?ITEM_ICONS[slot][c]:ITEM_ICONS[slot],
+    clsReq:(slot==="weapon"||slot==="offhand")?c:null,atk:0,def:0,hp:0,runeGear:true};
+  if(slot==="weapon")item.atk=score*.0012;
+  else if(slot==="armor"){item.def=score*.0009;item.hp=Math.round(score*1.2);}
+  else if(slot==="offhand"){item.def=score*.0006;item.hp=Math.round(score*.6);item.atk=score*.0004;}
+  else{item.atk=score*.0006;item.def=score*.0004;item.hp=Math.round(score*.8);}
+  item.atk*=1.25;item.def*=1.25;item.hp=Math.round(item.hp*1.25); /* 符元裝加成固定+25%（弱於神話1.45與神武1.8） */
+  return applyStartEnhance(applyFixedItemBonus(item));}
+function isRuneGearItem(item){return !!item&&(item.runeGear||String(item.baseName||item.name||"").indexOf("符元·")===0);}
+function enhanceRuneGearItem(item){ /* 重覆購買同一件符元裝：收藏強化+1（最高+100、固定增量同重覆裝備強化） */
+  if(!item||(item.enhance||0)>=100)return false;
+  item.enhance=(item.enhance||0)+1;
+  item.atk=(item.atk||0)+(item.slot==="weapon"?.012:item.slot==="accessory"?.008:item.slot==="offhand"?.006:.004);
+  item.def=(item.def||0)+(item.slot==="armor"?.008:item.slot==="offhand"?.006:item.slot==="accessory"?.005:.003);
+  item.hp=Math.round((item.hp||0)+(item.slot==="armor"?18:item.slot==="accessory"?12:item.slot==="offhand"?10:6));
+  item.score=(item.score||0)+3;return true;}
+function myRuneGearCollection(){var d=permLoad().runeGear;return (d&&typeof d==="object")?d:{};}
+function myRuneGearItem(slot){var enc=myRuneGearCollection()[slot];if(!Array.isArray(enc))return null;
+  var it=null;try{it=decodeItem(enc);}catch(e){}if(it)it.runeGear=true;return it;}
+function runeGearSetCount(){var c=myRuneGearCollection(),n=0;
+  RUNE_GEAR.forEach(function(g){if(Array.isArray(c[g.slot]))n++;});return n;}
+function storeRuneGearItem(item){ /* 符元裝存永久收藏（跨輪保留、每輪自動穿回） */
+  if(!item)return;var c=myRuneGearCollection();c[item.slot]=encodeItem(item);permSave({runeGear:c});}
+function restoreRuneGear(u,stored){ /* 符元裝穿回：比身上好才穿、不蓋永久現金神武（換職業跟著換職業名稱） */
+  if(!u||!u.equip)return 0;
+  var c=(stored&&typeof stored==="object")?stored:(u.isPlayer?myRuneGearCollection():null);
+  if(!c)return 0;var worn=0;
+  RUNE_GEAR.forEach(function(gear){
+    var enc=c[gear.slot];if(!Array.isArray(enc))return;
+    var it=null;try{it=decodeItem(enc);}catch(e){}
+    if(!it||it.slot!==gear.slot)return;
+    it.runeGear=true;
+    if(it.clsReq&&it.clsReq!==u.cls&&typeof ITEM_NAMES!=="undefined"&&ITEM_NAMES[gear.slot]&&ITEM_NAMES[gear.slot][u.cls]){
+      it.clsReq=u.cls;it.baseName="符元·"+ITEM_NAMES[gear.slot][u.cls][4];it.name=it.baseName;
+      it.icon=ITEM_ICONS[gear.slot][u.cls];}
+    var cur=u.equip[gear.slot];
+    if(cur&&cur.perm)return; /* 永久現金神武優先 */
+    if(!cur||it.score>cur.score){u.equip[gear.slot]=it;worn++;}
+  });
+  if(worn&&typeof recalcStats==="function")recalcStats(u);
+  return worn;}
+
 function runeDropProgress(amount){ /* 戰鬥掉落額累積→回傳這次要掉的符元顆數（餘數保留下次） */
   amount=Math.max(0,Number(amount)||0);if(!amount)return 0;
   var acc=Math.max(0,Number(permLoad().runeAcc)||0)+amount;
@@ -2026,7 +2104,7 @@ function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來
 }
 function renderAutoSaveStatus(){
   var t=lastAutoSaveAt?new Date(lastAutoSaveAt).toLocaleTimeString("zh-TW",{hour12:false}):"";
-  var txt="✅ 自動允許：開（音樂／音效／防熄屏／儲存／同步免確認）· 💾 同一局進度只進不退：等級／金幣／技能／裝備／盟屋／戰績每 8 秒自動存本機並同步網站（不用同步碼）；下一輪循環等級與裝備消失、從 Lv.1 重新打（只保留金幣，技能／盟屋／設施也歸0），上一輪記錄不會帶回下一輪 · 🎵 網頁版音樂串流播放（點一下畫面即響、載不到自動換曲），慢網路自動降載同步與預載，不管什麼網路都不LAG，離開自動存"+
+  var txt="✅ 自動允許：開（音樂／音效／防熄屏／儲存／同步免確認）· 💾 同一局進度只進不退：等級／金幣／技能／裝備／盟屋／戰績每 8 秒自動存本機並同步網站（不用同步碼）；下一輪循環等級與裝備消失、從 Lv.1 重新打（保留金幣、符元、永久神武與符元裝，技能／盟屋／設施也歸0），上一輪記錄不會帶回下一輪 · 🎵 網頁版音樂串流播放（點一下畫面即響、載不到自動換曲），慢網路自動降載同步與預載，不管什麼網路都不LAG，離開自動存"+
     (t?" · 上次存檔 "+t+(lastAutoSaveReason?"（"+lastAutoSaveReason+"）":""):"");
   ["autoSaveStatus","autoSaveStatus2"].forEach(function(id){
     var el=document.getElementById(id);if(el&&el.offsetParent!==null)el.textContent=txt;}); /* 看不到就不更新DOM */
@@ -2315,12 +2393,12 @@ function syncApply(merged){ /* 把合併後的進度套用到目前遊戲（不�
     var hpRatio=player.maxHp?player.hp/player.maxHp:1,mpRatio=player.maxMp?player.mp/player.maxMp:1;
     if(merged.match&&merged.match!==matchNo){ /* 不同局同步：只帶金幣，上一輪等級/裝備不復活；永久神武穿回 */
       player.gold=Math.max(player.gold||0,playerSave.gold||0);
-      restorePermWeapon(player);restoreDungeonTreasures(player);applyMyTitles(player);
+      restorePermWeapon(player);restoreRuneGear(player);restoreDungeonTreasures(player);applyMyTitles(player);
     }else{
     player.level=playerSave.level;player.xp=playerSave.xp;player.rebirth=playerSave.rebirth;
     player.loop=playerSave.loop||0;player.gold=playerSave.gold||0;
     player.skills=(playerSave.skills||[]).slice();
-    applySavedEquip(player,playerSave.equip);restorePermWeapon(player);restoreDungeonTreasures(player); /* 同局裝備同步穿回＋永久神武優先 */
+    applySavedEquip(player,playerSave.equip);restorePermWeapon(player);restoreRuneGear(player);restoreDungeonTreasures(player); /* 同局裝備同步穿回＋永久神武優先 */
     }
     recalcStats(player);
     player.hp=clamp(Math.round(player.maxHp*hpRatio),player.alive?1:0,player.maxHp);
@@ -3086,7 +3164,7 @@ function spRender(){
   var st=document.getElementById("spStatus"),wall=document.getElementById("spWall");
   var myLv=myVipLevel(),myTok=mySponsorTokens();
   if(st)st.textContent="💎 持有符元 "+myRunes()+" 顆（地牢和主地圖都能打到：戰鬥掉落固定累積每滿300掉1顆；遊戲打到的符元可以用在卡片——商店抽獎箱、變身卡／魔法娃娃抽卡都能用符元付（1符元=100金幣），贊助／收費投票也優先抵扣）"+
-    " · 🪙 我的金幣 "+coGold()+"（不足時可再兌換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 符元）"+
+    " · 🪙 我的金幣 "+coGold()+"（可用金幣交換符元：1符元=100金幣、免城堡稅，最多可換 "+Math.floor(coGold()/SP_TOKEN_GOLD)+" 顆，換到的符元可買符元裝）"+
     " · 💎 我累計贊助創作者 "+myTok+" 符元"+(myLv>0
       ?" · 👑VIP"+myLv+" 稱號"+(myLv>=10?"（已滿級 VIP10）":"，再贊助 "+vipNextNeed(myTok,myLv)+" 符元升 VIP"+(myLv+1))
       :" · 累計贊助10符元得 👑VIP1，累計500符元升滿 VIP10（VIP難度增加十倍）")+
@@ -3101,6 +3179,9 @@ function spRender(){
         " · "+title+(coMyPk&&x.pk===coMyPk?"（我）":"")+'</span><span class="tk">💎 '+x.tokens+" 符元</span></div>";
     }).join(""):'<div class="coEmpty">🏆 贊助牆還空著，來當第一位贊助創作者的玩家！選上方符元數量即可贊助。</div>';
   }
+  var exBox=document.getElementById("spExchange"); /* 金幣交換符元按鈕：金幣不足先停用 */
+  if(exBox)Array.prototype.forEach.call(exBox.querySelectorAll("[data-exchange]"),function(b){
+    b.disabled=coGold()<Number(b.getAttribute("data-exchange"))*RUNE_GOLD_PRICE;});
   /* 贊助按鈕武裝狀態文字 */
   var tiers=document.getElementById("spTiers");
   if(tiers)Array.prototype.forEach.call(tiers.querySelectorAll("[data-sponsor]"),function(b){
@@ -3243,6 +3324,14 @@ function closeCoCreate(){
   if(spToCard)spToCard.addEventListener("click",function(){
     if(window.LW_OPEN)window.LW_OPEN();
     else feed("🃏 變身卡系統載入中，稍等一下再按（或按 G 鍵）");});
+  var spExchange=document.getElementById("spExchange"); /* 💎 金幣交換符元（贊助頁也能換） */
+  if(spExchange)spExchange.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("[data-exchange]"):null;
+    if(!b||b.disabled)return;
+    var got=exchangeGoldForRunes(Number(b.getAttribute("data-exchange")));
+    spMsg(got>0?"💎 已用 🪙"+(got*RUNE_GOLD_PRICE)+" 金幣交換 💎"+got+" 符元（1符元=100金幣、免城堡稅），持有符元共 "+myRunes()+" 顆 — 可去商店買符元裝／開抽獎箱，或贊助升VIP。"
+      :"💎 金幣不足：交換 1 符元要 🪙100 金幣，目前金幣 "+coGold()+" — 先打怪賺金幣再來交換。",got>0?"ok":"err");
+    spRender();});
   var spTiers=document.getElementById("spTiers");
   if(spTiers)spTiers.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("[data-sponsor]"):null;
@@ -3358,7 +3447,7 @@ function gainGold(u,amount,label){
   u.gold=(u.gold||0)+amount;
   if(u.isPlayer&&joined){
     addFloater(u.x,u.y,"🪙 +"+amount+" 金幣（真人2倍"+(vipGoldPct?"＋VIP獎勵"+vipGoldPct+"%":"")+"，共 "+u.gold+"）","#ffd75e",15,30);
-    if(amount>=200)feed("🪙 "+(label||"獲得金幣")+" +"+amount+" 金幣（真人玩家金幣 2 倍）！目前共 "+u.gold+" 金幣 — 到商店只有抽獎箱（神武只有商城現金賣、永久）（金幣跨輪保留；血盟總金幣達8000 會自動集資買盟屋）");
+    if(amount>=200)feed("🪙 "+(label||"獲得金幣")+" +"+amount+" 金幣（真人玩家金幣 2 倍）！目前共 "+u.gold+" 金幣 — 到商店可用金幣交換符元、買符元裝與抽獎箱（神武只有商城現金賣、永久）（金幣跨輪保留；血盟總金幣達8000 會自動集資買盟屋）");
   }
   saveProgress(false); /* 節流存檔，關掉頁面再回來金幣也在 */
   checkAutoClanHouse(u.faction); /* 血盟全體成員總金幣達8000：立即自動集資購買盟屋，不用手動買 */
@@ -3503,15 +3592,16 @@ function drawCoinDrop(c,now){
 }
 /* ===== 商店：道具／裝備箱／學技能／盟屋（村莊與亞丁城鎮商店 NPC、商店分頁共用） ===== */
 var GOD_WEAPON_CASH_PRICE=300; /* 神武售價：儲值現金 NT$300（商城限定，遊戲金幣不能買） */
-var SHOP_ITEMS=[ /* 商店只有抽獎箱；神武只有商城用儲值現金賣（永久），商店/抽獎箱都沒有神武 */
+var SHOP_ITEMS=[ /* 商店有金幣交換符元、符元裝（RUNE_GEAR）與抽獎箱；神武只有商城用儲值現金賣（永久），商店/抽獎箱/符元裝都沒有神武 */
  {id:"god_weapon",slot:"weapon",group:"🌌 神武（商城限定・只能用儲值現金購買・永久）",icon:"🌌",name:"神武（永久）",price:GOD_WEAPON_CASH_PRICE,desc:"依職業的神話武器，現金購買後永久保留：下一輪循環一般裝備消失、神武自動穿回，不掉落、不爆掉｜只能用儲值現金 NT$300 購買，遊戲金幣不能買｜買商城的玩家得永久👑VVIP稱號"},
- {id:"box1",group:"🎁 抽獎箱（商店只有抽獎箱，壓住連點連抽）",icon:"🎁",name:"精良抽獎箱",price:250,desc:"隨機抽：優秀～稀有裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
- {id:"box2",group:"🎁 抽獎箱（商店只有抽獎箱，壓住連點連抽）",icon:"🎁",name:"稀有抽獎箱",price:700,desc:"隨機抽：稀有～史詩裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
- {id:"box3",group:"🎁 抽獎箱（商店只有抽獎箱，壓住連點連抽）",icon:"🎁",name:"傳說抽獎箱",price:1600,desc:"隨機抽：史詩～傳說裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
- {id:"box4",group:"🎁 抽獎箱（商店只有抽獎箱，壓住連點連抽）",icon:"🌌",name:"神話抽獎箱",price:4000,desc:"隨機抽：史詩～傳說裝備、低機率神話裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武，神武只有商城現金賣"},
+ {id:"box1",group:"🎁 抽獎箱（金幣或符元付款，壓住連點連抽）",icon:"🎁",name:"精良抽獎箱",price:250,desc:"隨機抽：優秀～稀有裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
+ {id:"box2",group:"🎁 抽獎箱（金幣或符元付款，壓住連點連抽）",icon:"🎁",name:"稀有抽獎箱",price:700,desc:"隨機抽：稀有～史詩裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
+ {id:"box3",group:"🎁 抽獎箱（金幣或符元付款，壓住連點連抽）",icon:"🎁",name:"傳說抽獎箱",price:1600,desc:"隨機抽：史詩～傳說裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武"},
+ {id:"box4",group:"🎁 抽獎箱（金幣或符元付款，壓住連點連抽）",icon:"🌌",name:"神話抽獎箱",price:4000,desc:"隨機抽：史詩～傳說裝備、低機率神話裝備（盔甲/副手/飾品）／技能書／藥水／強化；不含神武，神武只有商城現金賣"},
 ];
-function shopItemById(id){if(id==="scroll")return null; /* 商店只有抽獎箱：舊強化卷軸商品已下架 */
-  for(var i=0;i<SHOP_ITEMS.length;i++)if(SHOP_ITEMS[i].id===id)return SHOP_ITEMS[i];return null;}
+function shopItemById(id){if(id==="scroll")return null; /* 商店有金幣交換符元、符元裝與抽獎箱：舊強化卷軸商品已下架 */
+  for(var i=0;i<SHOP_ITEMS.length;i++)if(SHOP_ITEMS[i].id===id)return SHOP_ITEMS[i];
+  return runeGearById(id);} /* 符元裝也查得到（價格欄位是 runes 符元、不是金幣） */
 function makeShopItem(u,minQ,maxQ){ /* 商店裝備箱：依職業、優先補最弱部位，保證比身上好 */
   var weakest=null,ws=1e12;
   var boxSlots=EQUIP_SLOTS.filter(function(sl){return sl.key!=="weapon";}); /* 抽獎箱不含神武/武器：神武只有商城現金賣 */
@@ -3660,7 +3750,14 @@ function buyItem(u,id,opts){ /* 商店購買（玩家/電腦/遠端真人共用�
     return true;}
   if(id.indexOf("skill:")===0||id.indexOf("house:")===0||
      ["god_armor","god_offhand","god_accessory","pot20","pot60","xpPotion","scroll","scroll_weapon","scroll_armor","scroll_offhand","scroll_accessory"].indexOf(id)>=0)
-    return{ok:false,msg:"商店只有抽獎箱（技能書/藥水/強化改由抽獎箱隨機抽出；神武只有商城用現金買、永久保留）"};
+    return{ok:false,msg:"商店有金幣交換符元、符元裝與抽獎箱（技能書/藥水/強化改由抽獎箱隨機抽出；神武只有商城用現金買、永久保留）"};
+  if(id==="rune_exchange"){ /* 💎 金幣交換符元：連線時房主扣金幣，符元在買家卡片本機入帳（免城堡稅） */
+    var exN=Math.max(0,Math.min(100000,Math.floor(Number(opts.runeCount)||0)));
+    if(!exN)return{ok:false,msg:"交換數量不正確"};
+    var exCost=exN*RUNE_GOLD_PRICE;
+    if(u.gold<exCost)return{ok:false,msg:"金幣不足（交換 "+exN+" 符元要 "+exCost+" 金幣，目前 "+u.gold+"）"};
+    u.gold-=exCost;saveProgress(!!u.isPlayer);updateHUD(true);
+    return{ok:true,msg:"金幣交換符元 "+exN+" 顆"};}
   if(false&&id.indexOf("skill:")===0){
     var sk=skillById(id.slice(6));
     if(!sk)return{ok:false,msg:"技能不存在"};
@@ -3690,6 +3787,28 @@ function buyItem(u,id,opts){ /* 商店購買（玩家/電腦/遠端真人共用�
   }
   var it=shopItemById(id);
   if(!it)return{ok:false,msg:"商品不存在"};
+  if(runeGearById(id)){ /* 💎 符元裝：只能用符元買（金幣先交換成符元），永久收藏、重覆購買強化+1 */
+    var gear=runeGearById(id);
+    if(!u.human&&!u.isPlayer)return{ok:false,msg:"符元裝是真人玩家用符元買的，電腦不買"};
+    var curEq=u.equip[gear.slot],wornRune=isRuneGearItem(curEq)?curEq:null;
+    var coll=u.isPlayer?myRuneGearItem(gear.slot):null;
+    var gItem=coll||wornRune||makeRuneGearItem(u.cls,gear),isNewGear=!coll&&!wornRune;
+    if(!isNewGear&&(gItem.enhance||0)>=100)return{ok:false,msg:gear.label+"已強化到 +100 滿級，不用再買"};
+    var taxR=runeGearTaxRunes(u,gear),totalR=gear.runes+taxR;
+    if(!opts.runePaid){ /* 連線買家已在本機扣符元，房主只發貨 */
+      if(!u.isPlayer)return{ok:false,msg:"符元裝要用自己持有的符元買"};
+      if(myRunes()<totalR)return{ok:false,msg:"💎 符元不足（"+gear.label+"需要 "+totalR+" 顆"+(taxR>0?"含城堡稅 "+taxR+" 顆":"")+"，目前持有 "+myRunes()+" 顆 — 可用金幣交換符元（1符元=100金幣）或去地牢／主地圖打符元）"};
+      if(!spendRunes(totalR))return{ok:false,msg:"💎 符元不足"};}
+    if(taxR>0)addCastleTax(taxR*RUNE_GOLD_PRICE);
+    if(!isNewGear)enhanceRuneGearItem(gItem);
+    if(u.isPlayer)storeRuneGearItem(gItem);
+    var gearEquipped=false;
+    if(wornRune){u.equip[gear.slot]=gItem;recalcStats(u);gearEquipped=true;}
+    else if(!curEq||(!curEq.perm&&gItem.score>curEq.score)){equipItem(u,gItem);gearEquipped=true;}
+    if(u.isPlayer)feed("💎 符元裝：花 "+totalR+" 符元"+(isNewGear?"買下":"重覆購買強化")+"【傳說】"+gItem.icon+gItem.name+" +"+(gItem.enhance||0)+"（"+itemStatText(gItem)+"）"+(gearEquipped?"，已自動穿上":"，已存入永久收藏（身上同部位更好，每輪自動穿回比身上好的一件）")+"，持有符元剩 "+myRunes()+" 顆"+(runeGearSetCount()>=4?" — 💎 符元裝四件齊全！":"（符元裝收藏 "+runeGearSetCount()+"/4 件）"));
+    else feed("💎 "+FACTIONS[u.faction].name+"「"+u.name+"」用符元買了符元裝【傳說】"+gItem.name+" +"+(gItem.enhance||0));
+    saveProgress(!!u.isPlayer);updateHUD(true);
+    return{ok:true,msg:"買下符元裝 "+gItem.name};}
   if(id==="scroll"||id.indexOf("scroll_")===0){ /* 強化分武器/裝備/副手/飾品；scroll=電腦自動挑最強部位 */
     var wantSlot=id==="scroll"?null:id.slice(7);
     var bestSlot=null,bs=-1;
@@ -3766,7 +3885,7 @@ if(item.quality>=5)announce("🌌 神話裝備誕生！",FACTIONS[u.faction].nam
   saveProgress(!!u.isPlayer);updateHUD(true);
   return{ok:true,msg:"購買成功"};
 }
-function botShop(u){ /* 電腦商店也只有抽獎箱：累積金幣抽箱變強（裝備/技能書/藥水/強化隨機）；神武是商城現金限定，電腦不能買 */
+function botShop(u){ /* 電腦商店只有抽獎箱（金幣交換符元與符元裝是真人玩家功能）：累積金幣抽箱變強（裝備/技能書/藥水/強化隨機）；神武是商城現金限定，電腦不能買 */
   if(!u||u.isPlayer||u.human||netRole==="client"||!u.alive)return;
   u.gold=u.gold||0;u.skills=u.skills||[];
   var spendable=u.gold-(clanHouseCount(u.faction)<1?2000:0); /* 保留集資盟屋金幣 */
@@ -4917,7 +5036,7 @@ resetWallGuards();
    有三名玩家（真人滿三名）變大攻城五分鐘（四台攻城車：左門兩台、右門兩台）。
    判定時點：攻城開始時依當下真人數決定；攻城中重連補滿三名也會升級大攻城，
    剩餘攻城時間補足到總共五分鐘、再補兩台攻城車。升級後不因有人離開降回一般攻城。
-   有新玩家加入就從打怪時間重新開始（整輪重開、全員回村、Lv.1重升、只留金幣與永久神武），
+   有新玩家加入就從打怪時間重新開始（整輪重開、全員回村、Lv.1重升、只留金幣、符元、永久神武與符元裝），
    斷線重連／主機接管重連不算新加入、不重開。電腦會自己打怪打人（見 huntThink／aiThink 主動索敵）。 ===== */
 var SIEGE_CARS=[],bigSiegeTriggered=false,bigSiegeAnnounced=false,bigSiegePendingAnnounced=false;
 var siegeCarsSpawned=false,bigSiegePendingBig=null; /* siegeCarsSpawned=本輪攻城車已出車；bigSiegeTriggered=本輪已是大攻城 */
@@ -4941,7 +5060,7 @@ function restartRoundForJoin(who){ /* 有新玩家加入：從打怪時間重新
   if(joined){try{hideWin();$("hud").style.display="block";}catch(e){}}
   try{syncPhaseMusic();}catch(e){} /* 回野外田野風 */
   announce("🐺 玩家加入，從打怪時間開始！",
-    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣與永久神武）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）",true);
+    (who?"「"+who+"」加入 — ":"")+"目前真人玩家 "+n+" 人，全員回自己血盟村莊、Lv.1重新打怪升級3分鐘（只留金幣、符元、永久神武與符元裝）；打怪時間到接"+siegeScaleText(n)+"（"+siegeRuleText()+"），攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）",true);
   feed("🐺 有玩家加入就從打怪時間開始：真人 "+n+" 人，打怪3分鐘→"+siegeScaleText(n)+"→攻城結束後雙城對戰3分鐘（"+siegeRuleText()+"；新玩家再加入會再從打怪重新開始）");
   try{playTransition("hunt","🐺 打怪時間開始","玩家加入 — 真人 "+n+" 人，出村打怪升級＋PK 3分鐘後接"+siegeScaleText(n),"🐺");}catch(e){}
   try{updateHUD(true);updateLiveStatus();}catch(e){}
@@ -5199,7 +5318,8 @@ function musTrack(mode){
   if(mode!=="siege2"&&window.__introMusicEl&&!MUS.tracks.siege2)musTrack("siege2");
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
-    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();     if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
+    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
+     if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
     a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
@@ -5909,6 +6029,8 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*74;
   }
   if(joined){player.name=getPlayerName();applyMyTitles(player);recalcStats(player);player.hp=player.maxHp;player.mp=player.maxMp; /* 🎁 VIP/VVIP能力加成開場套用、滿血滿魔 */
     if(restorePermWeapon(player))feed("🌌 下一輪循環：一般裝備已消失重打，現金購買的【永久神武】自動穿回（"+player.equip.weapon.name+" +"+(player.equip.weapon.enhance||0)+"）");
+    var _rgWorn=restoreRuneGear(player);
+    if(_rgWorn)feed("💎 符元裝自動穿回 "+_rgWorn+" 件 — 符元買的永久收藏，每輪自動穿回（重覆購買可強化+1）");
     var _dgWorn=restoreDungeonTreasures(player);
     if(_dgWorn)feed("🎁 地牢寶物自動穿回 "+_dgWorn+" 件 — 地牢和主地圖同一個世界，打到的寶物都回到主世界");} /* 真人名字維持原樣；觀戰時該位置是電腦，用英文名 */
   if(!joined)player.isPlayer=false; /* 還沒加入不標真人：三十人全是電腦，24H自動對戰中，玩家加入換掉一個電腦位並從打怪時間重新開始 */
@@ -5918,7 +6040,7 @@ u.y=FACTIONS[f].spawn.y+Math.sin(ang)*74;
     Object.keys(netPeers).forEach(function(pid){
       var rec=netPeers[pid],u=units[rec.slot];rec.pendingCls=null;
       if(u&&!u.isPlayer){u.human=true;u.netId=pid;u.name=rec.name;u.vipLv=rec.vipLv||(rec.vip?1:0);u.vvip=!!rec.vvip;u.vip=u.vipLv>0;
-        restorePermWeapon(u,rec.permWeapon);} /* 下一輪裝備消失，遠端真人永久神武/VVIP/VIP等級帶回 */
+        restorePermWeapon(u,rec.permWeapon);restoreRuneGear(u,rec.runeGear);} /* 下一輪裝備消失，遠端真人永久神武/符元裝/VVIP/VIP等級帶回 */
     });
   }
   FIELD_T=computeFieldT();applyFieldScale(); /* 本輪全場平均等級基準：怪物/BOSS/城門/反王肯恩固定不變 */
@@ -7798,7 +7920,7 @@ function updateUnit(u,dt){
       if(u.isPlayer){feed((phase===1?"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 出村打怪升級、圍攻 BOSS（野外 PK 區，小心敵人）！"
         :rp2==="castle"?"👑 你在亞丁城王座大廳重生（你的血盟持有王冠）— 內城門自由進出，守住持冠君主，敵人打破中庭守護塔掉皇冠即可奪冠，不需殺君主！"
         :rp2==="dual"?"🏰 你在自己主城"+dualCastleName(dualSideOf(u.faction))+"王座大廳重生 — 跟盟友一起再攻"+dualCastleName(1-dualSideOf(u.faction))+"搶王冠！"
-        :rp2==="main"?"✨ 你在地圖正中央主村亞丁城鎮復活（血盟已買盟屋）— 村裡商店只有抽獎箱，出村往北拼命搶城：破外城門、破內城門、打破中庭守護塔掉皇冠奪冠！"
+        :rp2==="main"?"✨ 你在地圖正中央主村亞丁城鎮復活（血盟已買盟屋）— 村裡商店可金幣換符元、買符元裝與抽獎箱，出村往北拼命搶城：破外城門、破內城門、打破中庭守護塔掉皇冠奪冠！"
         :"✨ 你在"+VILLAGES[u.faction].name+"（自己血盟村莊）復活 — 血盟還沒買盟屋，攻城死亡仍回自己村莊；全盟總金幣達8000會自動買盟屋，之後攻城改在亞丁城鎮復活，沿官道拼命搶城！")+"生命與魔力已瞬間補滿，🧪藥水剩 "+potions+" 瓶，🪙金幣 "+(u.gold||0));
 }
       else if(running&&fixed01()<.3)aiShout(u,pickLine(SHOUT_RESPAWN),u.faction===(player?player.faction:-1)?"clan":"all");
@@ -9095,7 +9217,7 @@ function renderMenuStandings(force){
       (player?"<br>🎁 你的裝備："+equipDetailText(player)+
 "<br>🤝 血盟共享經驗：你已累計分到 "+(player.sharedXpTotal||0)+"（隊友遠處打怪／殺人你也分得到，全血盟一起升級）":"")+
       (player?"<br>🌟 全部一級開始：你 "+progLabel(player)+"（經驗 "+Math.floor(player.xp)+"/"+xpNext(player.level)+"），最高100級封頂、不再有1轉也不再循環，玩家與電腦每輪都從1級重升":"")+
-      (player?"<br>🪙 金幣 "+(player.gold||0)+"（打怪/BOSS/殺人掉落自動撿起，跨輪保留）· 🛒 商店只有抽獎箱（抽不到神武）（已學 "+(player.skills||[]).length+" 招）· 🏠 盟屋 "+clanHouseCount(player.faction)+"/1（主村） 間（血盟總金幣 "+clanGoldTotal(player.faction)+"/8000，達8000自動集資購買；成員盟屋範圍快速回復＋能力加成）· 🏰 買盟屋後攻城在主村亞丁城鎮復活、回捲直接回主村（沒買回自己村莊）；持冠血盟在亞丁城裡重生、內城門自由進出":"")+
+      (player?"<br>🪙 金幣 "+(player.gold||0)+"（打怪/BOSS/殺人掉落自動撿起，跨輪保留）· 🛒 商店可金幣換符元、買符元裝與抽獎箱（抽不到神武）（已學 "+(player.skills||[]).length+" 招）· 🏠 盟屋 "+clanHouseCount(player.faction)+"/1（主村） 間（血盟總金幣 "+clanGoldTotal(player.faction)+"/8000，達8000自動集資購買；成員盟屋範圍快速回復＋能力加成）· 🏰 買盟屋後攻城在主村亞丁城鎮復活、回捲直接回主村（沒買回自己村莊）；持冠血盟在亞丁城裡重生、內城門自由進出":"")+
 "<br>⬆️ 電腦最高 Lv."+maxBotLv+"／100（每輪歸1級重新衝刺）· 全場平均 Lv"+Math.round(FIELD_T+1)+"（怪物/BOSS/城門/反王肯恩隨全場等級固定不變）"+
 "<br>⚙️ 解析度"+resModeLabel()+"·畫面"+screenModeLabel()+"·固定不跳動（"+["高","中","低","省電"][QUALITY.tier]+"）· 約 "+Math.round(QUALITY.fps)+" FPS · 目標 "+qTargetFps()+" FPS"+(QUALITY.batterySaver?" · 🔋低電量省電中":QUALITY.idleSaver?" · 💤掛機省電中（操作即恢復）":"")+"<br>"+perfText()+"<br>"+perfBaseText()+"<br>"+sysText()
       +" · 地圖 "+WORLD.w+"×"+WORLD.h+" 🗺️本輪固定地圖「"+MAP.icon+MAP.name+"」（六村固定弧形分佈、獵場/世界王/樹林每輪固定、電腦24H自動循環、隨時中途加入換掉電腦位）";
@@ -14366,6 +14488,7 @@ function closeMenu(){
 }
 /* ===== 商店分頁（中間唯一視窗）：村莊/亞丁城鎮商店 NPC、商店按鈕、金幣顯示都開這裡 ===== */
 var shopReturn="game";
+var shopGearArmed="",shopGearArmTimer=0; /* 符元裝兩段確認：按一次武裝、再按一次才扣符元，防誤觸 */
 function openShop(from){
   shopReturn=from||(joined?(matchState==="settlement"?"settle":"game"):"wait");
   if(joined&&matchState==="playing"){paused=true;stopMusic();} /* 逛商店時暫停（連線房主對局持續） */
@@ -14388,9 +14511,30 @@ function renderShop(){
   var mySkills=joined&&player?(player.skills||[]):(playerSave.skills||[]);
   var gEl=$("shopGold");
   var clanTotal=clanGoldTotal(faction);
-  if(gEl)gEl.textContent="🪙 金幣 "+gold+" · 💎 符元 "+myRunes()+" 顆（遊戲打到的符元可以用在卡片：每箱可改用符元付，1符元=100金幣、含稅進位，壓住連抽；商店只有抽獎箱，神武只有商城現金賣、永久）";
+  if(gEl)gEl.textContent="🪙 金幣 "+gold+" · 💎 符元 "+myRunes()+" 顆（玩家可以用金幣交換符元：1符元=100金幣、免城堡稅；符元可買符元裝／開抽獎箱（每箱可改用符元付、含稅進位、壓住連抽）／抽變身卡；神武只有商城現金賣、永久）";
   var taxEl=$("shopTaxLine");if(taxEl)taxEl.textContent=castleTaxText()+(crownHolder>=0&&faction===crownHolder?"（你的血盟持有城堡，買東西免稅）":"");
   var html="",lastGroup="";
+  /* 💎 金幣交換符元：玩家可以用金幣換符元（未加入對局也能換，符元跨輪保留） */
+  html+='<div class="shopGroup">💎 金幣交換符元（1符元＝100金幣・免城堡稅・交換到的符元跨輪保留）</div>';
+  html+='<div class="shopItem exchangeItem"><span class="sic">💎</span><span class="sinfo"><span class="sname">金幣換符元</span><br><span class="sdesc">目前 🪙'+gold+' 金幣可換 💎'+Math.floor(gold/RUNE_GOLD_PRICE)+' 符元；持有 💎'+myRunes()+' 符元。符元可買下方符元裝、開抽獎箱、抽變身卡／魔法娃娃、贊助升VIP。</span></span>';
+  RUNE_EXCHANGE_AMOUNTS.forEach(function(n){
+    html+='<button type="button" class="runeBtn" data-exchange="'+n+'"'+(gold<n*RUNE_GOLD_PRICE?" disabled":"")+' title="用金幣交換符元：🪙'+(n*RUNE_GOLD_PRICE)+' 金幣換 💎'+n+' 符元（1符元=100金幣、免城堡稅）">換💎'+n+'<br>🪙'+(n*RUNE_GOLD_PRICE)+'</button>';});
+  html+='<button type="button" class="runeBtn" data-exchange="all"'+(gold<RUNE_GOLD_PRICE?" disabled":"")+' title="全部金幣交換成符元（1符元=100金幣、免城堡稅，不足100的零頭保留）">全部換<br>💎'+Math.floor(gold/RUNE_GOLD_PRICE)+'</button></div>';
+  /* 💎 符元裝：只能用符元買，永久收藏、重覆購買強化+1 */
+  html+='<div class="shopGroup">💎 符元裝（只能用符元買・傳說品質固定數值・永久收藏每輪自動穿回・重覆購買強化+1・收藏 '+runeGearSetCount()+'/4 件）</div>';
+  RUNE_GEAR.forEach(function(gear){
+    var preview=makeRuneGearItem(joined&&player?player.cls:selectedClass,gear);
+    var owned=myRuneGearItem(gear.slot);
+    var taxR=(joined&&player)?runeGearTaxRunes(player,gear):0,totalR=gear.runes+taxR;
+    var maxed=!!owned&&(owned.enhance||0)>=100;
+    var disGear=!joined||maxed||myRunes()<totalR,armed=shopGearArmed===gear.id;
+    var descGear="【傳說】"+preview.icon+preview.name+"（"+itemStatText(owned||preview)+"）固定數值不隨機，弱於現金神武；買下存永久收藏、每輪自動穿回（不蓋神武）"
+      +(owned?"；已擁有 +"+(owned.enhance||0)+"，再買＝強化 +"+Math.min(100,(owned.enhance||0)+1):"")
+      +(taxR>0?"；含城堡稅 "+taxR+" 符元":"")
+      +(!joined?"（加入對局後購買）":maxed?"（已強化 +100 滿級）":myRunes()<totalR?"（符元不足：先在上方用金幣交換符元，或打怪打符元）":"");
+    html+='<div class="shopItem'+(owned?" owned":"")+'"><span class="sic">💎</span><span class="sinfo"><span class="sname">'+gear.label+"・"+preview.name+(owned?" +"+(owned.enhance||0):"")+'</span><br><span class="sdesc">'+descGear+'</span></span>'
+      +'<button type="button" class="runeBtn" data-buy-runegear="'+gear.id+'"'+(disGear?" disabled":"")+' title="用符元買符元裝（金幣可先在上方交換成符元）：按一次確認、再按一次才扣符元">'+(armed?"⚠️ 再按確認扣💎"+totalR:"💎 "+totalR+"符元"+(owned?"強化":"買下"))+'</button></div>';
+  });
   SHOP_ITEMS.forEach(function(it){
     if(it.id==="god_weapon")return; /* 神武只在商城用儲值現金賣，村莊商店不賣、不能用金幣買 */
     if(it.group!==lastGroup){lastGroup=it.group;html+='<div class="shopGroup">'+it.group+"</div>";}
@@ -14405,13 +14549,36 @@ var desc=it.desc+(taxAmt>0?"（含城堡稅 "+taxAmt+"，進"+FACTIONS[crownHold
       '<button type="button" data-buy="'+it.id+'"'+(dis?" disabled":"")+">🪙 "+(it.price+taxAmt)+(taxAmt>0?"（含稅"+taxAmt+"）":"")+"</button>"+
       '<button type="button" class="runeBtn" data-buy-rune="'+it.id+'"'+(runeDis?" disabled":"")+' title="用遊戲打到的符元付款（1符元=100金幣'+(taxAmt>0?"，含城堡稅":"")+'）：地牢和主地圖都能打到符元，壓住連抽">💎 '+runeCost+"符元</button></div>";
   });
-  html+='<div class="shopGroup">🌌 神武只有🏬商城用儲值現金賣（現金買的永久保留、下一輪自動穿回）；抽獎箱不含神武</div>';
+  html+='<div class="shopGroup">🌌 神武只有🏬商城用儲值現金賣（現金買的永久保留、下一輪自動穿回）；抽獎箱與符元裝都不含神武，符元不能買神武</div>';
   var list=$("shopList");
   if(list&&list._htmlSig!==html){list._htmlSig=html;list.innerHTML=html;} /* 內容沒變不重建，商店點按/捲動不卡 */
 }
+function buyRuneGearFromShop(id){ /* 💎 符元裝購買：兩段確認扣符元（不壓住連買，避免誤扣） */
+  var gear=runeGearById(id);if(!gear)return;
+  if(!joined){feed("💎 先選角色進入遊戲，再買符元裝");return;}
+  var taxR=runeGearTaxRunes(player,gear),totalR=gear.runes+taxR;
+  if(shopGearArmed!==id){shopGearArmed=id;clearTimeout(shopGearArmTimer);
+    shopGearArmTimer=setTimeout(function(){shopGearArmed="";if(winOpen==="winShop")renderShop();},4000);
+    feed("💎 買"+gear.label+"將扣 "+totalR+" 符元（持有 "+myRunes()+" 顆"+(taxR>0?"，含城堡稅 "+taxR+" 顆":"")+"），再按一次同一顆按鈕確認");
+    renderShop();return;}
+  shopGearArmed="";clearTimeout(shopGearArmTimer);
+  if(netRole==="client"){ /* 連線：符元在本機扣、收藏存本機，房主發貨穿上並同步 */
+    var coll=myRuneGearItem(gear.slot);
+    if(coll&&(coll.enhance||0)>=100){feed("💎 "+gear.label+"已強化到 +100 滿級，不用再買");renderShop();return;}
+    if(!spendRunes(totalR)){feed("💎 符元不足（需要 "+totalR+" 顆，目前持有 "+myRunes()+" 顆 — 可用金幣交換符元（1符元=100金幣）或去地牢／主地圖打符元）");renderShop();return;}
+    var cItem=coll||makeRuneGearItem(player.cls,gear),cNew=!coll;
+    if(!cNew)enhanceRuneGearItem(cItem);
+    storeRuneGearItem(cItem);
+    netSend({t:"buy",item:id,runes:totalR});
+    feed("💎 符元裝：花 "+totalR+" 符元"+(cNew?"買下":"重覆購買強化")+"【傳說】"+cItem.icon+cItem.name+" +"+(cItem.enhance||0)+"，已存永久收藏每輪自動穿回，持有符元剩 "+myRunes()+" 顆"+(runeGearSetCount()>=4?" — 💎 符元裝四件齊全！":"（符元裝收藏 "+runeGearSetCount()+"/4 件）")+"，同步中…");
+    setTimeout(function(){renderShop();updateHUD(true);},420);
+  }else{
+    var r=buyItem(player,id,{});if(!r.ok)feed("💎 "+r.msg);
+  }
+  renderShop();updateHUD(true);}
 function buyFromShop(id,payRunes){
   if(id==="god_weapon"){feed("🏬 神武只有商城用儲值現金購買（永久），遊戲金幣不能買（按 N 開商城）");return;}
-  if(["box1","box2","box3","box4"].indexOf(id)<0){feed("🛒 商店只有抽獎箱");return;}
+  if(["box1","box2","box3","box4"].indexOf(id)<0){feed("🛒 商店有金幣交換符元、符元裝與抽獎箱");return;}
   if(!joined){feed("🛒 先選角色進入遊戲，再開抽獎箱");return;}
   if(netRole==="client"){ /* 連線：房主扣金幣抽箱發貨，狀態同步回來；符元在買家卡片本機先扣（同神武現金做法） */
     if(payRunes){var itc=shopItemById(id),rc=runePriceForGold(itc.price+castleTaxFor(player,itc.price));
@@ -14451,6 +14618,10 @@ $("shopList").addEventListener("pointerdown",function(e){ /* 抽獎箱壓住連�
 document.addEventListener("pointerup",stopShopHold);
 document.addEventListener("pointercancel",stopShopHold);
 $("shopList").addEventListener("click",function(e){
+  var ex=e.target&&e.target.closest?e.target.closest("[data-exchange]"):null;
+  if(ex&&!ex.disabled){exchangeGoldForRunes(ex.getAttribute("data-exchange")==="all"?"all":Number(ex.getAttribute("data-exchange")));renderShop();updateHUD(true);return;}
+  var rg=e.target&&e.target.closest?e.target.closest("[data-buy-runegear]"):null;
+  if(rg&&!rg.disabled){buyRuneGearFromShop(rg.getAttribute("data-buy-runegear"));return;}
   var tab=e.target&&e.target.closest?e.target.closest("[data-spelltab]"):null;
   if(tab){window._shopSpellFilter=tab.getAttribute("data-spelltab");renderShop();return;}
   var b=e.target&&e.target.closest?e.target.closest("[data-buy],[data-buy-rune]"):null;
@@ -15258,7 +15429,7 @@ setInterval(function(){if(document.hidden)return;if(typeof LAGGOV!=="undefined"&
    - 沒人補電腦：空位由電腦補滿 30 人。
    - 玩家補電腦位：真人加入時換掉一個電腦位置（joinGame / netAssignSlot）。
    - 有玩家加入就從打怪時間開始：任何階段（打怪／攻城／結算）有新玩家加入，整輪重開回打怪3分鐘
-     （全員回村Lv.1、只留金幣與永久神武）；一般攻城（3分鐘兩台車）、有三名玩家變大攻城（5分鐘四台車）。
+     （全員回村Lv.1、只留金幣、符元、永久神武與符元裝）；一般攻城（3分鐘兩台車）、有三名玩家變大攻城（5分鐘四台車）。
      斷線重連／主機接管重連不算新加入、不重開，接續目前階段。
    - 🤖 電腦24H自動循環：完全沒真人也由六組共 30 名電腦打完整輪（計時/打怪/攻城/結算照常），
      結算完自動開下一輪；🎲 每輪隨機經典地圖（種子=循環序號，同場所有人同一張圖）。
@@ -15600,7 +15771,7 @@ function netLoadPeer(){ /* PeerJS 本地載入優先，CDN 備援：連線程式
     .catch(function(){return lazyScript("https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js");});}
 function netHello(){return{t:"hello",v:4,sid:netSessionId,server:netServer().id,match:matchNo,rejoin:netMigrating?1:0, /* 主機接管重連=1：不算新加入、不從打怪重開；新玩家加入=0：房主重開回打怪時間 */
   prevSlot:netSlot>=0?netSlot:null,name:getPlayerName(),cls:selectedClass,faction:selectedFaction,
-  vip:myVipLevel(),vvip:isVvip()?1:0,permWeapon:permLoad().godWeapon||null,prog:sanitizeProg(player||playerSave,MAX_LEVEL)};} /* 中途加入/重連：只有金幣跨輪＋VVIP/VIP等級稱號；同局重連才還原等級/技能 */
+  vip:myVipLevel(),vvip:isVvip()?1:0,permWeapon:permLoad().godWeapon||null,runeGear:permLoad().runeGear||null,prog:sanitizeProg(player||playerSave,MAX_LEVEL)};} /* 中途加入/重連：只有金幣跨輪＋VVIP/VIP等級稱號；同局重連才還原等級/技能 */
 function netRosterPayload(){ /* 主機權威名單（加入順序）：主機離線時依此順序接管 */
   var list=[{pub:netPubId(netSessionId),slot:(player&&joined)?player.id:-1,name:getPlayerName(),seq:0}];
   Object.keys(netPeers).map(function(pid){return netPeers[pid];})
@@ -15812,16 +15983,16 @@ function netHostAccept(conn){
       u.gold=hp2.gold||0;u.skills=sameMatch?(hp2.skills||[]).slice():[]; /* 只有金幣跨輪一直存在；不同局加入等級/技能歸0，同局重連才接續 */
       u.equip={weapon:null,armor:null,offhand:null,accessory:null}; /* 本局重新循環裝備消失：不繼承電腦位裝備 */
       if(sameMatch&&hp2.equip)try{applySavedEquip(u,hp2.equip);}catch(e){}
-      restorePermWeapon(u,msg.permWeapon); /* 現金神武永久穿回 */
+      restorePermWeapon(u,msg.permWeapon);restoreRuneGear(u,msg.runeGear); /* 現金神武＋符元裝永久穿回 */
       u.name=String(msg.name||"真人玩家").replace(/[<>&"'`]/g,"").slice(0,8)||"真人玩家";
       u.vipLv=Math.max(0,Math.min(10,Math.floor(Number(msg.vip)||0)));u.vvip=!!msg.vvip||Array.isArray(msg.permWeapon);u.vip=u.vipLv>0;
       netPeers[conn.peer]={conn:conn,slot:u.id,name:u.name,faction:u.faction,v:msg.v||1,
         sid:sid,seq:++netJoinSeq,lastSeen:Date.now(),lastInputAt:Date.now(),
-        vip:u.vipLv>0,vipLv:u.vipLv,vvip:u.vvip,permWeapon:Array.isArray(msg.permWeapon)?msg.permWeapon:null};
+        vip:u.vipLv>0,vipLv:u.vipLv,vvip:u.vvip,permWeapon:Array.isArray(msg.permWeapon)?msg.permWeapon:null,runeGear:(msg.runeGear&&typeof msg.runeGear==="object")?msg.runeGear:null};
       if(msg.prevSlot!==u.id)boostJoinLevel(u); /* 新加入先滿血上場（隨即重開回打怪）；重連回原位：保留原血量接續 */
       var isReconnect=sidReconnect||msg.rejoin===1; /* 斷線重連／主機接管重連不算新加入 */
       netHumans=1+Object.keys(netPeers).length;
-      if(!isReconnect){ /* 有新玩家加入就從打怪時間開始：整輪重開（全員Lv.1、只留金幣與永久神武），一般攻城3分鐘、有三名玩家變大攻城5分鐘 */
+      if(!isReconnect){ /* 有新玩家加入就從打怪時間開始：整輪重開（全員Lv.1、只留金幣、符元、永久神武與符元裝），一般攻城3分鐘、有三名玩家變大攻城5分鐘 */
         var joinerName=u.name,joinerSlot=u.id;
         restartRoundForJoin(joinerName);
         u=units[joinerSlot]||u; /* setupGame已重建單位：改指新單位，welcome快照就是打怪時間開始 */
@@ -15900,8 +16071,10 @@ if(unit.alive)applyDoll(unit,(unit.dollForm==null?-1:unit.dollForm)+1,true);
       }else if(msg.t==="travel"){ /* 真人世界地圖傳送：房主驗證階段後傳送 */
 if(unit.alive)travelUnit(unit,String(msg.kind||""));
       }else if(msg.t==="buy"){ /* 真人在商店購買：房主扣金幣發貨並同步 */
-        var br=buyItem(unit,String(msg.item||""),{remotePotion:true,cashPaid:(String(msg.item||"")==="god_weapon"&&msg.cash===1),
-          runePaid:(Number(msg.runes)>0&&["box1","box2","box3","box4"].indexOf(String(msg.item||""))>=0)}); /* 神武現金／抽獎箱符元都在買家卡片本機扣除，房主依旗標發貨、不扣金幣 */
+        var _buyId=String(msg.item||"");
+        var br=buyItem(unit,_buyId,{remotePotion:true,cashPaid:(_buyId==="god_weapon"&&msg.cash===1),
+          runeCount:_buyId==="rune_exchange"?Math.max(0,Math.min(100000,Math.floor(Number(msg.runes)||0))):0,
+          runePaid:(Number(msg.runes)>0&&(["box1","box2","box3","box4"].indexOf(_buyId)>=0||!!runeGearById(_buyId)))}); /* 神武現金／抽獎箱與符元裝的符元都在買家卡片本機扣除，房主依旗標發貨；金幣交換符元由房主扣金幣 */
         if(br.ok&&String(msg.item||"")==="god_weapon"&&msg.cash===1){unit.vvip=true; /* 買商城的玩家得 VVIP，同步給所有人 */
           if(rec){rec.vvip=true;}}
         if(br.ok)netBroadcast();
@@ -16094,7 +16267,7 @@ function netAdoptSlot(slot){
   player=units[slot];netSlot=slot;gmSaveSlot();
   if(!player)return;
   player.isPlayer=true;player.human=true;player.name=getPlayerName();
-  applyMyTitles(player);restorePermWeapon(player);restoreDungeonTreasures(player);
+  applyMyTitles(player);restorePermWeapon(player);restoreRuneGear(player);restoreDungeonTreasures(player);
   selectedFaction=player.faction;
   if(!classPickedByUser)selectedClass=player.cls; /* 親選職業不被分配位置覆蓋 */
   var p=iso(player.x,player.y);cam.x=p.x;cam.y=p.y;
@@ -16121,7 +16294,7 @@ function netApplyState(st,force){
     $("hud").style.display="block";
     running=true;
     if(joined){syncPhaseMusic();playTransition("hunt","🐺 打怪時間開始","🗺️ 固定地圖「"+MAP.icon+MAP.name+"」· 野外打怪升級＋PK 3分鐘後接"+siegeScaleText(netHumans)+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）","🐺");}
-    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣與永久神武（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
+    announce("🐺 打怪時間開始！","有玩家加入就從打怪時間開始（或本輪開始）— 全員回自己血盟村莊、全員歸1級重升、只留金幣、符元、永久神武與符元裝（真人經驗金幣2倍）；前 3 分鐘打怪＋PK，接著"+siegeScaleText(netHumans)+"拼命搶城（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人）、攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（其他血盟自由加入陣營），打破中庭守護塔掉皇冠即可易主，不需殺君主！");
     feed("🌐 唯一一局本輪自動開始，已同步進入戰場（每輪電腦金幣歸0、等級歸1、其它歸0，真人金幣與累計戰績保留）");
   }
   netMatchId=st.mid;
@@ -16577,9 +16750,9 @@ var GM={x:0,y:0,tx:0,ty:0,walk:0,face:Math.PI/2,dir:1,moving:false,bubble:"",bub
 (function(){try{GM.x=MAIN_VILLAGE.x;GM.y=MAIN_VILLAGE.y+150;GM.tx=GM.x;GM.ty=GM.y;}catch(e){}})();
 var GM_TIPS=[
  "殘血會跑：電腦血剩三分之一才逃跑、玩家半血自動撤退，邊跑邊補血，回到72%再戰，手動移動可接管。",
- "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。",
+ "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，金幣、符元、永久神武與符元裝一直存在，一般裝備與其他設施歸0。",
  "有任何問題在公頻喊「GM」，我會瞬移到你身邊回覆＋聖光祝福。",
- "按 K 開日週月任務一鍵領獎；B 商店只有抽獎箱；H 回捲瞬間滿血。",
+ "按 K 開日週月任務一鍵領獎；B 商店金幣換符元、買符元裝與抽獎箱；H 回捲瞬間滿血。",
  "連線品質已強化：自適應同步、抖動緩衝、斷線自動重連回原位置，不用重整。",
  "武器+7、防具+6起步，重覆裝備自動強化到+100，每升一級固定成功間隔一直變長、+7後失敗固定累積會爆掉。",
  "打破守護塔才掉皇冠，守護塔在中庭；再打破中庭守護塔掉皇冠即可再奪冠，不需殺君主。",
@@ -16619,13 +16792,13 @@ function gmAnswer(text){
   if(/卡|lag|延遲|fps|頓/.test(t))return "連線與效能我盯著：自適應同步＋抖動緩衝已啟用，解析度固定不跳動，掉幀只收粒子/背景程式保流暢；若還卡，點視窗時背景會自動降幀，先保移動戰鬥。";
   if(/斷線|連線|重連|掉線|主機/.test(t))return "斷線不用重整：我會自動重連回你原位置，主機離線依加入順序接管，電腦先補位守護你的位置。";
   if(/半血|撤退|逃跑|會跑|回血/.test(t))return "殘血會跑：電腦血剩三分之一（33%）才逃跑，玩家血剩50%自動撤退，邊跑邊補血喝藥，回到72%再戰；手動移動隨時接管，H回捲瞬間滿血。";
-  if(/轉生|1轉|一轉|循環|等級|200|滿級/.test(t))return "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，只有金幣一直存在，裝備與其他設施歸0。";
+  if(/轉生|1轉|一轉|循環|等級|200|滿級/.test(t))return "玩家最高100級、50級開始難練；電腦最高100級、50級開始難練；每輪全員1級重升，金幣、符元、永久神武與符元裝一直存在，一般裝備與其他設施歸0。";
   if(/強化|裝備|\+100|武器|防具/.test(t))return "武器+7、防具+6起步；撿到重覆裝備自動強化到+100，每升一級固定成功間隔一直變長，+7後失敗固定累積會爆掉不掉級。每件武器裝備都附加固定能力值（不隨機）：武器=暴擊率/攻擊速度/移動速度、盔甲=閃避/魔力上限/移動速度、副手=閃避/暴擊率/魔力上限、飾品=魔力上限/暴擊率/攻擊速度；普通~優秀1條、稀有~史詩2條、傳說~神話3條，數值依品質固定2%/3%/5%/6%/7%/9%（魔力上限+20/+40/+60/+80/+95/+115），同部位同品質永遠一樣。";
   if(/盟屋|主村|亞丁/.test(t))return "主村連著主城一起隨機；只有主村能買盟屋，買了盟屋按回捲直接回主村，盟屋每輪歸0要用保留金幣重買。";
   if(/王冠|皇冠|守護塔|城門|奪冠/.test(t))return "城堡打掉重做：外城左側右側兩邊城門、內城一個城門、守護塔在中庭，打破中庭守護塔掉皇冠可奪，不需再殺君主，奪冠王族頭上金色大皇冠會旋轉；王座旁是反王與魔女守塔干擾；有玩家加入就從打怪時間開始，只有一般攻城兩台攻城車、有三名玩家變大攻城四台攻城車，分攻外城左門與右門。";
   if(/任務|簽到|成就|領獎/.test(t))return "按 K 開日週月任務，一鍵領取全部獎勵；每日簽到、成就稱號、排行榜都在裡面。";
   if(/vvip|vip|贊助|商城|公頻|稱號/.test(t))return "公頻所有人都看得到（真人訊息不會被電腦彈幕擠掉，等待遞補也收到）；在商城買神武得永久👑VVIP稱號；贊助創作者依累計符元從👑VIP1升級到VIP10（VIP等級難度增加十倍：累計10符元VIP1、累計500符元VIP10滿級，已取得的永久等級不降），稱號顯示在名牌、公頻與左上狀態。"+vipRewardTableText()+(vipRewardText()?"你目前"+vipRewardText():"")+"現在是六組隊伍、共30人，BUFF全隊共享。";
-  if(/魔法|技能|商店|十階/.test(t))return "B開商店只有抽獎箱：金幣隨機抽裝備／技能書（魔法師一到十階、妖精/黑妖地水火風、王族騎士技能）／藥水／強化，抽不到神武；神武只有商城用現金買、永久保留，買商城得👑VVIP稱號。";
+  if(/魔法|技能|商店|十階/.test(t))return "B開商店：玩家可以用金幣交換符元（1符元=100金幣、免城堡稅），有符元裝可以買（武器60／盔甲50／副手40／飾品40符元，傳說品質永久收藏、重覆購買強化+1），抽獎箱用金幣隨機抽裝備／技能書（魔法師一到十階、妖精/黑妖地水火風、王族騎士技能）／藥水／強化，抽不到神武；神武只有商城用現金買、永久保留，買商城得👑VVIP稱號。";
   if(/藥水/.test(t))return "每輪100瓶藥水，半血撤退時邊跑邊自動喝；商店可再買藥水包。";
   if(/建議|bug|異常|維修|問題|修/.test(t))return "收到，我是線上GM本人：小問題我直接在遊戲裡修好，大問題自動送後臺維修佇列（U鍵共創「問題回報」看得到，作者後臺修）；建議也按 U 提，熱門優先製作，有任何問題都可再喊我。";
   if(/gm|管理員|客服|幫助|help|怎麼玩/.test(t))return "我在場巡邏守護亞丁：喊我問題我會瞬移過來回覆＋聖光祝福；全自動戰鬥不用按鍵，半血自動撤退回血。";
@@ -16891,7 +17064,7 @@ function joinGame(){
   if(!(selectedFaction>=0&&selectedFaction<FACTIONS.length))selectedFaction=0;
   if(window.__dungeonLoot)try{window.__dungeonLoot.flushPending();}catch(e){} /* 地牢寄放的寶物金幣先領回主世界再進場 */
   /* ♾️ 有玩家加入就從打怪時間開始：任何時間、任何階段（打怪／攻城／雙城對戰／結算，含凌晨後臺維修時段）
-     點職業立即加入，整輪重開回打怪3分鐘（全員回村Lv.1、只留金幣與永久神武），不擋、不等。
+     點職業立即加入，整輪重開回打怪3分鐘（全員回村Lv.1、只留金幣、符元、永久神武與符元裝），不擋、不等。
      一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人；背景配對到已有真人對局時，房主收到新玩家加入也會重開回打怪並同步全員。 */
   var unit=null;
   function pick(f){return units.filter(function(u){return !u.isPlayer&&!u.human&&f(u);})[0]||null;}
@@ -16918,7 +17091,7 @@ function joinGame(){
   unit.gold=playerSave.gold||0; /* 只有金幣跨輪保留 */
   unit.skills=[]; /* 有玩家加入就從打怪時間開始：技能/裝備一律歸0重打（永久神武除外） */
   playerSave={level:1,xp:0,rebirth:0,loop:0,gold:unit.gold,skills:[],equip:null};
-  applyMyTitles(unit);restorePermWeapon(unit);restoreDungeonTreasures(unit); /* 現金神武＋地牢寶物穿回；商城VVIP／贊助VIP等級稱號帶回 */
+  applyMyTitles(unit);restorePermWeapon(unit);restoreRuneGear(unit);restoreDungeonTreasures(unit); /* 現金神武＋符元裝＋地牢寶物穿回；商城VVIP／贊助VIP等級稱號帶回 */
   recalcStats(unit);
   try{boostJoinLevel(unit);}catch(e){unit.alive=true;unit.hp=unit.maxHp;unit.mp=unit.maxMp;} /* 一級開始，滿血滿魔直接上場 */
   /* 有玩家加入就從打怪時間開始：整輪重開（結算/攻城/雙城對戰中加入也一樣，直接回打怪3:00） */
