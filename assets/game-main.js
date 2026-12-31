@@ -1241,6 +1241,9 @@ var drops=[],dropUid=0; /* 怪物掉落的武器裝備（地上發光，自動�
 var sharedXpPending=0,sharedXpMobs=0,sharedXpKills=0,sharedXpLastFlush=0; /* 血盟共享經驗提示累計（節流顯示） */
 var MERCENARIES=[],mercFaction=-1; /* 奪冠後十名傭兵（攻城結束後3分鐘跟隨君主） */
 var crownHolder=-1,holdTime=FACTIONS.map(function(){return 0;}),kills=FACTIONS.map(function(){return 0;}),captures=FACTIONS.map(function(){return 0;});
+var BOTH_CITY_F=-1,BOTH_CITY_SIDE=-1; /* 👑🏰🏰 一城的王拿另一城王冠：得兩城防守、稅金雙倍、十名英雄守護（F=城主血盟，SIDE=雙城邊，攻城階段=0北城邊） */
+function bothCityActive(){return BOTH_CITY_F>=0&&BOTH_CITY_F===crownHolder;}
+function castleTaxMul(){return bothCityActive()?2:1;} /* 兩城稅金雙倍：商店稅與六村稅都×2 */
 /* ===== 城堡稅收：奪城血盟收稅——其他血盟商店買抽獎箱付含稅價（自己血盟免稅）、另收六村稅收，
    全部進城堡金庫，每30秒結算分給奪城血盟全員（君主雙份）；稅率預設10%，奪城君主可調0/5/10/15/20% ===== */
 var CASTLE_TAX_RATES=[0,.05,.10,.15,.20];
@@ -3467,11 +3470,11 @@ function castleTaxRatePct(){return Math.round(castleTaxRate*100);}
 function castleTaxFor(u,price){ /* 商店稅：有血盟奪城才收、奪城血盟自己免稅；🎁 VVIP與VIP10免稅、VIP5起半價；含稅價多付的部分進城堡金庫 */
   if(crownHolder<0||!u||u.faction===crownHolder||castleTaxRate<=0)return 0;
   if(unitVvip(u)||unitVipLv(u)>=10)return 0;
-  var tax=Math.max(1,Math.round(price*castleTaxRate));
+  var tax=Math.max(1,Math.round(price*castleTaxRate*castleTaxMul())); /* 得兩城：商店稅金雙倍 */
   return unitVipLv(u)>=5?Math.max(1,Math.round(tax/2)):tax;}
 function castleTaxText(){
   if(crownHolder<0)return "🏰 城堡稅收：尚無血盟奪城 — 奪下亞丁城後開始收稅（商店含稅＋六村稅收進金庫，每30秒分給奪城血盟、君主雙份，稅率預設10%）";
-  return "🏰 城堡稅收："+FACTIONS[crownHolder].icon+" "+FACTIONS[crownHolder].name+"持有亞丁城 · 稅率 "+castleTaxRatePct()+"% · 城堡金庫 🪙"+castleTreasury+" · 本輪累計稅收 🪙"+castleTaxTotal[crownHolder]+"（商店含稅＋六村稅收，每30秒分給全血盟、君主雙份，自己血盟買東西免稅）";}
+  return "🏰 城堡稅收："+FACTIONS[crownHolder].icon+" "+FACTIONS[crownHolder].name+(bothCityActive()?"持有北城＋南城兩城 · 👑稅金雙倍":"持有亞丁城")+" · 稅率 "+castleTaxRatePct()+"%"+(bothCityActive()?"×2＝"+(castleTaxRatePct()*2)+"%":"")+" · 城堡金庫 🪙"+castleTreasury+" · 本輪累計稅收 🪙"+castleTaxTotal[crownHolder]+"（商店含稅＋六村稅收"+(bothCityActive()?"都雙倍":"")+"，每30秒分給全血盟、君主雙份，自己血盟買東西免稅）";}
 function addCastleTax(amount){
   if(amount<=0||crownHolder<0)return;
   castleTreasury+=amount;castleTaxTotal[crownHolder]+=amount;}
@@ -3504,9 +3507,9 @@ function castleTaxTick(dt){ /* 持冠期間每30秒：收六村稅收＋金庫�
   if(typeof netRole!=="undefined"&&netRole==="client")return;
   if(matchState!=="playing"||crownHolder<0)return;
   castleTaxTimer-=dt;if(castleTaxTimer>0)return;castleTaxTimer=30;
-  var villageTax=Math.round(45*castleTaxRate/0.10); /* 六村稅收：稅率10%時每30秒45金幣，稅率越高收越多、0%不收 */
+  var villageTax=Math.round(45*castleTaxRate/0.10)*castleTaxMul(); /* 六村稅收：稅率10%時每30秒45金幣；得兩城稅金雙倍（90金幣） */
   if(villageTax>0)addCastleTax(villageTax);
-  payoutCastleTax(crownHolder,"每30秒結算"+(villageTax>0?"・含六村稅收"+villageTax:""));}
+  payoutCastleTax(crownHolder,"每30秒結算"+(bothCityActive()?"・雙城稅金雙倍":"")+(villageTax>0?"・含六村稅收"+villageTax:""));}
 function canSetCastleTax(){return !!(joined&&player&&crownHolder>=0&&player.faction===crownHolder&&player.cls==="prince");}
 function setCastleTaxRate(rate,byUnit){
   var snap=CASTLE_TAX_RATES[0];
@@ -3519,7 +3522,7 @@ function setCastleTaxRate(rate,byUnit){
 function renderTaxPanel(){
   var el=$("taxPanel");if(!el)return;
   var mine=canSetCastleTax();
-  var sig=crownHolder+"|"+castleTaxRate+"|"+castleTreasury+"|"+(crownHolder>=0?castleTaxTotal[crownHolder]:0)+"|"+(mine?1:0)+"|"+(player?player.faction:-1);
+  var sig=crownHolder+"|"+BOTH_CITY_F+"|"+castleTaxRate+"|"+castleTaxMul()+"|"+castleTreasury+"|"+(crownHolder>=0?castleTaxTotal[crownHolder]:0)+"|"+(mine?1:0)+"|"+(player?player.faction:-1);
   if(el._sig===sig)return;el._sig=sig;
   var btns=CASTLE_TAX_RATES.map(function(r){
     return '<button type="button" class="taxRateBtn'+(r===castleTaxRate?" sel":"")+'" data-taxrate="'+r+'"'+(mine?"":" disabled")+">"+Math.round(r*100)+"%</button>";}).join("");
@@ -4672,69 +4675,37 @@ function recallToVillage(u,manual){
   updateHUD(true);
   return true;
 }
-/* ===== 💨 順移（2026-12-31）：朝移動方向瞬間移動一小段距離 =====
-   按鈕／空白鍵／Q鍵：距離340、冷卻3秒、耗魔12；方向依搖桿/WASD，沒推方向就朝面向（或目前目標）順移。
-   不能穿城牆與未破城門（撞牆自動縮短距離），抱冠者不能順移逃走；傭兵會瞬間歸隊跟上。 */
+/* ===== 🚫 傳送鍵已關閉（2026-12-31）：順移按鈕與空白鍵/Q鍵全部停用，不再瞬間移動 ===== */
 var BLINK_DIST=340,BLINK_CD=3,BLINK_MP=12,blinkReadyAt=0;
-function blinkPlayer(){
-  if(!joined||!player||!player.alive){if(joined)feed("💨 陣亡中不能順移 — 重生後再用");return false;}
-  var now=performance.now();
-  if(now<blinkReadyAt){feed("💨 順移冷卻中 — "+((blinkReadyAt-now)/1000).toFixed(1)+" 秒後可再順移");return false;}
-  if(typeof carryingCrown==="function"&&carryingCrown(player)){feed("👑 你正抱著王冠 — 不能順移逃走，一路抱回自己主城王座！");return false;}
-  if(player.mp<BLINK_MP){feed("💨 魔力不足：順移要 "+BLINK_MP+" MP（目前 "+Math.floor(player.mp)+"）");return false;}
-  var sx=0,sy=0;
-  if(keys["a"]||keys["arrowleft"])sx-=1;
-  if(keys["d"]||keys["arrowright"])sx+=1;
-  if(keys["w"]||keys["arrowup"])sy-=1;
-  if(keys["s"]||keys["arrowdown"])sy+=1;
-  if(typeof joyVec!=="undefined"){sx+=joyVec.x;sy+=joyVec.y;}
-  var mx,my;
-  if(sx||sy){var cyaw=(typeof camYaw!=="undefined")?camYaw:0.72;
-    mx=Math.cos(cyaw)*sx+Math.sin(cyaw)*sy;my=-Math.sin(cyaw)*sx+Math.cos(cyaw)*sy;}
-  else if(player.target&&player.target.alive){mx=player.target.x-player.x;my=player.target.y-player.y;}
-  else{mx=Math.cos(player.face||0);my=Math.sin(player.face||0);}
-  var ml=Math.hypot(mx,my)||1;mx/=ml;my/=ml;
-  var dist=BLINK_DIST,nx=player.x,ny=player.y;
-  while(dist>=90){nx=clamp(player.x+mx*dist,26,WORLD.w-26);ny=clamp(player.y+my*dist,26,WORLD.h-26);
-    if(!lineBlocked(player.x,player.y,nx,ny,player))break;dist-=50;}
-  if(dist<90){feed("💨 前方是城牆／未破城門 — 順移不能穿牆，換個方向再順移");return false;}
-  player.mp-=BLINK_MP;blinkReadyAt=now+BLINK_CD*1000;
-  burst(player.x,player.y,"#67e8f9",16,160,{vz:150});
-  fx({type:"ring",x:player.x,y:player.y,r:64,life:.5,color:"#67e8f9"});
-  player.x=nx;player.y=ny;player.vx=0;player.vy=0;player.lungeX=0;player.lungeY=0;
-  player.face=Math.atan2(my,mx);
-  burst(nx,ny,"#a5f3fc",18,170,{vz:160});
-  fx({type:"ring",x:nx,y:ny,r:72,life:.55,color:"#a5f3fc"});
-  addFloater(nx,ny,"💨 順移","#a5f3fc",16,46);
-  sfx("boltCast",nx,ny,.8);
-  if(typeof netRole!=="undefined"&&netRole==="client"&&typeof netSend==="function")netSend({t:"blink",x:Math.round(nx),y:Math.round(ny)});
-  try{var pp=iso(player.x,player.y);cam.x=pp.x;cam.y=pp.y;}catch(e){}
-  updateHUD(true);
-  return true;
+var _blinkOffAt=0;
+function blinkPlayer(){ /* 🚫 傳送鍵已關閉（2026-12-31 使用者要求）：順移按鈕隱藏、空白鍵/Q鍵不再瞬移，連線房主也不接受 blink */
+  var now=Date.now();
+  if(now-_blinkOffAt>4000){_blinkOffAt=now;feed("🚫 傳送鍵已關閉 — 順移不能用了，走官道疾行或用回捲回村／回城");}
+  return false;
 }
 /* ===== 📋 系統總覽（所有系統和功能都用詳細）：G鍵／選單「系統」鈕開啟，逐套列規則、數字與快捷鍵 ===== */
 var _sysOverlay=null;
 function systemsDetailHtml(){
   var phaseTxt=typeof phaseLabelNow==="function"?phaseLabelNow():"";
-  var mercTxt=crownHolder>=0?FACTIONS[crownHolder].name+"持有王冠 · 傭兵 "+MERCENARIES.length+"/10 名":"尚無奪城隊伍（奪冠後可雇十名傭兵）";
+  var mercTxt=bothCityActive()?FACTIONS[BOTH_CITY_F].name+"持有兩城 · 稅金雙倍 · 英雄守護 "+MERCENARIES.length+"/10 名":crownHolder>=0?FACTIONS[crownHolder].name+"持有王冠 · 傭兵 "+MERCENARIES.length+"/10 名":"尚無奪城隊伍（奪冠後可雇十名傭兵）";
   var rows=[
    ["⏱️ 階段與加入","打怪3分鐘 → 一般攻城3分鐘（真人滿3名變大攻城5分鐘、攻城車2台變4台）→ 雙城對戰3分鐘 → 結算 → 下一輪，永遠只有一局循環。<b>玩家進來不用重置打怪時間</b>：任何階段點職業換掉一個電腦位，接續目前階段與剩餘時間、接續該位置等級裝備直接上場（金幣用自己的）；下一輪才全員歸Lv.1。電腦24H自動循環，沒真人也照打。"],
-   ["💨 順移","按鈕／<b>空白鍵</b>／Q鍵：朝搖桿、WASD或面向瞬間移動340距離，冷卻3秒、耗魔12。不能穿城牆與未破城門（撞牆自動縮短），抱冠者不能順移。追擊、逃跑、躲技能都好用，傭兵會瞬間歸隊。"],
-   ["🛡️ 奪城傭兵","<b>奪城隊伍可以雇十名傭兵跟在身上</b>：奪冠後點右側「雇傭兵」，每名200金幣、上限十名（騎士3／妖精3／魔法師2／黑暗妖精2）。傭兵環繞跟隨領隊、優先集火領隊目標、自動打身邊怪物與敵人，陣亡12秒重新歸隊；電腦奪城隊伍自動雇滿十名跟君主。王冠易主傭兵改跟新奪城隊伍。"],
+   ["🚫 傳送鍵已關閉","順移按鈕與空白鍵／Q鍵全部停用，不能再瞬間移動。移動走村莊官道疾行（移速+50%），回村／回城用回捲（H鍵）。"],
+   ["🛡️ 奪城傭兵・🦸 雙城英雄","<b>奪城隊伍可以雇十名傭兵跟在身上</b>：每名200金幣、上限十名。👑<b>一城的王拿另一城的王冠</b>（雙城抱回自己王座，或持冠後再撿南城王冠）就<b>得兩城防守、稅金雙倍</b>，並免費出現<b>十名英雄守護</b>：五名跟隨君主、五名守另一城王座，兩城弓手警衛與箭塔一起守兩城，陣亡12秒歸隊。"],
    ["🛣️ 村莊道路","<b>村莊的路通南北城</b>：每個血盟村莊三條官道——通正中央主村、直達北城亞丁城外城門（東村右門、西村左門）、直達南城艾爾摩城外城門；主村再往北連北城、往南連南城，共二十段。在官道上移動疾行（移速+50%），地圖與小地圖都畫得出路線，城門仍要打破才能進。"],
    ["⚔️ 職業與戰鬥","五職業：君主、騎士、魔法師、妖精、黑暗妖精；六血盟每盟5人共30人，空位電腦補滿。攻速移速兩倍、自動／手動練功（F鍵或右下圖示）、自動索敵打怪殺人、半血撤退喝藥（開場100瓶）。最高Lv.100，50級後難練，血盟共享經驗（隊友平分30%池）。"],
    ["✨ 魔法與BUFF","魔法欄20格全自動施放：普攻、職業魔法、強襲、範圍魔法、藥水＋十種BUFF（戰意／守護／疾風／再生／暴擊／回魔／經驗／金幣／抗控／幸運）全隊共享不限距離。商店抽技能書學新魔法進欄自動放。"],
    ["🎁 裝備與強化","打怪掉武器／盔甲／副手／飾品（普通～神話六品質），自動撿起穿更好的；重覆裝備自動強化+1到+100，附加固定能力（暴擊／閃避／移速／攻速／魔力）。打倒電腦與玩家也會掉金幣裝備。"],
-   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，其他血盟自由加入北／南陣營（換邊冷卻20秒），重生與傳飛都在自己主城。"],
+   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；其他血盟自由加入北／南陣營（選陣營面板已縮小、換邊冷卻20秒），重生與傳飛都在自己主城。"],
    ["🪙 金幣・符元・商店","金幣跨輪保留；地牢和主地圖都能打到符元（固定累積每滿300金幣掉落額掉1顆、BOSS多顆）。商店（B鍵）：金幣換符元1:100免稅、符元裝（武器60／盔甲50／副手40／飾品40符元、永久收藏重覆購買強化）、四種抽獎箱（金幣或符元付、壓住連抽）。神武只有商城（N鍵）現金賣、永久。"],
-   ["🏠 盟屋與稅收","主村亞丁城鎮（地圖正中央）買盟屋8000金幣（血盟總金幣達8000自動集資）：回捲直接回主村、攻城在主村復活、全盟加成。奪城血盟收城堡稅（君主調0–20%、六村稅收每30秒分紅、君主雙份、自己血盟免稅）。回捲（H鍵）不讀秒瞬間滿血滿魔，持冠改回城（C鍵）。"],
+   ["🏠 盟屋與稅收","主村亞丁城鎮（地圖正中央）買盟屋8000金幣（血盟總金幣達8000自動集資）：回捲直接回主村、攻城在主村復活、全盟加成。奪城血盟收城堡稅（君主調0–20%、六村稅收每30秒分紅、君主雙份、自己血盟免稅；<b>得兩城後商店稅與六村稅都雙倍</b>）。回捲（H鍵）不讀秒瞬間滿血滿魔，持冠改回城（C鍵）。"],
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF隨機施放升級三選一。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
    ["👑 VIP與贊助","贊助累計符元升VIP1–VIP10（門檻10～500符元），每級經驗／金幣／攻擊生命／藥水加成與稅收優惠，升級禮包只領一次；買商城神武得VVIP再疊加。贊助與收費投票（Y鍵）優先扣持有符元、不足金幣兌換。"],
    ["🔨 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）＋製作黑鋼武器／龍鱗盔甲／血盟徽章／強化卷軸包（J鍵、主畫面右上🔨製作），製作等級永久收藏、攻擊生命加成實際套用到角色；血盟攻城、世界王、狩獵場照常。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場。"],
    ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG","解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
-   ["⌨️ 快捷鍵","空白/Q順移 · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
+   ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
   return '<div style="text-align:left;line-height:1.65;font-size:13.5px">'
    +'<p style="margin:0 0 8px;color:#ffe9a8;font-weight:900">目前：'+phaseTxt+' · 真人 '+siegeHumanCount()+' 人 · '+mercTxt+'</p>'
@@ -5106,11 +5077,13 @@ function resetWallGuards(){ /* 兩城城防：城牆上各八名弓手＋步兵�
   });
 }
 function castleZone(castle,x,y){return castle?zoneOf2(x,y):zoneOf(x,y);}
-function guardOwnerFaction(g){ /* 弓手/警衛所屬守方：雙城為該城城主血盟，攻城北城為持冠血盟、南城為賽尼斯 */
+function guardOwnerFaction(g){ /* 弓手/警衛所屬守方：得兩城後兩城守軍都歸雙城城主；雙城為該城城主血盟，攻城北城為持冠血盟、南城為賽尼斯 */
+  if(bothCityActive())return BOTH_CITY_F;
   if(dualActive())return dualOwner(g.castle);
   return g.castle?-95:crownHolder;}
-function guardEnemyOf(g,faction){ /* 誰是這名弓手/警衛的敵人：雙城只打敵邊；攻城南城守軍打所有血盟、北城守軍不打持冠血盟 */
+function guardEnemyOf(g,faction){ /* 誰是這名弓手/警衛的敵人：得兩城後兩城守軍都只打敗邊/非持冠盟，一起防守兩城；雙城只打敵邊 */
   if(faction===undefined||faction===null)return false;
+  if(bothCityActive())return dualActive()?dualSideOf(faction)!==BOTH_CITY_SIDE:faction!==BOTH_CITY_F;
   if(dualActive())return dualSideOf(faction)===1-g.castle;
   if(g.castle)return faction>=0;
   return faction!==crownHolder;}
@@ -5126,11 +5099,11 @@ function guardReachable(u,g){ /* 弓手/警衛與目標之間城門是否已破�
 
 function startGuardHunt(castle,seconds,loserFaction,loserSide,loserLabel){ /* 失敗的一方會被追殺：該城十名步兵警衛離開崗位出城追殺失敗方（攻城奪冠後60秒；雙城搶冠獲勝後追殺到雙城結束） */
   GUARD_HUNT.castle=castle;GUARD_HUNT.left=seconds;GUARD_HUNT.loserFaction=loserFaction;GUARD_HUNT.loserSide=loserSide;
-  WALL_GUARDS.forEach(function(g){if(g.kind==="guard"&&g.castle===castle&&g.alive)addFloater(g.x,g.y,"⚔️ 追殺失敗方！","#fca5a5",14,46);});
+  WALL_GUARDS.forEach(function(g){if(g.kind==="guard"&&(castle===2||g.castle===castle)&&g.alive)addFloater(g.x,g.y,"⚔️ 追殺失敗方！","#fca5a5",14,46);}); /* castle=2：兩城警衛一起出城防守追殺 */
   if(typeof netRole==="undefined"||netRole!=="client")
-    feed("⚔️🛡️ "+(castle?"南城艾爾摩城":"北城亞丁城")+"十名步兵警衛（內城四名、外城六名）出城追殺失敗的一方"+(loserLabel?"（"+loserLabel+"）":"")+"：離開崗位全圖追打，逃回村莊安全區或撐到追殺結束才安全，警衛之後回崗守城！");
+    feed("⚔️🛡️ "+(castle===2?"北城＋南城兩城二十名":castle?"南城艾爾摩城十名":"北城亞丁城十名")+"步兵警衛（每城內城四名、外城六名）出城追殺失敗的一方"+(loserLabel?"（"+loserLabel+"）":"")+"：離開崗位全圖追打，逃回村莊安全區或撐到追殺結束才安全，警衛之後回崗守城！");
 }
-function guardHunting(g){return g.kind==="guard"&&GUARD_HUNT.left>0&&GUARD_HUNT.castle===g.castle;}
+function guardHunting(g){return g.kind==="guard"&&GUARD_HUNT.left>0&&(GUARD_HUNT.castle===2||GUARD_HUNT.castle===g.castle);} /* castle=2 兩城警衛一起追殺防守 */
 function guardHuntTargetOf(g,o){ /* 被追殺的失敗方：雙城為敗邊全員；攻城為原持冠盟（首次奪冠則所有非奪冠血盟） */
   if(GUARD_HUNT.loserSide>=0)return dualSideOf(o.faction)===GUARD_HUNT.loserSide;
   if(GUARD_HUNT.loserFaction>=0)return o.faction===GUARD_HUNT.loserFaction;
@@ -6054,7 +6027,7 @@ function setupGame(){ /* 開下一輪循環：每輪電腦金幣歸0、等級歸
   var keepPlayerGold=(playerSave&&playerSave.gold)||0;
   playerSave={level:1,xp:0,rebirth:0,loop:0,gold:keepPlayerGold,skills:[],equip:null};playerSaveMatch=matchNo; /* 下一輪循環：玩家等級裝備消失重打，只保留金幣 */
   botSaves=botSaves.map(function(){return{level:1,xp:0,rebirth:0,loop:0,gold:0,skills:[],equip:null};}); /* 每輪電腦金幣歸0、等級歸1、其它歸0 */
-  postSiege=false;DUAL=null;CROWN_DROPS=[null,null];clearMercenaries(); /* 下一輪循環：傭兵解散、雙城陣營清空、王冠回塔頂、下一輪重新自由加入 */
+  postSiege=false;DUAL=null;CROWN_DROPS=[null,null];BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;clearMercenaries(); /* 下一輪循環：傭兵/英雄解散、雙城陣營與雙城持有清空、王冠回塔頂 */
   clanHouses=FACTIONS.map(function(){return{village:false,main:false};}); /* 盟屋每輪歸0，要用保留的金幣重買 */
   window.__facilitiesResetMatch=matchNo;
   computeWorldPower(); /* 真人跨輪進度對戰場強度的溫和影響 */
@@ -7953,7 +7926,7 @@ function updateWallGuards(dt){ /* 兩城弓手射擊＋步兵警衛追打：攻�
   if(phase!==2)return;
   if(GUARD_HUNT.left>0){GUARD_HUNT.left-=dt;
     if(GUARD_HUNT.left<=0){var _hc=GUARD_HUNT.castle;GUARD_HUNT.castle=-1;GUARD_HUNT.loserFaction=-1;GUARD_HUNT.loserSide=-1;
-      if(_hc>=0&&(typeof netRole==="undefined"||netRole!=="client"))feed("🛡️ 追殺結束："+(_hc?"南城艾爾摩城":"北城亞丁城")+"十名步兵警衛回崗守城（內城四名、外城六名）。");}}
+      if(_hc>=0&&(typeof netRole==="undefined"||netRole!=="client"))feed("🛡️ 追殺結束："+(_hc===2?"北城＋南城兩城":_hc?"南城艾爾摩城":"北城亞丁城")+"步兵警衛回崗守城（每城內城四名、外城六名）。");}}
   var clientOnly=(typeof netRole!=="undefined"&&netRole==="client"); /* 連線客戶端只顯示房主同步的警衛位置/血量，不自己模擬攻擊 */
   WALL_GUARDS.forEach(function(g){
     g.flash-=dt;g.atkTimer-=dt;if(g.swing>0)g.swing-=dt;
@@ -8296,19 +8269,26 @@ else if(phase===2&&u.objTarget&&u.objTarget.alive&&dist(u,u.objTarget)<=c.range+
 var MERC_MAX=10,MERC_COST=200; /* 奪城隊伍可以雇十名傭兵跟在身上：每名200金幣、上限十名 */
 var MERC_CLASSES=["knight","knight","knight","elf","elf","elf","mage","mage","rogue","rogue"];
 var MERC_NAMES=["傭兵·鐵盾","傭兵·重劍","傭兵·鋼壁","傭兵·長弓","傭兵·疾風","傭兵·鷹眼","傭兵·烈焰","傭兵·寒霜","傭兵·影刃","傭兵·夜襲"]; /* 奪城隊伍十名傭兵 */
+var HERO_NAMES=["英雄·鐵壁王衛","英雄·重劍王衛","英雄·鋼盾王衛","英雄·長弓王衛","英雄·疾風王衛","英雄·鷹眼守城","英雄·烈焰守城","英雄·寒霜守城","英雄·影刃守城","英雄·夜襲守城"]; /* 得城後十名英雄守護：前五跟王、後五守另一城 */
 var _mercAutoT=0;
-function mercLeader(f){ /* 跟隨目標：奪冠血盟有真人玩家就跟隨玩家，否則跟隨君主（跟在身上） */
+function mercLeader(f){ /* 跟隨目標：英雄守護君主本人；傭兵跟真人玩家（同盟）或君主 */
+  if(BOTH_CITY_F===f&&princeOf(f))return princeOf(f);
   if(typeof joined!=="undefined"&&joined&&typeof player!=="undefined"&&player&&player.faction===f)return player;
   return princeOf(f);}
+function heroAnchor(m,prince){ /* 英雄分守：前五名跟隨君主，後五名守另一城王座 */
+  if(!m||!m.isHero||m.slot<5)return prince;
+  var other=BOTH_CITY_SIDE>=0?1-BOTH_CITY_SIDE:1,th=dualThronePos(other);
+  return{x:th.x,y:th.y+(other===0?150:-150)};}
 function clearMercenaries(){MERCENARIES=[];mercFaction=-1;}
-function spawnMercenary(f,i,prince){
+function spawnMercenary(f,i,prince,hero){
   var cls=MERC_CLASSES[i],c=CLASSES[cls];
-  var ang=i/MERC_MAX*Math.PI*2,hp=Math.round(c.hp*3);
-  var m={id:900+i,isMerc:true,cls:cls,faction:f,isPlayer:false,human:false,
-    name:MERC_NAMES[i],slot:i,level:50,xp:0,rebirth:0,loop:0,gold:0,kills:0,mobKills:0,
-    x:prince.x+Math.cos(ang)*118,y:prince.y+Math.sin(ang)*118,
+  var ang=i/MERC_MAX*Math.PI*2,hp=Math.round(c.hp*(hero?5:3));
+  var anchor=hero&&i>=5?heroAnchor({isHero:true,slot:i},prince):prince; /* 後五名英雄直接在另一城王座現身守城 */
+  var m={id:900+i,isMerc:true,isHero:!!hero,cls:cls,faction:f,isPlayer:false,human:false,
+    name:hero?HERO_NAMES[i]:MERC_NAMES[i],slot:i,level:hero?80:50,xp:0,rebirth:0,loop:0,gold:0,kills:0,mobKills:0,
+    x:anchor.x+Math.cos(ang)*118,y:anchor.y+Math.sin(ang)*118,
     hp:hp,maxHp:hp,mp:c.mp,maxMp:c.mp,alive:true,respawn:0,
-    atkTimer:rand(.1,.6),atkMul:2.2,def:.25,buffAtk:0,buffDef:0,speedBuff:0,buffRegen:0,
+    atkTimer:rand(.1,.6),atkMul:hero?3.4:2.2,def:hero?.4:.25,buffAtk:0,buffDef:0,speedBuff:0,buffRegen:0,
     stealth:0,poisonBlade:0,poisonT:0,stun:0,slow:0,dir:1,face:ang,walk:rand(0,6),moving:false,
     swing:0,swingDur:.4,swingKind:"atk",swingCombo:0,combo:0,castT:0,castDur:0,
     vx:0,vy:0,lungeX:0,lungeY:0,flash:0,bubble:"",bubbleT:0,bubbleKind:"",
@@ -8317,8 +8297,40 @@ function spawnMercenary(f,i,prince){
   MERCENARIES.push(m);
   burst(m.x,m.y,"#ffd75e",10,150,{vz:150,r:3.6});
   return m;}
-function hireMercenaries(f,announceIt){ /* 奪城隊伍雇傭兵：玩家隊伍由玩家按「雇傭兵」逐名雇（每名200金幣）；電腦隊伍自動雇滿十名跟在君主身上 */
+function spawnHeroGuards(f,announceIt){ /* 🦸 得城後十名英雄守護（免費）：五名跟隨君主、五名守另一城王座，陣亡12秒歸隊維持十名 */
   if(f<0||f>=FACTIONS.length)return;
+  var prince=princeOf(f)||mercLeader(f);if(!prince)return;
+  mercFaction=f;MERCENARIES=[];_mercAutoT=0;
+  for(var i=0;i<MERC_MAX;i++)spawnMercenary(f,i,prince,true);
+  if(announceIt){
+    feed("🦸 十名英雄守護"+FACTIONS[f].name+"君主「"+prince.name+"」：五名英雄跟隨君主、五名英雄守另一城王座，兩城弓手警衛與箭塔一起防守兩城（陣亡12秒歸隊）");
+    announce("🦸 十名英雄守護！","五名跟隨君主、五名守另一城 — 兩城一起防守、稅金雙倍",true);}
+  updateHUD(true);}
+function grantBothCities(f,side,carrier){ /* 👑🏰🏰 一城的王拿另一城王冠：得兩城防守＋稅金雙倍＋十名英雄守護 */
+  if(f<0||f>=FACTIONS.length)return false;
+  if(BOTH_CITY_F===f&&bothCityActive())return false;
+  if(crownHolder>=0&&crownHolder!==f)payoutCastleTax(crownHolder,"雙城易主，先結算給原持冠血盟");
+  BOTH_CITY_F=f;BOTH_CITY_SIDE=side;crownHolder=f;
+  var king=princeOf(f)||carrier;
+  if(dualActive()&&DUAL){ /* 另一城守護塔與城門修復，兩城一起防守到雙城結束 */
+    var other=1-side;
+    DUAL.hp[other]=Math.round(DUAL.maxHp*.5);DUAL_OBJ[other].alive=true;
+    if(other===0){crownDropped=false;towerHp=DUAL.hp[0];TOWER_OBJ.alive=true;resetGate();resetInnerGate();}
+    else{southCrownDropped=false;southTowerHp=DUAL.hp[1];SOUTH_TOWER_OBJ.alive=true;resetSouthGates();}
+  }else{resetSouthGates();resetSouthGuardTower();southCrownDropped=false;} /* 攻城階段拿南城王冠：南城城門守護塔修復歸持冠盟防守 */
+  spawnHeroGuards(f,false);
+  announce("👑🏰🏰 "+FACTIONS[f].name+"得兩城！稅金雙倍・十名英雄守護",
+    "君主「"+(king?king.name:"")+"」拿下另一城王冠 — 北城亞丁城＋南城艾爾摩城都歸"+FACTIONS[f].name+"防守，商店稅與六村稅金雙倍，十名英雄守護（五名跟王、五名守另一城）",true);
+  feed("👑🏰🏰 "+FACTIONS[f].name+"君主「"+(king?king.name:"")+"」拿另一城王冠，得兩城防守：兩城弓手、步兵警衛與箭塔一起守北城＋南城，💰稅金雙倍（商店稅×2＋六村稅×2，每30秒分給全血盟君主雙份），🦸十名英雄守護（五名跟隨君主、五名守另一城王座）！");
+  addBlock("得兩城・稅金雙倍・十英雄",FACTIONS[f].name+"君主拿另一城王冠，兩城一起防守、稅金雙倍、十名英雄守護",true);
+  startGuardHunt(2,dualActive()?9999:60,-1,dualActive()?1-side:-1,dualActive()?dualCastleName(1-side)+"邊 "+dualSideNames(1-side):"所有非雙城血盟");
+  mythBurst(king?king.x:CX,king?king.y:CASTLE.y+CASTLE.h/2);
+  sfx("crown",king?king.x:CX,king?king.y:CASTLE.y,1.8);
+  updateHUD(true);
+  return true;}
+function hireMercenaries(f,announceIt){ /* 奪城隊伍雇傭兵：玩家逐名雇（每名200金幣）；得兩城改十名英雄免費守護 */
+  if(f<0||f>=FACTIONS.length)return;
+  if(BOTH_CITY_F===f&&crownHolder===f){spawnHeroGuards(f,announceIt);return;}
   var prince=mercLeader(f);if(!prince)return;
   mercFaction=f;MERCENARIES=[];_mercAutoT=0;
   var mine=typeof joined!=="undefined"&&joined&&player&&player.faction===f;
@@ -8331,8 +8343,9 @@ function hireMercenaries(f,announceIt){ /* 奪城隊伍雇傭兵：玩家隊伍�
   }
   updateHUD(true);
 }
-function hireMercenaryOne(byUnit){ /* 玩家雇一名傭兵（奪城隊伍限定、上限十名、每名200金幣） */
+function hireMercenaryOne(byUnit){ /* 玩家雇一名傭兵（奪城隊伍限定、上限十名、每名200金幣）；得兩城英雄已免費守護不用雇 */
   var u=byUnit||player;
+  if(bothCityActive()&&u&&u.faction===BOTH_CITY_F){if(u.isPlayer)feed("🦸 你已得兩城：十名英雄免費守護中（五名跟王、五名守另一城），稅金雙倍，不用再雇傭兵");return false;}
   if(!u||crownHolder<0||u.faction!==crownHolder){if(u&&u.isPlayer)feed("🛡️ 傭兵是奪城隊伍才能雇的 — 先奪下王冠，你的血盟就能雇十名傭兵跟在身上");return false;}
   if(mercFaction!==crownHolder)hireMercenaries(crownHolder,false);
   if(MERCENARIES.length>=MERC_MAX){if(u.isPlayer)feed("🛡️ 傭兵已雇滿十名跟在你身上（上限十名）");return false;}
@@ -8346,17 +8359,19 @@ function hireMercenaryOne(byUnit){ /* 玩家雇一名傭兵（奪城隊伍限定
   updateHUD(true);
   return true;
 }
-function ensureMercenaries(f,announceIt){if(mercFaction!==f)hireMercenaries(f,announceIt);}
+function ensureMercenaries(f,announceIt){
+  if(BOTH_CITY_F===f&&crownHolder===f){if(mercFaction!==f||!MERCENARIES.some(function(m){return m.isHero;}))spawnHeroGuards(f,announceIt);return;}
+  if(mercFaction!==f)hireMercenaries(f,announceIt);}
 function damageMerc(src,tgt,amount,kind){
   if(!tgt.alive)return;
-  if(src&&src.faction!==undefined&&src.faction===tgt.faction)return; /* 不打自己血盟傭兵 */
+  if(src&&src.faction!==undefined&&(src.faction===tgt.faction||dualAllyF(src.faction,tgt.faction)))return; /* 不打自己血盟/同邊盟友的傭兵英雄 */
   tgt.hp-=amount;tgt.flash=.12;
   addFloater(tgt.x+rand(-9,9),tgt.y,Math.round(amount),"#fde68a",13);
   burst(tgt.x,tgt.y,"#fca5a5",6,110,{vz:100});
   sfx(kind==="arrow"?"arrowHit":kind==="magic"||kind==="bolt"?"magicHit":"hit",tgt.x,tgt.y,.85);
   if(tgt.hp<=0){tgt.hp=0;tgt.alive=false;tgt.respawn=12;tgt.target=null;
     burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,20,180,{vz:130});
-    feed("🛡️ 「"+tgt.name+"」陣亡 — 12 秒後重新歸隊（傭兵維持已雇人數）");}
+    feed((tgt.isHero?"🦸":"🛡️")+" 「"+tgt.name+"」陣亡 — 12 秒後重新歸隊（"+(tgt.isHero?"英雄維持十名守護":"傭兵維持已雇人數")+"）");}
 }
 function updateMercenaries(dt){
   if(mercFaction<0)return;
@@ -8364,37 +8379,39 @@ function updateMercenaries(dt){
     if(crownHolder>=0)ensureMercenaries(crownHolder,true);else clearMercenaries();
     return;}
   var prince=mercLeader(mercFaction);if(!prince)return; /* 跟在玩家／君主身上 */
+  var heroMode=bothCityActive()&&mercFaction===BOTH_CITY_F;
   var mine=typeof joined!=="undefined"&&joined&&player&&player.faction===mercFaction;
-  if(!mine&&MERCENARIES.length<MERC_MAX){ /* 電腦奪城隊伍自動補雇到十名（每1.5秒一名，不卡頓） */
+  if((heroMode||!mine)&&MERCENARIES.length<MERC_MAX){ /* 英雄免費維持十名／電腦隊伍自動補雇（每1.5秒一名，不卡頓） */
     _mercAutoT-=dt;
-    if(_mercAutoT<=0){_mercAutoT=1.5;spawnMercenary(mercFaction,MERCENARIES.length,prince);}}
+    if(_mercAutoT<=0){_mercAutoT=1.5;spawnMercenary(mercFaction,MERCENARIES.length,prince,heroMode);}}
   for(var i=0;i<MERCENARIES.length;i++){
     var m=MERCENARIES[i];
     if(m.flash>0)m.flash-=dt;
     if(m.swing>0)m.swing-=dt;
     if(m.atkTimer>0)m.atkTimer-=dt;
+    var anchor=heroAnchor(m,prince); /* 英雄前五跟王、後五守另一城；傭兵跟領隊 */
     if(!m.alive){m.respawn-=dt;
       if(m.respawn<=0){var ra=m.slot/MERC_MAX*Math.PI*2;
         m.alive=true;m.hp=m.maxHp;m.mp=m.maxMp;
-        m.x=prince.x+Math.cos(ra)*118;m.y=prince.y+Math.sin(ra)*118;m.target=null;
+        m.x=anchor.x+Math.cos(ra)*118;m.y=anchor.y+Math.sin(ra)*118;m.target=null;
         burst(m.x,m.y,"#ffd75e",12,150,{vz:150});
-        addFloater(m.x,m.y,"🛡️ 傭兵歸隊","#ffe9a8",14,40);}
+        addFloater(m.x,m.y,m.isHero?"🦸 英雄歸隊":"🛡️ 傭兵歸隊","#ffe9a8",14,40);}
       continue;}
-    if(Math.hypot(prince.x-m.x,prince.y-m.y)>760){ /* 玩家回捲/傳送/順移後傭兵瞬間歸隊，不卡在城牆另一邊 */
-      var ca=m.slot/MERC_MAX*Math.PI*2;m.x=prince.x+Math.cos(ca)*118;m.y=prince.y+Math.sin(ca)*118;m.target=null;
+    if(Math.hypot(anchor.x-m.x,anchor.y-m.y)>760){ /* 領隊回捲後跟隨組歸隊；守城組回另一城王座，不卡城牆另一邊 */
+      var ca=m.slot/MERC_MAX*Math.PI*2;m.x=anchor.x+Math.cos(ca)*118;m.y=anchor.y+Math.sin(ca)*118;m.target=null;
       burst(m.x,m.y,"#ffd75e",8,130,{vz:130});}
     m._scan-=dt;
     if(m._scan<=0){m._scan=.25+i*.03; /* 索敵降頻錯峰，不LAG；以領隊為中心索敵，一起打怪 */
       var best=null,bd2=520*520;
-      if(prince.target&&prince.target.alive&&prince.target.faction!==m.faction)best=prince.target; /* 優先集火領隊正在打的目標 */
+      if(prince.target&&prince.target.alive&&dualEnemyF(m.faction,prince.target.faction)&&(!m.isHero||m.slot<5))best=prince.target; /* 跟隨組優先集火君主目標（不打同邊盟友） */
       else{
       for(var mj=0;mj<monsters.length;mj++){var mo=monsters[mj]; /* 先打領隊身邊的怪物 */
         if(!mo.alive)continue;
-        var mdx=mo.x-prince.x,mdy=mo.y-prince.y,md2=mdx*mdx+mdy*mdy;
+        var mdx=mo.x-anchor.x,mdy=mo.y-anchor.y,md2=mdx*mdx+mdy*mdy;
         if(md2<bd2){bd2=md2;best=mo;}}
       for(var j=0;j<units.length;j++){var o=units[j];
-        if(!o.alive||o.faction===m.faction||safeOf(o)||!canSeeUnit(m,o))continue;
-        var dx=o.x-prince.x,dy=o.y-prince.y,d2=dx*dx+dy*dy;
+        if(!o.alive||!dualEnemyF(m.faction,o.faction)||safeOf(o)||!canSeeUnit(m,o))continue; /* 雙城不打同邊盟友 */
+        var dx=o.x-anchor.x,dy=o.y-anchor.y,d2=dx*dx+dy*dy;
         if(d2<bd2){bd2=d2;best=o;}}
       }
       m.target=best;}
@@ -8403,9 +8420,9 @@ function updateMercenaries(dt){
       m.moving=false;flowAim(m,m.target.x,m.target.y,dt);
       if(m.atkTimer<=0)basicAttack(m,m.target);
     }else{ /* 跟在身上：十名環繞站位 */
-      var fa=m.slot/MERC_MAX*Math.PI*2,fx2=prince.x+Math.cos(fa)*118,fy2=prince.y+Math.sin(fa)*118;
+      var fa=m.slot/MERC_MAX*Math.PI*2,fx2=anchor.x+Math.cos(fa)*118,fy2=anchor.y+Math.sin(fa)*118;
       if(Math.hypot(fx2-m.x,fy2-m.y)>26)moveToward(m,fx2,fy2,dt,1.18);
-      else{m.moving=false;flowAim(m,prince.x+Math.cos(fa)*240,prince.y+Math.sin(fa)*240,dt);}
+      else{m.moving=false;flowAim(m,anchor.x+Math.cos(fa)*240,anchor.y+Math.sin(fa)*240,dt);}
     }
   }
 }
@@ -8485,7 +8502,7 @@ var _dualPickSig="";
 function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯示，自由加入北城／南城 */
   var bar=$("dualPick");if(!bar)return;
   var show=!!(joined&&player&&dualActive());
-  var sig=show?DUAL.side.join("")+"|"+DUAL.north+DUAL.south+"|"+player.faction+"|"+
+  var sig=show?DUAL.side.join("")+"|"+DUAL.north+DUAL.south+"|"+BOTH_CITY_F+"|"+player.faction+"|"+
     Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000)):"hide";
   if(!force&&sig===_dualPickSig)return;
   _dualPickSig=sig;
@@ -8494,12 +8511,11 @@ function updateDualPick(force){ /* 左下陣營鈕：雙城對戰期間常駐顯
   var mySide=dualSideOf(player.faction),isOwner=player.faction===DUAL.north||player.faction===DUAL.south;
   var cd=Math.max(0,Math.ceil((DUAL_JOIN_CD[player.faction]-Date.now())/1000));
   var lab=$("dualPickLabel");
-  if(lab)lab.textContent=isOwner?"🏰 你是"+dualCastleName(mySide)+"城主 · 其他血盟自由加入陣營"
-    :"🛡️ 自由加入陣營 · 你在"+(mySide===0?"北城":"南城")+"邊"+(cd>0?" · 換邊冷卻 "+cd+" 秒":"");
+  if(lab)lab.textContent=isOwner?"🏰 "+(mySide===0?"北":"南")+"城主 · 選陣營"
+    :"🛡️ 陣營 · "+(mySide===0?"北城":"南城")+"邊"+(cd>0?" · 冷卻"+cd+"秒":""); /* 選陣營選項縮小：短標籤不擋畫面 */
   [0,1].forEach(function(sd){
     var b=$(sd===0?"dualJoinNorth":"dualJoinSouth");if(!b)return;
-    b.textContent=(sd===0?"👑 加入北城·亞丁城（反王肯恩）":"🏰 加入南城·艾爾摩城（賽尼斯）")+"（"+dualSideCount(sd)+"人）"+
-      (mySide===sd?" ✓":"");
+    b.textContent=(sd===0?"👑 北城":"🏰 南城")+" "+dualSideCount(sd)+"人"+(mySide===sd?" ✓":""); /* 縮小按鈕文字 */
     b.classList.toggle("on",mySide===sd);
     b.disabled=isOwner||mySide===sd||cd>0;
     b.setAttribute("aria-pressed",mySide===sd?"true":"false");
@@ -8522,7 +8538,8 @@ function applyCrownDropsPayload(a){ /* 還原王冠掉落位置與抱冠者（�
 }
 function dualPayload(){return DUAL?[DUAL.north,DUAL.south,DUAL.side.slice(),
   [Math.round(DUAL.score[0]*10)/10,Math.round(DUAL.score[1]*10)/10],
-  [Math.round(DUAL.hp[0]),Math.round(DUAL.hp[1])],DUAL.winner,crownDropsPayload()]:null;}
+  [Math.round(DUAL.hp[0]),Math.round(DUAL.hp[1])],DUAL.winner,crownDropsPayload(),
+  [BOTH_CITY_F,BOTH_CITY_SIDE]]:null;} /* 雙城持有同步：得兩城/稅金雙倍/英雄 */
 function applyDualPayload(a){ /* 房主/快照陣營歸屬覆蓋本地推導（自由加入、人數不強制平均），不傳送、不跳位 */
   if(!Array.isArray(a)||a.length<6)return false;
   var north=Math.floor(Number(a[0])),south=Math.floor(Number(a[1]));
@@ -8539,6 +8556,11 @@ function applyDualPayload(a){ /* 房主/快照陣營歸屬覆蓋本地推導（�
   crownDropped=towerHp<=0;southCrownDropped=southTowerHp<=0;
   TOWER_OBJ.alive=!crownDropped;SOUTH_TOWER_OBJ.alive=!southCrownDropped;
   if(typeof units!=="undefined"&&units.length)applyCrownDropsPayload(a[6]); /* 王冠掉落/抱冠者接續 */
+  var bf=Array.isArray(a[7])?Math.floor(Number(a[7][0])):-1,bs=Array.isArray(a[7])?Math.floor(Number(a[7][1])):-1;
+  if(bf>=0&&bf<6&&(bs===0||bs===1)&&dualOwner(bs)===bf){BOTH_CITY_F=bf;BOTH_CITY_SIDE=bs;
+    if(typeof units!=="undefined"&&units.length&&typeof spawnHeroGuards==="function"&&
+       (mercFaction!==bf||!MERCENARIES.some(function(x){return x.isHero;})))spawnHeroGuards(bf,false);}
+  else if(Array.isArray(a[7])){BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;}
   return true;
 }
 function dualWinnerSide(){ /* 互相搶王冠：抱回敵方王冠到自己王座獲勝；時間到正抱著敵方王冠的一邊勝，否則比分/守護塔血量 */
@@ -8583,16 +8605,17 @@ function dualCrownReturned(castle,u){ /* 守方撿回自己王冠：王冠回塔
   sfx("crown",u.x,u.y,1.5);
   updateHUD(true);
 }
-function dualCrownDelivered(side,carrier){ /* 抱回敵方王冠到自己主城王座：雙城對戰獲勝，勝方全員獎勵 */
+function dualCrownDelivered(side,carrier){ /* 一城的王拿另一城王冠抱回自己王座：得兩城防守、稅金雙倍、十名英雄守護 */
   if(!dualActive()||DUAL.winner>=0)return;
   DUAL.winner=side;DUAL.score[side]+=100;
   CROWN_DROPS[1-side]=null;
-  announce("👑🏆 "+dualCastleName(side)+"搶到王冠獲勝！",
-    "「"+carrier.name+"」把"+dualCastleName(1-side)+"王冠抱回"+dualCastleName(side)+"王座 — 雙城互相搶王冠，"+dualSideNames(side)+"獲勝，勝方城十名步兵警衛出城追殺失敗的一方到雙城結束，打到時間結束結算",true);
+  var ownerF=dualOwner(side),king=princeOf(ownerF);
+  announce("👑🏆 "+dualCastleName(side)+"王拿下另一城王冠！",
+    "「"+carrier.name+"」把"+dualCastleName(1-side)+"王冠抱回"+dualCastleName(side)+"王座 — 君主「"+(king?king.name:"")+"」得兩城防守、稅金雙倍、十名英雄守護，兩城警衛追殺失敗的一方到雙城結束",true);
   feed("🏰👑 "+FACTIONS[carrier.faction].name+"「"+carrier.name+"」抱回"+dualCastleName(1-side)+"王冠到"+dualCastleName(side)+"王座，"+dualCastleName(side)+"邊（"+dualSideNames(side)+"）獲勝，勝方全員獎勵金幣！");
   addBlock("雙城搶王冠獲勝",dualCastleName(side)+"抱回"+dualCastleName(1-side)+"王冠到自己王座獲勝｜比分 北城 "+Math.floor(DUAL.score[0])+" : "+Math.floor(DUAL.score[1])+" 南城",false);
   units.forEach(function(u){if(dualSideOf(u.faction)===side)gainGold(u,250,"雙城搶王冠獲勝");});
-  startGuardHunt(side,9999,-1,1-side,dualCastleName(1-side)+"邊 "+dualSideNames(1-side)); /* 失敗的一方會被追殺：勝方城十名步兵警衛追殺敗方到雙城結束 */
+  grantBothCities(ownerF,side,carrier); /* 得兩城＋稅金雙倍＋十英雄＋兩城警衛追殺敗方 */
   mythBurst(carrier.x,carrier.y);
   sfx("crown",carrier.x,carrier.y,1.8);
   updateHUD(true);
@@ -8605,13 +8628,14 @@ function updateDualCannons(dt){ /* 兩城箭塔守城：北城塔只打南邊、
   DUAL.cannonT-=dt;if(DUAL.cannonT>0)return;DUAL.cannonT=.9;
   TOWERS.forEach(function(tw){
     var side=tw.south?1:0;
-    if(DUAL.hp[side]<=0)return;
+    if(!bothCityActive()&&DUAL.hp[side]<=0)return; /* 得兩城後兩城箭塔都守，敗城塔修復一起射敗邊 */
+    var foeSide=bothCityActive()?1-BOTH_CITY_SIDE:1-side;
     var best=null,bd=430;
     units.forEach(function(o){
-      if(!o.alive||dualSideOf(o.faction)!==1-side||safeOf(o)||!canSeeUnit(tw,o))return;
+      if(!o.alive||dualSideOf(o.faction)!==foeSide||safeOf(o)||!canSeeUnit(tw,o))return;
       var d=dist(tw,o);if(d<bd){bd=d;best=o;}
     });
-    if(best)fireProjectile({x:tw.x,y:tw.y,faction:dualOwner(side),name:dualCastleName(side)+"箭塔"},best,16,"tower",0);
+    if(best)fireProjectile({x:tw.x,y:tw.y,faction:bothCityActive()?BOTH_CITY_F:dualOwner(side),name:dualCastleName(side)+"箭塔"},best,16,"tower",0);
   });
 }
 function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，依序打破外城門→內城門→守護塔掉王冠（電腦與自動模式玩家都自己追敵陣營殺人） */
@@ -8628,7 +8652,7 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
   u.guardTarget=null;
   var bg=null,bgd=CLASSES[u.cls].range+70;
   WALL_GUARDS.forEach(function(g){
-    if(g.castle!==foeSide||!canAttackGuard(u,g))return;
+    if(!canAttackGuard(u,g))return; /* 得兩城後敗邊要打兩城守軍，canAttackGuard 已判定 */
     var d=dist(u,g);if(d<bgd&&(!best||d<bd)){bgd=d;bg=g;}});
   u.guardTarget=bg;
   var objective=dualObjective(u),obj=objective.obj;
@@ -8641,7 +8665,7 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
   var crownGoal=null;
   if(DUAL.winner<0){
     if(carrying){var _th=dualThronePos(side);crownGoal={x:_th.x,y:_th.y+(side===0?150:-150)};}
-    else if(foeCrown&&!foeCrown.carrier&&(dist(u,foeCrown)<1700||(u.slot||0)<=2))crownGoal={x:foeCrown.x,y:foeCrown.y};
+    else if(foeCrown&&!foeCrown.carrier&&(dist(u,foeCrown)<1700||(u.slot||0)<=2||(u.cls==="prince"&&u.faction===dualOwner(side))))crownGoal={x:foeCrown.x,y:foeCrown.y}; /* 一城的王親自去拿另一城王冠 */
     else if(myCrown&&myCrown.carrier&&myCrown.carrier.alive){best=myCrown.carrier;bd=dist(u,best);u.target=best;crownGoal={x:best.x,y:best.y};}
     else if(myCrown&&!myCrown.carrier&&((u.slot||0)<=2||dist(u,myCrown)<800))crownGoal={x:myCrown.x,y:myCrown.y};
     else if(foeCrown&&foeCrown.carrier&&foeCrown.carrier.alive&&(u.slot||0)<=2)
@@ -8688,7 +8712,9 @@ function startDualWar(){ /* 開戰：兩城城主入主、其他血盟自由加�
   DUAL.hp=[towerHp,southTowerHp];DUAL.maxHp=TOWER_MAX;
   DUAL_OBJ[0].alive=true;DUAL_OBJ[1].alive=true;
   monsters.length=0;bossRef=null; /* 雙城不刷野怪、不出世界王，兩軍專心互打 */
+  if(BOTH_CITY_F>=0){if(BOTH_CITY_F===DUAL.north&&crownHolder===BOTH_CITY_F)BOTH_CITY_SIDE=0;else{BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;}}
   clearMercenaries();
+  if(bothCityActive())spawnHeroGuards(BOTH_CITY_F,false); /* 攻城已得兩城：雙城階段英雄繼續守護、稅金繼續雙倍 */
   units.forEach(function(u){
     var rp=dualRallyPos(u);
     u.x=rp.x;u.y=rp.y;u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;
@@ -8751,7 +8777,8 @@ for(var ci=0;ci<2;ci++){
     if(DUAL.winner>=0)continue;
     if(dualSideOf(picker.faction)===ci){dualCrownReturned(ci,picker);continue;} /* 守方撿回自己王冠 */
     drop.carrier=picker;DUAL.score[1-ci]+=25;
-    announce("👑 "+dualCastleName(1-ci)+"搶到王冠！","「"+picker.name+"」撿起"+dualCastleName(ci)+"王冠 — 快抱回"+dualCastleName(1-ci)+"主城王座獲勝，"+dualCastleName(ci)+"邊快攔截，抱冠者陣亡王冠掉原地！",true);
+    var pickerIsKing=picker.cls==="prince"&&picker.faction===dualOwner(1-ci);
+    announce("👑 "+dualCastleName(1-ci)+(pickerIsKing?"的王親自拿另一城王冠！":"搶到王冠！"),"「"+picker.name+"」撿起"+dualCastleName(ci)+"王冠 — 快抱回"+dualCastleName(1-ci)+"主城王座，得兩城防守、稅金雙倍、十名英雄守護，"+dualCastleName(ci)+"邊快攔截，抱冠者陣亡王冠掉原地！",true);
     feed("👑 "+FACTIONS[picker.faction].name+"「"+picker.name+"」撿起"+dualCastleName(ci)+"王冠！抱回自己主城"+dualCastleName(1-ci)+"王座就獲勝（抱冠不能傳飛，陣亡王冠掉原地雙方再搶）。");
     addBlock("搶到王冠","「"+picker.name+"」撿起"+dualCastleName(ci)+"王冠，往"+dualCastleName(1-ci)+"主城抱回",false);
     burst(picker.x,picker.y,"#ffd75e",40,240,{vz:210});
@@ -8759,8 +8786,12 @@ for(var ci=0;ci<2;ci++){
     sfx("crown",picker.x,picker.y,1.5);
     updateHUD(true);
   }else{
-    /* 攻城階段：撿起王冠的血盟奪冠；持冠血盟撿回自己王冠則守護塔半血重建守住 */
-    if(crownHolder>=0&&picker.faction===crownHolder){
+    /* 攻城階段：持冠盟的王再拿南城王冠＝得兩城；撿回北城王冠則守護塔半血重建 */
+    if(crownHolder>=0&&picker.faction===crownHolder&&ci===1&&!bothCityActive()){
+      CROWN_DROPS[ci]=null;
+      feed("👑 "+FACTIONS[picker.faction].name+"「"+picker.name+"」拿下南城艾爾摩城王冠 — 一城的王拿另一城王冠！");
+      grantBothCities(picker.faction,0,picker);
+    }else if(crownHolder>=0&&picker.faction===crownHolder){
       CROWN_DROPS[ci]=null;
       if(ci===0){crownDropped=false;towerHp=Math.round(TOWER_MAX*.5);TOWER_OBJ.alive=true;towerWarn={};}
       else{southCrownDropped=false;southTowerHp=Math.round(SOUTH_TOWER_MAX*.5);SOUTH_TOWER_OBJ.alive=true;southTowerWarn={};}
@@ -8807,7 +8838,7 @@ var holderFaction=prince.faction;
 var holderPrince=princeOf(holderFaction)||prince;
 var prevHolder=crownHolder;
 if(prevHolder>=0&&prevHolder!==holderFaction)payoutCastleTax(prevHolder,"城堡易主，先結算給原持冠血盟");
-crownHolder=holderFaction;captures[holderFaction]++;
+crownHolder=holderFaction;captures[holderFaction]++;if(BOTH_CITY_F>=0&&BOTH_CITY_F!==holderFaction){BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;} /* 王冠易主：雙城持有失效，稅金回單倍、英雄解散改傭兵 */
 castleTaxTimer=30; /* 城堡稅收從奪城起算：30秒後第一次收六村稅＋金庫分紅 */
 if(!holderPrince.isPlayer&&!holderPrince.human)castleTaxRate=.10; /* 電腦君主稅率固定10%；真人君主沿用目前稅率、可在血盟選單調0–20% */
 if(joined&&player&&player.faction===holderFaction&&(holderPrince.isPlayer||(opts.killer&&opts.killer.isPlayer)))myCareer.captures++;
@@ -8871,13 +8902,14 @@ if(tw.south){ /* 南城艾爾摩城箭塔也會攻擊：外塔打城外與庭院
   var sbest=null,sbd=315;
   units.forEach(function(o){
     if(!o.alive||inSafe(o.x,o.y)||!canSeeUnit(tw,o))return;
+    if(bothCityActive()&&o.faction===BOTH_CITY_F)return; /* 得兩城：南城箭塔不打雙城城主盟 */
     var oz2=zoneOf2(o.x,o.y);
     if(tw.arrowTower&&oz2>1)return;
     if(!tw.arrowTower&&oz2<1)return;
     var d=Math.hypot(o.x-tw.x,o.y-tw.y);
     if(d<sbd){sbd=d;sbest=o;}
   });
-  if(sbest)fireProjectile({x:tw.x,y:tw.y,faction:-95,name:tw.label||"艾爾摩城箭塔"},sbest,16,"tower",0);
+  if(sbest)fireProjectile({x:tw.x,y:tw.y,faction:bothCityActive()?BOTH_CITY_F:-95,name:tw.label||"艾爾摩城箭塔"},sbest,16,"tower",0);
   return;
 }
 if(!tw.arrowTower&&crownHolder<0)return;
@@ -9194,12 +9226,10 @@ rb.classList.toggle("castle",toCastle);
 rb.classList.toggle("cd",!player.alive||(!toCastle&&(toHouse?inMainVillage(player.x,player.y):inOwnVillage(player))));}}
     var _cb=$("castleBtn"),_cs=canFlyToCastle(player); /* 回城鈕：持冠才顯示（量測發現從未被打開） */
     if(_cb&&hudCache.castleShow!==_cs){hudCache.castleShow=_cs;_cb.style.display=_cs?"block":"none";perfWrite(1);}
-    var _bb=$("blinkBtn"); /* 順移鈕：顯示冷卻秒數 */
-    if(_bb){var _bl=Math.max(0,(blinkReadyAt-performance.now())/1000);
-      var _bt=_bl>0?"💨 順移 "+_bl.toFixed(1)+"秒":"💨 順移（空白鍵）";
-      if(hudCache.blinkTxt!==_bt){hudCache.blinkTxt=_bt;_bb.textContent=_bt;_bb.classList.toggle("cd",_bl>0);}}
-    var _mb=$("mercBtn"),_ms=!!(crownHolder>=0&&player.faction===crownHolder); /* 雇傭兵鈕：奪城隊伍才顯示 */
-    if(_mb){var _mt="🛡️ 雇傭兵 "+MERCENARIES.length+"/10 · "+MERC_COST+"金幣";
+    var _bb=$("blinkBtn"); /* 🚫 傳送鍵已關閉：順移鈕永遠隱藏 */
+    if(_bb&&hudCache.blinkTxt!=="off"){hudCache.blinkTxt="off";_bb.style.display="none";_bb.disabled=true;}
+    var _mb=$("mercBtn"),_ms=!!(crownHolder>=0&&player.faction===crownHolder); /* 雇傭兵/英雄鈕：奪城隊伍才顯示 */
+    if(_mb){var _mt=bothCityActive()?"🦸 英雄守護 "+MERCENARIES.length+"/10 · 雙城稅金×2":"🛡️ 雇傭兵 "+MERCENARIES.length+"/10 · "+MERC_COST+"金幣";
       if(hudCache.mercShow!==_ms){hudCache.mercShow=_ms;_mb.style.display=_ms?"block":"none";perfWrite(1);}
       if(_ms&&hudCache.mercTxt!==_mt){hudCache.mercTxt=_mt;_mb.textContent=_mt;}}
     updatePhaseClock(); /* 左上三段時間（打怪／攻城／攻城結束） */
@@ -14497,7 +14527,7 @@ addEventListener("keydown",function(e){
   if(k==="m"&&!e.repeat){var wmEl=$("worldMap");if(wmEl&&!wmEl.hidden)closeWorldMap();else if(joined)openWorldMap();return;} /* M 世界地圖 */
   if(k==="t"&&!e.repeat){transformPlayer();return;} /* T 變身卡 */
   if(k==="f"&&!e.repeat){toggleAuto();return;} /* F 自動練功圖示：手動/自動切換 */
-if((k===" "||k==="q")&&!e.repeat&&joined){blinkPlayer();return;} /* 空白鍵/Q鍵順移 */
+if((k===" "||k==="q")&&!e.repeat&&joined){blinkPlayer();return;} /* 🚫 傳送鍵已關閉：空白鍵/Q鍵只提示已關閉 */
   if(k==="v"&&!e.repeat){openSystems();return;} /* V鍵系統總覽：所有系統和功能詳細 */
 if(["e","r"].indexOf(k)>=0&&!e.repeat)
 feed(autoMode?"🤖 自動練功中 — 自動打怪殺人、攻擊、魔法、喝藥都自動；點右下圖示或 F 鍵切手動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡":"🕹️ 手動練功中 — 自己走位、靠近自動攻擊施法；點右下圖示或 F 鍵切自動，📜回捲 H 鍵、🗺 M 世界地圖、🧸 T 變身卡");
@@ -15625,7 +15655,7 @@ function matchHasHuman(){return matchHumanCount()>0;}
 function matchSnapshot(){
   return{v:1,savedAt:Date.now(),match:matchNo,state:matchState,settle:Math.round(settleLeft*10)/10,
     winner:lastWinner,phase:phase,big:bigSiegeTriggered?1:0,sc:SIEGE_CARS.map(function(c){return[Math.round(c.x),Math.round(c.y),Math.round(c.hp),c.alive?1:0];}),timeLeft:Math.round(timeLeft*10)/10,elapsed:Math.round(elapsed*10)/10,
-    holder:crownHolder,hold:holdTime.slice(),kills:kills.slice(),cap:captures.slice(),mob:mobKills.slice(),dual:dualPayload(),
+    holder:crownHolder,both:[BOTH_CITY_F,BOTH_CITY_SIDE],hold:holdTime.slice(),kills:kills.slice(),cap:captures.slice(),mob:mobKills.slice(),dual:dualPayload(),
     gate:[Math.round(gateHp),gateBroken?1:0],inner:[Math.round(innerHp),innerBroken?1:0],gates:gatesPayload(),
     tower:[Math.round(towerHp),crownDropped?1:0,Math.round(southTowerHp),southCrownDropped?1:0],crowns:crownDropsPayload(),
     king:[Math.round(KING.x),Math.round(KING.y),Math.round(KING.hp),KING.alive?1:0,KING.deadThisMatch?1:0],
@@ -15665,6 +15695,8 @@ function applyMatchSnapshot(snap){ /* 還原保留的對局：全員先是電腦
   timeLeft=clamp(Number(snap.timeLeft)||0,0,MAX_GAME_TIME);
   elapsed=clamp(Number(snap.elapsed)||0,0,MAX_GAME_TIME);
   crownHolder=(snap.holder>=0&&snap.holder<FACTIONS.length)?Math.floor(snap.holder):-1;
+  if(Array.isArray(snap.both)){var _bf=Math.floor(Number(snap.both[0])),_bs=Math.floor(Number(snap.both[1]));
+    if(_bf===crownHolder&&_bf>=0&&(_bs===0||_bs===1)){BOTH_CITY_F=_bf;BOTH_CITY_SIDE=_bs;}else{BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;}}
   bigSiegeTriggered=!!snap.big; /* 還原本輪攻城規模：一般攻城3分鐘兩台車、大攻城5分鐘四台車 */
   postSiege=(phase===2&&timeLeft<=POST_TIME);if(phase===2&&!postSiege&&timeLeft>POST_TIME+siegeDuration())timeLeft=POST_TIME+siegeDuration(); /* 攻城剩餘不超過本輪攻城總時間 */ if(crownHolder>=0&&!postSiege)ensureMercenaries(crownHolder,false);else clearMercenaries(); /* 奪冠警衛跟隨玩家（雙城上箭塔） */
   if(phase===2&&!postSiege){spawnSiegeCars(Array.isArray(snap.sc)&&snap.sc.length?snap.sc.length:siegeCarTotal());bigSiegePendingAnnounced=true;bigSiegePendingBig=bigSiegeTriggered; /* 還原攻城車台數（一般兩台、大攻城四台） */
@@ -15716,7 +15748,8 @@ function applyMatchSnapshot(snap){ /* 還原保留的對局：全員先是電腦
   }
   if(postSiege){ /* 雙城對戰接續：套用陣營歸屬/比分/守護塔血量，清野怪與傭兵，不重複集結傳送 */
     if(!applyDualPayload(snap.dual))DUAL=computeDualSides(); /* 舊快照無 dual：依當下持冠/戰績固定推導 */
-    monsters.length=0;bossRef=null;clearMercenaries();
+    monsters.length=0;bossRef=null;
+    if(bothCityActive())ensureMercenaries(BOTH_CITY_F,false);else clearMercenaries(); /* 得兩城英雄接續守護 */
   }
   FIELD_T=computeFieldT();
   WORLD_POWER=1; /* 固定強度不變 */
@@ -16266,10 +16299,7 @@ if(unit.alive)travelUnit(unit,String(msg.kind||""));
           setCastleTaxRate(Number(msg.rate),unit);
       }else if(msg.t==="merc"){ /* 奪城隊伍雇傭兵：房主驗證奪城身分後扣金幣雇一名（上限十名跟在身上） */
         if(hireMercenaryOne(unit))netBroadcast();
-      }else if(msg.t==="blink"){ /* 順移：房主驗證距離與城牆後瞬移（不能穿未破城門） */
-        var bx=clamp(+msg.x||unit.x,26,WORLD.w-26),by=clamp(+msg.y||unit.y,26,WORLD.h-26);
-        if(unit.alive&&Math.hypot(bx-unit.x,by-unit.y)<=BLINK_DIST+40&&!lineBlocked(unit.x,unit.y,bx,by,unit)){
-          unit.x=bx;unit.y=by;unit.vx=0;unit.vy=0;netBroadcast();}
+      }else if(msg.t==="blink"){ /* 🚫 傳送鍵已關閉：房主不接受順移，舊版客戶端也不能瞬移 */
       }else if(msg.t==="dualjoin"){ /* 自由加入陣營：房主驗證（城主不能換、20 秒冷卻）後全盟換邊並廣播 */
         if(dualJoinSide(unit.faction,Number(msg.side)===1?1:0,unit))netBroadcast();
       }else if(msg.t==="repick"){
@@ -16363,7 +16393,7 @@ inner:[Math.round(innerHp),innerBroken?1:0],
 tower:[Math.round(towerHp),crownDropped?1:0,Math.round(southTowerHp),southCrownDropped?1:0],crowns:crownDropsPayload(),
 king:[Math.round(KING.x),Math.round(KING.y),Math.round(KING.hp),KING.alive?1:0,KING.dir,KING.moving?1:0],
 witch:[Math.round(WITCH.x),Math.round(WITCH.y),Math.round(WITCH.hp),WITCH.alive?1:0,WITCH.dir,WITCH.moving?1:0],
-    holder:crownHolder,hold:holdTime,cap:captures,kills:kills,mob:mobKills,dual:dualPayload(),tax:[castleTaxRate,castleTreasury],taxTot:castleTaxTotal.slice(),
+    holder:crownHolder,both:[BOTH_CITY_F,BOTH_CITY_SIDE],hold:holdTime,cap:captures,kills:kills,mob:mobKills,dual:dualPayload(),tax:[castleTaxRate,castleTreasury],taxTot:castleTaxTotal.slice(),
     humans:netHumans,roster:netRosterPayload(),server:netServer().id,wp:WORLD_POWER,ft:Math.round(FIELD_T), /* 全場平均等級同步：客戶端怪物/城防同等放大 */
     houses:clanHouses.map(function(h){return[h.village?1:0,h.main?1:0];}), /* 盟屋擁有狀態同步 */
     u:units.map(function(u){return[Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mp),
@@ -16387,7 +16417,7 @@ function netSnapshotV2(forceSlow){ /* 連線不LAG：快資料（位置/血量�
     tower:[Math.round(towerHp),crownDropped?1:0,Math.round(southTowerHp),southCrownDropped?1:0],crowns:crownDropsPayload(),
     king:[Math.round(KING.x),Math.round(KING.y),Math.round(KING.hp),KING.alive?1:0,KING.dir,KING.moving?1:0],
     witch:[Math.round(WITCH.x),Math.round(WITCH.y),Math.round(WITCH.hp),WITCH.alive?1:0,WITCH.dir,WITCH.moving?1:0],
-    holder:crownHolder,humans:netHumans,dual:dualPayload(),wp:WORLD_POWER,ft:Math.round(FIELD_T),
+    holder:crownHolder,both:[BOTH_CITY_F,BOTH_CITY_SIDE],humans:netHumans,dual:dualPayload(),wp:WORLD_POWER,ft:Math.round(FIELD_T),
     u:units.map(function(u){return[Math.round(u.x),Math.round(u.y),Math.round(u.hp),Math.round(u.mp),
       u.alive?1:0,u.dir,u.moving?1:0,(u.stealth>0?1:0),(u.poisonT>0?1:0),
       u.swing>0?((u.swingKind==="cast"?2:u.swingKind==="skill"?3:1)+(u.swingCombo||0)*10):0,
@@ -16516,13 +16546,15 @@ if(prevWitchAlive&&!WITCH.alive&&phase===2)
                  :"🔮 反王倒下，魔女賽尼斯遁入黑暗消失了 — 打守護塔，王冠掉落後護送君主摸王冠！");
   if(Array.isArray(st.gm)&&typeof GM!=="undefined"){GM.netX=clamp(Number(st.gm[0])||GM.x,0,WORLD.w);GM.netY=clamp(Number(st.gm[1])||GM.y,0,WORLD.h);GM.netMoving=!!st.gm[2];GM.dir=st.gm[3]<0?-1:1;if(st.gm[4]&&st.gm[4]!==GM.bubble){GM.bubble=String(st.gm[4]).slice(0,40);GM.bubbleT=4.6;}if(GM.netX!=null&&Math.hypot(GM.netX-GM.x,GM.netY-GM.y)>900){GM.x=GM.netX;GM.y=GM.netY;}} /* GM位置同步（瞬移直接跟上） */
   crownHolder=(st.holder>=0&&st.holder<FACTIONS.length)?Math.floor(st.holder):-1;
+  if(Array.isArray(st.both)){var _nbf=Math.floor(Number(st.both[0])),_nbs=Math.floor(Number(st.both[1]));
+    if(_nbf===crownHolder&&_nbf>=0&&(_nbs===0||_nbs===1)){BOTH_CITY_F=_nbf;BOTH_CITY_SIDE=_nbs;}else{BOTH_CITY_F=-1;BOTH_CITY_SIDE=-1;}}
   if(Array.isArray(st.tax)){castleTaxRate=clamp(Number(st.tax[0])||0,0,.2);castleTreasury=Math.max(0,Math.floor(Number(st.tax[1])||0));} /* 城堡稅收同步 */
   if(Array.isArray(st.taxTot))castleTaxTotal=numArr(st.taxTot,FACTIONS.length);
   if(typeof renderTaxPanel==="function")renderTaxPanel(); /* 稅率/金庫同步後即時更新稅收面板 */
   postSiege=(phase===2&&timeLeft<=POST_TIME);
   if(st.dual)applyDualPayload(st.dual); /* 房主陣營歸屬覆蓋本地推導，自由加入結果一致 */
   else if(postSiege&&!DUAL)DUAL=computeDualSides();
-  if(postSiege){if(MERCENARIES.length)clearMercenaries();} /* 雙城兩城弓手警衛守城，不跟隨（自由加入陣營） */
+  if(postSiege){if(bothCityActive())ensureMercenaries(BOTH_CITY_F,false);else if(MERCENARIES.length)clearMercenaries();} /* 雙城守城；得兩城十名英雄繼續守護 */
   else if(crownHolder>=0)ensureMercenaries(crownHolder,false);
   else if(MERCENARIES.length)clearMercenaries();
   bigSiegeTriggered=!!st.big;siegeCarsSpawned=(phase===2&&!postSiege); /* 房主同步本輪攻城規模：一般攻城3分鐘兩台車、大攻城5分鐘四台車（攻城車由sc同步） */
@@ -17297,7 +17329,7 @@ function joinGame(){
   setTimeout(function(){try{syncPhaseMusic();}catch(e){}try{sfxInit();}catch(e){}},900); /* 依目前階段播音樂＋解鎖音效（進場畫面先出來） */
   var _joinFx=function(){  try{
     feed("🪟 視窗介面全回來（任務/地圖/血條/商店/魔法欄）＋🔍解析度固定不跳動（設定O鍵可改）＋⚡硬體加速關（同步呈現不閃爍）");
-    feed("👥 已加入並接續目前階段、不用重置打怪時間（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水"+potions+"瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 接續目前階段，打怪時間到接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人），掛機看戰鬥即可；💨順移空白鍵/按鈕、📜回捲不讀秒、🗺M世界地圖、🧸T變身卡、📋V系統總覽");
+    feed("👥 已加入並接續目前階段、不用重置打怪時間（"+FACTIONS[player.faction].name+" "+CLASSES[player.cls].name+"，🪙金幣"+(player.gold||0)+"、🧪藥水"+potions+"瓶）：不用按鍵，角色自動打怪、圍攻BOSS、撿穿裝備、重覆強化到+100、二十格魔法與BUFF自動施放、半血撤退邊跑邊喝 — 接續目前階段，打怪時間到接"+siegeScaleText()+"（一般攻城3分鐘、有三名玩家變大攻城5分鐘、電腦會自己打怪打人），掛機看戰鬥即可；🚫傳送鍵已關閉、📜回捲不讀秒、🗺M世界地圖、🧸T變身卡、📋V系統總覽");
     setTimeout(gmWelcome,1400); /* 🛡️ 線上GM本人到場迎接 */
   }catch(e){try{hideWin();}catch(e2){}} /* 公告出錯也確保已離開大廳 */
   try{updateHUD(true);}catch(e){}
