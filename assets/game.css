@@ -2522,7 +2522,7 @@ body #hnBadge{left:auto!important;right:6px!important;transform:none!important;
    分區固定、整體縮小：左欄狀態/金幣/三段時間/任務，右欄小地圖/選單/獎勵，
    左下陣營/量測/天氣，右下回捲/商店/公頻/回城，底部魔法欄讓出左右欄，
    中央只留計時/人數/公告走廊。大視窗寬度上限下修、內容捲動。
-   每個視窗右上角「－」可縮小成小標籤（樣式在 index 視窗管理器），點「＋」還原。 */
+   只有選陣營的選項可以縮放（樣式在 index 選陣營縮放管理器），其他視窗不行縮放。 */
 #hud #playerBars{width:188px;padding-left:42px;top:calc(6px + env(safe-area-inset-top,0px));left:6px}
 #portrait{width:36px;height:36px;font-size:19px}
 #pNameLine{font-size:10.5px;line-height:14px}
@@ -2642,7 +2642,7 @@ body #hnBadge{right:6px;top:calc(302px + env(safe-area-inset-top,0px))!important
 @media (prefers-reduced-motion:reduce){#hud #autoBadge{transition:none}}
 
 /* ===== 📋 選單不用縮小功能、放小能按（2027-01-01）=====
-   右上選單不掛「－／＋」縮小鈕（index 視窗管理器已移除選單，其它視窗保留），
+   右上選單不掛「－／＋」縮小鈕（只有選陣營的選項可以縮放，其他視窗不行），
    改小尺寸兩欄直接點：寬 92→手機 90/橫向 88、按鈕高 27→橫向 24，
    不壓小地圖、不壓下方獎勵徽章/人數牌，每顆仍可按、觸控不延遲。 */
 #hud #mmoMenu{width:92px;gap:2px;pointer-events:auto!important}
@@ -2657,3 +2657,12 @@ body #hnBadge{right:6px;top:calc(302px + env(safe-area-inset-top,0px))!important
  #hud #mmoMenu{width:88px}
  #hud #mmoMenu button{min-height:24px!important;font-size:9px!important}
 }
+
+/* ===== 🛡️ 只有選陣營的選項可以縮放、其他不行、選項按鈕都可以按（2027-01-01）=====
+   選陣營面板 #dualPick 保留右上角「－／＋」縮放（管理器在 index）；
+   其他所有視窗不掛縮放鈕、殘留一律隱藏；所有未停用選項按鈕強制可按。 */
+:not(#dualPick)>.winMinBtn,:not(#dualPick)>.winMinLabel,#chatMini,#chatCollapse,.hudClose,.hudShowBtn{display:none!important}
+#chatBar{width:min(320px,calc(100vw - 124px))!important} /* 公頻固定展開、不縮放 */
+#dualPick .winMinBtn{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
+#dualPick .dualPickBtns button{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
+button:not(:disabled),[role="button"],summary,select{pointer-events:auto!important;cursor:pointer}

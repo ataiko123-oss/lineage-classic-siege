@@ -4696,7 +4696,7 @@ function systemsDetailHtml(){
    ["⚔️ 職業與戰鬥","五職業：君主、騎士、魔法師、妖精、黑暗妖精；六血盟每盟5人共30人，空位電腦補滿。攻速移速兩倍、自動／手動練功（F鍵或左中半透明圖示）、自動索敵打怪殺人、半血撤退喝藥（開場100瓶）。最高Lv.100，50級後難練，血盟共享經驗（隊友平分30%池）。"],
    ["✨ 魔法與BUFF","魔法欄20格全自動施放：普攻、職業魔法、強襲、範圍魔法、藥水＋十種BUFF（戰意／守護／疾風／再生／暴擊／回魔／經驗／金幣／抗控／幸運）全隊共享不限距離。商店抽技能書學新魔法進欄自動放。"],
    ["🎁 裝備與強化","打怪掉武器／盔甲／副手／飾品（普通～神話六品質），自動撿起穿更好的；重覆裝備自動強化+1到+100，附加固定能力（暴擊／閃避／移速／攻速／魔力）。打倒電腦與玩家也會掉金幣裝備。"],
-   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；<b>選陣營固定 15 對 15</b>：每邊三支血盟共15人，真人進場替代電腦位、換邊時玩家血盟替代目標邊一支全電腦血盟整盟換邊維持15對15（目標邊三盟都有真人則不能拆真人盟），選陣營面板縮小顯示每邊真人／電腦人數、換邊冷卻20秒，重生與傳飛都在自己主城。<b>遊戲視窗變小不互相擋、視窗右上角「－」可縮小成小標籤、點「＋」還原</b>（狀態／任務／時間／小地圖／魔法欄／陣營與大視窗都可以）；<b>右上選單不用縮小功能、放小直接能按</b>。"],
+   ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；<b>選陣營固定 15 對 15</b>：每邊三支血盟共15人，真人進場替代電腦位、換邊時玩家血盟替代目標邊一支全電腦血盟整盟換邊維持15對15（目標邊三盟都有真人則不能拆真人盟），選陣營面板縮小顯示每邊真人／電腦人數、換邊冷卻20秒，重生與傳飛都在自己主城。<b>遊戲視窗變小不互相擋、只有選陣營的選項可以縮放</b>（陣營面板右上角「－」縮小成小標籤、點「＋」還原）；<b>其他視窗不行縮放、選項按鈕都可以按</b>。"],
    ["🪙 金幣・符元・商店","金幣跨輪保留；地牢和主地圖都能打到符元（固定累積每滿300金幣掉落額掉1顆、BOSS多顆）。商店（B鍵）：金幣換符元1:100免稅、符元裝（武器60／盔甲50／副手40／飾品40符元、永久收藏重覆購買強化）、四種抽獎箱（金幣或符元付、壓住連抽）。神武只有商城（N鍵）現金賣、永久。"],
    ["🏠 盟屋與稅收","主村亞丁城鎮（地圖正中央）買盟屋8000金幣（血盟總金幣達8000自動集資）：回捲直接回主村、攻城在主村復活、全盟加成。奪城血盟收城堡稅（君主調0–20%、六村稅收每30秒分紅、君主雙份、自己血盟免稅；<b>得兩城後商店稅與六村稅都雙倍</b>）。回捲（H鍵）不讀秒瞬間滿血滿魔，持冠改回城（C鍵）。"],
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF，<b>✨自動選擇技能獨立開關</b>（左下「選技能」圓鈕：開＝隨機施放＋升級三選一自動選、關＝自己點技能自己選，與自動刷怪分開）。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
@@ -15191,8 +15191,9 @@ if($("blinkBtn"))$("blinkBtn").addEventListener("click",function(){blinkPlayer()
 if($("mercBtn"))$("mercBtn").addEventListener("click",function(){hireMercenaryOne(player);}); /* 奪城隊伍雇傭兵（上限十名跟在身上） */
 if($("sysBtn")){$("sysBtn").addEventListener("pointerdown",function(ev){ev.stopPropagation();_sysTap(openSystems);});$("sysBtn").addEventListener("click",function(){_sysTap(openSystems);});} /* 系統總覽：所有系統和功能詳細 */ /* 回捲（不讀秒）：持冠回城、買了盟屋回主村、沒盟屋回村 */
 $("castleBtn").addEventListener("click",function(){flyPlayerToCastle();}); /* 回城（奪城後持冠血盟才顯示，瞬間滿血滿魔） */
-/* 左邊兩個視窗可關閉：✕ 隱藏視窗、原位置留小按鈕重新打開（各自獨立，遊戲進行不受影響） */
+/* 只有選陣營的選項可以縮放：左邊任務／狀態視窗固定顯示、不關閉不縮放，選項按鈕都可以按 */
 function setLeftPanel(panelId,closeId,showId,open){
+  open=true; /* 其他視窗不行縮放／關閉：一律保持顯示 */
   var panel=$(panelId),closeBtn=$(closeId),showBtn=$(showId);
   if(panel)panel.classList.toggle("hudHidden",!open);
   if(showBtn){showBtn.hidden=!!open;showBtn.setAttribute("aria-expanded",open?"true":"false");}
@@ -15268,17 +15269,16 @@ function chatLine(tag,tagCls,name,nameColor,text,cls,prio){ /* 彈幕只在右�
   d.addEventListener("animationend",kill);
   setTimeout(kill,delay+dur*1000+800);
 }
-function setChatMin(min){ /* 彈幕輸入最小化／放大展開切換 */
-  var bar=$("chatBar"),mini=$("chatMini");
-  if(bar)bar.classList.toggle("min",!!min);
-  if(mini)mini.setAttribute("aria-expanded",min?"false":"true");
+function setChatMin(min){ /* 只有選陣營的選項可以縮放：公頻固定展開、不最小化 */
+  var bar=$("chatBar");
+  if(bar)bar.classList.remove("min");
 }
 function expandChat(){ /* 點半透明小按鈕或 / 鍵：放大展開輸入框並聚焦 */
   setChatMin(false);
   var ci=$("chatInput");if(ci)ci.focus();
 }
-function collapseChat(){ /* 送出或點收合：縮回最小化半透明小按鈕 */
-  setChatMin(true);
+function collapseChat(){ /* 送出後只收鍵盤，公頻不縮放（只有選陣營的選項可以縮放） */
+  setChatMin(false);
   var ci=$("chatInput");if(ci)ci.blur();
 }
 function addChat(ch,faction,name,text){
