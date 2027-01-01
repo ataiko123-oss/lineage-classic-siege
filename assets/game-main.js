@@ -4702,10 +4702,11 @@ function systemsDetailHtml(){
    ["🌀 地牢100關","地牢和主地圖同一個世界：共100關、每五關一BOSS、每關隨機佈局詞綴、五名敵人被打飛會跑回來、28技能+BUFF隨機施放升級三選一。<b>地牢速度用正常速度不加速</b>（固定步進、掉幀自動補步不變慢也不暴衝，粒子與HUD有上限不LAG）。武器／裝備／副手／飾品與各種物品、金幣、符元都傳送回主世界。"],
    ["👑 VIP與贊助","贊助累計符元升VIP1–VIP10（門檻10～500符元），每級經驗／金幣／攻擊生命／藥水加成與稅收優惠，升級禮包只領一次；買商城神武得VVIP再疊加。贊助與收費投票（Y鍵）優先扣持有符元、不足金幣兌換。"],
    ["🔨 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）＋製作黑鋼武器／龍鱗盔甲／血盟徽章／強化卷軸包（J鍵、主畫面右上🔨製作），製作等級永久收藏、攻擊生命加成實際套用到角色；血盟攻城、世界王、狩獵場照常。"],
+   ["⚔️ 天堂W系統","靈魂刻印六系（火攻／水命／風速暴／地防／光攻命／暗暴攻，各Lv.10，升級耗刻印石×1＋金幣500×目標等級；刻印石300金幣或3符元製作）＋坐騎收藏六隻（一般～神話，金幣或符元購買、收藏每隻攻命+0.5%、騎乘再加攻命移速）＋血盟捐獻技能（100金幣=1點、100點升1級上限Lv.10、每級攻命+1%）＋討伐成就八項與每日補給（金幣+500、藥水+20）。右上選單⚔️W系統小按鈕直接按或X鍵開啟，全部永久收藏跨輪保留、加成實際套用到攻擊／生命／防禦／暴擊／移速。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場。"],
    ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG","解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
-   ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · Esc選單 · /公頻 · WASD/搖桿移動"]
+   ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · G變身卡系統 · J製作 · X天堂W系統 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
   return '<div style="text-align:left;line-height:1.65;font-size:13.5px">'
    +'<p style="margin:0 0 8px;color:#ffe9a8;font-weight:900">目前：'+phaseTxt+' · 真人 '+siegeHumanCount()+' 人 · '+mercTxt+'</p>'
@@ -6198,17 +6199,18 @@ function recalcStats(u){ /* 等級＋裝備統一重算攻擊/防禦/生命/魔�
         else if(b[0]==="spd")bSpd+=b[1]||0;else if(b[0]==="aspd")bAspd+=b[1]||0;
         else if(b[0]==="mp")bMp+=b[1]||0;});}});
   u.equipAtk=atk;u.equipDef=def;u.equipHp=hp;u.equipScore=score;
-  u.bonusCrit=Math.min(.25,bCrit);u.bonusDodge=Math.min(.20,bDodge);
-  u.bonusSpd=Math.min(.30,bSpd);u.bonusAspd=Math.min(.35,bAspd);u.bonusMp=Math.min(400,Math.round(bMp));
+  var wB=(u.isPlayer&&window.W_BONUS)?window.W_BONUS:{atk:0,hp:0,def:0,crit:0,spd:0}; /* 天堂W系統：靈魂刻印/坐騎/血盟技能加成 */
+  u.bonusCrit=Math.min(.25,bCrit+(wB.crit||0));u.bonusDodge=Math.min(.20,bDodge);
+  u.bonusSpd=Math.min(.30,bSpd+(wB.spd||0));u.bonusAspd=Math.min(.35,bAspd);u.bonusMp=Math.min(400,Math.round(bMp));
   var sq=Math.sqrt(progTotal(u));
   var houses=clanHouseCount(u.faction); /* 盟屋加成：每間盟屋全血盟攻擊+5%／生命+5%／防禦+1% */
   var lwB=(u.isPlayer&&window.LW_BONUS)?window.LW_BONUS:0; /* 天堂M系統：變身卡/娃娃/收藏/強化加成 */
   var lmB=(u.isPlayer&&window.LM_BONUS)?window.LM_BONUS:{atk:0,hp:0}; /* 天堂M製作：武器/盔甲/徽章加成 */
   var vipStat=1+vipRewards(u).statPct/100; /* 🎁 VIP/VVIP專屬獎勵：攻擊與生命加成（電腦無VIP不加） */
-  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5+lmB.hp)*vipStat)+hp;
+  u.maxHp=Math.round(c.hp*(1+sq*.20+houses*.05)*(1+lwB*.5+lmB.hp+(wB.hp||0))*vipStat)+hp;
   u.maxMp=c.mp+Math.round(14*sq)+(u.bonusMp||0); /* 附加魔力上限生效 */
-  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB+lmB.atk)*vipStat; /* 總進度＋盟屋＋裝備＋VIP獎勵攻擊疊加 */
-  u.def=Math.min(.62,sq*.013+houses*.01+def); /* 總進度＋盟屋＋裝備防禦為減傷比例（上限62%） */
+  u.atkMul=(1+sq*.16)*(1+houses*.05)*(1+atk)*(1+lwB+lmB.atk+(wB.atk||0))*vipStat; /* 總進度＋盟屋＋裝備＋VIP獎勵攻擊疊加 */
+  u.def=Math.min(.62,sq*.013+houses*.01+def+(wB.def||0)); /* 總進度＋盟屋＋裝備防禦為減傷比例（上限62%） */
   if(u.hp>u.maxHp)u.hp=u.maxHp;
 }
 function bestEquipQuality(u){var q=-1;
@@ -14706,6 +14708,8 @@ function closeOtherModals(except){ /* 一次只開一個大視窗，不互相疊
   if(except!=="world"){var w=$("worldMap");if(w)w.hidden=true;}
   if(except!=="lw"){var lw=$("lwPanel");if(lw)lw.classList.remove("on");}
   if(except!=="hn"){var hn=$("hnPanel");if(hn)hn.classList.remove("on");}
+  if(except!=="wsys"){var ws=$("wsysPanel");if(ws)ws.style.display="none";} /* 天堂W系統面板一次只開一個 */
+  if(except!=="lm"){var lm=$("lmPanel");if(lm)lm.style.display="none";}
 }
 window.__closeOtherModals=closeOtherModals;
 window.__modalReturnSave=function(){if(winOpen){_modalReturn=winOpen;$("centerWin").style.display="none";}};
