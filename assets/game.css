@@ -2666,3 +2666,43 @@ body #hnBadge{right:6px;top:calc(302px + env(safe-area-inset-top,0px))!important
 #dualPick .winMinBtn{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
 #dualPick .dualPickBtns button{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer}
 button:not(:disabled),[role="button"],summary,select{pointer-events:auto!important;cursor:pointer}
+
+/* ===== 🚫 主線任務關掉＋👥 在線人數頂上（2027-01-01）=====
+   主線任務視窗（#questTrack）與「◆ 任務」重開鈕（#questShow）整組關閉：
+   不顯示、不留重開鈕，設定同步/完整版還原也開不回來（body 前綴壓過前面
+   #hud #questTrack:not(.hudHidden){display:block!important} 的還原規則）。
+   維修橫幅補上左欄任務窗原位，不留空洞。
+   上線人數牌（#netChip）移到畫面最上方正中央第一排：桌機/橫向的選單計時
+   與提示字往下讓一排；手機左右欄（血條/金幣/三段時間/小地圖/選單）整體
+   下移一排給人數牌，不互相擋。 */
+body #hud #questTrack:not(.hudHidden),body #hud #questTrack.hudHidden,
+body #hud #questShow:not([hidden]),body #hud #questShow[hidden]{display:none!important}
+#hud #netChip{left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ top:calc(4px + env(safe-area-inset-top,0px))!important;width:auto!important;
+ max-width:min(520px,calc(100vw - 420px))!important;z-index:14!important;text-align:center}
+#timerLine{top:calc(28px + env(safe-area-inset-top,0px))}
+#maintBanner{top:calc(100px + env(safe-area-inset-top,0px))}
+@media (max-width:760px){
+ /* 手機：人數牌獨占最上方一排，左右欄下移 24px（選單計時/提示字手機本來就不顯示） */
+ #hud #netChip{top:calc(4px + env(safe-area-inset-top,0px))!important;
+  max-width:calc(100vw - 16px)!important;font-size:10.5px;padding:2px 10px}
+ #hud #playerBars{top:calc(30px + env(safe-area-inset-top,0px))}
+ #goldChip{top:calc(66px + env(safe-area-inset-top,0px))}
+ #phaseClock{top:calc(90px + env(safe-area-inset-top,0px))}
+ #maintBanner{top:calc(118px + env(safe-area-inset-top,0px))}
+ #miniWrap{top:calc(30px + env(safe-area-inset-top,0px))}
+ #hud #mmoMenu{top:calc(116px + env(safe-area-inset-top,0px))}
+}
+@media (orientation:landscape) and (max-height:560px){
+ /* 橫向矮螢幕：人數牌頂上、選單計時/提示字下讓；左右欄維持橫向原位
+    （窄橫向同時吃到手機下移規則時，在這裡還原，避免維修橫幅壓三段時間） */
+ #hud #netChip{max-width:calc(100vw - 380px)!important}
+ #timerLine{top:calc(26px + env(safe-area-inset-top,0px))}
+ #ticker{top:calc(64px + env(safe-area-inset-top,0px));max-height:26px}
+ #hud #playerBars{top:calc(6px + env(safe-area-inset-top,0px))}
+ #goldChip{top:calc(42px + env(safe-area-inset-top,0px))}
+ #phaseClock{top:calc(64px + env(safe-area-inset-top,0px))}
+ #maintBanner{top:calc(90px + env(safe-area-inset-top,0px))}
+ #miniWrap{top:calc(6px + env(safe-area-inset-top,0px))}
+ #hud #mmoMenu{top:calc(82px + env(safe-area-inset-top,0px))}
+}
