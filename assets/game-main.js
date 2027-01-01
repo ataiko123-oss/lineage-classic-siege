@@ -1902,6 +1902,7 @@ function sanitizeSettingsSync(d){ /* 設定記錄（全部設定）同步用清�
     simpleMode:d.simpleMode===true, /* 簡約版開/關（完整版） */
     resMode:RES_MODES.indexOf(d.resMode)>=0?d.resMode:"original", /* 解析度 原本/清晰/流暢/省電 */
     screenMode:SCREEN_MODES.indexOf(d.screenMode)>=0?d.screenMode:"original", /* 畫面 原本/明亮/電影 */
+    audioPack:["d4","w","classic"].indexOf(d.audioPack)>=0?d.audioPack:"d4", /* 音樂音效揀選 暗黑哥德/天堂W史詩/經典原野 */
     updatedAt:Math.max(0,Number(d.updatedAt)||0)};}
 var pendingGoldAt=0,pendingBotGoldAt=0,pendingSaveUpdatedAt=0; /* 主存檔裡的金幣變動時間：讀回來參與合併，金幣不被舊雲端進度回溯 */
 function loadProgress(){try{
@@ -1966,7 +1967,7 @@ loadProgress();
    （音樂/音效/音量/速度/名稱/職業/血盟/面板開關）每 8 秒自動存本機、雲端約每 90 秒同步（變動排程上傳、失敗退避）；
    切到背景、離開對局、關閉/離開頁面（pagehide/beforeunload）立即存並盡快上傳雲端。 */
 var SETTINGS_KEY="lineage-siege-settings-v1";
-var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,autoMode:true,hwAccel:"off",lagGov:true,simpleMode:false,resMode:"original",screenMode:"original",updatedAt:0};
+var GAME_SETTINGS={autoAllow:true,musicOn:true,sfxOn:true,sfxVol:.20,speed:1,faction:-1,questOpen:true,barsOpen:true,autoMode:true,hwAccel:"off",lagGov:true,simpleMode:false,resMode:"original",screenMode:"original",audioPack:"d4",updatedAt:0};
 try{var _gs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
   if(_gs&&typeof _gs==="object")for(var _gk in GAME_SETTINGS)if(_gk in _gs)GAME_SETTINGS[_gk]=_gs[_gk];
   /* 舊版分開存的開關第一次納入同步：以本機現況為準播種，不覆蓋玩家已選的設定 */
@@ -1977,6 +1978,8 @@ try{var _gs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
   if(!_gs||!("simpleMode" in _gs))GAME_SETTINGS.simpleMode=!!window.__SIMPLE_MODE;
   if(!_gs||!("resMode" in _gs))GAME_SETTINGS.resMode=resMode;
   if(!_gs||!("screenMode" in _gs))GAME_SETTINGS.screenMode=screenMode;
+  if(!_gs||!("audioPack" in _gs)){var _ap0=localStorage.getItem("lineage-siege-audio-pack");
+    if(["d4","w","classic"].indexOf(_ap0)>=0)GAME_SETTINGS.audioPack=_ap0;}
 }catch(e){}
 if(pendingLocalSettings&&(pendingLocalSettings.updatedAt||0)>(GAME_SETTINGS.updatedAt||0))
   Object.assign(GAME_SETTINGS,pendingLocalSettings); /* 本機主存檔的設定較新就用它 */
@@ -2048,6 +2051,7 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
     if(typeof LAGGOV!=="undefined")GAME_SETTINGS.lagGov=!!LAGGOV.enabled;
     GAME_SETTINGS.simpleMode=(window.__simpleModePending!==undefined)?!!window.__simpleModePending:!!window.__SIMPLE_MODE; /* 切換簡約版重載前先記新值同步出去 */
     GAME_SETTINGS.resMode=resMode;GAME_SETTINGS.screenMode=screenMode;
+    if(typeof audioPack!=="undefined")GAME_SETTINGS.audioPack=audioPack;
     var qp=document.getElementById("questTrack"),bp=document.getElementById("playerBars");
     if(qp)GAME_SETTINGS.questOpen=!qp.classList.contains("hudHidden");
     if(bp)GAME_SETTINGS.barsOpen=!bp.classList.contains("hudHidden");
@@ -2061,7 +2065,8 @@ function saveSettings(){ /* 設定自動存檔：有變動才寫入本機（多�
       localStorage.setItem("lwLagGovV1",GAME_SETTINGS.lagGov?"on":"off");
       localStorage.setItem("lwSimpleModeV2",GAME_SETTINGS.simpleMode?"1":"0");
       localStorage.setItem("lwResModeV1",GAME_SETTINGS.resMode);
-      localStorage.setItem("lwScreenModeV1",GAME_SETTINGS.screenMode);}catch(e2){}
+      localStorage.setItem("lwScreenModeV1",GAME_SETTINGS.screenMode);
+      localStorage.setItem("lineage-siege-audio-pack",GAME_SETTINGS.audioPack||"d4");}catch(e2){}
     if(typeof syncSchedulePush==="function")syncSchedulePush(true); /* 設定一改立刻排程上雲端，瀏覽器那邊自動跟上 */
   }catch(e){}
 }
@@ -2077,6 +2082,7 @@ function applySyncedSettings(s2){ /* 套用本機其他分頁/雲端同步過來
   if(typeof sfxVol!=="undefined")sfxVol=clean.sfxVol;
   if(typeof sfxPersist==="function")sfxPersist();
   if(typeof sfxApplyGain==="function")sfxApplyGain();
+  if(typeof applyAudioPack==="function"&&typeof audioPack!=="undefined"&&clean.audioPack!==audioPack)applyAudioPack(clean.audioPack); /* 音樂音效揀選同步跟上 */
   speed=clean.speed;
   if(!joined&&!factionPickedByUser&&clean.faction>=0)selectedFaction=clean.faction; /* 親選血盟不被雲端同步覆蓋 */
   if(typeof setLeftPanel==="function"){
@@ -5373,8 +5379,54 @@ var musicOn=GAME_SETTINGS.musicOn!==false; /* 自動存檔的音樂設定，下�
 var musicUnlocked=false; /* 手動關閉開場（使用者手勢）後解鎖：未加入前登入畫面也依階段播野外/攻城/奪冠/奪冠後音樂 */
 var musicMode="hunt"; /* hunt=野外田野風 siege2=攻城重金屬 crown=奪冠史詩風 victory=攻城結束榮耀風 */
 var MUSIC_VOL={hunt:.66,siege2:.70,crown:.82,victory:.68}; /* 奪冠史詩風最大聲 */ /* 音樂音量大於音效（音效上限.30、預設.20） */
-var MUSIC_LABEL={hunt:"🎻 暗黑哥德野外史詩《亞丁原野》管弦重混音（固定一首・真實樂器）",siege2:"⚔️ 暗黑哥德攻城史詩《中世紀重金屬》戰鼓低頻重混音（固定一首）",crown:"👑 暗黑哥德奪冠史詩《王冠凱旋》管弦合唱重混音（固定一首・只有奪冠血盟聽得到）",victory:"🏰 暗黑哥德榮耀史詩《城牆凱旋》管弦合唱重混音（固定一首・攻城結束雙城對戰＋結算）"};
-var MUSIC_SRC={hunt:"assets/music-d4-field.mp3",siege2:"assets/music-d4-siege.mp3",crown:"assets/music-d4-crown.mp3",victory:"assets/music-d4-victory.mp3"};
+/* 🎵 音樂音效揀選（2027-01-01 線上GM揀選三套，全部真實樂器錄音＋CC0錄音音效，不用電子音）：
+   暗黑哥德（推薦預設，配暗黑畫面）／天堂W史詩（明亮史詩）／經典原野（原版田野風）。
+   每套含野外/攻城/奪冠/榮耀四段固定音樂＋戰鬥音效包＋凱旋號角＋公告男聲，設定裡點切換即試聽套用。 */
+var AUDIO_PACKS={
+ d4:{name:"暗黑哥德（推薦）",desc:"低頻戰鼓＋管弦合唱重混音、黑鋼重擊音效、低沉公告男聲",
+  music:{hunt:"assets/music-d4-field.mp3",siege2:"assets/music-d4-siege.mp3",crown:"assets/music-d4-crown.mp3",victory:"assets/music-d4-victory.mp3"},
+  label:{hunt:"🎻 暗黑哥德野外史詩《亞丁原野》管弦重混音",siege2:"⚔️ 暗黑哥德攻城史詩《中世紀重金屬》戰鼓低頻重混音",crown:"👑 暗黑哥德奪冠史詩《王冠凱旋》管弦合唱重混音（只有奪冠血盟聽得到）",victory:"🏰 暗黑哥德榮耀史詩《城牆凱旋》管弦合唱重混音"},
+  sprite:"assets/sfx-d4-sprite.mp3",fanfare:"assets/sfx-d4-fanfare.mp3",
+  voice:{siege:"assets/d4-voice-siege.mp3",crown:"assets/d4-voice-crown.mp3",gate:"assets/d4-voice-gate.mp3",settle:"assets/d4-voice-settle.mp3",next:"assets/d4-voice-next.mp3",post:"assets/d4-voice-post.mp3"}},
+ w:{name:"天堂W史詩",desc:"明亮史詩管弦、W風戰鬥音效、W公告男聲",
+  music:{hunt:"assets/music-w-field.mp3",siege2:"assets/music-w-siege.mp3",crown:"assets/music-w-crown.mp3",victory:"assets/music-w-victory.mp3"},
+  label:{hunt:"🎻 天堂W野外史詩管弦",siege2:"⚔️ 天堂W攻城史詩戰鼓",crown:"👑 天堂W奪冠史詩合唱（只有奪冠血盟聽得到）",victory:"🏰 天堂W榮耀史詩管弦合唱"},
+  sprite:"assets/sfx-w-sprite.mp3",fanfare:"assets/sfx-w-fanfare.mp3",
+  voice:{siege:"assets/w-voice-siege.mp3",crown:"assets/w-voice-crown.mp3",gate:"assets/w-voice-gate.mp3",settle:"assets/w-voice-settle.mp3",next:"assets/w-voice-next.mp3",post:"assets/w-voice-post.mp3"}},
+ classic:{name:"經典原野",desc:"原版田野風管弦、經典錄音音效、經典公告男聲",
+  music:{hunt:"assets/music-field4.mp3",siege2:"assets/music-siege3.mp3",crown:"assets/music-crown2.mp3",victory:"assets/music-victory.mp3"},
+  label:{hunt:"🌿 經典野外田野風《亞丁原野》",siege2:"⚔️ 經典攻城重金屬《中世紀重金屬》",crown:"👑 經典奪冠史詩風《王冠凱旋》（只有奪冠血盟聽得到）",victory:"🏰 經典攻城結束榮耀風《城牆凱旋》"},
+  sprite:"assets/sfx-sprite.mp3",fanfare:"assets/sfx-fanfare.mp3",
+  voice:{siege:"assets/voice-siege.mp3",crown:"assets/voice-crown.mp3",gate:"assets/voice-gate.mp3",settle:"assets/voice-settle.mp3",next:"assets/voice-next.mp3",post:"assets/voice-post.mp3"}}
+};
+var AUDIO_PACK_ORDER=["d4","w","classic"];
+var audioPack=AUDIO_PACKS[GAME_SETTINGS.audioPack]?GAME_SETTINGS.audioPack:"d4";
+try{var _ap1=localStorage.getItem("lineage-siege-audio-pack");if(AUDIO_PACKS[_ap1])audioPack=_ap1;}catch(e){}
+var MUSIC_LABEL=Object.assign({},AUDIO_PACKS[audioPack].label);
+var MUSIC_SRC=Object.assign({},AUDIO_PACKS[audioPack].music);
+function audioPackName(p){return (AUDIO_PACKS[p||audioPack]||AUDIO_PACKS.d4).name;}
+function applyAudioPack(pack,preview){ /* 切換整套音樂音效：四段音樂/戰鬥音效/號角/公告男聲一起換，立即試聽 */
+  if(!AUDIO_PACKS[pack])pack="d4";
+  audioPack=pack;GAME_SETTINGS.audioPack=pack;
+  MUSIC_SRC=Object.assign({},AUDIO_PACKS[pack].music);
+  MUSIC_LABEL=Object.assign({},AUDIO_PACKS[pack].label);
+  try{localStorage.setItem("lineage-siege-audio-pack",pack);}catch(e){}
+  Object.keys(MUS.tracks).forEach(function(m){var a=MUS.tracks[m];if(a){try{a.pause();a.removeAttribute("src");a.load();}catch(e){}}});
+  MUS.tracks={};MUS.failed={};
+  if(window.__introMusicEl){try{window.__introMusicEl.pause();}catch(e){}window.__introMusicEl=null;}
+  if(typeof SFX_REC!=="undefined"){SFX_REC=null;SFX_FANFARE=null;SFX_REC_LOADING=false;
+    if(typeof sfxInit==="function"&&sfxCtx&&typeof sfxLoadRec==="function")sfxLoadRec();}
+  if(typeof VOICE_CLIPS!=="undefined"&&VOICE_CLIPS){VOICE_CLIPS=Object.assign({},AUDIO_PACKS[pack].voice);
+    if(typeof voiceClipStop==="function")voiceClipStop();voiceClipEls={};}
+  if(typeof saveSettings==="function")saveSettings();
+  if(typeof syncSettingBtns==="function")syncSettingBtns();
+  if(musicOn&&!paused&&(MUS.wanted||musicUnlocked||joined||window.__introOpen))startMusic(); /* 立即播新套目前階段曲＝試聽 */
+  if(preview&&typeof sfxOn!=="undefined"&&sfxOn){try{var fa=new Audio(AUDIO_PACKS[pack].fanfare);
+    fa.volume=Math.min(.3,typeof sfxVol!=="undefined"?sfxVol:.2);fa.setAttribute("playsinline","");
+    var fp=fa.play();if(fp&&fp.catch)fp.catch(function(){});}catch(e){}}
+  if(typeof feed==="function")feed("🎵 音樂音效揀選："+AUDIO_PACKS[pack].name+" — "+AUDIO_PACKS[pack].desc+"（野外/攻城/奪冠/榮耀四段＋戰鬥音效＋公告男聲整套切換，已存檔同步）");
+}
+function cycleAudioPack(){applyAudioPack(AUDIO_PACK_ORDER[(AUDIO_PACK_ORDER.indexOf(audioPack)+1)%AUDIO_PACK_ORDER.length],true);}
 var MUSIC_FIXED={hunt:"hunt",siege:"siege2",crown:"crown",post:"victory",victory:"victory"};
  /* 🎵 四段固定後不再改變：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，每段就這一首；
     奪冠史詩風與攻城結束榮耀風（雙城對戰時）只有奪冠血盟聽得到，其他血盟攻城聽重金屬、攻城結束聽田野風。
@@ -5397,8 +5449,8 @@ function musTrack(mode){
   if(mode!=="siege2"&&window.__introMusicEl&&!MUS.tracks.siege2)musTrack("siege2");
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
-    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
-    if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData(mode,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
+    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode==="siege2"?("siege-"+audioPack):mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
+    if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData("siege-"+audioPack,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手登入攻城曲，不中斷 */ /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
     a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
@@ -5513,10 +5565,10 @@ function sfxLoadRec(){
   if(typeof slowNet==="function"&&slowNet()&&!sfxLoadRec._deferred){ /* 慢網路：音效包延後載，音樂與遊戲先跑；載入前用合成備援音效 */
     sfxLoadRec._deferred=true;setTimeout(sfxLoadRec,15000);return;}
   SFX_REC_LOADING=true;
-  try{fetch("assets/sfx-d4-sprite.mp3").then(function(r){return r.arrayBuffer();})
+  try{fetch(AUDIO_PACKS[audioPack].sprite).then(function(r){return r.arrayBuffer();})
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_REC=buf;}).catch(function(){SFX_REC_LOADING=false;});
-    fetch("assets/sfx-d4-fanfare.mp3").then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
+    fetch(AUDIO_PACKS[audioPack].fanfare).then(function(r){return r.arrayBuffer();}) /* 外部音效：CC0 小號凱旋號角（奪冠瞬間） */
     .then(function(ab){return sfxCtx.decodeAudioData(ab);})
     .then(function(buf){SFX_FANFARE=buf;}).catch(function(){});}catch(e){SFX_REC_LOADING=false;}
 }
@@ -5738,8 +5790,7 @@ function voicePick(){
 try{if(window.speechSynthesis){voicePick();speechSynthesis.onvoiceschanged=voicePick;}}catch(e){}
 /* 📢 公告人聲錄音檔（預錄男聲短句，assets/voice-*.mp3）：重要公告直接播錄音，
    不依賴裝置語音；沒有對應錄音的動態公告（血盟名等）才用下方裝置中文男聲唸（優先台灣男聲、無男聲壓低音調）。 */
-var VOICE_CLIPS={siege:"assets/d4-voice-siege.mp3",crown:"assets/d4-voice-crown.mp3",gate:"assets/d4-voice-gate.mp3",
-  settle:"assets/d4-voice-settle.mp3",next:"assets/d4-voice-next.mp3",post:"assets/d4-voice-post.mp3"};
+var VOICE_CLIPS=Object.assign({},AUDIO_PACKS[audioPack].voice); /* 公告男聲跟著音樂音效揀選整套切換 */
 var voiceClipEls={},voiceClipNow=null;
 function voiceClipKey(text){
   text=String(text||"");
@@ -10527,9 +10578,10 @@ if(opts.color!==undefined&&!opts.emissive&&typeof THREE!=="undefined"){
   _c.setHSL(_h.h,_h.s*.58,_h.l*.86);opts.color=_c; /* 暗黑哥德電影調色：低飽和、暗部沉穩、火光與古金跳出 */
 }
 if(typeof THREE!=="undefined"&&QUALITY.tier<=1){
-  if(opts.roughness===undefined)opts.roughness=.78; /* 暗黑哥德黑鋼與濕石材：粗糙但有方向高光 */
-  if(opts.metalness===undefined)opts.metalness=.22;
-  if(opts.map&&!opts.bumpMap){opts.bumpMap=opts.map;opts.bumpScale=.62;} /* 草地泥土石板磚牆凹凸更深，光影起伏明顯 */
+  if(opts.roughness===undefined)opts.roughness=.72; /* 建模優化：黑鋼/濕石材方向高光更立體、暗部不糊 */
+  if(opts.metalness===undefined)opts.metalness=.26;
+  if(opts.envMapIntensity===undefined)opts.envMapIntensity=.55;
+  if(opts.map&&!opts.bumpMap){opts.bumpMap=opts.map;opts.bumpScale=.5;} /* 草地泥土石板磚牆凹凸更深，光影起伏明顯 */
   return new THREE.MeshStandardMaterial(opts);
 }
 return new THREE.MeshLambertMaterial(opts);
@@ -10568,20 +10620,20 @@ function geo3(name){
 if(GEO3[name])return GEO3[name];
 var g=null;
 if(name==="box")g=new THREE.BoxGeometry(1,1,1);
-else if(name==="sph")g=new THREE.SphereGeometry(0.5,10,8);
-else if(name==="cyl")g=new THREE.CylinderGeometry(0.5,0.5,1,10);
+else if(name==="sph")g=new THREE.SphereGeometry(0.5,QUALITY.tier===0?16:QUALITY.tier===1?12:10,QUALITY.tier===0?12:QUALITY.tier===1?9:8); /* 建模優化：頭/肩甲/寶石曲面平滑不稜角，低畫質維持原面數不LAG */
+else if(name==="cyl")g=new THREE.CylinderGeometry(0.5,0.5,1,QUALITY.tier<=1?14:10);
 else if(name==="cyl6")g=new THREE.CylinderGeometry(0.5,0.5,1,6);
-else if(name==="cone")g=new THREE.ConeGeometry(0.5,1,10);
+else if(name==="cone")g=new THREE.ConeGeometry(0.5,1,QUALITY.tier<=1?14:10);
 else if(name==="cone4")g=new THREE.ConeGeometry(0.5,1,4);
-else if(name==="torus")g=new THREE.TorusGeometry(0.5,0.09,6,18);
+else if(name==="torus")g=new THREE.TorusGeometry(0.5,0.09,QUALITY.tier<=1?8:6,QUALITY.tier<=1?24:18);
 GEO3[name]=g;return g;
 }
 function bx(b,hex,w,h,d,x,y,z,rx,ry,rz){b.add(geo3("box"),hex,x,y,z,rx,ry,rz,w,h,d);}
 function sp(b,hex,w,h,d,x,y,z,rx,ry,rz){b.add(geo3("sph"),hex,x,y,z,rx,ry,rz,w,h,d);}
 function cy(b,hex,r1,r2,h,x,y,z,rx,ry,rz,seg){
-var g=new THREE.CylinderGeometry(r1,r2,h,seg||10);b.add(g,hex,x,y,z,rx,ry,rz);g.dispose();}
+var g=new THREE.CylinderGeometry(r1,r2,h,seg||(QUALITY.tier<=1?14:10));b.add(g,hex,x,y,z,rx,ry,rz);g.dispose();}
 function cn(b,hex,r,h,x,y,z,rx,ry,rz,seg){
-var g=new THREE.ConeGeometry(r,h,seg||10);b.add(g,hex,x,y,z,rx,ry,rz);g.dispose();}
+var g=new THREE.ConeGeometry(r,h,seg||(QUALITY.tier<=1?14:10));b.add(g,hex,x,y,z,rx,ry,rz);g.dispose();}
 
 function softTex3(){ /* 柔邊圓點貼圖：粒子/火光/光暈 */
 var cv=document.createElement("canvas");cv.width=cv.height=64;
@@ -10619,7 +10671,7 @@ var robe=(cls==="mage");
 [legL,legR].forEach(function(leg,i){
 var pant=cls==="knight"||cls==="prince"?0x39434f:cls==="rogue"?0x171a20:cls==="elf"?0x24382e:0x1d2738;
 if(robe){cy(leg,0x162033,.58,.86,5.4,0,-2.6,0);bx(leg,gold,.18,4.8,.18,0,-2.6,.72);} /* 午夜藍法袍＋金線 */
-else{bx(leg,pant,.86,4.6,.94,0,-2.5,0);bx(leg,darkSteel,.94,1.15,1.02,0,-3.9,.04);bx(leg,gold,.96,.18,1.04,0,-3.28,.05);bx(leg,0x241812,.98,.78,1.55,0,-5.0,.25);} /* 修長腿＋黑鋼脛甲＋戰靴 */
+else{bx(leg,pant,.86,4.6,.94,0,-2.5,0);sp(leg,steel,.78,.85,.5,0,-2.9,.52);bx(leg,gold,.8,.16,.2,0,-2.35,.55); /* 膝甲＋金邊：腿部建模層次 */bx(leg,darkSteel,.94,1.15,1.02,0,-3.9,.04);bx(leg,gold,.96,.18,1.04,0,-3.28,.05);bx(leg,0x241812,.98,.78,1.55,0,-5.0,.25);} /* 修長腿＋黑鋼脛甲＋戰靴 */
 });
 /* 軀幹 */
 if(robe){cy(body,0x1b2942,1.42,2.2,4.9,0,7.1,0,0,0,0,12);bx(body,0x0d1320,2.35,3.9,.28,0,7.45,1.28);bx(body,gold,.34,3.7,.3,0,7.4,1.48);bx(body,gold,1.7,.28,.3,0,8.95,1.42);} /* 午夜藍黑金法袍 */
@@ -10692,7 +10744,7 @@ sp(body,0xc9a227,.5,.5,.5,0,12.85,-.3); /* 兜帽小星飾 */
 /* 手臂（肩部為原點）＋武器 */
 function armBase(arm,sleeve){
 bx(arm,sleeve,.92,3.3,.98,0,-1.75,0);
-bx(arm,darkSteel,1.02,1.25,1.06,0,-2.85,.05);bx(arm,gold,1.08,.22,1.12,0,-3.38,.05); /* 黑鋼護腕＋金邊 */
+sp(arm,steel,.8,.8,.55,0,-2.05,-.42); /* 肘甲 */bx(arm,darkSteel,1.02,1.25,1.06,0,-2.85,.05);bx(arm,gold,1.08,.22,1.12,0,-3.38,.05); /* 黑鋼護腕＋金邊 */
 sp(arm,skin,.92,.92,.92,0,-3.55,.1);
 }
 var sleeve=cls==="knight"||cls==="prince"?steel:cls==="rogue"?0x3a2a52:
@@ -10749,7 +10801,7 @@ _playerGlowTex=new THREE.CanvasTexture(cv);return _playerGlowTex;
 }
 function makeCharRig(cls,faction,king){
 var g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-var mat=new MAT3({vertexColors:true});if(mat.roughness!==undefined){mat.roughness=.78;mat.metalness=.06;} /* 陰冷霧面質感 */
+var mat=new MAT3({vertexColors:true});if(mat.roughness!==undefined){mat.roughness=.66;mat.metalness=.18;} /* 角色黑鋼甲金屬光澤，建模立體感 */
 var glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
 var geos=charGeos(cls,faction,king);
 var body=new THREE.Mesh(geos.body,mat);body.castShadow=true;inner.add(body);
@@ -11014,7 +11066,7 @@ return{g:g,inner:inner,body:body,glow:glow,mat:mat,type:type,wingL:wingL,wingR:w
 function tex3(path,rx,ry){
 var t=new THREE.TextureLoader().load(path);
 t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
-t.colorSpace=THREE.SRGBColorSpace;try{t.anisotropy=Math.min(8,G3.renderer.capabilities.getMaxAnisotropy()); /* 4x過濾已清晰，省材質頻寬不LAG */ /* 8x過濾已清晰，省一半材質頻寬不耗電 */}catch(e){t.anisotropy=4;} /* 斜角地面材質清晰不糊（各向異性過濾拉滿，遠處草地石板紋理不糊成一片） */
+t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;try{t.anisotropy=Math.min(QUALITY.tier===0?16:8,G3.renderer.capabilities.getMaxAnisotropy()); /* 4x過濾已清晰，省材質頻寬不LAG */ /* 8x過濾已清晰，省一半材質頻寬不耗電 */}catch(e){t.anisotropy=4;} /* 斜角地面材質清晰不糊（各向異性過濾拉滿，遠處草地石板紋理不糊成一片） */
 return t;
 }
 function flatMesh(geo,mat,x,y,z,h){
@@ -11049,24 +11101,24 @@ cv.addEventListener("webglcontextrestored",function(){ /* 驅動恢復：重建3
 renderer.shadowMap.enabled=QUALITY.tier<=1&&!QUALITY.mobile; /* 修卡片：手機完全關陰影遍(每幀多畫一遍場景)，桌機高/中畫質保留 */ /* 真實陰影：角色/建築/樹木在地面投下影子，畫面立體落地；低畫質自動關主光陰影不LAG */
 renderer.shadowMap.type=QUALITY.tier===0?THREE.PCFSoftShadowMap:THREE.PCFShadowMap; /* 高畫質柔邊軟陰影，中低畫質用較省的PCF陰影穩幀不LAG（視覺差異小） */
 renderer.shadowMap.autoUpdate=false; /* 隔幀更新陰影省效能（見 draw3D） */
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;try{renderer.outputColorSpace=THREE.SRGBColorSpace;}catch(e){} /* 畫面優化：sRGB輸出色彩準確不灰 */ /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
 var scene=new THREE.Scene();G3.scene=scene;
 scene.background=new THREE.Color(0x39434f); /* 經典灰藍天（晝夜天氣系統即時調整） */
 scene.fog=new THREE.Fog(0x2c3036,120,380); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
 var camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,600); /* 不LAG地圖設定：只渲染鏡頭附近，遠處入霧不送GPU */ /* 遠裁切面縮小：畫面外地圖物件直接不送 GPU */G3.camera=camera;
 /* 光影：月光主光（陰影跟隨鏡頭）＋天光＋火把點光池 */
-var hemi3=new THREE.HemisphereLight(0x8b96a4,0x1a1c20,.52);scene.add(hemi3);G3.hemi=hemi3;
+var hemi3=new THREE.HemisphereLight(0x8b96a4,0x1a1c20,.58);scene.add(hemi3);G3.hemi=hemi3;
 var amb3=new THREE.AmbientLight(0x5c6672,.08);scene.add(amb3);G3.amb=amb3;
 var moon=new THREE.DirectionalLight(0xd9c6a8,3.7); /* 強主光：建築/野外明暗對比拉大 */ /* 陽光主光（真實方向光＋陰影），晝夜循環調整 */
 moon.castShadow=QUALITY.tier<=1&&!QUALITY.mobile;
-moon.shadow.mapSize.set(QUALITY.tier<=1?1024:640,QUALITY.tier<=1?1024:640); /* 解析度回歸正常：高/中畫質陰影圖1024 */ /* 陰影解析度提高，邊緣更清楚 */ /* 不LAG陰影圖 */ /* 陰影圖收一級不LAG */ /* 陰影圖收一級：邊緣依然清晰，GPU負擔與耗電明顯下降 */ /* 陰影更銳利逼真（低畫質自動關陰影不卡） */ /* 陰影貼圖解析度依畫質 */
+moon.shadow.mapSize.set(QUALITY.tier===0?2048:QUALITY.tier===1?1024:640,QUALITY.tier===0?2048:QUALITY.tier===1?1024:640); /* 高畫質陰影2048邊緣銳利（桌機限定，手機關陰影不LAG） */ /* 解析度回歸正常：高/中畫質陰影圖1024 */ /* 陰影解析度提高，邊緣更清楚 */ /* 不LAG陰影圖 */ /* 陰影圖收一級不LAG */ /* 陰影圖收一級：邊緣依然清晰，GPU負擔與耗電明顯下降 */ /* 陰影更銳利逼真（低畫質自動關陰影不卡） */ /* 陰影貼圖解析度依畫質 */
 moon.shadow.camera.left=-95;moon.shadow.camera.right=95;
 moon.shadow.camera.top=95;moon.shadow.camera.bottom=-95;
-moon.shadow.radius=2;
+moon.shadow.radius=3;
 moon.shadow.camera.near=10;moon.shadow.camera.far=340;
 moon.shadow.bias=-0.0004;moon.shadow.normalBias=.6; /* 消除陰影痤瘡、貼合地形 */
 scene.add(moon);scene.add(moon.target);G3.moon=moon;
-var rim3=new THREE.DirectionalLight(0x9a3434,.9); /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
+var rim3=new THREE.DirectionalLight(0x9a3434,1.05); /* 輪廓光加強：角色/建築邊緣立體分明 */ /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
 G3.torchLights=[];
 for(var tli=0;tli<(QUALITY.tier>=2?0:QUALITY.tier>=1?1:2);tli++){ /* 修進場卡住：低/省電畫質不建點光源（火焰光暈貼圖仍在）；火把點光源1盞：點光源是手機 GPU 大負擔，省下給解析度清晰度，火焰光暈貼圖仍在 */
 var pl=new THREE.PointLight(0xff9a3c,0,88,1.7); /* 火把暖光照亮建築牆面與野外地面 */ /* 火把光（強度由最近火把指派） */scene.add(pl);G3.torchLights.push(pl);
@@ -15031,6 +15083,7 @@ function syncSfxUI(){ /* 音效開關/音量兩處控制同步顯示 */
 }
 function syncSettingBtns(){
   ["musicBtn","menuMusicBtn","setMusicBtn"].forEach(function(id){var b=$(id);if(b)b.textContent=musicOn?"🎵音樂開":"🔇音樂關";});
+  var apb=$("setAudioPackBtn");if(apb)apb.textContent="🎵 音樂音效："+audioPackName()+"（點切換試聽 "+audioPackName(AUDIO_PACK_ORDER[(AUDIO_PACK_ORDER.indexOf(audioPack)+1)%AUDIO_PACK_ORDER.length])+"）";
   syncSfxUI();
   ["speedBtn","menuSpeedBtn","setSpeedBtn"].forEach(function(id){var b=$(id);if(b)b.textContent="速度 ×"+speed;});
   var rb=$("setResBtn");if(rb)rb.textContent="🔍 解析度："+resModeLabel()+"（點切換 "+
@@ -15062,7 +15115,7 @@ function cycleScreenMode(){ /* 遊戲內更改畫面：原本→明亮→電影�
 function toggleMusic(){
   musicOn=!musicOn;syncSettingBtns();autoSaveAll("設定",true); /* 設定立即生效＋自動存檔，免確認 */
   if(musicOn){musicUnlocked=true;if(running&&!paused)startMusic();}else stopMusic();
-  feed(musicOn?"🎵 音樂開啟（固定四段暗黑哥德史詩：野外管弦／攻城戰鼓／奪冠合唱／榮耀管弦，依階段自動切換；音效與人聲播報共存可調音量）":"🔇 音樂已靜音（固定四段音樂皆關閉）");
+  feed(musicOn?"🎵 音樂開啟（"+audioPackName()+"：野外／攻城／奪冠／榮耀四段依階段自動切換；音效與人聲播報共存可調音量，設定可揀選三套）":"🔇 音樂已靜音（四段音樂皆關閉）");
   renderMenuStandings();
 }
 function setSpeed(n){ /* 登入介面調速度1-5倍：立即生效＋自動上鏈紀錄＋同步在網站上（真人連線對局全線固定×1，設定保留給單機） */
@@ -15078,6 +15131,7 @@ function cycleSpeed(){setSpeed(speed>=5?1:speed+1);} /* 速度鈕循環 1→2→
 (function(){var sp=document.querySelectorAll("#speedPick button[data-speed]");
   for(var i=0;i<sp.length;i++)(function(b){b.addEventListener("click",function(){setSpeed(Number(b.getAttribute("data-speed")));});})(sp[i]);})();
 ["musicBtn","menuMusicBtn","setMusicBtn"].forEach(function(id){$(id).addEventListener("click",toggleMusic);});
+(function(){var b=$("setAudioPackBtn");if(b)b.addEventListener("click",cycleAudioPack);})(); /* 音樂音效揀選：點切換整套試聽 */
 ["sfxBtn","menuSfxBtn","setSfxBtn"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",function(){sfxToggle();if(sfxOn)sfx("swing",player?player.x:0,player?player.y:0,2);});});
 ["sfxVol","menuSfxVol","setSfxVol"].forEach(function(id){var r=$(id);if(!r)return;
   r.addEventListener("input",function(){sfxSetVol(Number(r.value)/100);});

@@ -1693,7 +1693,10 @@ function openDungeon() {
   try {
     if (window.__introMusicEl && !window.__introMusicEl.paused) window.__introMusicEl.pause();
     if (musicWanted()) {
-      if (!music) { music = new Audio("assets/music-w-field.mp3"); music.loop = true; music.volume = 0.42; }
+      var _ap = "d4"; try { _ap = localStorage.getItem("lineage-siege-audio-pack") || "d4"; } catch (e) {}
+      var _field = { d4: "assets/music-d4-field.mp3", w: "assets/music-w-field.mp3", classic: "assets/music-field4.mp3" }[_ap] || "assets/music-d4-field.mp3";
+      if (music && music.getAttribute("data-src") !== _field) { music.pause(); music = null; }
+      if (!music) { music = new Audio(_field); music.setAttribute("data-src", _field); music.loop = true; music.volume = 0.42; }
       var pr = music.play(); if (pr && pr.catch) pr.catch(function () {});
     }
   } catch (e) {}
