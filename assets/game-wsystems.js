@@ -60,11 +60,11 @@ function spendRunes(n){try{if(window.__cardRunes)return window.__cardRunes.spend
   if(typeof updateHUD==="function")updateHUD(true);return true;}catch(e){return false;}}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function achievements(){
-  var kills=0,wins=0,caps=0,level=1,unique=0,craft=0;
+  var kills=0,wins=0,caps=0,level=1,unique=0,imprintTotal=0;
   try{if(typeof myCareer!=="undefined"&&myCareer){kills=myCareer.kills||0;wins=myCareer.wins||0;caps=myCareer.captures||0;}}catch(e){}
   try{level=(typeof joined!=="undefined"&&joined&&player)?(player.level||1):((playerSave&&playerSave.level)||1);}catch(e){}
   try{if(window.LW_SYNC)unique=window.LW_SYNC.summary().unique||0;}catch(e){}
-  try{if(window.LM_CRAFT){var c=window.LM_CRAFT.get();craft=(c.weapon||0)+(c.armor||0)+(c.emblem||0);}}catch(e){}
+  IMPRINTS.forEach(function(r){imprintTotal+=st.imprint[r.key]||0;}); /* 天M製作已關閉，成就改看天W靈魂刻印 */
   return[
    {key:"kill10",name:"討伐入門",desc:"累計擊殺 10 名敵人",cur:kills,goal:10,reward:1000},
    {key:"kill100",name:"戰場老兵",desc:"累計擊殺 100 名敵人",cur:kills,goal:100,reward:5000},
@@ -73,7 +73,7 @@ function achievements(){
    {key:"lv50",name:"半百強者",desc:"角色達到 Lv.50",cur:level,goal:50,reward:5000},
    {key:"lv100",name:"巔峰君主",desc:"角色達到 Lv.100",cur:level,goal:100,reward:20000},
    {key:"collect12",name:"收藏家",desc:"變身卡／娃娃收藏 12 種",cur:unique,goal:12,reward:4000},
-   {key:"craft10",name:"名匠之路",desc:"天堂M製作合計 10 級",cur:craft,goal:10,reward:4000}
+   {key:"craft10",name:"刻印之路",desc:"天堂W靈魂刻印合計 10 級",cur:imprintTotal,goal:10,reward:4000}
   ];}
 /* ---------- 操作 ---------- */
 var panel=null,msgEl=null,bodyEl=null,goldEl=null,tab="imprint";
