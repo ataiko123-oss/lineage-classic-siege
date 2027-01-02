@@ -2521,7 +2521,7 @@ function renderSyncUI(){
       (typeof postSiege!=="undefined"&&postSiege)?"⚔️ 攻城結束後 · 雙城對戰":
       (typeof crownHolder!=="undefined"&&crownHolder>=0)?"👑 奪冠守城":
       (typeof phase!=="undefined"&&phase===2)?"⚔️ 攻城階段":"🌿 野外階段";
-    var musicTxt2=(typeof MUSIC_LABEL!=="undefined"&&typeof musicMode!=="undefined")?MUSIC_LABEL[musicMode]:"🎵 音樂";
+    var musicTxt2=(typeof currentMusicLabel==="function")?currentMusicLabel():"🎵 音樂";
     if(window.__introOpen)musicTxt2="🎬 開場音樂暗黑哥德攻城史詩《中世紀重金屬》（固定四段：野外管弦／攻城戰鼓／奪冠合唱只有奪冠隊伍聽得到／榮耀管弦，固定後不再改變）";
     gs.innerHTML="👥 上線人數：真人 "+(typeof netHumans!=="undefined"?netHumans:0)+" 人<br>"+
       "📈 記錄自動同步（不用同步碼）："+syncMsg+"<br>"+
@@ -4710,7 +4710,7 @@ function systemsDetailHtml(){
    ["🃏 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）；🔨 天M製作已關閉（入口、J鍵與製作加成停用）；血盟攻城、世界王、狩獵場照常。"],
    ["⚔️ 天堂W系統","靈魂刻印六系（火攻／水命／風速暴／地防／光攻命／暗暴攻，各Lv.10，升級耗刻印石×1＋金幣500×目標等級；刻印石300金幣或3符元製作）＋坐騎收藏六隻（一般～神話，金幣或符元購買、收藏每隻攻命+0.5%、騎乘再加攻命移速）＋血盟捐獻技能（100金幣=1點、100點升1級上限Lv.10、每級攻命+1%）＋討伐成就八項與每日補給（金幣+500、藥水+20）。右上選單⚔️W系統小按鈕直接按或X鍵開啟，全部永久收藏跨輪保留、加成實際套用到攻擊／生命／防禦／暴擊／移速。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場；🗣️玩家與電腦隨機講話（依打怪/攻城/守城/雙城/村莊/低血/職業/天氣情境，頭上泡泡、隊友接話、敵盟嗆聲，地牢隊友與五敵也會講）。"],
-   ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
+   ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；<b>🩸 兩城攻城用嗜血音效</b>：攻城與雙城對戰心跳戰鼓・戰吼吶喊・刀劍交擊・撞城門繞著玩家環繞響起，雙城對戰北城南城兩邊全員聽戰鼓重金屬（最後一分鐘心跳加速），攻擊音效加低沉斬擊嗜血層；<b>🎧 攻擊和音效用環繞立體聲</b>：HRTF 3D 定位分前後左右、距離越遠越小聲越悶、雷與範圍魔法聲源抬高，戴耳機聽得出敵人從哪邊打來。刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG・光影・流暢","🌗光影加強：太陽/月亮隨晝夜移動方向、黃昏長影、夜晚火把與玩家暖光更亮、角色腳下接觸影（手機無陰影遍也立體）、輪廓光與曝光平滑過渡；🌊流暢度：幀率節拍對齊不抖、鏡頭指數平滑、手機模擬跟著畫面走不頓挫（太重自動降20Hz）、陰影更新更密不跳格。解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
    ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · G變身卡系統 · J天M製作已關閉 · X天堂W系統 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
@@ -5328,7 +5328,9 @@ function labelScale(){return clamp(.62/zoomF(),1.2,2.35);} /* 遠景下名牌/�
 var ptQueue=[],ptBusy=false,ptLastKind="",ptLastAt=0;
 var PT_MUSIC={hunt:"♪ 暗黑哥德野外史詩《亞丁原野》重混音（固定一首，不再改變）",next:"♪ 暗黑哥德野外史詩《亞丁原野》重混音（固定一首，不再改變）",
  siege:"♪ 暗黑哥德攻城史詩《中世紀重金屬》重混音（固定一首，不再改變）",crown:"♪ 暗黑哥德奪冠史詩《王冠凱旋》重混音（固定一首，只有奪冠隊伍聽得到）",post:"♪ 暗黑哥德榮耀史詩《城牆凱旋》重混音（固定一首）",settle:"♪ 暗黑哥德榮耀史詩《城牆凱旋》重混音（固定一首，結算）"};
-function ptMusicLabel(kind){ /* 顯示隨機選到的實際曲目 */
+function ptMusicLabel(kind){ /* 顯示目前實際曲目；兩城攻城（雙城對戰）全員嗜血音效 */
+  if(typeof postSiege!=="undefined"&&postSiege&&kind!=="settle")
+    return "🩸 兩城攻城嗜血音效："+(MUSIC_LABEL.siege2||"攻城戰鼓重金屬")+"＋心跳戰鼓・吶喊・刀劍環繞立體聲（北城南城兩邊全員）";
   if(kind==="crown"&&typeof isChampionTeam==="function"&&!isChampionTeam())
     return (typeof postSiege!=="undefined"&&postSiege)?"♪ 暗黑哥德野外史詩《亞丁原野》重混音（攻城結束雙城對戰；暗黑哥德榮耀史詩《城牆凱旋》只有奪冠隊伍聽得到）":"♪ 暗黑哥德攻城史詩《中世紀重金屬》重混音（暗黑哥德奪冠史詩只有奪冠隊伍聽得到）";
   return "♪ "+(MUSIC_LABEL[musicMode]||PT_MUSIC[kind]||"音樂播放中");
@@ -5429,7 +5431,7 @@ function applyAudioPack(pack,preview){ /* 切換整套音樂音效：四段音�
 function cycleAudioPack(){applyAudioPack(AUDIO_PACK_ORDER[(AUDIO_PACK_ORDER.indexOf(audioPack)+1)%AUDIO_PACK_ORDER.length],true);}
 var MUSIC_FIXED={hunt:"hunt",siege:"siege2",crown:"crown",post:"victory",victory:"victory"};
  /* 🎵 四段固定後不再改變：野外田野風／攻城重金屬／奪冠隊伍史詩風／攻城結束榮耀風，每段就這一首；
-    奪冠史詩風與攻城結束榮耀風（雙城對戰時）只有奪冠血盟聽得到，其他血盟攻城聽重金屬、攻城結束聽田野風。
+    奪冠史詩風只有奪冠血盟聽得到；🩸兩城攻城（雙城對戰）用嗜血音效，兩邊全員聽攻城戰鼓重金屬＋嗜血環繞層。
     只串流正在播的那首，不預載其他首搶頻寬。 */
 var lastFieldMusicMatch=0;
 var musicKind="hunt"; /* 目前階段：hunt野外／siege攻城／crown奪冠／post攻城結束，依階段切固定曲 */
@@ -5512,12 +5514,14 @@ function isChampionTeam(){ /* 奪冠的隊伍：持冠血盟，或結算時的�
   return crownHolder>=0&&player.faction===crownHolder;
 }
 function phaseMusicMode(){ /* 🎵 固定四段判定：野外打怪=田野風、攻城=重金屬、奪冠持冠守城=史詩風（只有奪冠隊伍）、
-   攻城結束（雙城對戰＋結算）=榮耀風《城牆凱旋》（雙城對戰時只有奪冠隊伍，結算全員） */
+   雙城對戰=🩸嗜血音效（兩邊全員戰鼓重金屬＋心跳吶喊刀劍環繞）、結算=榮耀風《城牆凱旋》全員 */
   if(matchState==="settlement")return isChampionTeam()?"post":"victory"; /* 結算：全員榮耀風《城牆凱旋》收尾 */
-  if(postSiege)return isChampionTeam()?"post":"hunt"; /* 攻城結束雙城對戰：奪冠血盟榮耀風，其他血盟野外田野風 */
+  if(postSiege)return "siege"; /* 🩸 兩城攻城用嗜血音效：雙城對戰北城南城兩邊全員聽攻城戰鼓重金屬＋嗜血音效層（心跳戰鼓/吶喊/刀劍環繞），不再分奪冠榮耀/其他野外 */
   if(crownHolder>=0)return isChampionTeam()?"crown":"siege";
   return phase===1?"hunt":"siege";
 }
+function currentMusicLabel(){var base=(typeof MUSIC_LABEL!=="undefined"&&MUSIC_LABEL[musicMode])||"🎵 音樂";
+  return (typeof postSiege!=="undefined"&&postSiege)?"🩸 兩城攻城嗜血音效（戰鼓重金屬＋心跳・吶喊・刀劍環繞立體聲，兩邊全員）":base;}
 function syncPhaseMusic(){setMusicMode(phaseMusicMode());} /* 所有階段切換都呼叫：自動切對音樂 */
 setInterval(function(){ /* 音樂看門狗（哪個網路開啟都有音樂）：被自動播放擋下、載入卡住、切窗回來停掉，自動恢復同一首固定曲，不用重開頁面 */
   if(!musicOn||paused||document.hidden||(!joined&&!musicUnlocked&&!window.__introOpen))return;
@@ -5583,6 +5587,7 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
     comp.threshold.value=-26;comp.knee.value=30;comp.ratio.value=12;comp.attack.value=.004;comp.release.value=.24;
     var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=7600;soft.Q=.35; /* 暗黑哥德金屬刃口與魔法尾音清楚、不刺耳 */
     sfxMaster.connect(soft);soft.connect(comp);comp.connect(sfxCtx.destination);
+    sfxListenerInit(); /* 🎧 環繞立體聲聆聽者：玩家位置為中心，面朝北方（前方=-Z） */
     /* 天堂W大廳殘響：音效送入程式合成殘響，刀劍魔法更有空間感 */
     try{var _vl=Math.floor(sfxCtx.sampleRate*.9) /* 音效殘響縮短省 CPU 不卡頓 */,_vir=sfxCtx.createBuffer(2,_vl,sfxCtx.sampleRate);
       for(var _ch=0;_ch<2;_ch++){var _vd=_vir.getChannelData(_ch);
@@ -5607,7 +5612,7 @@ function sfxSetVol(v){sfxVol=clamp(v,0,.30); /* 音效小於音樂聲 */if(sfxVo
   if(typeof syncSfxUI==="function")syncSfxUI();}
 function sfxToggle(){sfxOn=!sfxOn;sfxPersist();if(sfxOn)sfxInit();else{voiceClipStop();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();
-  feed(sfxOn?"🔊 暗黑哥德重擊音效開啟（黑鋼刀劍／破門低頻／弓箭／魔法火焰冰雷／金幣＋號角合唱吶喊人聲＋中文播報，與史詩管弦音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
+  feed(sfxOn?"🔊 暗黑哥德重擊音效開啟（🎧 攻擊和音效環繞立體聲：前後左右定位＋距離悶音；🩸 兩城攻城嗜血音效：心跳戰鼓・吶喊・刀劍環繞；黑鋼刀劍／破門低頻／弓箭／魔法火焰冰雷／金幣＋號角合唱吶喊人聲＋中文播報，與史詩管弦音樂共存，音量可調）":"🔇 音效與人聲播報已關閉（音樂照常播放）");}
 document.addEventListener("pointerdown",function(){ /* 自動允許：首次觸碰即解鎖音樂/音效＋防熄屏，不用另外確認（開場動畫仍須手動按關閉） */
   musicUnlocked=true;sfxInit();voicePreload();if(musicOn&&!paused)startMusic();autoAllowWakeLock();});
 document.addEventListener("keydown",function(){musicUnlocked=true;sfxInit();if(musicOn&&!paused)startMusic();});
@@ -5625,7 +5630,7 @@ window.__startIntroMusic=function(){
 /* 修登入卡住：開頁不先載音樂檔搶頻寬（自動播放會被擋）；第一次觸碰/按進入遊戲即播放 */
 var SFX_THROTTLE={swing:175,dagger:165,hit:140,crit:240,bow:175,arrowHit:165,boltCast:240,magicHit:210, /* 攻速兩倍：同類音效節流拉長一點，30人混戰音效不疊爆不吃效能 */
   fire:420,ice:420,thunder:520,heal:650,buff:800,hurt:800,death:420,gateHit:280,gateBreak:1400,
-  crown:1500,levelup:900,loot:500,stealth:650,poison:650,shield:360,warcry:1000,aoe:520}; /* 柔和不吵：同類音效間隔拉長，30人混戰不疊爆 */
+  crown:1500,levelup:900,loot:500,stealth:650,poison:650,shield:360,warcry:1000,aoe:520,blood:650}; /* blood=兩城攻城嗜血心跳戰鼓 */ /* 柔和不吵：同類音效間隔拉長，30人混戰不疊爆 */
 /* ---- 取樣式合成引擎：物理建模渲染成緩衝（金屬模態共振／撥弦／木頭／號角／人聲共振峰），
    聽感接近真實錄音，沒有電子振盪器嗶嗶音；只在首次解鎖時渲染一次，播放零運算 ---- */
 var SFX_BUF={};
@@ -5760,7 +5765,7 @@ function sfxChoir(){ /* 奪冠合唱層（音樂引擎定時呼叫）：只在�
     var b=SFX_BUF[it[0]];if(!b)return;
     var src=sfxCtx.createBufferSource();src.buffer=b;src.playbackRate.value=it[3];
     var gn=sfxCtx.createGain();gn.gain.value=it[1];
-    src.connect(gn);gn.connect(sfxMaster);if(sfxVerbSend)gn.connect(sfxVerbSend);
+    src.connect(gn);gn.connect(sfxSurroundBus(it[0]==="choir"?-430:430,-310,530,.5)); /* 🎧 合唱左右環繞寬聲場 */
     src.start(sfxCtx.currentTime+it[2]);
   });
 }
@@ -5853,20 +5858,83 @@ function voiceSay(text,force){
   if(_clip&&voicePlayClip(_clip,text))return; /* 有預錄公告男聲就播錄音檔，載不到自動改男聲唸 */
   voiceSpeakTTS(text,force);
 }
+/* ===== 🎧 環繞立體聲引擎：攻擊和音效全部走 HRTF 3D 定位 =====
+   聆聽者＝玩家，面朝北方：北邊的聲音在前方、南邊在後方、東邊在右、西邊在左，
+   距離越遠音量越小＋高頻被悶掉（距離悶音），再送石城大廳殘響。
+   一次音效只建一個環繞匯流排（所有圖層共用），比舊版每層一個左右聲道節點更省；
+   防LAG L2 以上自動降為等功率環繞（equalpower）省 CPU，方向感照常。 */
+function sfxListenerInit(){
+  try{var L=sfxCtx&&sfxCtx.listener;if(!L)return;
+    if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0;
+      L.forwardX.value=0;L.forwardY.value=0;L.forwardZ.value=-1;
+      L.upX.value=0;L.upY.value=1;L.upZ.value=0;}
+    else if(L.setPosition){L.setPosition(0,0,0);L.setOrientation(0,0,-1,0,1,0);}
+  }catch(e){}
+}
+function sfxSurroundBus(dx,dy,d,elev){ /* 回傳輸入節點：圖層接進來就自動環繞定位＋距離悶音＋殘響 */
+  var bus=sfxCtx.createGain();bus.gain.value=1;
+  var lp=sfxCtx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.4;
+  lp.frequency.value=Math.max(1700,7600-Math.min(760,d||0)*7.4); /* 遠處戰鬥悶在牆後、近處刀劍清脆 */
+  bus.connect(lp);
+  var outNode=lp;
+  try{
+    if(sfxCtx.createPanner){
+      var pn=sfxCtx.createPanner();
+      pn.panningModel=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)?"equalpower":"HRTF";
+      pn.distanceModel="inverse";pn.refDistance=10;pn.maxDistance=100;pn.rolloffFactor=0; /* 音量已手動距離衰減，Panner 只做前後左右方向 */
+      var r=1.1+Math.min(760,d||0)/760*1.6,dd=Math.max(1,d||0);
+      var px=(dx||0)/dd*r,pz=(dy||0)/dd*r,py=elev||0; /* 北=前方(-Z) 南=後方(+Z) 東=右(+X) 西=左(-X) */
+      if(pn.positionX){pn.positionX.value=px;pn.positionY.value=py;pn.positionZ.value=pz;}
+      else if(pn.setPosition)pn.setPosition(px,py,pz);
+      lp.connect(pn);outNode=pn;
+    }else if(sfxCtx.createStereoPanner){ /* 舊瀏覽器備援：左右聲道 */
+      var sp=sfxCtx.createStereoPanner();sp.pan.value=Math.max(-.9,Math.min(.9,(dx||0)/620));
+      lp.connect(sp);outNode=sp;
+    }
+  }catch(e){}
+  outNode.connect(sfxMaster);if(sfxVerbSend)outNode.connect(sfxVerbSend);
+  return bus;
+}
+/* ===== 🩸 兩城攻城嗜血音效層 =====
+   攻城階段（打北城＋南城）與雙城對戰都啟動：心跳戰鼓、戰吼吶喊、刀劍交擊、撞城門
+   輪流從玩家前→右→後→左環繞響起，像整座戰場圍著你廝殺；雙城對戰每拍都響、
+   最後一分鐘對側心跳加速。音量走音效總音量、永遠小於音樂，混戰發聲上限照常節流不吵不LAG。 */
+var BLOOD={n:0,ang:-1.2};
+function bloodSiegeActive(){return typeof phase!=="undefined"&&phase===2&&(typeof matchState==="undefined"||matchState!=="settlement");}
+function bloodlustTick(){
+  if(!joined||!player||!sfxOn||sfxVol<=0||!sfxCtx||document.hidden||paused)return;
+  if(!bloodSiegeActive())return;
+  var dual=(typeof postSiege!=="undefined"&&postSiege);
+  BLOOD.n++;
+  if(!dual&&BLOOD.n%2)return; /* 一般攻城隔拍響、雙城對戰每拍響（更嗜血） */
+  var seq=dual?["blood","warcry","blood","crit","blood","gateHit","blood","hit"]
+              :["blood","warcry","blood","gateHit"];
+  var kind=seq[BLOOD.n%seq.length];
+  BLOOD.ang+=2.35; /* 聲源繞著玩家旋轉：前方→右後→左前→後方…環繞立體聲 */
+  var dist=300,x=player.x+Math.cos(BLOOD.ang)*dist,y=player.y+Math.sin(BLOOD.ang)*dist;
+  var finalMin=dual&&typeof timeLeft!=="undefined"&&timeLeft<=60;
+  sfx(kind,x,y,finalMin?1.2:.95);
+  if(finalMin&&kind==="blood")setTimeout(function(){ /* 最後一分鐘：對側再補一記心跳，心跳加速 */
+    if(bloodSiegeActive()&&player)sfx("blood",player.x-Math.cos(BLOOD.ang)*260,player.y-Math.sin(BLOOD.ang)*260,.8);},280);
+}
+setInterval(bloodlustTick,1150);
 function sfx(kind,x,y,boost){
   if(!sfxOn||sfxVol<=0||!sfxCtx||document.hidden)return;
   var now=performance.now(),th=SFX_THROTTLE[kind]||120;
   if(now-(sfxLast[kind]||0)<th)return; /* 同類節流：混戰不疊爆 */
-  var g,pan=0;
-  if(boost>=2)g=.55; /* 奪冠/轉生等全場事件：全圖都聽得到但柔和不大聲 */
+  var g,dx=0,dy=-140,d=140; /* 預設正前方：全場事件沒玩家位置時也環繞定位在前方 */
+  var ATK={swing:1,dagger:1,hit:1,crit:1,bow:1,arrowHit:1,boltCast:1,magicHit:1,fire:1,ice:1,thunder:1,hurt:1,death:1,gateHit:1,gateBreak:1,aoe:1,shield:1,poison:1};
+  var blood=bloodSiegeActive(); /* 🩸 兩城攻城中：攻擊音效加嗜血層 */
+  if(boost>=2){g=.55; /* 奪冠/轉生等全場事件：全圖都聽得到但柔和不大聲，方向照事件位置環繞 */
+    if(joined&&player){dx=x-player.x;dy=y-player.y;d=Math.sqrt(dx*dx+dy*dy);}}
   else{
     if(!joined||!player)return;
-    var dx=x-player.x,dy=y-player.y,d=Math.sqrt(dx*dx+dy*dy);
+    dx=x-player.x;dy=y-player.y;d=Math.sqrt(dx*dx+dy*dy);
     if(d>((typeof LAGGOV!=="undefined"&&LAGGOV.level>=3)?420:760))return; /* 距離衰減：只聽附近戰鬥，防LAG L3半徑再收斂省音訊運算 */
     g=Math.pow(1-d/760,1.5)*(boost||1)*.72; /* 整體柔化係數 */
+    if(blood&&ATK[kind])g*=1.12; /* 🩸 嗜血：兩城攻城攻擊更兇一點（仍小於音樂） */
     if(g<.03)return;
-    if(g>.8)g=.8;
-    pan=Math.max(-.8,Math.min(.8,dx/750)); /* 左右聲道定位 */
+    if(g>.85)g=.85;
   }
   while(sfxVoiceExp.length&&sfxVoiceExp[0]<=now)sfxVoiceExp.shift(); /* 發聲到期原地清理，不用 setTimeout 堆計時器 */
   if(sfxVoiceExp.length>=Math.max(2,5-(typeof LAGGOV!=="undefined"?LAGGOV.level:0)))return; /* 🚦防LAG：音效同時發聲上限降低 */ /* 同時發聲上限6：30人混戰也不吵、不吃效能 */
@@ -5874,11 +5942,9 @@ function sfx(kind,x,y,boost){
   if(!SFX_BUF._done)sfxBuildSamples(); /* 後臺空閒分片渲染，不在戰鬥當下同步渲染取樣 */
   if(!SFX_REC&&!SFX_REC_LOADING)window.__idleRun(function(){try{sfxLoadRec();}catch(e){}},8000,0,"sfx-rec");
   var t0=sfxCtx.currentTime;
-  function out(node){ /* 接主音量＋殘響＋左右定位 */
-    if(sfxCtx.createStereoPanner&&pan){var pn=sfxCtx.createStereoPanner();pn.pan.value=pan;
-      node.connect(pn);pn.connect(sfxMaster);if(sfxVerbSend)pn.connect(sfxVerbSend);}
-    else{node.connect(sfxMaster);if(sfxVerbSend)node.connect(sfxVerbSend);}
-  }
+  var elev=(kind==="thunder"||kind==="aoe"||kind==="crown"||kind==="levelup"||kind==="buff")?.45:(kind==="heal"?.25:0); /* 雷/範圍/奪冠聲源抬高，環繞有上下感 */
+  var bus=sfxSurroundBus(dx,dy,boost>=2?Math.min(d,420):d,elev); /* 🎧 一次音效一個環繞匯流排：前後左右＋距離悶音＋殘響 */
+  function out(node){node.connect(bus);}
   function buf(name,vol,delay,rate){ /* 播放取樣緩衝（金屬/木頭/撥弦/號角/人聲） */
     var b=SFX_BUF[name];if(!b)return;
     var src=sfxCtx.createBufferSource();src.buffer=b;
@@ -5943,6 +6009,14 @@ function sfx(kind,x,y,boost){
     case "aoe":rec("fire2",.5,0,.82);noise(.55,"lowpass",1250,125,.65);buf("gateWood",.5,0,.8);break;
     case "ui":if(!rec("gem",.65))rec("coin",.5);break; /* 圖示切換點擊：外部錄音寶石清鳴 */
     case "loot":rec("coin",.8);rec("gem",.6,.07);rec("ring",.45,.16,1.15);break; /* 掉寶：CC0 金幣＋寶石＋鈴鳴錄音 */
+    case "blood": /* 🩸 嗜血心跳戰鼓：低沉大鼓雙擊（咚、咚）＋斬擊悶響，兩城攻城環繞層專用 */
+      buf("gateWood",.95,0,.55);noise(.32,"lowpass",170,55,.85);rec("chop",.3,.02,.6);
+      buf("gateWood",.6,.19,.5);noise(.24,"lowpass",150,50,.55,.19);break;
+  }
+  if(blood&&ATK[kind]){ /* 🩸 兩城攻城嗜血加層：每次攻擊多一記低沉斬肉悶響，暴擊/受傷/陣亡再疊悶哼，破門/範圍再疊低頻轟鳴 */
+    rec("chop",.32,.015,.68);
+    if(kind==="crit"||kind==="death"||kind==="hurt")buf("grunt",.3,.03,.82);
+    if(kind==="gateHit"||kind==="gateBreak"||kind==="aoe")noise(.35,"lowpass",320,70,.45,.02);
   }
 }
 
@@ -8317,7 +8391,7 @@ else if(phase===2&&u.objTarget&&u.objTarget.alive&&dist(u,u.objTarget)<=c.range+
    打怪3分鐘（野外音樂）→一般攻城3分鐘／大攻城5分鐘（攻城音樂、三個門各兩名弓箭手）→攻城結束後3分鐘：
    攻城結束後兩城互相打、其他血盟自由加入北城／南城陣營，奪城血盟兩城各八名弓手、十名步兵警衛（內城四名、外城六名）守城
    （騎士/妖精/魔法師各二名，自動打靠近的怪物與敵人，陣亡12秒後重新僱傭歸隊維持六名），皇冠鎖定不再易主。
-   奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂（phaseMusicMode 已判定）。
+   🩸兩城攻城嗜血音效兩邊全員聽（phaseMusicMode 已判定）。
    不LAG：傭兵索敵0.25秒錯峰降頻、只掃20名單位、特效走既有粒子上限，不每幀重建陣列。 */
 var MERC_MAX=10,MERC_COST=200; /* 奪城隊伍可以雇十名傭兵跟在身上：每名200金幣、上限十名 */
 var MERC_CLASSES=["knight","knight","knight","elf","elf","elf","mage","mage","rogue","rogue"];
@@ -8824,11 +8898,11 @@ function startPostSiegePhase(){ /* 攻城結束（一般3分鐘／大攻城5分�
   startDualWar();
   announce("⚔️ 攻城結束！雙城對戰 3 分鐘 · 互相搶王冠",
     "⚔️ 15 對 15：北城·亞丁城（"+dualSideNames(0)+"）對南城·艾爾摩城（"+dualSideNames(1)+"），玩家替代電腦維持每邊15人！雙方在自己主城重生與傳飛，破對方外城門→內城門→打破守護塔，王冠掉地上撿起抱回自己主城王座獲勝",true);
-  feed("⚔️ 雙城對戰開始：北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。選陣營固定 15 對 15（每邊三盟、真人進場替代電腦位、換邊時玩家血盟替代一支全電腦血盟維持 15 對 15，真人點左下陣營鈕換邊）；兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，城門關閉要打破才能進；雙城互相搶王冠：打破對方守護塔王冠掉地上可以撿，撿起抱回自己主城王座獲勝，守方撿回自己王冠守護塔半血重建，抱冠者陣亡王冠掉原地、不能傳飛；雙方重生和傳飛都在自己主城，時間到比比分；擊殺敵邊 +10 分；🎵 攻城結束榮耀風《城牆凱旋》只有奪冠血盟聽得到，其他血盟聽野外音樂");
+  feed("⚔️ 雙城對戰開始：北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）；南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"）。選陣營固定 15 對 15（每邊三盟、真人進場替代電腦位、換邊時玩家血盟替代一支全電腦血盟維持 15 對 15，真人點左下陣營鈕換邊）；兩城城牆上各有八名弓手、城內各有十名步兵警衛（內城四名、外城六名）會打人、失敗的一方會被步兵警衛出城追殺，城門關閉要打破才能進；雙城互相搶王冠：打破對方守護塔王冠掉地上可以撿，撿起抱回自己主城王座獲勝，守方撿回自己王冠守護塔半血重建，抱冠者陣亡王冠掉原地、不能傳飛；雙方重生和傳飛都在自己主城，時間到比比分；擊殺敵邊 +10 分；🩸 兩城攻城用嗜血音效：兩邊全員聽攻城戰鼓重金屬＋心跳戰鼓・吶喊・刀劍環繞層，🎧 攻擊和音效環繞立體聲（前後左右都聽得出方向，戴耳機最有感）");
   if(player&&joined)feed("🛡️ 你在"+(dualSideOf(player.faction)===0?"北城":"南城")+"陣營：盟友 "+dualSideNames(dualSideOf(player.faction))+"，目標攻打"+dualCastleName(1-dualSideOf(player.faction))+"！"+
     (player.faction===DUAL.north||player.faction===DUAL.south?"你是城主，守自己的城。":"想換邊點左下「加入北城／加入南城」自由加入另一陣營（全盟一起換）。")+"陣亡重生與回捲傳飛都在自己主城王座大廳滿血");
   addBlock("攻城結束後雙城對戰",(bigSiegeTriggered?"大攻城五分鐘":"一般攻城三分鐘")+"結束，進入雙城對戰3分鐘｜北城亞丁城 "+dualSideCount(0)+" 人（"+dualSideNames(0)+"）對南城艾爾摩城 "+dualSideCount(1)+" 人（"+dualSideNames(1)+"），其他血盟自由加入陣營",false);
-  syncPhaseMusic(); /* 奪冠血盟→攻城結束榮耀風《城牆凱旋》、其他→野外音樂（四段固定不變） */
+  syncPhaseMusic(); /* 🩸 兩城攻城嗜血音效：雙城對戰兩邊全員切攻城戰鼓重金屬＋嗜血環繞層 */
   playTransition("post","⚔️ 攻城結束 · 雙城對戰3分鐘",
     "北城亞丁城（"+dualSideNames(0)+"）對南城艾爾摩城（"+dualSideNames(1)+"）— 破城門、打守護塔、搶王冠抱回自己主城！","⚔️");
   updateDualPick(true);
@@ -9471,7 +9545,7 @@ function renderMenuStandings(force){
   var maxBotLv=1;units.forEach(function(u){if(!isHumanUnit(u)&&u.level>maxBotLv)maxBotLv=u.level;});
   var ms=$("menuStatus");
   if(ms){
-    var musicTxt=MUSIC_LABEL[musicMode]||"🎵 音樂";
+    var musicTxt=currentMusicLabel();
     var msHtml="♾️ 唯一一局循環（玩家隨時加入）· "+(matchState==="settlement"?"🏁 結算中":phase===1?"🐺 第一階段 打怪＋PK 3分鐘（野外音樂、血盟共享經驗、怪掉裝備自動穿、重覆強化到+100）":postSiege?"🏰 第三階段 攻城結束後雙城對戰3分鐘（北城亞丁城對南城艾爾摩城、其他血盟自由加入北城／南城陣營）（兩軍陣營互打破對方城門打守護塔掉王冠、兩城箭塔守城、奪冠後音樂只有奪冠血盟聽得到、其他血盟聽野外音樂）":"⚔️ 第二階段 "+siegeScaleText()+"（攻城音樂、三個門各兩名弓箭手、各方拼命搶城奪冠、電腦會自己打怪打人）")+
       "<br>🌐 "+(typeof netText!=="undefined"&&netText?netText:"單機 · 電腦補滿 30 人")+(typeof netRosterNames==="function"&&netRosterNames()?"<br>👥 線上真人："+netRosterNames():"")+
       (netRole!=="solo"?"（伺服器對局持續進行，開選單不暫停全場）":"（選單開啟時對局暫停）")+
