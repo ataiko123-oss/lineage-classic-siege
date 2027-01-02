@@ -4,7 +4,7 @@
 /* ===== 固定化（2026-12-28）：除抽獎箱外，所有隨機改成固定 =====
    機率型（暴擊/閃避/掉落/強化/爆掉/觸發BUFF/控場/電腦買箱/變身等）改「固定累積觸發」：
    每次判定累積該機率，累滿1就觸發一次——長期比例與原機率相同，但間隔固定、可預期，不再看運氣。
-   傷害/金幣/裝備分數改固定值不浮動；地圖/村莊/獵場/世界王/天氣/晝夜/名字/音樂/喊話每輪固定同一套；
+   傷害/金幣/裝備分數改固定值不浮動；地圖/村莊/獵場/世界王/天氣/晝夜/名字/音樂每輪固定同一套；玩家與電腦隨機講話（2027-01-02 使用者指定，台詞/說話者/間隔真隨機、不重複上一句）；
    位置/粒子/巡邏等改固定序列（黃金比例低差異序列）散佈，畫面不呆板但每次都一樣。
    唯一保留真隨機：商店抽獎箱（開箱內容）與連線識別碼（防撞號，屬技術必要）。 */
 var _fixedSeqN=0,_fixedByKey={},_fixedAcc={};
@@ -4709,9 +4709,9 @@ function systemsDetailHtml(){
    ["👑 VIP與贊助","贊助累計符元升VIP1–VIP10（門檻10～500符元），每級經驗／金幣／攻擊生命／藥水加成與稅收優惠，升級禮包只領一次；買商城神武得VVIP再疊加。贊助與收費投票（Y鍵）優先扣持有符元、不足金幣兌換。"],
    ["🃏 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）；🔨 天M製作已關閉（入口、J鍵與製作加成停用）；血盟攻城、世界王、狩獵場照常。"],
    ["⚔️ 天堂W系統","靈魂刻印六系（火攻／水命／風速暴／地防／光攻命／暗暴攻，各Lv.10，升級耗刻印石×1＋金幣500×目標等級；刻印石300金幣或3符元製作）＋坐騎收藏六隻（一般～神話，金幣或符元購買、收藏每隻攻命+0.5%、騎乘再加攻命移速）＋血盟捐獻技能（100金幣=1點、100點升1級上限Lv.10、每級攻命+1%）＋討伐成就八項與每日補給（金幣+500、藥水+20）。右上選單⚔️W系統小按鈕直接按或X鍵開啟，全部永久收藏跨輪保留、加成實際套用到攻擊／生命／防禦／暴擊／移速。"],
-   ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場。"],
+   ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場；🗣️玩家與電腦隨機講話（依打怪/攻城/守城/雙城/村莊/低血/職業/天氣情境，頭上泡泡、隊友接話、敵盟嗆聲，地牢隊友與五敵也會講）。"],
    ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
-   ["🚦 防LAG","解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
+   ["🚦 防LAG・光影・流暢","🌗光影加強：太陽/月亮隨晝夜移動方向、黃昏長影、夜晚火把與玩家暖光更亮、角色腳下接觸影（手機無陰影遍也立體）、輪廓光與曝光平滑過渡；🌊流暢度：幀率節拍對齊不抖、鏡頭指數平滑、手機模擬跟著畫面走不頓挫（太重自動降20Hz）、陰影更新更密不跳格。解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
    ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · G變身卡系統 · J天M製作已關閉 · X天堂W系統 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
   return '<div style="text-align:left;line-height:1.65;font-size:13.5px">'
@@ -9017,7 +9017,7 @@ var best=null,bd=315;
 }
 
 /* ================= 主迴圈 ================= */
-var chatAiTimer=7;var generalChatTimer=2.2; /* 一般話：附近電腦頭上泡泡，頻率比世界頻道高 */
+var chatAiTimer=7;var generalChatTimer=2.2;var playerTalkTimer=4; /* 一般話：附近電腦頭上泡泡，頻率比世界頻道高 */
 /* ===== 🔥 敢來的都是勇者 · 百人衝鋒（經典攻城造勢風格）：攻城中定時集結喊話、報在場衝城人數、全軍短暫加速衝城 ===== */
 var braveChargeUntil=0,braveRallyTimer=25,braveRallyCount=0;
 var BRAVE_LINES=["敢來的都是勇者！跟我衝，進去就是亂一波！","人越多越敢衝！全部壓上，城門口集合！","進去兩秒被鎖定也要衝，勇者不回頭！","衝啊！倒下就復活再衝，人海壓過去！","造勢喊起來！這一波衝進去，皇冠就是我們的！"];
@@ -9069,8 +9069,8 @@ function startSiegePhase(){
 var specTarget=null,specT=0;
 function updateCamera(dt){
   if(joined&&player){ /* 已加入：鏡頭跟著自己 */
-    var fp=iso(player.x,player.y);
-    cam.x+=(fp.x-cam.x)*Math.min(1,dt*5);cam.y+=(fp.y-cam.y)*Math.min(1,dt*5);
+    var fp=iso(player.x,player.y),_ck=1-Math.exp(-dt*5.2);
+    cam.x+=(fp.x-cam.x)*_ck;cam.y+=(fp.y-cam.y)*_ck;
     return;
   }
   /* 未加入：鏡頭跟著戰況熱點，觀看電腦24H自動對戰，隨時中途加入 */
@@ -9089,8 +9089,8 @@ function updateCamera(dt){
     }
   }
   var tx=specTarget?specTarget.x:CX,ty=specTarget?specTarget.y:2300;
-  var sp=iso(tx,ty);
-  cam.x+=(sp.x-cam.x)*Math.min(1,dt*2.4);cam.y+=(sp.y-cam.y)*Math.min(1,dt*2.4);
+  var sp=iso(tx,ty),_sk=1-Math.exp(-dt*2.6);
+  cam.x+=(sp.x-cam.x)*_sk;cam.y+=(sp.y-cam.y)*_sk;
 }
 function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（計時/打怪/攻城/結算），玩家隨時中途加入 */
   if(matchState==="settlement"){settleTick(dt);return;} /* 結算倒數中：到時電腦自動開始下一輪（沒真人也倒數） */
@@ -9099,10 +9099,12 @@ function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（�
   if(phase===1&&timeLeft<=SIEGE_TIME+POST_TIME&&timeLeft>0)startSiegePhase();
   if(phase===2&&!postSiege&&timeLeft<=POST_TIME&&timeLeft>0)startPostSiegePhase(); /* 攻城結束（一般3分／大攻城5分）→攻城結束後3分 */
   chatAiTimer-=dt;
-  if(chatAiTimer<=0){var _lagDm=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2);chatAiTimer=_lagDm?rand(20,30):rand(7,13);if(!_lagDm)battleShout();} /* 🚦防LAG L2：關電腦彈幕，真人公頻與公告保留 */ /* 世界頻道彈幕 */
+  if(chatAiTimer<=0){var _lagDm=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2);chatAiTimer=_lagDm?18+Math.random()*12:7+Math.random()*7;if(!_lagDm)battleShout();} /* 🚦防LAG L2：關電腦彈幕，真人公頻與公告保留 */ /* 🗣️ 電腦隨機公頻喊話（彈幕） */
+  playerTalkTimer-=dt; /* 🗣️ 玩家隨機講話：自己角色也會依情境隨機說話（頭上泡泡，隊友會接話） */
+  if(playerTalkTimer<=0){var _lagPt=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2);playerTalkTimer=_lagPt?18+Math.random()*14:10+Math.random()*9;if(joined)playerRandomTalk();}
   if(phase===2&&!postSiege){braveRallyTimer-=dt;if(braveRallyTimer<=0){braveRallyTimer=25;braveRally();}} /* 🔥 勇者衝鋒集結 */
   generalChatTimer-=dt;
-  if(generalChatTimer<=0){var _lagGc=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3);generalChatTimer=_lagGc?rand(8,12):rand(2.4,4.4);if(!_lagGc)aiGeneralChat();} /* 🚦防LAG L3：電腦一般話全停 */ /* 一般話：畫面上附近電腦頭上白色泡泡，不進世界頻道 */
+  if(generalChatTimer<=0){var _lagGc=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3);generalChatTimer=_lagGc?8+Math.random()*6:2.6+Math.random()*2.6;if(!_lagGc)aiGeneralChat();} /* 🚦防LAG L3：電腦一般話全停 */ /* 🗣️ 電腦隨機講話：附近電腦頭上白色泡泡，間隔隨機 */
   if(timeLeft<=0){timeLeft=0;if(netRole!=="client")enterSettlement();return;} /* 客戶端等房主結算同步 */
   fieldTick(dt); /* 全場平均等級→怪物/城防固定不變（1.5秒檢查一次，不每幀算） */
   for(var sfi=0;sfi<units.length;sfi++)units[sfi]._safe=inSafe(units[sfi].x,units[sfi].y); /* 安全區每人每幀只算一次 */
@@ -11120,8 +11122,8 @@ moon.shadow.bias=-0.0004;moon.shadow.normalBias=.6; /* 消除陰影痤瘡、貼�
 scene.add(moon);scene.add(moon.target);G3.moon=moon;
 var rim3=new THREE.DirectionalLight(0x9a3434,1.05); /* 輪廓光加強：角色/建築邊緣立體分明 */ /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
 G3.torchLights=[];
-for(var tli=0;tli<(QUALITY.tier>=2?0:QUALITY.tier>=1?1:2);tli++){ /* 修進場卡住：低/省電畫質不建點光源（火焰光暈貼圖仍在）；火把點光源1盞：點光源是手機 GPU 大負擔，省下給解析度清晰度，火焰光暈貼圖仍在 */
-var pl=new THREE.PointLight(0xff9a3c,0,88,1.7); /* 火把暖光照亮建築牆面與野外地面 */ /* 火把光（強度由最近火把指派） */scene.add(pl);G3.torchLights.push(pl);
+for(var tli=0;tli<(QUALITY.tier>=3?0:QUALITY.tier>=1?1:2);tli++){ /* 🌗光影加強：手機低畫質也給1盞點光（跟隨玩家暖光，夜晚照亮周邊牆面地面）；省電畫質仍0盞保幀 */
+var pl=new THREE.PointLight(0xff9a3c,0,QUALITY.tier===2?76:88,1.7); /* 火把/玩家暖光照亮建築牆面與野外地面 */ if(QUALITY.tier===2)pl.userData.playerLight=true; scene.add(pl);G3.torchLights.push(pl);
 }
 var soft=softTex3();G3.soft=soft;
 await yield3();
@@ -11805,6 +11807,15 @@ pts.frustumCulled=false;scene.add(pts);
 return{pts:pts,pos:pos,col:col,cap:cap};
 }
 G3.pGlow=makePoints(384,true);G3.pSmoke=makePoints(160,false); /* 粒子池封頂不爆量 */
+/* 🌗 接觸影：全部角色/怪物腳下柔邊影子共用一個 InstancedMesh（只多1次繪圖呼叫），
+   手機關真實陰影遍也站得穩、看得出光從哪邊來（影子偏移跟著日月方向）；桌機真實陰影下只補淡淡接觸暗部 */
+G3.blobShadows=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20),
+  new THREE.MeshBasicMaterial({map:G3.soft,color:0x000000,transparent:true,opacity:.4,depthWrite:false}),128);
+G3.blobShadows.frustumCulled=false;G3.blobShadows.renderOrder=1;G3.blobShadows.count=0;
+G3.blobShadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(G3.blobShadows);
+G3._blobM=new THREE.Matrix4();G3._blobQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0));
+G3._blobV=new THREE.Vector3();G3._blobS=new THREE.Vector3();
 /* 投射物池 */
 G3.projPool=[];
 for(var i=0;i<56;i++){
@@ -11974,7 +11985,7 @@ drawNow=now;
 /* 鏡頭目標：已加入跟玩家，觀戰跟戰況熱點 */
 var focus=(joined&&player)?player:(specTarget&&specTarget.alive?specTarget:null);
 var tx=focus?focus.x:CX,ty=focus?focus.y:2300;
-var k=Math.min(1,dt*4.2);
+var k=1-Math.exp(-dt*4.6); /* 🌊 鏡頭指數平滑：30/60/120Hz 手感一致、不頓挫 */
 camTarget3.x+=(tx-camTarget3.x)*k;camTarget3.y+=(ty-camTarget3.y)*k;
 var aspect=innerWidth/innerHeight;
 var dist=186*camDistMul*clamp(.94/aspect,1,1.42); /* 鏡頭拉近：角色更大接近經典版攻城混戰畫面，直向只小幅拉遠 */
@@ -11984,9 +11995,11 @@ G3.camera.position.set(cx3+Math.sin(camYaw)*cp*dist,sp2*dist,cz3+Math.cos(camYaw
 G3.camera.lookAt(cx3,2,cz3);
 if(G3.castleGroup)G3.castleGroup.visible=nearCam(CX,1000,3800); /* 修進場卡住：遠離城堡時整組不送GPU */
 G3._animF=(G3._animF||0)+1;var _lowDraw=QUALITY.tier>=3||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3); /* 省電/防LAG L3裝飾動畫降頻 */
-/* 月光陰影跟隨 */
-G3.moon.position.set(cx3-70,120,cz3+45);
+/* 🌗 日月方向隨晝夜移動：白天暖陽斜照、黃昏長影、夜晚月光換邊，影子方向慢慢變（光影活起來） */
+var _sun=(typeof WEATHER!=="undefined"&&WEATHER.sunDir)?WEATHER.sunDir:{x:-.58,y:1,z:.37};
+G3.moon.position.set(cx3+_sun.x*130,_sun.y*130,cz3+_sun.z*130);
 G3.moon.target.position.set(cx3,0,cz3);
+if(G3.rim)G3.rim.position.set(-_sun.x*180,90,-_sun.z*180); /* 輪廓光永遠在主光對面，角色邊緣立體 */
 /* 火把點光池：指派給離鏡頭最近的火把 */
 torchLightT-=dt;
 if(torchLightT<=0){
@@ -11997,18 +12010,28 @@ td=(tt.x-camTarget3.x)*(tt.x-camTarget3.x)+(tt.y-camTarget3.y)*(tt.y-camTarget3.
 if(td<nearD[0]){nearD[1]=nearD[0];nearT[1]=nearT[0];nearD[0]=td;nearT[0]=tt;}
 else if(td<nearD[1]){nearD[1]=td;nearT[1]=tt;}}
 G3.torchLights.forEach(function(pl,i){
+if(pl.userData.playerLight)return;
 var t=nearT[i];
 pl.visible=true; /* 光源數量固定不開關，避免著色器程式反覆切換造成頓挫；不用時強度歸零 */
 if(t&&nearD[i]<1500*1500){pl.userData.on=true;setPos3(pl,t.x,t.y,62);}
 else pl.userData.on=false;
 });
 }
+var _moonAmt=(typeof WEATHER!=="undefined"&&WEATHER.cur)?WEATHER.cur.moon:0;
 G3.torchLights.forEach(function(pl,i){
-pl.intensity=pl.userData.on?(1250+Math.sin(now*11+i*2.4)*240+Math.sin(now*23+i)*110)*((typeof WEATHER!=="undefined")?WEATHER.torchMul:1):0; /* 夜晚/霧天火光更強 */
+if(pl.userData.playerLight){ /* 🌗 手機玩家暖光：跟著玩家（觀戰跟鏡頭），夜晚越暗越亮，照出周邊地形建築層次 */
+  var _pf=(joined&&player)?player:camTarget3;
+  setPos3(pl,_pf.x,_pf.y,86);
+  var _lag3=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3);
+  pl.intensity=_lag3?0:(180+980*_moonAmt)*(1+Math.sin(now*7.3)*.05);
+  return;
+}
+pl.intensity=pl.userData.on?(1250+Math.sin(now*9.1+i*2.4)*170+Math.sin(now*15.7+i)*70)*((typeof WEATHER!=="undefined")?WEATHER.torchMul:1):0; /* 夜晚/霧天火光更強，閃爍放慢不刺眼 */
 });
 if(G3.torchFlames){
-G3.torchFlames.material.size=3.3+Math.sin(now*13)*.45;
-G3.torchGlow.material.opacity=.14+Math.sin(now*9)*.035;
+G3.torchFlames.material.size=3.3+Math.sin(now*10.5)*.4+_moonAmt*.5;
+G3.torchGlow.material.size=12.5+_moonAmt*5.5; /* 夜晚火把光暈更大更暖 */
+G3.torchGlow.material.opacity=.11+_moonAmt*.15+Math.sin(now*7.7)*.025;
 }
 if(!_lowDraw||G3._animF%3===0)G3.flags.forEach(function(f,i){f.rotation.y=Math.sin(now*2.6+i*1.3)*.38;});
 if(G3.mist)G3.mist.forEach(function(m,i){ /* 薄霧飄移＋依天氣濃度 */
@@ -12242,7 +12265,29 @@ pos.setXYZ(0,(channelPrince.x-CX)*S3,8,(channelPrince.y-CY)*S3);
 pos.setXYZ(1,(CROWN.x-CX)*S3,11,(CROWN.y-CY)*S3);
 pos.needsUpdate=true;G3.channelBeam.visible=true;
 }else G3.channelBeam.visible=false;
-G3._shF=(G3._shF||0)+1;if(QUALITY.tier<=1&&!QUALITY.mobile&&G3._shF%(QUALITY.tier===0?5:8)===0)G3.renderer.shadowMap.needsUpdate=true; /* 陰影隔幀拉長不LAG */ /* 真實陰影隔幀更新：高畫質每2幀、中畫質每3幀（不卡頓） */
+/* 🌗 接觸影同步：只畫鏡頭附近，影子往主光反方向偏移（黃昏拉長），浮空時縮小變淡 */
+if(G3.blobShadows){
+  var _bn=0,_bOffX=-_sun.x/Math.max(.35,_sun.y),_bOffZ=-_sun.z/Math.max(.35,_sun.y);
+  var _addBlob=function(x,y,rad,airH){
+    if(_bn>=128||!nearCam(x,y,qViewR()+160))return;
+    var _air=Math.min(1,(airH||0)/260),_sc=rad*(1-_air*.45);
+    G3._blobV.set((x-CX)*S3+_bOffX*rad*.34,.16,(y-CY)*S3+_bOffZ*rad*.34);
+    G3._blobS.set(_sc,_sc*.66,1);
+    G3._blobM.compose(G3._blobV,G3._blobQ,G3._blobS);
+    G3.blobShadows.setMatrixAt(_bn++,G3._blobM);
+  };
+  for(var _bi=0;_bi<units.length;_bi++){var _bu=units[_bi];if(_bu.alive)_addBlob(_bu.x,_bu.y,3.7,_bu.airH);}
+  for(var _bj=0;_bj<monsters.length;_bj++){var _bm=monsters[_bj];if(_bm.alive)_addBlob(_bm.x,_bm.y,_bm.isBoss?8.5:4.3,_bm.airH);}
+  for(var _bk=0;_bk<MERCENARIES.length;_bk++){var _bmc=MERCENARIES[_bk];if(_bmc.alive)_addBlob(_bmc.x,_bmc.y,3.7,0);}
+  if(KING.alive)_addBlob(KING.x,KING.y,5.2,0);
+  if(WITCH.alive)_addBlob(WITCH.x,WITCH.y,4.6,60);
+  G3.blobShadows.count=_bn;
+  G3.blobShadows.instanceMatrix.needsUpdate=true;
+  G3.blobShadows.material.opacity=(QUALITY.mobile?.42:.2)*(1-_moonAmt*.35); /* 白天影子深、夜晚柔和；桌機有真陰影只補接觸暗部 */
+}
+G3._shF=(G3._shF||0)+1;
+var _shEvery=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)?(QUALITY.tier===0?5:8):(QUALITY.tier===0?2:3);
+if(QUALITY.tier<=1&&!QUALITY.mobile&&G3._shF%_shEvery===0)G3.renderer.shadowMap.needsUpdate=true; /* 🌊 陰影更新更密：影子跟著人走不跳格；防LAG時自動拉長保幀 */
 G3.renderer.render(G3.scene,G3.camera);
 G3._labF=(G3._labF||0)+1;
 if(!((QUALITY.tier>=2||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2)||(typeof PERF!=="undefined"&&PERF.frames>45&&PERF.frameEma>24))&&G3._labF%2===0))drawLabels3(now); /* 慢幀名牌隔幀畫，CPU留給戰鬥 */ /* 正常遊戲修復：手機名牌隔幀畫 */ /* 修進場卡住：省電畫質名牌隔幀畫，CPU留給移動戰鬥 */
@@ -12646,6 +12691,7 @@ ctx.beginPath();ctx.moveTo(p.x-8,py);ctx.lineTo(p.x+8,py);ctx.lineTo(p.x,py+10);
 ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.4;ctx.stroke();
 }
 if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
+ctx.save();ctx.globalAlpha=Math.min(1,u.bubbleT/.4); /* 泡泡淡出不硬消失 */
 var gen=u.bubbleKind==="general";
 var bubFont=(gen?"700 12.5px":"700 12px")+" 'Noto Sans TC',sans-serif";
 var bw=Math.min(220,bubbleTextWidth(u,bubFont)+20);
@@ -12656,6 +12702,7 @@ ctx.beginPath();ctx.moveTo(p.x-5,by2+22);ctx.lineTo(p.x+5,by2+22);ctx.lineTo(p.x
 ctx.fillStyle=gen?"rgba(255,255,255,.96)":"rgba(12,10,14,.86)";ctx.fill();
 if(bubbleTextWidth(u,bubFont)<=bw-12)drawCachedText(u.bubble,p.x,by2+15.5,bubFont,gen?"#191919":"#fff7dd",false);
 else{ctx.font=bubFont;ctx.fillStyle=gen?"#191919":"#fff7dd";ctx.fillText(u.bubble,p.x,by2+15.5,bw-12);}
+ctx.restore();
 }
 if(showBar){ /* 狀態圖示與BUFF條只顯示玩家/真人；電腦只顯示名字 */
 if(u.fleeing)drawCachedText("💨",p.x+26,p.y-24+barOff,"16px sans-serif","#ffffff",false);
@@ -14323,6 +14370,7 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
     ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=1.6;ctx.stroke();
   }
   if(u.bubbleT>0&&u.bubble){ /* 一般話＝白色泡泡黑字；世界／血盟喊話＝深色泡泡 */
+    ctx.save();ctx.globalAlpha=Math.min(1,u.bubbleT/.4);
     var gen2=u.bubbleKind==="general";
     var bubFont2="700 "+Math.round((gen2?13:12.5)*ls)+"px 'Noto Sans TC',sans-serif";
     var bw2=Math.min(224*ls,bubbleTextWidth(u,bubFont2)+20*ls);
@@ -14335,6 +14383,7 @@ ctx.drawImage(glowSprite("gold"),c.x-58,c.y-44,116,72);ctx.restore();}
       drawCachedText(u.bubble,c.x,by2+15*ls,bubFont2,gen2?"#191919":"#fff7dd",false);
     else{ctx.font=bubFont2;ctx.fillStyle=gen2?"#191919":"#fff7dd";ctx.textAlign="center";
       ctx.fillText(u.bubble,c.x,by2+15*ls,bw2-12*ls);}
+  ctx.restore();
   }
   if(showBar){ /* 狀態/BUFF只顯示玩家/真人；電腦只顯示名字 */
   if(u.stun>0)drawCachedText("💫",c.x+24*ls,topY-12*ls+barOff,Math.round(19*ls)+"px sans-serif","#ffffff",false);
@@ -14388,11 +14437,16 @@ function weatherPick(bucket){ /* 固定天氣輪替：只依時段與階段決�
                       :[["clear",.30],["overcast",.48],["rain",.62],["thunder",.68],["snow",.78],["fog",.90],["ash",1]];
   for(var i=0;i<table.length;i++)if(r<table[i][1])return table[i][0];
   return "clear";}
-function timeParamsAt(t){ /* 晝夜關鍵幀插值 */
+var _tpReuse={near:0,far:0,hi:0,ai:0,si:0,torch:0,moon:0,star:0,expo:0,bg:[0,0,0],fog:[0,0,0],hs:[0,0,0],hg:[0,0,0],amb:[0,0,0],sun:[0,0,0]};
+function timeParamsAt(t){ /* 晝夜關鍵幀插值（重用物件，每幀算也不配置記憶體） */
   for(var i=0;i<TIME_KEYS.length-1;i++){var a=TIME_KEYS[i],b=TIME_KEYS[i+1];
-    if(t>=a.t&&t<=b.t){var f=(t-a.t)/Math.max(1,b.t-a.t),o={};
-      ["near","far","hi","ai","si","torch","moon","star","expo"].forEach(function(k){o[k]=a[k]+(b[k]-a[k])*f;});
-      ["bg","fog","hs","hg","amb","sun"].forEach(function(k){o[k]=[0,1,2].map(function(j){return a[k][j]+(b[k][j]-a[k][j])*f;});});
+    if(t>=a.t&&t<=b.t){var f=(t-a.t)/Math.max(1,b.t-a.t),o=_tpReuse;
+      o.near=a.near+(b.near-a.near)*f;o.far=a.far+(b.far-a.far)*f;o.hi=a.hi+(b.hi-a.hi)*f;
+      o.ai=a.ai+(b.ai-a.ai)*f;o.si=a.si+(b.si-a.si)*f;o.torch=a.torch+(b.torch-a.torch)*f;
+      o.moon=a.moon+(b.moon-a.moon)*f;o.star=a.star+(b.star-a.star)*f;o.expo=a.expo+(b.expo-a.expo)*f;
+      for(var j=0;j<3;j++){o.bg[j]=a.bg[j]+(b.bg[j]-a.bg[j])*f;o.fog[j]=a.fog[j]+(b.fog[j]-a.fog[j])*f;
+        o.hs[j]=a.hs[j]+(b.hs[j]-a.hs[j])*f;o.hg[j]=a.hg[j]+(b.hg[j]-a.hg[j])*f;
+        o.amb[j]=a.amb[j]+(b.amb[j]-a.amb[j])*f;o.sun[j]=a.sun[j]+(b.sun[j]-a.sun[j])*f;}
       return o;}}
   return TIME_KEYS[0];}
 function edgePulse(color,alpha){ /* 螢幕邊緣光暈（不震畫面）：技能/爆炸/雷電觸發，自動衰減 */
@@ -14451,18 +14505,25 @@ function updateWeather(dt){
     if(!first&&joined)feed(WEATHER.kindIcon+" 天氣變化："+WEATHER.kindName+"（"+WEATHER_KINDS[kind].vis+"）· "+WEATHER.timeIcon+" "+WEATHER.timeName);
   }
   var wk=WEATHER_KINDS[kind];
-  WEATHER.acc=(WEATHER.acc||0)+dt;
-  if(WEATHER.acc>=.2){ /* 光影參數每0.2秒更新一次就夠平滑，不每幀重算（不卡頓） */
-  var wdt=WEATHER.acc;WEATHER.acc=0;
+  /* 🌗🌊 光影每幀平滑過渡（不再0.2秒跳一格）：參數重用物件、只改少數光源屬性，成本極低 */
+  var _sa=cycle/480*Math.PI*2;
+  if(!WEATHER.sunDir)WEATHER.sunDir={x:-.58,y:1,z:.37};
+  WEATHER.sunDir.x=Math.cos(_sa)*.82;WEATHER.sunDir.z=Math.sin(_sa)*.62;
+  WEATHER.sunDir.y=.52+.62*Math.max(0,Math.sin(_sa+.7)); /* 黃昏/黎明主光壓低拉長影子，正午高照、深夜月光柔和 */
+  {
+  var wdt=Math.min(.1,dt);
   var tp=timeParamsAt(cycle);
-  var target={near:tp.near*wk.near,far:tp.far*wk.far,hi:tp.hi*wk.hi,ai:tp.ai,si:tp.si*wk.sun,
-    torch:tp.torch*(kind==="fog"||kind==="thunder"||kind==="ash"?1.25:1),moon:tp.moon,star:tp.star,
-    expo:tp.expo*(kind==="clear"?1:.96),bg:tp.bg,fog:tp.fog,hs:tp.hs,hg:tp.hg,amb:tp.amb,sun:tp.sun};
-  if(kind==="overcast"||kind==="fog"){target.bg=target.bg.map(function(v){return v*.55+62;});
-    target.fog=target.fog.map(function(v){return v*.5+70;});}
-  if(kind==="ash"){target.fog=[target.fog[0]*.55+72,target.fog[1]*.45+30,target.fog[2]*.45+28];} /* 灰燼雨血霧 */
+  if(!WEATHER._target)WEATHER._target={near:0,far:0,hi:0,ai:0,si:0,torch:0,moon:0,star:0,expo:0,bg:[0,0,0],fog:[0,0,0],hs:[0,0,0],hg:[0,0,0],amb:[0,0,0],sun:[0,0,0]};
+  var target=WEATHER._target;
+  target.near=tp.near*wk.near;target.far=tp.far*wk.far;target.hi=tp.hi*wk.hi;target.ai=tp.ai;
+  target.si=tp.si*wk.sun;target.torch=tp.torch*(kind==="fog"||kind==="thunder"||kind==="ash"?1.25:1);
+  target.moon=tp.moon;target.star=tp.star;target.expo=tp.expo*(kind==="clear"?1:.96);
+  for(var _tj=0;_tj<3;_tj++){target.bg[_tj]=tp.bg[_tj];target.fog[_tj]=tp.fog[_tj];target.hs[_tj]=tp.hs[_tj];
+    target.hg[_tj]=tp.hg[_tj];target.amb[_tj]=tp.amb[_tj];target.sun[_tj]=tp.sun[_tj];}
+  if(kind==="overcast"||kind==="fog"){for(var _oj=0;_oj<3;_oj++){target.bg[_oj]=target.bg[_oj]*.55+62;target.fog[_oj]=target.fog[_oj]*.5+70;}}
+  if(kind==="ash"){target.fog[0]=target.fog[0]*.55+72;target.fog[1]=target.fog[1]*.45+30;target.fog[2]=target.fog[2]*.45+28;} /* 灰燼雨血霧 */
   if(!WEATHER.cur)WEATHER.cur=JSON.parse(JSON.stringify(target));
-  var cur=WEATHER.cur,k=1-Math.exp(-wdt*.55); /* 平滑過渡約數秒，不跳變 */
+  var cur=WEATHER.cur,k=1-Math.exp(-wdt*.8); /* 平滑過渡約數秒，不跳變 */
   ["near","far","hi","ai","si","torch","moon","star","expo"].forEach(function(key){cur[key]+=(target[key]-cur[key])*k;});
   ["bg","fog","hs","hg","amb","sun"].forEach(function(key){for(var j=0;j<3;j++)cur[key][j]+=(target[key][j]-cur[key][j])*k;});
   WEATHER.torchMul=cur.torch*1.45; /* 火把光更暖更亮，照出建築與野外層次 */
@@ -14472,16 +14533,16 @@ function updateWeather(dt){
     setRGB(G3.scene.background,cur.bg);
     setRGB(G3.scene.fog.color,cur.fog);
     G3.scene.fog.near=Math.max(218,cur.near*.52);G3.scene.fog.far=Math.max(430,Math.min(545,cur.far*.55)); /* 清晰優先：霧距下限高於鏡頭距離202，濃霧只罩遠景不吞掉玩家周邊地形建築角色；遠景仍入霧省渲染 */
-    if(G3.hemi){setRGB(G3.hemi.color,cur.hs);setRGB(G3.hemi.groundColor,cur.hg);G3.hemi.intensity=cur.hi*.92; /* 清晰優先：天光足夠，暗黑但看得清地形建築角色 */}
-    if(G3.amb){setRGB(G3.amb.color,cur.amb);G3.amb.intensity=cur.ai*.5;} /* 清晰優先：環境光補足暗部，主光方向感與陰影立體感仍在 */
-    if(G3.moon){setRGB(G3.moon.color,cur.sun);WEATHER.baseSi=cur.si*1.6; /* 主光拉強，明暗對比明顯 */G3.moon.intensity=WEATHER.baseSi;}
-    if(G3.rim){WEATHER.baseRim=.35+cur.moon*.6; /* 冷藍輪廓光 */G3.rim.intensity=WEATHER.baseRim;}
-    if(G3.renderer){WEATHER.baseExpo=cur.expo*.9; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
+    if(G3.hemi){setRGB(G3.hemi.color,cur.hs);setRGB(G3.hemi.groundColor,cur.hg);G3.hemi.intensity=cur.hi*.96; /* 清晰優先：天光足夠，暗黑但看得清地形建築角色 */}
+    if(G3.amb){setRGB(G3.amb.color,cur.amb);G3.amb.intensity=cur.ai*.42;} /* 環境光收一點，明暗對比與立體感出來，暗部仍看得清 */ /* 清晰優先：環境光補足暗部，主光方向感與陰影立體感仍在 */
+    if(G3.moon){setRGB(G3.moon.color,cur.sun);WEATHER.baseSi=cur.si*1.72; /* 主光拉強，明暗對比明顯 */G3.moon.intensity=WEATHER.baseSi;}
+    if(G3.rim){WEATHER.baseRim=.45+cur.moon*.85; /* 冷藍輪廓光 */G3.rim.intensity=WEATHER.baseRim;}
+    if(G3.renderer){WEATHER.baseExpo=cur.expo*.94; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
     if(G3.moonSpr)G3.moonSpr.material.opacity=.16+cur.moon*.79;
     if(G3.moonCore)G3.moonCore.material.opacity=.2+cur.moon*.8;
     if(G3.stars)G3.stars.material.opacity=cur.star;
   }
-  } /* 光影節流更新結束 */
+  } /* 光影平滑更新結束 */
   /* 雷電閃光（邊緣光暈＋主光瞬亮，不震畫面）：每幀衰減保持順暢 */
   if(kind==="thunder"){WEATHER.boltT-=dt;
     if(WEATHER.boltT<=0){WEATHER.flash=1;WEATHER.boltT=2.5+fixed01()*4.5;
@@ -14520,11 +14581,14 @@ function loop(now){
   requestAnimationFrame(loop);
   loop._prev=now;
   QUALITY.idleSaver=QUALITY.tier>=1&&now-lastInputAt>90000; /* 90秒沒操作=掛機省電30幀，操作立即恢復（全自動掛機不耗電） */
-  if(now-lastDrawT<1000/qTargetFps()-1.5)return; /* 幀率上限：省電不發燙，dt補償遊戲速度不變 */
-  var frameMs=lastDrawT?now-lastDrawT:16.7; /* 實際繪製幀間隔（含GPU負載），給自動畫質判定用 */
+  var _fi=1000/qTargetFps();
+  if(now-lastDrawT<_fi-1.5)return; /* 幀率上限：省電不發燙，dt補償遊戲速度不變 */
+  var frameMs=loop._lastFrameAt?now-loop._lastFrameAt:16.7; /* 實際繪製幀間隔（含GPU負載），給自動畫質判定用 */
+  loop._lastFrameAt=now;
+  lastDrawT=(now-lastDrawT>_fi*2.5)?now:lastDrawT+_fi; /* 🌊 節拍對齊：下一幀時間點固定推進，不跟著 rAF 抖動漂移，移動不忽快忽慢 */
   if(frameMs>0&&frameMs<250&&joined&&!window.__introOpen&&!(typeof winOpen!=="undefined"&&winOpen)){QUALITY.ema=QUALITY.ema*.9+frameMs*.1;
     QUALITY.fps=1000/Math.max(1,QUALITY.ema);} /* 以真的畫出來的幀率判定（不是螢幕刷新率），大廳/開場/視窗刻意降幀不算LAG */
-  var dt=Math.min(.045,Math.max(0,(now-lastT)/1000));lastT=now;lastDrawT=now; /* dt 防負值/NaN，異常幀不黑屏 */
+  var dt=Math.min(.045,Math.max(0,(now-lastT)/1000));lastT=now; /* dt 防負值/NaN，異常幀不黑屏 */
   var work0=performance.now();
   var wallGap=(now-(loop._wallAt||now))/1000;loop._wallAt=now;
   try{
@@ -14537,11 +14601,13 @@ function loop(now){
       var _steps=serverMode?1:speed;
       if(frameMs>34||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2))_steps=1; /* 修進場卡住：慢幀先降模擬步數（速度倍率暫時讓路），流暢後自動恢復倍速 */
       else if(frameMs>24)_steps=Math.min(_steps,2);
-      if(joined&&(frameMs>34||(QUALITY.mobile&&_steps===1))){ /* 正常遊戲修復：手機模擬固定20Hz累積步進，畫面30幀穩定、點按不卡，遊戲速度以dt補償 */
+      var _stepEma=(typeof PERF!=="undefined"&&PERF.stepEma)?PERF.stepEma:0;
+      if(_stepEma>8.5)loop._simHeavy=true;else if(_stepEma>0&&_stepEma<5.5)loop._simHeavy=false; /* 遲滯：太重才降頻、變輕才恢復，不來回跳 */
+      if(joined&&_steps===1&&(frameMs>42||loop._simHeavy||(typeof LAGGOV!=="undefined"&&LAGGOV.level>=2))){ /* 掉幀/模擬太重：20Hz累積步進保幀，流暢自動恢復跟幀 */
         loop._simAcc=(loop._simAcc||0)+dt;
         var _simStep=(typeof LAGGOV!=="undefined"&&LAGGOV.level>=3)?.065:.05;
         if(loop._simAcc>=_simStep){step(Math.min(loop._simAcc,.11));loop._simAcc=0;}
-      }else if(joined){loop._simAcc=0;for(var i=0;i<_steps;i++){
+      }else if(joined){loop._simAcc=0;for(var i=0;i<_steps;i++){ /* 🌊 手機模擬跟著畫面每幀走，移動戰鬥不頓挫 */
         if(dt>.03&&QUALITY.tier===0&&frameMs<20){step(dt/2);step(dt/2);} /* 子步進只給高畫質且沒掉幀時：掉幀不再加倍運算，避免越卡越卡 */
         else step(dt);
       }}else{ /* 大廳觀戰：電腦對戰以 20Hz 推進（省電不卡選角，戰況即時、玩家隨時中途加入） */
@@ -15359,12 +15425,91 @@ var SHOUT_GENERAL_DEFEND=["守住城門，別讓他們進來","守住中庭守�
 var SHOUT_GENERAL_VILLAGE=["回村補滿了，出發！","商店抽獎箱抽藥水再走","村裡安全，先喘口氣","裝備換好了，走吧","等隊友集合再出村"];
 var SHOUT_GENERAL_LOW=["快沒血了，掩護我！","我要回村補血了","治療跟上，拜託！","先退一下，別硬撐"];
 var SHOUT_GENERAL_REPLY=["收到！","好，跟上！","了解，我掩護你","嗯，一起走","好，我在你旁邊","收到，別落單"];
+/* ===== 🗣️ 玩家和電腦隨機講話（2027-01-02）=====
+   玩家自己的角色與附近電腦都會依情境隨機講話：打怪／攻城／守城／雙城／村莊／低血／
+   職業／天氣夜晚各有台詞池，說話者、台詞、間隔都真隨機且不重複上一句；
+   隊友會接話、敵盟會嗆聲、玩家講話後隊友也會回。泡泡同屏上限、防LAG分級照舊，
+   不進公頻洗版（玩家偶爾公頻喊話只在單機顯示，連線不冒名送出）。 */
+function talkPick(arr){ /* 隨機抽一句，不跟上一句重複 */
+  if(!arr||!arr.length)return "";
+  if(arr.length===1)return arr[0];
+  var idx=Math.floor(Math.random()*arr.length);
+  if(idx===arr._talkLast)idx=(idx+1+Math.floor(Math.random()*(arr.length-1)))%arr.length;
+  arr._talkLast=idx;return arr[idx];
+}
+function talkPickUnit(arr){return arr&&arr.length?arr[Math.floor(Math.random()*arr.length)]:null;}
+var TALK_PLAYER_HUNT=["這隻交給我，你們打旁邊的！","經驗共享，一起升級！","掉裝備了，撿起來穿上！","跟緊我，別落單！","這邊怪很多，慢慢清！","金幣存起來，等等去商店抽箱！","小心敵盟來 PK！","打完這波往獵場深處走！","藥水留著，低血再喝！","升級的感覺真好，繼續衝！"];
+var TALK_PLAYER_SIEGE=["衝城門！集中火力！","跟著君主走，別散開！","城門快破了，加把勁！","掩護君主，他要摸王冠！","別追人，先破門！","後排注意敵人切入！","一起壓上去，不准退！","內城門就在前面！"];
+var TALK_PLAYER_DEFEND=["守住城門，別讓他們進來！","退到門後反撲！","王座大廳集合！","低血回城補滿再守！","弓箭手幫忙壓制門口！","守住守護塔，王冠不能掉！"];
+var TALK_PLAYER_DUAL=["抱到王冠就往自己主城跑！","先破對方守護塔！","掩護抱冠的人！","守好自己王座，別被偷家！","跟緊隊伍，15對15別落單！"];
+var TALK_PLAYER_VILLAGE=["回村補滿了，出發！","商店抽個藥水再走！","等隊友集合再出村！","裝備換好了，走吧！","村裡安全，先喘口氣！"];
+var TALK_PLAYER_LOW=["快沒血了，掩護我！","先退一下，別硬撐！","治療跟上，拜託！","我要回村補血了！"];
+var TALK_PLAYER_CLASS={
+  prince:["我是君主，跟緊我搶王冠！","血盟聽令，一起衝！","王冠是我們的！"],
+  knight:["我頂前面，你們輸出！","盾牆在這，別怕！","騎士衝鋒，跟上！"],
+  mage:["我站後排放魔法！","魔力還夠，火力全開！","小心我的範圍魔法！"],
+  elf:["我射遠一點的怪！","箭在弦上，掩護你們！","妖精的箭不會落空！"],
+  rogue:["我繞後背刺！","小心我的毒刃！","暗影裡見真章！"]};
+var TALK_NPC_CLASS={
+  prince:["君主在此，全盟跟上！","為了血盟，衝！","王冠必屬我盟！"],
+  knight:["我來扛，你們打！","前排穩住！","盾在人在！"],
+  mage:["魔法準備好了！","站我後面，別擋火線！","魔力湧泉，火力全開！"],
+  elf:["遠程交給我！","箭雨來了！","我盯著後排敵人！"],
+  rogue:["我去切後排！","隱身了，小心背刺！","毒刃已上，別碰我目標！"]};
+var TALK_NPC_TAUNT=["敵盟的，敢不敢單挑？","你們的城門守不住的！","王冠我們拿定了！","退回去吧，這裡是我們的獵場！","就這點本事也敢來攻城？","小心背後，我來了！"];
+var TALK_NPC_DUAL=["抱冠的跑快點，我們掩護！","對方守護塔快破了！","守住王座，別讓他們抱走！","跟緊大部隊，別落單被抓！"];
+var TALK_NPC_WEATHER=["下雨了，火把都快熄了…","起霧了，小心敵人摸過來！","天黑了，火光照著路走！","雷聲好大，城門那邊更熱鬧了！","下雪了，手都凍僵了還要打！","灰燼雨…這天氣真邪門！"];
+var TALK_REPLY_MORE=["好，我在你旁邊！","收到，馬上到！","嗯，一起打！","了解，掩護你！","好，別落單！","收到收到，跟緊了！","我來了，撐住！","好，這波打完回村補！"];
+function talkLineFor(u,isPlayerTalk){
+  var pool;
+  if(u.hp<u.maxHp*.32&&!inSafe(u.x,u.y))pool=isPlayerTalk?TALK_PLAYER_LOW:SHOUT_GENERAL_LOW;
+  else if(inSafe(u.x,u.y))pool=isPlayerTalk?TALK_PLAYER_VILLAGE:SHOUT_GENERAL_VILLAGE;
+  else if(dualActive())pool=isPlayerTalk?TALK_PLAYER_DUAL:TALK_NPC_DUAL;
+  else if(crownHolder>=0&&u.faction===crownHolder&&phase===2)pool=isPlayerTalk?TALK_PLAYER_DEFEND:SHOUT_GENERAL_DEFEND;
+  else if(phase===2)pool=isPlayerTalk?TALK_PLAYER_SIEGE:SHOUT_GENERAL_SIEGE;
+  else pool=isPlayerTalk?TALK_PLAYER_HUNT:SHOUT_GENERAL_HUNT;
+  var r=Math.random();
+  if(r<.22){var cp=(isPlayerTalk?TALK_PLAYER_CLASS:TALK_NPC_CLASS)[u.cls];if(cp)return talkPick(cp);}
+  if(!isPlayerTalk&&r<.34&&typeof WEATHER!=="undefined"&&(WEATHER.kind!=="clear"||(WEATHER.cur&&WEATHER.cur.moon>.55)))return talkPick(TALK_NPC_WEATHER);
+  return talkPick(pool);
+}
 function aiGeneralSay(u,text){ /* 一般話只顯示在說話者頭上，不送世界／血盟頻道彈幕 */
   if(!u||!u.alive||u.isPlayer||u.human||!text||u.bubbleT>0)return false;
   u.bubble=text;u.bubbleT=4.2;u.bubbleKind="general";return true;
 }
+function talkNearbyMates(u,radius){
+  var out=[];
+  for(var i=0;i<units.length;i++){var o=units[i];
+    if(o===u||!o.alive||o.isPlayer||o.human||o.bubbleT>0)continue;
+    var dx=o.x-u.x,dy=o.y-u.y;
+    if(dx*dx+dy*dy<radius*radius)out.push(o);}
+  return out;
+}
+function playerRandomTalk(){ /* 🗣️ 玩家角色隨機講話 */
+  if(!running||!joined||!player||!player.alive||player.bubbleT>0)return;
+  if(matchState!=="playing")return;
+  var ae=document.activeElement;
+  if(ae&&ae.id==="chatInput")return; /* 正在打字不搶泡泡 */
+  if(document.querySelector("#dungeon.on"))return; /* 地牢裡由地牢自己的隨機講話負責 */
+  var line=talkLineFor(player,true);
+  if(!line)return;
+  var shout=Math.random()<.22&&(typeof netRole==="undefined"||netRole==="solo");
+  player.bubble=line;player.bubbleT=4.2;player.bubbleKind=shout?"world":"general";
+  if(shout)chatLine("公頻","world",vipTag(player)+player.name,FACTIONS[player.faction].color,line,"world",true);
+  /* 附近隊友接話，偶爾敵盟嗆回來 */
+  var mates=talkNearbyMates(player,820).filter(function(o){return o.faction===player.faction;});
+  if(mates.length&&Math.random()<.55){
+    var m=talkPickUnit(mates);
+    setTimeout(function(){aiGeneralSay(m,talkPick(Math.random()<.5?SHOUT_GENERAL_REPLY:TALK_REPLY_MORE));},1100+Math.random()*1300);
+  }else if(Math.random()<.18){
+    var foes=talkNearbyMates(player,820).filter(function(o){return o.faction!==player.faction&&!dualAllyF(o.faction,player.faction);});
+    if(foes.length){var f=talkPickUnit(foes);
+      setTimeout(function(){aiGeneralSay(f,talkPick(TALK_NPC_TAUNT));},1200+Math.random()*1200);}
+  }
+}
 function aiGeneralChat(){
   if(!running||!units||!units.length)return;
+  if(document.querySelector("#dungeon.on"))return;
   var focus=(joined&&player&&player.alive)?player:((typeof specTarget!=="undefined"&&specTarget&&specTarget.alive)?specTarget:null);
   var fx=focus?focus.x:camTarget3.x,fy=focus?focus.y:camTarget3.y;
   var near=[],bubbling=0;
@@ -15372,25 +15517,31 @@ function aiGeneralChat(){
     if(o.bubbleT>0)bubbling++;
     if(!o.alive||o.isPlayer||o.human||o.bubbleT>0)continue;
     var dx=o.x-fx,dy=o.y-fy;
-    if(dx*dx+dy*dy<950*950)near.push(o); /* 只挑畫面附近的電腦，一般話泡泡看得到才說 */
+    if(dx*dx+dy*dy<950*950)near.push(o); /* 只挑畫面附近的電腦，泡泡看得到才說 */
   }
   if(!near.length||bubbling>=4)return; /* 同屏泡泡上限，不擋畫面、不卡頓 */
-  var pool=near;
-  if(player&&joined&&fixed01()<.62){ /* 多半是自己血盟隊友在身邊說話，偶爾敵盟路過也會說 */
-    var mates=near.filter(function(o){return o.faction===player.faction;});
-    if(mates.length)pool=mates;
+  var pool=near,taunt=false;
+  if(player&&joined){
+    var roll=Math.random();
+    if(roll<.55){var mates=near.filter(function(o){return o.faction===player.faction;});if(mates.length)pool=mates;}
+    else if(roll<.75){var foes=near.filter(function(o){return o.faction!==player.faction&&!dualAllyF(o.faction,player.faction)&&!inSafe(o.x,o.y);});
+      if(foes.length){pool=foes;taunt=true;}}
   }
-  var u=pickLine(pool),line;
-  if(u.hp<u.maxHp*.32&&!inSafe(u.x,u.y))line=pickLine(SHOUT_GENERAL_LOW);
-  else if(inSafe(u.x,u.y))line=pickLine(SHOUT_GENERAL_VILLAGE);
-  else if(crownHolder>=0&&u.faction===crownHolder&&phase===2)line=pickLine(SHOUT_GENERAL_DEFEND);
-  else if(phase===2)line=pickLine(SHOUT_GENERAL_SIEGE);
-  else line=pickLine(SHOUT_GENERAL_HUNT);
+  var u=talkPickUnit(pool);
+  var line=taunt&&Math.random()<.7?talkPick(TALK_NPC_TAUNT):talkLineFor(u,false);
   if(!aiGeneralSay(u,line))return;
-  if(fixed01()<.4){ /* 附近隊友接話，一來一往像真人在身邊聊天 */
+  /* 接話鏈：附近同盟隊友回一句，偶爾玩家也回一句，像真人在身邊聊天 */
+  if(Math.random()<.45){
     var mates2=near.filter(function(o){return o!==u&&o.faction===u.faction;});
-    if(mates2.length){var m2=pickLine(mates2);
-      setTimeout(function(){aiGeneralSay(m2,pickLine(SHOUT_GENERAL_REPLY));},1100+fixed01()*900);}
+    if(mates2.length){var m2=talkPickUnit(mates2);
+      setTimeout(function(){aiGeneralSay(m2,talkPick(Math.random()<.5?SHOUT_GENERAL_REPLY:TALK_REPLY_MORE));},1000+Math.random()*1100);}
+  }
+  if(joined&&player&&player.alive&&player.bubbleT<=0&&u.faction===player.faction&&Math.random()<.16){
+    setTimeout(function(){
+      if(player&&player.alive&&player.bubbleT<=0&&joined){
+        player.bubble=talkPick(TALK_REPLY_MORE);player.bubbleT=3.8;player.bubbleKind="general";
+        playerTalkTimer=Math.max(playerTalkTimer,7+Math.random()*6); /* 剛回過話，下一句隨機講話晚一點 */
+      }},1300+Math.random()*1200);
   }
 }
 function netBroadcastChat(msg,exceptPeer){ /* 公頻所有人都看得到：房主轉發給所有真人＋等待遞補的玩家，不分血盟、不分距離 */
@@ -15441,6 +15592,7 @@ function sendChat(){
     chatLine("系統","sys",null,null,"歡迎來到攻城經典天堂（國際版） — 彈幕就是公頻：公告與公頻對話全在右下方飛、全員看得到；點右下方商店上方半透明「💬 公頻」小按鈕放大輸入送出即可與所有真人聊天，送出後自動縮回最小化。","sys");
   },900);
 })();
+function talkPickUnitOrLine(arr){return arr&&arr.length&&typeof arr[0]==="string"?talkPick(arr):talkPickUnit(arr);}
 function battleShout(){
   if(!running)return; /* 觀戰時電腦也喊話彈幕 */
   var cands=units.filter(function(o){return o.alive&&!o.isPlayer;});
@@ -15450,16 +15602,16 @@ function battleShout(){
 var atInner=cands.filter(function(o){return phase===2&&gateBroken&&dist(o,INNER_GATE)<260&&!inSafe(o.x,o.y);});
 var atKing=cands.filter(function(o){return phase===2&&innerBroken&&KING.alive&&dist(o,KING)<320&&!inSafe(o.x,o.y);});
   var u,line;
-  if(low.length&&fixed01()<.45){u=pickLine(low);line=pickLine(SHOUT_HELP);}
-  else if(crownHolder>=0&&fixed01()<.5){
+  if(low.length&&Math.random()<.45){u=talkPickUnitOrLine(low);line=talkPickUnitOrLine(SHOUT_HELP);}
+  else if(crownHolder>=0&&Math.random()<.5){
     var defs=cands.filter(function(o){return o.faction===crownHolder&&inCastle(o.x,o.y);});
-    if(defs.length){u=pickLine(defs);line=pickLine(SHOUT_DEFEND);}
+    if(defs.length){u=talkPickUnitOrLine(defs);line=talkPickUnitOrLine(SHOUT_DEFEND);}
   }
-  if(phase===1){u=pickLine(cands);line=pickLine(SHOUT_HUNT);}
-else if(!u&&atKing.length){u=pickLine(atKing);line="反王肯恩就在王座下！集中火力打倒他，君主準備摸王冠！";}
-else if(!u&&atInner.length){u=pickLine(atInner);line="外城門破了！拼命打內城門，衝進王座大廳！";}
-else if(!u&&atGate.length){u=pickLine(atGate);line=pickLine(SHOUT_GATE);}
-  if(!u){u=pickLine(cands);line=pickLine(SHOUT_GATE);}
+  if(phase===1){u=talkPickUnitOrLine(cands);line=talkPickUnitOrLine(SHOUT_HUNT);}
+else if(!u&&atKing.length){u=talkPickUnitOrLine(atKing);line="反王肯恩就在王座下！集中火力打倒他，君主準備摸王冠！";}
+else if(!u&&atInner.length){u=talkPickUnitOrLine(atInner);line="外城門破了！拼命打內城門，衝進王座大廳！";}
+else if(!u&&atGate.length){u=talkPickUnitOrLine(atGate);line=talkPickUnitOrLine(SHOUT_GATE);}
+  if(!u){u=talkPickUnitOrLine(cands);line=talkPickUnitOrLine(SHOUT_GATE);}
   aiShout(u,line);
 }
 
@@ -17394,7 +17546,7 @@ function joinGame(){
     unit=pick(function(u){return u.cls===selectedClass;})||pick(function(){return true;});
     if(unit&&unit.cls!==selectedClass){unit.cls=selectedClass;try{recalcStats(unit);}catch(e){}}}
   if(!unit)return;
-  joined=true;hasPlayed=true;window.__isJoined=true;window.__pendingJoin=false;
+  joined=true;hasPlayed=true;window.__isJoined=true;window.__pendingJoin=false;playerTalkTimer=3.2;generalChatTimer=Math.min(generalChatTimer,1.6); /* 🗣️ 進場不久玩家與附近電腦就開始隨機講話 */
   if(typeof window.__ensure3D==="function")setTimeout(window.__ensure3D,1600); /* 先進畫面、HUD先出來，3D場景稍後空閒時在背景建，不卡進場那一下 */
   player=unit;unit.isPlayer=true;unit.human=true;unit.name=getPlayerName();
   unit.kills=0;unit.mobKills=0;unit.sharedXpTotal=0; /* 個人戰績與共享經驗從加入這一刻起算 */

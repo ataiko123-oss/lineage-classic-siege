@@ -10,6 +10,7 @@
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
    二十八個技能+BUFF（16主動技能＋12 BUFF，自動隨機施放、升級隨機三選一可強化）；
    每關也有五名敵人（敵方五人小隊）一起打，被技能打飛會飛出去、落地後自動加速跑回來繼續打，不會卡在牆邊或消失；
+   🗣️ 玩家、血盟隊友與五名敵人（BOSS）都會隨機講話（頭上泡泡、隊友接話、敵人嗆聲）；🌗 火把/玩家暖光＋暗角光影，地板圖樣與光暈快取不每幀重算，流暢不卡。
    武器／裝備／副手／飾品與各種物品（藥水包／強化卷軸／祝福卷軸／技能書／變身卡／魔法娃娃／經驗寶珠）
    都會掉落，撿起即傳送到主世界（穿上／入袋／進場自動領取）。 */
 (function () {
@@ -484,7 +485,7 @@ function newRun(saved) {
 function nextFloor(n) {
   S.floor = n;
   S.best = Math.max(S.best, n);
-  S.foes = []; S.shots = []; S.portal = null; S.boss = null; S.clearTimer = 0;
+  S.foes = []; S.shots = []; S.portal = null; S.boss = null; S.clearTimer = 0; S.talkT = 1.1; S.talkReply = null; /* 🗣️ 進層不久開始隨機講話 */
   var p = S.player;
   p.x = W / 2; p.y = H - 190;
   for (var i = 0; i < S.mates.length; i++) {
@@ -1037,6 +1038,7 @@ function collide(e) {
 function update(dt) {
   S.time += dt;
   var p = S.player;
+  dgTalkTick(dt); /* 🗣️ 玩家/隊友/敵人隨機講話 */
   /* 生成怪物 */
   if (S.toSpawn > 0) {
     S.spawnT -= dt;
@@ -1354,7 +1356,101 @@ function hurtPlayer(dmg) {
   updateHud();
 }
 
+/* ---------- 🗣️ 玩家和電腦隨機講話（地牢）----------
+   玩家、四名血盟隊友、五名敵人與BOSS依情境隨機講話：頭上白色泡泡（敵人紅邊），
+   隊友會接話、BOSS關開場嗆聲、低血求援；同屏泡泡上限3，不擋戰鬥不卡頓。 */
+var DG_TALK_PLAYER=["這關交給我，跟緊！","清完這波進傳送門！","掉寶了，快撿！","技能好了就放，別省！","小心五敵切後排！","越刷越強，繼續衝！","隊友掩護我輸出！","這層詞綴小心一點！"];
+var DG_TALK_MATE=["收到，我在你旁邊！","掩護你，儘管打！","這隻交給我！","BUFF開了，一起上！","低血就退，我頂著！","傳送門快開了，跟緊！","寶物記得撿，回主世界！","五敵來了，集火君主夜王！"];
+var DG_TALK_RIVAL=["又來送死了？","這一關就是你們的終點！","王冠與寶物都是我們的！","被打飛還會回來，怕了吧！","先過我們五人這關！","地牢深處不是你們能來的！"];
+var DG_TALK_BOSS=["渺小的人類，跪下！","這一層由我鎮守！","想拿寶物，先打倒我！","你們的血盟到此為止！"];
+var DG_TALK_LOW=["快沒血了，掩護我！","治療跟上，拜託！","先退一下，別硬撐！"];
+function dgTalkPick(arr){
+  if(!arr||!arr.length)return "";
+  if(arr.length===1)return arr[0];
+  var idx=Math.floor(Math.random()*arr.length);
+  if(idx===arr._last)idx=(idx+1+Math.floor(Math.random()*(arr.length-1)))%arr.length;
+  arr._last=idx;return arr[idx];
+}
+function dgSay(e,text){
+  if(!e||e.dead||!text||e.bubbleT>0)return false;
+  e.bubble=text;e.bubbleT=3.8;return true;
+}
+function dgTalkTick(dt){
+  var p=S.player,all=[p].concat(S.mates);
+  for(var i=0;i<all.length;i++)if(all[i].bubbleT>0)all[i].bubbleT-=dt;
+  for(var j=0;j<S.foes.length;j++)if(S.foes[j].bubbleT>0)S.foes[j].bubbleT-=dt;
+  if(S.talkReply){
+    S.talkReply.t-=dt;
+    if(S.talkReply.t<=0){dgSay(S.talkReply.e,S.talkReply.text);S.talkReply=null;}
+  }
+  S.talkT=(S.talkT==null?1.4:S.talkT)-dt;
+  if(S.talkT>0)return;
+  S.talkT=3.4+Math.random()*3.2;
+  var bubbling=0;
+  all.forEach(function(e){if(e.bubbleT>0)bubbling++;});
+  S.foes.forEach(function(e){if(e.bubbleT>0)bubbling++;});
+  if(bubbling>=3)return;
+  var roll=Math.random(),speaker=null,line="";
+  var rivals=S.foes.filter(function(f){return f.rival&&!f.dead;});
+  if(S.boss&&!S.boss.dead&&roll<.22){speaker=S.boss;line=dgTalkPick(DG_TALK_BOSS);}
+  else if(roll<.48){speaker=p;line=p.hp<p.maxHp*.3?dgTalkPick(DG_TALK_LOW):dgTalkPick(DG_TALK_PLAYER);}
+  else if(roll<.8||!rivals.length){
+    var mates=S.mates.filter(function(m){return m.hp>0;});
+    speaker=mates.length?mates[Math.floor(Math.random()*mates.length)]:p;
+    line=speaker.hp<speaker.maxHp*.3?dgTalkPick(DG_TALK_LOW):dgTalkPick(DG_TALK_MATE);
+  }else{
+    speaker=rivals[Math.floor(Math.random()*rivals.length)];
+    line=dgTalkPick(DG_TALK_RIVAL);
+  }
+  if(!dgSay(speaker,line))return;
+  /* 隊友接話：玩家講完隊友回、隊友講完玩家偶爾回 */
+  if(speaker===p&&Math.random()<.55){
+    var ms=S.mates.filter(function(m){return m.hp>0&&!(m.bubbleT>0);});
+    if(ms.length)S.talkReply={e:ms[Math.floor(Math.random()*ms.length)],text:dgTalkPick(DG_TALK_MATE),t:1+Math.random()*1.1};
+  }else if(speaker!==p&&S.mates.indexOf(speaker)>=0&&Math.random()<.22&&!(p.bubbleT>0)){
+    S.talkReply={e:p,text:dgTalkPick(DG_TALK_PLAYER),t:1.1+Math.random()*1.1};
+  }
+}
+
 /* ---------- 繪圖 ---------- */
+/* 🌗🌊 光暈精靈快取：每種顏色只畫一次放射漸層，之後 drawImage 縮放（不每幀建漸層） */
+var _glowCache={};
+function glowSprite(color){
+  if(_glowCache[color])return _glowCache[color];
+  var cv=document.createElement("canvas");cv.width=cv.height=128;
+  var c=cv.getContext("2d"),g=c.createRadialGradient(64,64,2,64,64,64);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.32,color);g.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=g;c.fillRect(0,0,128,128);
+  _glowCache[color]=cv;return cv;
+}
+function drawGlow(x,y,radius,color,alpha){
+  ctx.globalAlpha=alpha;
+  ctx.drawImage(glowSprite(color),x-radius,y-radius,radius*2,radius*2);
+  ctx.globalAlpha=1;
+}
+/* 地板圖樣快取：2×2 石磚小圖重複填滿，不每幀迴圈畫整張地圖 */
+var _floorPat=null,_floorPatTheme=-1;
+function floorPattern(theme,cols){
+  if(_floorPat&&_floorPatTheme===theme)return _floorPat;
+  var tile=86,cv=document.createElement("canvas");cv.width=cv.height=tile*2;
+  var c=cv.getContext("2d");
+  c.fillStyle=cols[0];c.fillRect(0,0,tile*2,tile*2);
+  c.fillStyle=cols[1];c.fillRect(tile,0,tile,tile);c.fillRect(0,tile,tile,tile);
+  c.strokeStyle="rgba(201,164,74,.13)";c.lineWidth=2;
+  c.strokeRect(0,0,tile,tile);c.strokeRect(tile,0,tile,tile);
+  c.strokeRect(0,tile,tile,tile);c.strokeRect(tile,tile,tile,tile);
+  _floorPat=ctx.createPattern(cv,"repeat");_floorPatTheme=theme;
+  return _floorPat;
+}
+var _vigCache={};
+function vignetteGrad(w,h,red){
+  var key=w+"x"+h+(red?"r":"");
+  if(_vigCache[key])return _vigCache[key];
+  var g=ctx.createRadialGradient(w/2,h/2,h*.34,w/2,h/2,h*.82);
+  g.addColorStop(0,"rgba(0,0,0,0)");
+  g.addColorStop(1,red?"rgba(225,29,72,.42)":"rgba(2,3,8,.52)");
+  _vigCache[key]=g;return g;
+}
 function resize() {
   view.dpr = Math.min(1.6, window.devicePixelRatio || 1);
   view.w = root.clientWidth || window.innerWidth;
@@ -1378,12 +1474,22 @@ function drawFigure(e, isPlayer) {
     ctx.strokeStyle = "rgba(255,215,94,.9)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(0, e.r * 0.82, e.r * 1.15, e.r * 0.46, 0, 0, 6.283); ctx.stroke();
   }
-  /* 身體 */
-  var g = ctx.createRadialGradient(-e.r * 0.35, -e.r * 0.7 + bob, e.r * 0.2, 0, bob, e.r * 1.35);
-  g.addColorStop(0, "#ffffff"); g.addColorStop(0.28, e.color); g.addColorStop(1, e.dark);
-  ctx.fillStyle = e.flash > 0 ? "#ffffff" : g;
-  ctx.beginPath(); ctx.arc(0, bob, e.r, 0, 6.283); ctx.fill();
+  /* 身體（漸層依顏色/半徑快取，不每幀重建） */
+  var gk = e.color + "|" + e.dark + "|" + Math.round(e.r);
+  if (!e._grad || e._gradKey !== gk) {
+    e._gradKey = gk;
+    var g = ctx.createRadialGradient(-e.r * 0.35, -e.r * 0.7, e.r * 0.2, 0, 0, e.r * 1.35);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.28, e.color); g.addColorStop(1, e.dark);
+    e._grad = g;
+  }
+  ctx.save(); ctx.translate(0, bob);
+  ctx.fillStyle = e.flash > 0 ? "#ffffff" : e._grad;
+  ctx.beginPath(); ctx.arc(0, 0, e.r, 0, 6.283); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = "rgba(10,4,24,.75)"; ctx.stroke();
+  /* 🌗 左上受光高光弧：火光方向感，角色立體不扁平 */
+  ctx.beginPath(); ctx.arc(0, 0, e.r - 2.5, Math.PI * 0.95, Math.PI * 1.55);
+  ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,240,200,.55)"; ctx.stroke();
+  ctx.restore();
   /* 武器／方向 */
   if (e.face != null) {
     ctx.save(); ctx.rotate(e.face);
@@ -1411,6 +1517,27 @@ function drawFigure(e, isPlayer) {
     ctx.fillRect(e.x - w / 2, e.y - lift - e.r - 15, w, 7);
     ctx.fillStyle = e.boss ? "#f43f5e" : (e.elite ? "#fbbf24" : (e.rival ? "#fb7185" : (e.name ? "#4ade80" : "#fb7185")));
     ctx.fillRect(e.x - w / 2 + 1, e.y - lift - e.r - 14, (w - 2) * pct, 5);
+  }
+  if (e.bubbleT > 0 && e.bubble) { /* 🗣️ 隨機講話泡泡（淡出、寬度快取） */
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, e.bubbleT / 0.4);
+    ctx.font = "700 13px 'Noto Sans TC',sans-serif";
+    if (e._bubKey !== e.bubble) { e._bubKey = e.bubble; e._bubW = ctx.measureText(e.bubble).width; }
+    var bw = Math.min(230, e._bubW + 22), bh = 24;
+    var bx = Math.max(8, Math.min(W - bw - 8, e.x - bw / 2));
+    var by = e.y - lift - e.r - 58;
+    ctx.fillStyle = "rgba(255,255,255,.96)";
+    ctx.strokeStyle = e.rival || e.boss ? "rgba(190,30,50,.85)" : "rgba(30,30,30,.6)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 11); else ctx.rect(bx, by, bw, bh);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(e.x - 5, by + bh); ctx.lineTo(e.x + 5, by + bh); ctx.lineTo(e.x, by + bh + 7);
+    ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill();
+    ctx.fillStyle = "#191919"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(e.bubble, bx + bw / 2, by + bh / 2 + 1, bw - 12);
+    ctx.restore();
   }
   if (e.flying || lift > 2) {
     ctx.font = "20px sans-serif"; ctx.textAlign = "center";
@@ -1445,15 +1572,8 @@ function draw() {
   var theme = (S.theme || 0) % 6; /* 🎲 每關隨機主題 */
   var floorCols = [["#171b22", "#11151c"], ["#14201f", "#0e1918"], ["#241318", "#1a0e12"], ["#151d2b", "#101722"],
                    ["#241c12", "#1a140d"], ["#142016", "#0f1811"]][theme]; /* 天W風黑石地牢六種冷色石材 */
-  ctx.fillStyle = floorCols[0];
+  ctx.fillStyle = floorPattern(theme, floorCols); /* 🌊 地板圖樣快取填滿，不每幀迴圈畫磚 */
   ctx.fillRect(0, 0, W, H);
-  var tile = 86;
-  for (var tx = 0; tx < W / tile; tx++) for (var ty = 0; ty < H / tile; ty++) {
-    if ((tx + ty) % 2 === 0) { ctx.fillStyle = floorCols[1]; ctx.fillRect(tx * tile, ty * tile, tile, tile); }
-  }
-  ctx.strokeStyle = "rgba(201,164,74,.13)"; ctx.lineWidth = 2;
-  for (var gx = 0; gx <= W; gx += tile) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-  for (var gy = 0; gy <= H; gy += tile) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
   /* 中央魔法陣 */
   ctx.save();
   ctx.translate(W / 2, H / 2); ctx.rotate(S.time * 0.12);
@@ -1476,23 +1596,31 @@ function draw() {
   ctx.font = "900 30px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center";
   ctx.fillStyle = "#cbb98d";
   ctx.fillText("攻城經典天堂 · 地牢第 " + S.floor + " / 100 關" + (S.floor % 5 === 0 ? " · 👹BOSS關" : "") + " · 🎲" + floorMod().ic + floorMod().name, W / 2, 42);
-  /* 火把光暈 */
+  /* 🌗 火把光暈＋玩家暖光（加色混合精靈，閃爍放慢柔和） */
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
   S.torches.forEach(function (t) {
-    var fl = 0.82 + Math.sin(S.time * 9 + t.ph) * 0.18;
-    var tg = ctx.createRadialGradient(t.x, t.y, 4, t.x, t.y, 130 * fl);
-    tg.addColorStop(0, "rgba(251,191,36,.5)"); tg.addColorStop(1, "rgba(251,191,36,0)");
-    ctx.fillStyle = tg;
-    ctx.beginPath(); ctx.arc(t.x, t.y, 130 * fl, 0, 6.283); ctx.fill();
+    var fl = 0.88 + Math.sin(S.time * 6.5 + t.ph) * 0.12 + Math.sin(S.time * 11 + t.ph * 2) * 0.04;
+    drawGlow(t.x, t.y, 150 * fl, "#f59e0b", 0.34);
+  });
+  drawGlow(p.x, p.y, 190 + Math.sin(S.time * 3.2) * 10, "#fbbf24", 0.16); /* 玩家周邊暖光圈 */
+  ctx.restore();
+  S.torches.forEach(function (t) {
     ctx.font = "30px sans-serif"; ctx.fillText("🔥", t.x, t.y + 4);
   });
   /* 石柱 */
   S.pillars.forEach(function (pl) {
     ctx.fillStyle = "rgba(0,0,0,.4)";
     ctx.beginPath(); ctx.ellipse(pl.x, pl.y + pl.r * 0.8, pl.r, pl.r * 0.36, 0, 0, 6.283); ctx.fill();
-    var pg = ctx.createRadialGradient(pl.x - pl.r * 0.3, pl.y - pl.r * 0.4, 6, pl.x, pl.y, pl.r * 1.3);
-    pg.addColorStop(0, "#a8a29e"); pg.addColorStop(0.55, "#57534e"); pg.addColorStop(1, "#292524");
-    ctx.fillStyle = pg;
-    ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, 6.283); ctx.fill();
+    if (!pl._grad) {
+      var pg = ctx.createRadialGradient(-pl.r * 0.3, -pl.r * 0.4, 6, 0, 0, pl.r * 1.3);
+      pg.addColorStop(0, "#a8a29e"); pg.addColorStop(0.55, "#57534e"); pg.addColorStop(1, "#292524");
+      pl._grad = pg;
+    }
+    ctx.save(); ctx.translate(pl.x, pl.y);
+    ctx.fillStyle = pl._grad;
+    ctx.beginPath(); ctx.arc(0, 0, pl.r, 0, 6.283); ctx.fill();
+    ctx.restore();
     ctx.strokeStyle = "rgba(201,164,74,.55)"; ctx.lineWidth = 3; ctx.stroke();
     ctx.font = Math.round(pl.r * 0.9) + "px sans-serif";
     ctx.fillText("🏛️", pl.x, pl.y + 2);
@@ -1500,11 +1628,9 @@ function draw() {
   /* 傳送門 */
   if (S.portal) {
     var po = S.portal, pulse = 1 + Math.sin(S.time * 5) * 0.1;
-    var og = ctx.createRadialGradient(po.x, po.y, 6, po.x, po.y, 96 * pulse);
-    og.addColorStop(0, "rgba(224,242,254,.95)"); og.addColorStop(0.45, "rgba(56,189,248,.75)");
-    og.addColorStop(1, "rgba(92,16,22,0)");
-    ctx.fillStyle = og;
-    ctx.beginPath(); ctx.arc(po.x, po.y, 96 * pulse, 0, 6.283); ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    drawGlow(po.x, po.y, 104 * pulse, "#38bdf8", 0.75);
+    ctx.restore();
     ctx.save(); ctx.translate(po.x, po.y); ctx.rotate(S.time * 1.6);
     ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, 48 * pulse, 0, 4.4); ctx.stroke();
@@ -1519,11 +1645,7 @@ function draw() {
   /* 掉落物 */
   S.loots.forEach(function (l) {
     var bobY = Math.sin(l.t) * 5;
-    var lg = ctx.createRadialGradient(l.x, l.y + bobY, 2, l.x, l.y + bobY, (l.kind === "equip" || l.kind === "item") ? 52 : 30);
-    lg.addColorStop(0, l.color); lg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.globalAlpha = 0.55; ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(l.x, l.y + bobY, (l.kind === "equip" || l.kind === "item") ? 52 : 30, 0, 6.283); ctx.fill();
-    ctx.globalAlpha = 1;
+    drawGlow(l.x, l.y + bobY, (l.kind === "equip" || l.kind === "item") ? 52 : 30, l.color, 0.5);
     ctx.font = ((l.kind === "equip" || l.kind === "item") ? 38 : l.kind === "rune" ? 34 : 25) + "px sans-serif";
     ctx.fillText(l.icon, l.x, l.y + bobY);
     if (l.kind === "equip" || l.kind === "item") {
@@ -1566,16 +1688,17 @@ function draw() {
     ctx.shadowBlur = 0; ctx.globalAlpha = 1;
   });
   /* 角色（依 y 排序，俯視遮擋自然） */
-  var actors = S.foes.concat(S.mates).concat([p]);
+  var actors = S._actors || (S._actors = []); /* 🌊 重用陣列，不每幀配置 */
+  actors.length = 0;
+  for (var ai = 0; ai < S.foes.length; ai++) actors.push(S.foes[ai]);
+  for (var aj = 0; aj < S.mates.length; aj++) actors.push(S.mates[aj]);
+  actors.push(p);
   actors.sort(function (a, b) { return a.y - b.y; });
   actors.forEach(function (e) { drawFigure(e, e === p); });
   /* 投射物 */
-  S.shots.forEach(function (s) {
-    var sg = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 2.6);
-    sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.4, s.color); sg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.6, 0, 6.283); ctx.fill();
-  });
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  S.shots.forEach(function (s) { drawGlow(s.x, s.y, s.r * 2.6, s.color, 0.9); });
+  ctx.restore();
   /* 粒子 */
   S.parts.forEach(function (pt) {
     ctx.globalAlpha = Math.max(0, 1 - pt.t / pt.life);
@@ -1595,11 +1718,13 @@ function draw() {
   });
   ctx.globalAlpha = 1;
   ctx.restore();
+  /* 🌗 暗角光影：邊緣壓暗、中央戰場亮（漸層快取，不每幀重建） */
+  ctx.fillStyle = vignetteGrad(view.w, view.h, false);
+  ctx.fillRect(0, 0, view.w, view.h);
   /* 受傷紅邊 */
   if (p.hurtT > 0.18) {
-    var vg = ctx.createRadialGradient(view.w / 2, view.h / 2, view.h * 0.32, view.w / 2, view.h / 2, view.h * 0.78);
-    vg.addColorStop(0, "rgba(225,29,72,0)"); vg.addColorStop(1, "rgba(225,29,72,.42)");
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, view.w, view.h);
+    ctx.fillStyle = vignetteGrad(view.w, view.h, true);
+    ctx.fillRect(0, 0, view.w, view.h);
   }
 }
 
@@ -1644,7 +1769,7 @@ function updateHud() {
 }
 
 /* ---------- 主迴圈／開關 ---------- */
-var _dgAcc = 0, _dgHudAt = 0;
+var _dgAcc = 0, _dgHudAt = 0, _dgDrawAt = 0;
 function loop(t) {
   if (!running) return;
   raf = requestAnimationFrame(loop);
@@ -1667,7 +1792,7 @@ function loop(t) {
     }
   }
   if (steps >= 5) _dgAcc = 0; /* 落後太多直接捨棄積壓，不螺旋卡死 */
-  draw();
+  if (t - (_dgDrawAt || 0) >= 14) { _dgDrawAt = t; draw(); } /* 🌊 繪圖上限約60幀：高刷新螢幕不重畫同一狀態 */
   if (t - _dgHudAt >= 100) { _dgHudAt = t; updateHud(); }
 }
 function musicWanted() {
