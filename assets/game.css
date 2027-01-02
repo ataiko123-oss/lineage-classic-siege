@@ -2706,3 +2706,10 @@ body #hud #questShow:not([hidden]),body #hud #questShow[hidden]{display:none!imp
  #miniWrap{top:calc(6px + env(safe-area-inset-top,0px))}
  #hud #mmoMenu{top:calc(82px + env(safe-area-inset-top,0px))}
 }
+
+/* ===== 暗黑寫實畫風（2027-01-02 照使用者參考圖）：暖黑重暗角＋褐色夜罩，血條血紅、魔條青藍 ===== */
+#vignette{background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(12,7,4,.5) 76%,rgba(0,0,0,.9) 100%),linear-gradient(180deg,rgba(20,10,6,.34),transparent 22%,transparent 78%,rgba(8,4,2,.44))!important;pointer-events:none!important}
+body.screenBright #vignette{opacity:.3!important}
+#nightTint{background:radial-gradient(ellipse at 50% 46%,rgba(24,16,10,.12),rgba(10,6,4,.4))!important}
+#hpFill{background:linear-gradient(180deg,#e0483c,#8a0f1a 48%,#3d040a)!important}
+#mpFill{background:linear-gradient(180deg,#7de8dc,#14919b 48%,#083a44)!important}

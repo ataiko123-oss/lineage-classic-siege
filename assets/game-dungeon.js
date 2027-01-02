@@ -40,7 +40,7 @@ var css = [
 ".dgBar{height:16px;border-radius:8px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.35);overflow:hidden;margin-bottom:5px;position:relative}",
 ".dgBar i{display:block;height:100%;width:100%;transition:width .15s}",
 ".dgBar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:900;line-height:16px;text-shadow:0 1px 2px #000}",
-"#dgHpFill{background:linear-gradient(90deg,#22c55e,#a3e635)}",
+"#dgHpFill{background:linear-gradient(90deg,#e0483c,#8a0f1a)}" /* 血紅血條 */,
 "#dgXpFill{background:linear-gradient(90deg,#38bdf8,#d8b25a)}",
 "#dgBossBar{position:absolute;top:calc(140px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;width:min(560px,86vw);display:none;text-align:center;pointer-events:none}",
 "#dgBossBar .dgBar{height:18px;border-color:#c9a44a}",
@@ -1632,7 +1632,7 @@ function vignetteGrad(w,h,red){
   if(_vigCache[key])return _vigCache[key];
   var g=ctx.createRadialGradient(w/2,h/2,h*.34,w/2,h/2,h*.82);
   g.addColorStop(0,"rgba(0,0,0,0)");
-  g.addColorStop(1,red?"rgba(225,29,72,.42)":"rgba(2,3,8,.52)");
+  g.addColorStop(1,red?"rgba(190,18,40,.46)":"rgba(5,3,2,.68)"); /* 暖黑重暗角 */
   _vigCache[key]=g;return g;
 }
 function resize() {
@@ -1754,8 +1754,8 @@ function draw() {
   ctx.translate(-camX + shx, -camY + shy);
   /* 地牢地板：石磚＋彩色符文光暈 */
   var theme = (S.theme || 0) % 6; /* 🎲 每關隨機主題 */
-  var floorCols = [["#171b22", "#11151c"], ["#14201f", "#0e1918"], ["#241318", "#1a0e12"], ["#151d2b", "#101722"],
-                   ["#241c12", "#1a140d"], ["#142016", "#0f1811"]][theme]; /* 天W風黑石地牢六種冷色石材 */
+  var floorCols = [["#221c16", "#191410"], ["#1e211b", "#151713"], ["#2a1712", "#1f100c"], ["#1c1e22", "#14161a"],
+                   ["#28200f", "#1d170b"], ["#1d2018", "#14160f"]][theme]; /* 暗黑寫實：灰褐石地六種荒原石材 */
   ctx.fillStyle = floorPattern(theme, floorCols); /* 🌊 地板圖樣快取填滿，不每幀迴圈畫磚 */
   ctx.fillRect(0, 0, W, H);
   /* 中央魔法陣 */
@@ -1763,7 +1763,7 @@ function draw() {
   ctx.translate(W / 2, H / 2); ctx.rotate(S.time * 0.12);
   ctx.strokeStyle = "rgba(201,164,74,.4)"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(0, 0, 190, 0, 6.283); ctx.stroke();
-  ctx.strokeStyle = "rgba(56,189,248,.35)";
+  ctx.strokeStyle = "rgba(79,216,196,.4)"; /* 青藍魂火符文 */
   ctx.beginPath(); ctx.arc(0, 0, 150, 0, 6.283); ctx.stroke();
   for (var ri = 0; ri < 8; ri++) {
     var ra = ri / 8 * 6.283;
@@ -1813,7 +1813,7 @@ function draw() {
   if (S.portal) {
     var po = S.portal, pulse = 1 + Math.sin(S.time * 5) * 0.1;
     ctx.save(); ctx.globalCompositeOperation = "lighter";
-    drawGlow(po.x, po.y, 104 * pulse, "#38bdf8", 0.75);
+    drawGlow(po.x, po.y, 104 * pulse, "#2dd4bf", 0.75);
     ctx.restore();
     ctx.save(); ctx.translate(po.x, po.y); ctx.rotate(S.time * 1.6);
     ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 6;

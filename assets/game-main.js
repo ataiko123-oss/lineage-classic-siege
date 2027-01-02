@@ -328,14 +328,14 @@ function teamComp(f){return TEAM_COMPS[((f%TEAM_COMPS.length)+TEAM_COMPS.length)
    每輪換暗黑主題（地面/樹冠/獵場光環色調）、十五獵場位置與怪物組成、世界王出現點、
    樹林/岩石/灌木位置、晝夜起始時段與天氣傾向。村莊/城堡/官道位置固定（公平攻城）。 */
 var MAP_THEMES=[ /* 經典版美術：土黃泥地＋橄欖草叢＋灰石城牆（照經典攻城影片配色），每輪只微調色溫不換風格 */
-{name:"奇岩平原",icon:"🏰",grass:0xffffff,outer:0x8a9078,ring:0xb01e24,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
-{name:"說話之島草原",icon:"🌿",grass:0xf4ecd8,outer:0x7d8a6c,ring:0x2e7a44,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
-{name:"古魯丁荒原",icon:"🌾",grass:0xf8e8cc,outer:0x94876c,ring:0x9a5a24,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"overcast"},
-{name:"海音海岸",icon:"🌊",grass:0xeef0e2,outer:0x82907c,ring:0x2e7a9a,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
-{name:"歐瑞雪原",icon:"❄️",grass:0xe8ecec,outer:0x929a9a,ring:0x7dd3fc,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"snow"},
-{name:"風木原野",icon:"🍃",grass:0xf2eeda,outer:0x88906c,ring:0x65a30d,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"clear"},
-{name:"亞丁近郊",icon:"⚔️",grass:0xf6ead2,outer:0x908468,ring:0xb87714,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"overcast"},
-{name:"龍之谷外圍",icon:"🐲",grass:0xf0e2c8,outer:0x8a7c64,ring:0x8a1420,canopy:[0x24382e,0x2e4530,0x1f3328,0x364a34],weather:"fog"}];
+{name:"奇岩平原",icon:"🏰",grass:0xc9b28e,outer:0x6a5f50,ring:0xb01e24,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"clear"},
+{name:"說話之島草原",icon:"🌿",grass:0xa99a80,outer:0x57503f,ring:0x2e7a44,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"clear"},
+{name:"古魯丁荒原",icon:"🌾",grass:0xb8a184,outer:0x60543f,ring:0x9a5a24,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"overcast"},
+{name:"海音海岸",icon:"🌊",grass:0xa8a48e,outer:0x565a4c,ring:0x2e7a9a,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"clear"},
+{name:"歐瑞雪原",icon:"❄️",grass:0xa9a9a2,outer:0x5f605c,ring:0x7dd3fc,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"snow"},
+{name:"風木原野",icon:"🍃",grass:0xafa083,outer:0x59543f,ring:0x65a30d,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"clear"},
+{name:"亞丁近郊",icon:"⚔️",grass:0xb5a284,outer:0x5d5340,ring:0xb87714,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"overcast"},
+{name:"龍之谷外圍",icon:"🐲",grass:0xae9a7c,outer:0x584c3c,ring:0x8a1420,canopy:[0x2e2f26,0x3a382a,0x24261f,0x44402f],weather:"fog"}];
 var MAP={match:-1,seed:0,theme:MAP_THEMES[0],name:MAP_THEMES[0].name,icon:MAP_THEMES[0].icon,timeOff:260};
 HUNT_ZONES.slice(VILLAGES.length).forEach(function(z){z.x=Math.round(z.x*0.955);z.y=Math.round(z.y*0.955);z.r=Math.round(z.r*1.0);}); /* 野外獵場隨大地圖放大分散 */
 BOSS_SPOTS.forEach(function(b){if(b.x!==CX)b.x=Math.round(b.x*0.955);b.y=Math.round(b.y*0.955);}); /* 世界王出現點隨大地圖放大 */
@@ -6055,6 +6055,9 @@ function smoke(x,y,n){if(particles.length>qParticleCap())return;n=Math.max(1,Mat
 var scorchMarks=[],shells=[],shellTimer=2.4;
 function addScorch(x,y,r){if(scorchMarks.length>=26)scorchMarks.shift();
   scorchMarks.push({x:x,y:y,r:r,t:0,life:32,seed:fixed01()*6.283});}
+function addBlood(x,y,r){ /* 🩸 血泊：陣亡/擊殺在地面留暗紅血跡，慢慢乾掉（與焦土共用池、封頂不LAG） */
+  if(scorchMarks.length>=26)scorchMarks.shift();
+  scorchMarks.push({x:x,y:y,r:r,t:0,life:26,seed:fixed01()*6.283,blood:true});}
 function battleBlast(x,y,scale){
   scale=scale||1;
   var q=[1,.55,.3,.15][QUALITY.tier];
@@ -6867,7 +6870,7 @@ function damageMonster(src,m,amount,kind){
       critHitM&&critHitM.backstab?"🗡️背刺 "+Math.round(amount):critHitM&&critHitM.crit?"💥暴擊 "+Math.round(amount):Math.round(amount),
       critHitM&&critHitM.backstab?"#7a3a8a":critHitM&&critHitM.crit?"#fde68a":kind==="magic"?"#fdba74":"#ffffff",
       critHitM&&critHitM.crit?17:m.isBoss?16:13,m.isBoss?52:0);
-    burst(m.x,m.y,critHitM&&critHitM.backstab?"#c084fc":kind==="magic"?"#9a5a24":"#fca5a5",m.isBoss?9:4,m.isBoss?150:95);
+    burst(m.x,m.y,critHitM&&critHitM.backstab?"#c084fc":kind==="magic"?"#9a5a24":"#b91c1c",m.isBoss?9:4,m.isBoss?150:95); /* 命中血花 */
   }
   if(m.isBoss&&m.hp>0){ /* BOSS 血量警告 */
     var bpct=m.hp/m.maxHp;
@@ -6876,7 +6879,8 @@ function damageMonster(src,m,amount,kind){
   }
   if(m.hp>0)return;
   m.hp=0;m.alive=false;m.respawnT=m.isBoss?9999:9;m.aggro=null;
-  burst(m.x,m.y,m.isBoss?"#ffd75e":"#a3e635",m.isBoss?70:24,m.isBoss?330:190,{vz:m.isBoss?250:120});
+  burst(m.x,m.y,m.isBoss?"#ffd75e":"#8a0f1a",m.isBoss?70:24,m.isBoss?330:190,{vz:m.isBoss?250:120}); /* 🩸 擊殺血爆 */
+  addBlood(m.x,m.y,m.isBoss?rand(110,150):rand(44,70));
   smoke(m.x,m.y,m.isBoss?16:3);
   if(m.isBoss){
     mythBurst(m.x,m.y); /* 🌌 世界王 殞落紫金爆發 */
@@ -7187,7 +7191,9 @@ function kill(src,tgt){
   tgt.hp=0;tgt.alive=false;tgt.respawn=8;tgt.channel=0;
   BUFF_ALL_FIELDS.forEach(function(f){tgt[f]=0;});tgt.stealth=0; /* 陣亡十種BUFF全消失 */tgt.poisonBlade=0;tgt.poisonT=0;tgt.poisonDps=0;tgt.poisonSrc=null; /* 陣亡 BUFF/暗影隱身/毒刃/中毒消失 */
   burst(tgt.x,tgt.y,FACTIONS[tgt.faction].color,24,190,{vz:120});
-  burst(tgt.x,tgt.y,"#ffffff",22,210,{vz:170,r:5}); /* 白色光爆 */
+  burst(tgt.x,tgt.y,"#8a0f1a",26,200,{vz:150,r:5}); /* 🩸 血爆 */
+  burst(tgt.x,tgt.y,"#5eead4",10,150,{vz:190,r:3.6}); /* 青藍魂火散出 */
+  addBlood(tgt.x,tgt.y,rand(56,84));
   smoke(tgt.x,tgt.y,9);
   fx({type:"ring",x:tgt.x,y:tgt.y,r:74,life:.6,color:FACTIONS[tgt.faction].color});
   if(src&&src.faction!==undefined&&src.faction>=0&&src.faction!==tgt.faction){
@@ -10734,7 +10740,7 @@ if(opts.vertexColors&&opts.color===undefined&&!opts.emissive)opts.color=0xb8b4aa
 /* 暗黑破壞神風格：建築與野外材質全面壓暗、去飽和，發光材質除外 */
 if(opts.color!==undefined&&!opts.emissive&&typeof THREE!=="undefined"){
   var _c=new THREE.Color(opts.color),_h={};_c.getHSL(_h);
-  _c.setHSL(_h.h,_h.s*.58,_h.l*.86);opts.color=_c; /* 暗黑哥德電影調色：低飽和、暗部沉穩、火光與古金跳出 */
+  _c.setHSL(_h.h,_h.s*.46,_h.l*.82);opts.color=_c; /* 暗黑哥德電影調色：低飽和、暗部沉穩、火光與古金跳出 */
 }
 if(typeof THREE!=="undefined"&&QUALITY.tier<=1){
   if(opts.roughness===undefined)opts.roughness=.72; /* 建模優化：黑鋼/濕石材方向高光更立體、暗部不糊 */
@@ -11262,8 +11268,8 @@ renderer.shadowMap.type=QUALITY.tier===0?THREE.PCFSoftShadowMap:THREE.PCFShadowM
 renderer.shadowMap.autoUpdate=false; /* 隔幀更新陰影省效能（見 draw3D） */
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;try{renderer.outputColorSpace=THREE.SRGBColorSpace;}catch(e){} /* 畫面優化：sRGB輸出色彩準確不灰 */ /* 經典版明亮暖陽曝光（晝夜系統即時調整） */ /* 電影級色調映射：亮部不過曝、暗部有層次 */
 var scene=new THREE.Scene();G3.scene=scene;
-scene.background=new THREE.Color(0x39434f); /* 經典灰藍天（晝夜天氣系統即時調整） */
-scene.fog=new THREE.Fog(0x2c3036,120,380); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
+scene.background=new THREE.Color(0x685c50); /* 經典灰藍天（晝夜天氣系統即時調整） */
+scene.fog=new THREE.Fog(0x6e6154,110,420); /* 暖灰遠霧：遠景入霧不畫（不LAG）、近景清晰 */ /* 地圖不卡頓大小：只渲染鏡頭附近，遠處入霧不畫 */ /* 陰冷遠霧：天氣影響能見度 */
 var camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,1,600); /* 不LAG地圖設定：只渲染鏡頭附近，遠處入霧不送GPU */ /* 遠裁切面縮小：畫面外地圖物件直接不送 GPU */G3.camera=camera;
 /* 光影：月光主光（陰影跟隨鏡頭）＋天光＋火把點光池 */
 var hemi3=new THREE.HemisphereLight(0x8b96a4,0x1a1c20,.58);scene.add(hemi3);G3.hemi=hemi3;
@@ -11277,7 +11283,7 @@ moon.shadow.radius=3;
 moon.shadow.camera.near=10;moon.shadow.camera.far=340;
 moon.shadow.bias=-0.0004;moon.shadow.normalBias=.6; /* 消除陰影痤瘡、貼合地形 */
 scene.add(moon);scene.add(moon.target);G3.moon=moon;
-var rim3=new THREE.DirectionalLight(0x9a3434,1.05); /* 輪廓光加強：角色/建築邊緣立體分明 */ /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
+var rim3=new THREE.DirectionalLight(0x7a2a24,1.05); /* 輪廓光加強：角色/建築邊緣立體分明 */ /* 冷藍輪廓光，角色邊緣立體 */rim3.position.set(180,90,-220);scene.add(rim3);G3.rim=rim3; /* 深紅輪廓光，角色邊緣陰冷立體 */
 G3.torchLights=[];
 for(var tli=0;tli<(QUALITY.tier>=3?0:QUALITY.tier>=1?1:2);tli++){ /* 🌗光影加強：手機低畫質也給1盞點光（跟隨玩家暖光，夜晚照亮周邊牆面地面）；省電畫質仍0盞保幀 */
 var pl=new THREE.PointLight(0xff9a3c,0,QUALITY.tier===2?76:88,1.7); /* 火把/玩家暖光照亮建築牆面與野外地面 */ if(QUALITY.tier===2)pl.userData.playerLight=true; scene.add(pl);G3.torchLights.push(pl);
@@ -11303,6 +11309,16 @@ var moonCore=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:0xfffbe6,
 transparent:true,opacity:1,depthWrite:false,fog:false}));
 moonCore.scale.set(46,46,1);G3.moonCore=moonCore;moonCore.position.copy(moonSpr.position);scene.add(moonCore);
 })();
+/* 青藍魂火：參考圖那種幽靈火焰在戰場周邊漂浮（固定池繞鏡頭循環，低畫質收量不LAG） */
+(function(){
+var wn=48,wpos=new Float32Array(wn*3),wseed=[];
+for(var wi=0;wi<wn;wi++){wseed.push({a:fixed01()*6.283,r:60+fixed01()*820,h:14+fixed01()*46,sp:.14+fixed01()*.3,ph:fixed01()*6.283});}
+var wg=new THREE.BufferGeometry();
+wg.setAttribute("position",new THREE.BufferAttribute(wpos,3));
+var wisps=new THREE.Points(wg,new THREE.PointsMaterial({color:0x4fd8c4,size:3.4,
+sizeAttenuation:true,map:soft,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+wisps.frustumCulled=false;scene.add(wisps);G3.wisps=wisps;G3.wispSeed=wseed;
+})();
 /* 地面：CC0 草地材質平鋪＋遠景暗原＋環山 */
 var grassMat=new MAT3({map:tex3("assets/d4-ground.jpg",62,47) /* 細粒土黃地面，照經典影片地表比例 */,color:0xffffff}); /* 經典版地面：土黃泥地＋橄欖草叢，大塊平鋪不重複不糊 */ /* 清晰優先：草地紋理本身偏暗，主題色用淺色調相乘才看得清地形 */G3.grassMat=grassMat; /* 陰鬱荒原地面（🗺️ 固定地圖主題色調） */
 var ground=flatMesh(new THREE.PlaneGeometry(980,740),grassMat,CX,CY,0); /* 大地圖地面放大 */
@@ -11317,8 +11333,8 @@ function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 for(var i=0;i<34;i++){
 var a=i/34*Math.PI*2+rnd()*.1,r=640+rnd()*175; /* 環山隨大地圖外移 */
 var mx=Math.cos(a)*r,mz=Math.sin(a)*r*.82,h=55+rnd()*75;
-cn(b,i%3?0x303943:0x3b454f,58+rnd()*55,h,mx,h/2-4,mz,0,rnd()*3,0,7);
-cn(b,0x9aa7b2,15,h*.3,mx,h-h*.15-4,mz,0,rnd()*3,0,7); /* 冷灰岩峰 */
+cn(b,i%3?0x2c2824:0x38322c,58+rnd()*55,h,mx,h/2-4,mz,0,rnd()*3,0,7);
+cn(b,0x8a8074,15,h*.3,mx,h-h*.15-4,mz,0,rnd()*3,0,7); /* 冷灰岩峰 */
 }
 scene.add(new THREE.Mesh(b.build(),new MAT3({vertexColors:true})));
 })();
@@ -11329,7 +11345,7 @@ roadSegments().forEach(function(seg,vi){
 var dx=seg.bx-seg.ax,dy=seg.by-seg.ay,len=Math.hypot(dx,dy)||1;
 var dt2=dirtTex.clone();dt2.needsUpdate=true;dt2.repeat.set(len/68,1.15);
 var road=flatMesh(new THREE.PlaneGeometry(len*S3,11.5),
-new MAT3({map:dt2,color:0xcac4b8}),
+new MAT3({map:dt2,color:0x8d8272}),
 (seg.ax+seg.bx)/2,(seg.ay+seg.by)/2,0.7);
 road.rotation.z=0;road.rotation.order="YXZ";
 road.rotation.y=-Math.atan2(dy,dx);road.rotation.x=-Math.PI/2;
@@ -11346,7 +11362,7 @@ var stoneTex=tex3("assets/w-floor.jpg",13,9);
 G3.safeRings=[];G3.safeVisuals=[];
 ALL_SAFE.forEach(function(v,vi){
 var plaza=flatMesh(new THREE.CircleGeometry(1,44),
-new MAT3({map:stoneTex,color:0xd0ccc2}),v.x,v.y,0.8);
+new MAT3({map:stoneTex,color:0x9a948a}),v.x,v.y,0.8);
 plaza.scale.set(v.rx*S3,v.ry*S3,1);scene.add(plaza);
 var ring=flatMesh(new THREE.RingGeometry(.965,1,56),
 new THREE.MeshBasicMaterial({color:v.main?0xffd75e:FACTIONS[vi].color,
@@ -11362,7 +11378,7 @@ G3.safeVisuals.push({plaza:plaza,ring:ring,glow:glow,v:v});
 G3.huntRings=[];
 HUNT_ZONES.forEach(function(z){
 var ring=flatMesh(new THREE.RingGeometry(.97,1,44),
-new THREE.MeshBasicMaterial({color:0x8a1420,transparent:true,opacity:.5,
+new THREE.MeshBasicMaterial({color:0x8a1420,transparent:true,opacity:.3,
 side:THREE.DoubleSide,depthWrite:false}),z.x,z.y,0.9);
 ring.scale.set(z.r*S3,z.r*S3*.86,1);scene.add(ring);G3.huntRings.push(ring);
 });
@@ -11370,7 +11386,7 @@ await yield3();
 /* 城內地板＋紅毯＋王座大廳（整座主城進群組，每輪隨機落點整體平移） */
 G3.castleGroup=new THREE.Group();G3.castleBuildOff={x:castleOff.x,y:castleOff.y};scene.add(G3.castleGroup);
 var castleFloor=flatMesh(new THREE.PlaneGeometry(CASTLE.w*S3,CASTLE.h*S3),
-new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0xc4c8cc}),
+new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0x8f959c}),
 CASTLE.x+CASTLE.w/2,CASTLE.y+CASTLE.h/2,0.85);
 G3.castleGroup.add(castleFloor);
 var hall=flatMesh(new THREE.PlaneGeometry((INNER_CASTLE.w-40)*S3,(INNER_CASTLE.h-40)*S3),
@@ -11385,7 +11401,7 @@ new MAT3({color:0xc9a227}),CX,(CROWN.y+GATE.y)/2,1.35);
 G3.castleGroup.add(carpetTrim);
 /* 南城艾爾摩城地面＋內城區＋北門紫毯＋主塔（與北城同群組，牆塔由 buildCastle3 一併建） */
 var castle2Floor=flatMesh(new THREE.PlaneGeometry(CASTLE2.w*S3,CASTLE2.h*S3),
-new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0xb4b8c8}), /* 與北城地板同尺寸同貼圖密度 */
+new MAT3({map:tex3("assets/w-floor.jpg",31,23),color:0x848a9c}), /* 與北城地板同尺寸同貼圖密度 */
 CASTLE2.x+CASTLE2.w/2,CASTLE2.y+CASTLE2.h/2,0.85);
 G3.castleGroup.add(castle2Floor);
 var hall2=flatMesh(new THREE.PlaneGeometry((CASTLE2_INNER.w-40)*S3,(CASTLE2_INNER.h-40)*S3),
@@ -11475,7 +11491,7 @@ WALLS.forEach(function(w){
 var horiz=w.w>w.h,len=(horiz?w.w:w.h)*S3;
 var hgt=(w.side==="s"||w.side==="southn")?13.5:(w.side==="inner"||w.side==="southinner")?12.6:15.2; /* 兩城城牆同高：正面牆13.5、內城牆12.6、其餘15.2 */
 var t=stoneTexBase.clone();t.needsUpdate=true;t.repeat.set(len/3.4,hgt/3.4); /* 大石磚比例照經典城牆 */
-var mat=new MAT3({map:t,color:0xd2d8de}); /* 經典灰石城牆：明亮灰藍石磚 */
+var mat=new MAT3({map:t,color:0xa8adb2}); /* 經典灰石城牆：明亮灰藍石磚 */
 if(w.side==="s"||w.side==="southn"){mat.transparent=true;G3.southWallMats.push(mat);} /* 兩城正面牆：玩家在自己城裡時半透明不擋視線 */
 if(w.side==="inner"){mat.transparent=true;G3.innerWallMats.push(mat);}
 var wall=new THREE.Mesh(new THREE.BoxGeometry(w.w*S3,hgt,w.h*S3),mat);
@@ -12412,6 +12428,16 @@ syncProjectiles3(now);
 syncFx3(now);
 syncScorchShells3(now);
 syncParticles3();
+if(G3.wisps){ /* 魂火繞鏡頭緩慢漂移＋上下浮動，省電畫質關閉 */
+  if(QUALITY.tier>=3)G3.wisps.visible=false;
+  else{G3.wisps.visible=true;
+    var _wn=QUALITY.tier>=2?24:48,_wp=G3.wisps.geometry.attributes.position;
+    G3.wisps.geometry.setDrawRange(0,_wn);
+    for(var _wi=0;_wi<_wn;_wi++){var _ws=G3.wispSeed[_wi],_wa=_ws.a+now*_ws.sp*.22;
+      _wp.setXYZ(_wi,(camTarget3.x+Math.cos(_wa)*_ws.r-CX)*S3,
+        (_ws.h+Math.sin(now*1.3+_ws.ph)*9)*S3,(camTarget3.y+Math.sin(_wa)*_ws.r*.82-CY)*S3);}
+    _wp.needsUpdate=true;
+    G3.wisps.material.opacity=.38+.16*Math.sin(now*2.1); /* 呼吸明滅 */}}
 syncDrops3(now);
 /* 奪冠光束 */
 var channelPrince=null;
@@ -12555,7 +12581,8 @@ var sr=sc.r*S3;
 m.scale.set(sr,sr*.82,1);
 m.rotation.z=sc.seed;
 var fade=sc.t>sc.life-6?(sc.life-sc.t)/6:1;
-m.material.opacity=.58*Math.min(1,sc.t*3)*fade;
+m.material.color.setHex(sc.blood?0x4a060d:0x17100b); /* 血泊暗紅／焦土焦黑 */
+m.material.opacity=(sc.blood?.72:.58)*Math.min(1,sc.t*3)*fade;
 });
 if(G3.shellPool)G3.shellPool.forEach(function(sp2,i){
 var sh=shells[i];
@@ -13010,9 +13037,9 @@ function draw2D(){ /* 原本 2D 等角畫面（WebGL 不可用時的備援） */
   scorchMarks.forEach(function(sc){
     if(!visible(sc.x,sc.y,340))return;
     var fade=sc.t>sc.life-6?(sc.life-sc.t)/6:1;
-    ctx.save();ctx.globalAlpha=.55*Math.min(1,sc.t*3)*fade;
-    groundEllipse(sc.x,sc.y,sc.r,"#17100b",null);
-    groundEllipse(sc.x,sc.y,sc.r*.55,"#000000",null);
+    ctx.save();ctx.globalAlpha=(sc.blood?.68:.55)*Math.min(1,sc.t*3)*fade;
+    groundEllipse(sc.x,sc.y,sc.r,sc.blood?"#4a060d":"#17100b",null);
+    groundEllipse(sc.x,sc.y,sc.r*.55,sc.blood?"#2b0206":"#000000",null);
     ctx.restore();
   });
   /* ---- 深度排序物件：靜態清單預建、只畫可見範圍；物件池重用，不每幀建閉包/陣列 ---- */
@@ -14570,20 +14597,20 @@ if(window.__introClosed)window.__onIntroClose();
 
 var WEATHER={kind:"clear",kindName:"晴天",kindIcon:"☀️",timeName:"白天",timeIcon:"☀️",
   torchMul:1,flash:0,boltT:4,cur:null,label:"",parts:[],uiT:0,bucket:-1,edgeA:0};
-var TIME_KEYS=[ /* 天堂W陰冷光影：藍天白天、血色黃昏、陰冷藍夜、血色黎明 */
- {t:0,  bg:[126,140,152],fog:[152,148,136],near:280,far:900, hs:[216,220,224],hg:[120,108,84],hi:1.08,amb:[200,196,186],ai:.6,sun:[255,240,214],si:2.15,torch:.55,moon:.05,star:0,expo:1.12}, /* 經典白天：暖陽＋土黃地面 */
- {t:140,bg:[126,140,152],fog:[152,148,136],near:280,far:900, hs:[216,220,224],hg:[120,108,84],hi:1.08,amb:[200,196,186],ai:.6,sun:[255,240,214],si:2.15,torch:.55,moon:.05,star:0,expo:1.12},
- {t:200,bg:[150,104,80],fog:[146,112,92],near:250,far:820, hs:[226,176,142],hg:[104,84,66],hi:.88,amb:[212,176,150],ai:.48,sun:[255,176,116],si:1.9,torch:.95,moon:.35,star:.15,expo:1.08}, /* 暖橙黃昏 */
- {t:260,bg:[46,58,84],fog:[62,72,96],near:215,far:740, hs:[158,172,205],hg:[66,70,74],hi:1.02,amb:[152,164,196],ai:.7,sun:[196,210,248],si:1.65,torch:1.35,moon:1,star:.95,expo:1.24}, /* 藍夜仍看得清地面城牆 */
- {t:400,bg:[46,58,84],fog:[62,72,96],near:215,far:740, hs:[158,172,205],hg:[66,70,74],hi:1.02,amb:[152,164,196],ai:.7,sun:[196,210,248],si:1.65,torch:1.35,moon:1,star:.95,expo:1.24},
- {t:480,bg:[126,140,152],fog:[152,148,136],near:280,far:900, hs:[216,220,224],hg:[120,108,84],hi:1.08,amb:[200,196,186],ai:.6,sun:[255,240,214],si:2.15,torch:.55,moon:.05,star:0,expo:1.12}]; /* 經典版：明亮白晝／暖橙黃昏／藍夜 */
+var TIME_KEYS=[ /* 暗黑寫實畫風（照使用者參考圖）：灰褐荒原陰天、血色黃昏、陰冷夜、血色黎明，全程低飽和濃霧 */
+ {t:0,  bg:[118,104,90],fog:[124,110,94],near:190,far:640, hs:[196,186,170],hg:[92,78,62],hi:1.02,amb:[186,172,154],ai:.54,sun:[240,224,198],si:1.78,torch:.8,moon:.12,star:0,expo:1.08}, /* 灰褐陰天白天：慘白日光＋褐霧 */
+ {t:140,bg:[118,104,90],fog:[124,110,94],near:190,far:640, hs:[196,186,170],hg:[92,78,62],hi:1.02,amb:[186,172,154],ai:.54,sun:[240,224,198],si:1.78,torch:.8,moon:.12,star:0,expo:1.08},
+ {t:200,bg:[112,66,52],fog:[118,72,56],near:170,far:580, hs:[206,150,118],hg:[84,58,44],hi:.8,amb:[188,140,112],ai:.42,sun:[255,150,92],si:1.6,torch:1.15,moon:.4,star:.15,expo:.98}, /* 血色黃昏 */
+ {t:260,bg:[38,42,52],fog:[52,54,62],near:150,far:520, hs:[132,148,168],hg:[52,50,48],hi:.88,amb:[128,140,158],ai:.58,sun:[178,205,226],si:1.35,torch:1.5,moon:1,star:.9,expo:1.06}, /* 陰冷夜：青藍月光＋火把暖光 */
+ {t:400,bg:[38,42,52],fog:[52,54,62],near:150,far:520, hs:[132,148,168],hg:[52,50,48],hi:.88,amb:[128,140,158],ai:.58,sun:[178,205,226],si:1.35,torch:1.5,moon:1,star:.9,expo:1.06},
+ {t:480,bg:[118,104,90],fog:[124,110,94],near:190,far:640, hs:[196,186,170],hg:[92,78,62],hi:1.02,amb:[186,172,154],ai:.54,sun:[240,224,198],si:1.78,torch:.8,moon:.12,star:0,expo:1.08}]; /* 暗黑寫實：灰褐荒原／血色黃昏／陰冷夜 */
 var WEATHER_KINDS={
  clear:{name:"晴天",icon:"☀️",far:1,near:1,sun:1,hi:1,tint:null,precip:null,vis:"能見度佳"},
- overcast:{name:"陰天",icon:"☁️",far:.78,near:.9,sun:.7,hi:.95,tint:"rgba(120,125,130,.1)",precip:null,vis:"光線昏暗"},
+ overcast:{name:"陰天",icon:"☁️",far:.78,near:.9,sun:.7,hi:.95,tint:"rgba(112,96,80,.14)",precip:null,vis:"光線昏暗"},
  rain:{name:"下雨",icon:"🌧️",far:.6,near:.75,sun:.5,hi:.82,tint:"rgba(70,90,110,.2)",precip:"rain",vis:"能見度下降"},
  thunder:{name:"雷雨",icon:"⛈️",far:.52,near:.7,sun:.42,hi:.78,tint:"rgba(40,40,70,.24)",precip:"thunder",vis:"雷電交加、能見度低"},
  snow:{name:"下雪",icon:"❄️",far:.58,near:.72,sun:.7,hi:1.05,tint:"rgba(220,230,240,.16)",precip:"snow",vis:"雪花紛飛、能見度下降"},
- fog:{name:"起霧",icon:"🌫️",far:.48,near:.5,sun:.62,hi:.92,tint:"rgba(190,195,200,.2)",precip:null,vis:"濃霧、能見度很低"},
+ fog:{name:"起霧",icon:"🌫️",far:.48,near:.5,sun:.62,hi:.92,tint:"rgba(168,152,134,.22)",precip:null,vis:"濃霧、能見度很低"},
  ash:{name:"灰燼雨",icon:"🌋",far:.72,near:.8,sun:.6,hi:.85,tint:"rgba(120,50,40,.22)",precip:"ash",vis:"灰燼紛飛、血色天空"}};
 function weatherPick(bucket){ /* 固定天氣輪替：只依時段與階段決定，每輪同一套順序，全員一致 */
   var seed=(bucket*104729+(phase===2?31337:101))>>>0;
@@ -14689,12 +14716,12 @@ function updateWeather(dt){
     function setRGB(col,arr){col.setRGB(arr[0]/255,arr[1]/255,arr[2]/255);}
     setRGB(G3.scene.background,cur.bg);
     setRGB(G3.scene.fog.color,cur.fog);
-    G3.scene.fog.near=Math.max(218,cur.near*.52);G3.scene.fog.far=Math.max(430,Math.min(545,cur.far*.55)); /* 清晰優先：霧距下限高於鏡頭距離202，濃霧只罩遠景不吞掉玩家周邊地形建築角色；遠景仍入霧省渲染 */
-    if(G3.hemi){setRGB(G3.hemi.color,cur.hs);setRGB(G3.hemi.groundColor,cur.hg);G3.hemi.intensity=cur.hi*.96; /* 清晰優先：天光足夠，暗黑但看得清地形建築角色 */}
-    if(G3.amb){setRGB(G3.amb.color,cur.amb);G3.amb.intensity=cur.ai*.42;} /* 環境光收一點，明暗對比與立體感出來，暗部仍看得清 */ /* 清晰優先：環境光補足暗部，主光方向感與陰影立體感仍在 */
-    if(G3.moon){setRGB(G3.moon.color,cur.sun);WEATHER.baseSi=cur.si*1.72; /* 主光拉強，明暗對比明顯 */G3.moon.intensity=WEATHER.baseSi;}
+    G3.scene.fog.near=Math.max(150,cur.near*.52);G3.scene.fog.far=Math.max(380,Math.min(475,cur.far*.55)); /* 清晰優先：霧距下限高於鏡頭距離202，濃霧只罩遠景不吞掉玩家周邊地形建築角色；遠景仍入霧省渲染 */
+    if(G3.hemi){setRGB(G3.hemi.color,cur.hs);setRGB(G3.hemi.groundColor,cur.hg);G3.hemi.intensity=cur.hi*.9; /* 清晰優先：天光足夠，暗黑但看得清地形建築角色 */}
+    if(G3.amb){setRGB(G3.amb.color,cur.amb);G3.amb.intensity=cur.ai*.34;} /* 環境光收一點，明暗對比與立體感出來，暗部仍看得清 */ /* 清晰優先：環境光補足暗部，主光方向感與陰影立體感仍在 */
+    if(G3.moon){setRGB(G3.moon.color,cur.sun);WEATHER.baseSi=cur.si*1.55; /* 主光拉強，明暗對比明顯 */G3.moon.intensity=WEATHER.baseSi;}
     if(G3.rim){WEATHER.baseRim=.45+cur.moon*.85; /* 冷藍輪廓光 */G3.rim.intensity=WEATHER.baseRim;}
-    if(G3.renderer){WEATHER.baseExpo=cur.expo*.94; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
+    if(G3.renderer){WEATHER.baseExpo=cur.expo*.95; /* 清晰優先：曝光不壓暗 */G3.renderer.toneMappingExposure=WEATHER.baseExpo;}
     if(G3.moonSpr)G3.moonSpr.material.opacity=.16+cur.moon*.79;
     if(G3.moonCore)G3.moonCore.material.opacity=.2+cur.moon*.8;
     if(G3.stars)G3.stars.material.opacity=cur.star;
