@@ -612,10 +612,158 @@ function lootToast(msg) {
   lootTimer = setTimeout(function () { box.style.display = "none"; }, 3200);
 }
 
+/* ---------- 🧱 不能隔牆打人＋🔊 攻擊和魔法音效（地牢）----------
+   石柱是牆：普攻、技能、投射物、範圍魔法、敵人攻擊都不能穿過石柱打人，
+   投射物撞柱停下；中毒已上身照樣掉血。
+   音效用主世界同一套錄音 sprite（依音樂音效揀選三套）＋合成備援：
+   錄音還沒載好或載不到也有攻擊/魔法聲；音量跟主世界音效滑桿、開關同步，
+   玩家自己出手/施法優先發聲，不被混戰節流吃掉；左右聲道依敵人方位。 */
+function dgBlocked(x1, y1, x2, y2) {
+  if (!S || !S.pillars || !S.pillars.length) return false;
+  var dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+  for (var i = 0; i < S.pillars.length; i++) {
+    var pl = S.pillars[i], r = pl.r * 0.92;
+    var t = len2 ? ((pl.x - x1) * dx + (pl.y - y1) * dy) / len2 : 0;
+    if (t <= 0.04 || t >= 0.96) continue; /* 貼著柱子站不誤擋 */
+    var cx = x1 + dx * t, cy = y1 + dy * t;
+    var ddx = pl.x - cx, ddy = pl.y - cy;
+    if (ddx * ddx + ddy * ddy < r * r) return true;
+  }
+  return false;
+}
+var DG_SFX = { ctx: null, master: null, noise: null, rec: null, loading: false, last: {}, voices: [] };
+var DG_SPRITE = { swing1: [0, .21], swing2: [.33, .138], swing3: [.588, .29], dagger: [.998, .438],
+  clash1: [1.557, .684], clash2: [2.361, .777], clash3: [3.258, .874], chop: [4.252, .24],
+  wood: [4.612, .239], gate: [4.971, .675], arrow: [6.771, .521], coin: [7.412, .403],
+  gem: [7.935, .247], ring: [8.302, .511], magic1: [8.933, 1.385], magic2: [10.438, 1.4],
+  spell: [11.958, .633], fire1: [12.711, 1.057], fire2: [13.888, 1.199], ice: [15.207, 1.309],
+  thunder: [16.636, 1.275], heal: [18.032, 1.504], hurt: [19.655, .587], die: [20.362, .982], roar: [21.464, .64] };
+var DG_THROTTLE = { swing: 110, dagger: 110, hit: 90, crit: 180, bow: 130, arrowHit: 110,
+  boltCast: 150, magicHit: 140, magic: 200, fire: 300, ice: 300, thunder: 380, aoe: 380,
+  heal: 450, buff: 500, hurt: 350, death: 300, gateHit: 200, loot: 350, levelup: 700, poison: 400 };
+function dgSfxSettings() {
+  var on = true, vol = .2, pack = "d4";
+  try {
+    on = localStorage.getItem("lineage-siege-sfx-on") !== "0";
+    var v = parseFloat(localStorage.getItem("lineage-siege-sfx-vol"));
+    if (!isNaN(v)) vol = Math.max(0, Math.min(.3, v));
+    pack = localStorage.getItem("lineage-siege-audio-pack") || "d4";
+  } catch (e) {}
+  return { on: on, vol: vol, pack: pack };
+}
+function dgSfxInit() {
+  var st = dgSfxSettings();
+  if (DG_SFX.ctx) {
+    if (DG_SFX.ctx.state === "suspended") { try { DG_SFX.ctx.resume(); } catch (e) {} }
+    if (DG_SFX.master) DG_SFX.master.gain.value = st.on ? st.vol * 1.5 : 0;
+    return true;
+  }
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    DG_SFX.ctx = new AC();
+    DG_SFX.master = DG_SFX.ctx.createGain();
+    DG_SFX.master.gain.value = st.on ? st.vol * 1.5 : 0; /* 聽得到、仍小於地牢音樂.42 */
+    var comp = DG_SFX.ctx.createDynamicsCompressor();
+    comp.threshold.value = -24; comp.ratio.value = 10;
+    DG_SFX.master.connect(comp); comp.connect(DG_SFX.ctx.destination);
+    var len = DG_SFX.ctx.sampleRate, buf = DG_SFX.ctx.createBuffer(1, len, DG_SFX.ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    DG_SFX.noise = buf;
+    if (!DG_SFX.rec && !DG_SFX.loading && typeof fetch === "function") {
+      DG_SFX.loading = true;
+      var src = { d4: "assets/sfx-d4-sprite.mp3", w: "assets/sfx-w-sprite.mp3", classic: "assets/sfx-sprite.mp3" }[st.pack] || "assets/sfx-d4-sprite.mp3";
+      fetch(src).then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return DG_SFX.ctx.decodeAudioData(ab); })
+        .then(function (b) { DG_SFX.rec = b; })
+        .catch(function () { DG_SFX.loading = false; });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function dgSfx(kind, x, y, boost) {
+  var st = dgSfxSettings();
+  if (!st.on || st.vol <= 0 || document.hidden) return;
+  if (!DG_SFX.ctx && !dgSfxInit()) return;
+  var ctx = DG_SFX.ctx;
+  if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+  if (DG_SFX.master) DG_SFX.master.gain.value = st.vol * 1.5;
+  var now = performance.now(), prio = (boost || 1) >= 1.05;
+  if (!prio && now - (DG_SFX.last[kind] || 0) < (DG_THROTTLE[kind] || 140)) return;
+  while (DG_SFX.voices.length && DG_SFX.voices[0] <= now) DG_SFX.voices.shift();
+  if (!prio && DG_SFX.voices.length >= 6) return;
+  DG_SFX.last[kind] = now; DG_SFX.voices.push(now + 480);
+  var p = S && S.player, dx = p ? x - p.x : 0, dy = p ? y - p.y : -120;
+  var distPx = Math.sqrt(dx * dx + dy * dy);
+  var g = Math.max(.22, 1 - distPx / 900) * (boost || 1);
+  if (g > 1) g = 1;
+  var t0 = ctx.currentTime;
+  var bus = ctx.createGain(); bus.gain.value = 1;
+  var out = bus;
+  try {
+    if (ctx.createStereoPanner) {
+      var sp = ctx.createStereoPanner();
+      sp.pan.value = Math.max(-.85, Math.min(.85, dx / 520)); /* 敵人在左邊左耳響、右邊右耳響 */
+      bus.connect(sp); out = sp;
+    }
+  } catch (e) {}
+  out.connect(DG_SFX.master);
+  function rec(name, vol, delay, rate) {
+    if (!DG_SFX.rec) return false;
+    var m = DG_SPRITE[name]; if (!m) return false;
+    var src = ctx.createBufferSource(); src.buffer = DG_SFX.rec;
+    src.playbackRate.value = rate || 1;
+    var gn = ctx.createGain(); gn.gain.value = vol * g;
+    src.connect(gn); gn.connect(bus);
+    src.start(t0 + (delay || 0), Math.max(0, m[0] - .03), m[1] + .06);
+    return true;
+  }
+  function noise(dur, type, f0, f1, vol, delay, q) {
+    if (!DG_SFX.noise) return;
+    var src = ctx.createBufferSource(); src.buffer = DG_SFX.noise; src.loop = true;
+    var fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q || .8;
+    var gn = ctx.createGain(), st2 = t0 + (delay || 0);
+    fl.frequency.setValueAtTime(f0, st2);
+    fl.frequency.exponentialRampToValueAtTime(Math.max(30, f1), st2 + dur);
+    gn.gain.setValueAtTime(Math.max(.0001, vol * g * .3), st2);
+    gn.gain.exponentialRampToValueAtTime(Math.max(.0001, vol * g), st2 + Math.min(.03, dur * .3));
+    gn.gain.exponentialRampToValueAtTime(.0001, st2 + dur);
+    src.connect(fl); fl.connect(gn); gn.connect(bus);
+    src.start(st2); src.stop(st2 + dur + .02);
+  }
+  var pickN = (DG_SFX._n = (DG_SFX._n || 0) + 1);
+  switch (kind) {
+    case "swing": if (!rec(["swing1", "swing2", "swing3"][pickN % 3], .9)) noise(.16, "bandpass", 480, 2400, .55, 0, 1.1); break;
+    case "dagger": if (!rec("dagger", .8)) noise(.1, "bandpass", 1100, 3200, .45, 0, 1.3); break;
+    case "hit": if (rec(pickN % 2 ? "clash1" : "clash2", .85)) rec("chop", .45); else noise(.12, "lowpass", 1200, 280, .55); break;
+    case "crit": if (!rec("clash3", .95, 0, 1.12)) noise(.18, "bandpass", 700, 2800, .6, 0, 1.1); rec("ring", .4, .02, 1.2); break;
+    case "bow": if (!rec("arrow", .9)) noise(.18, "bandpass", 900, 3200, .55, 0, 1.2); break;
+    case "arrowHit": if (!rec("wood", .8, 0, 1.3)) noise(.1, "lowpass", 1100, 300, .5); break;
+    case "boltCast": if (!rec("spell", .8)) noise(.24, "bandpass", 700, 2900, .45, 0, 2); break;
+    case "magic": if (!rec("spell", .85)) noise(.3, "bandpass", 600, 2400, .5, 0, 1.8); rec("magic1", .35, .04, 1.15); break;
+    case "magicHit": if (!rec(pickN % 2 ? "magic1" : "magic2", .7, 0, 1.25)) noise(.24, "lowpass", 1500, 300, .6); break;
+    case "fire": if (!rec(pickN % 2 ? "fire1" : "fire2", .95)) { noise(.55, "lowpass", 1800, 210, .8); noise(.45, "bandpass", 420, 180, .4, .06, 1.4); } break;
+    case "ice": if (!rec("ice", .9)) noise(.42, "highpass", 2400, 5200, .4, 0, .7); break;
+    case "thunder": if (!rec("thunder", 1)) noise(.28, "bandpass", 1800, 4200, .6, 0, 1.6); noise(.65, "lowpass", 420, 70, .5, .04); break;
+    case "aoe": if (!rec("fire2", .6, 0, .82)) noise(.5, "lowpass", 1250, 125, .7); noise(.4, "lowpass", 500, 90, .5, .02); break;
+    case "heal": if (!rec("heal", .8)) noise(.45, "bandpass", 900, 2100, .35, 0, 2.2); break;
+    case "buff": if (!rec("ring", .65)) noise(.35, "bandpass", 1200, 2600, .35, 0, 2.4); rec("gem", .45, .05); break;
+    case "hurt": if (!rec("hurt", .85)) noise(.2, "lowpass", 800, 220, .55); break;
+    case "death": if (!rec("die", .6, 0, .95)) noise(.45, "lowpass", 700, 140, .55); rec("roar", .3, .03, .92); break;
+    case "gateHit": if (!rec("gate", .9, 0, .85)) noise(.22, "lowpass", 900, 180, .65); break;
+    case "poison": if (!rec("spell", .55, 0, .55)) noise(.26, "lowpass", 700, 240, .4, 0, 1.2); break;
+    case "loot": if (!rec("coin", .85)) noise(.16, "bandpass", 2000, 3400, .4, 0, 2.4); rec("gem", .55, .07); break;
+    case "levelup": if (!rec("ring", .75)) noise(.4, "bandpass", 1200, 3000, .4, 0, 2.2); rec("gem", .5, .12); break;
+    default: if (!rec("spell", .7)) noise(.22, "bandpass", 700, 2200, .42, 0, 1.8); break;
+  }
+}
+
 /* ---------- 戰鬥 ---------- */
-function nearestFoe(from, maxD) {
+function nearestFoe(from, maxD, ignoreWall) {
   var best = null, bd = maxD || 1e9;
   for (var i = 0; i < S.foes.length; i++) {
+    if (!ignoreWall && dgBlocked(from.x, from.y, S.foes[i].x, S.foes[i].y)) continue; /* 🧱 石柱後的不鎖定，不能隔牆打人 */
     var d = dist(from, S.foes[i]);
     if (d < bd) { bd = d; best = S.foes[i]; }
   }
@@ -632,7 +780,9 @@ function knockFoe(f, angle, power) { /* 被打飛：真的飛出去（有高度�
   f.flying = true;
   f.returnT = 0;
 }
-function hurtFoe(f, dmg, color, crit) {
+function hurtFoe(f, dmg, color, crit, src, sfxKind) {
+  if (src && dgBlocked(src.x, src.y, f.x, f.y)) return; /* 🧱 不能隔牆打人：石柱擋住就不扣血（中毒已上身不傳 src，照樣掉血） */
+  dgSfx(sfxKind || (crit ? "crit" : "hit"), f.x, f.y, src === S.player ? 1.1 : .9); /* 🔊 命中音效 */
   f.hp -= dmg; f.flash = 0.12;
   text(f.x, f.y - f.r, (crit ? "暴擊 " : "") + Math.round(dmg), crit ? "#ffd75e" : (color || "#fff"), crit);
   burst(f.x, f.y, color || "#fda4af", crit ? 14 : 6, 190);
@@ -641,6 +791,7 @@ function hurtFoe(f, dmg, color, crit) {
 function killFoe(f) {
   f.dead = true;
   S.kills++;
+  dgSfx(f.boss ? "aoe" : "death", f.x, f.y, f.boss ? 1.2 : .95); /* 🔊 擊殺/BOSS倒下音效 */
   burst(f.x, f.y, f.color, f.boss ? 90 : 22, f.boss ? 380 : 240);
   ring(f.x, f.y, f.boss ? 300 : 90, f.color);
   if (f.boss) {
@@ -731,7 +882,8 @@ function armLevelUpAuto() { /* ✨ 自動選擇技能開：先看清三張，再
     }, 560));
   }, 1250));
 }
-function openLevelUp() { /* 🎲 跳出來的技能選擇隨機：隨機2技能＋1強化、順序也隨機；✨自動選擇技能開時自動隨機選 */
+function openLevelUp() { dgSfx("levelup", S.player.x, S.player.y, 1.1); /* 🔊 升級音效 */
+  /* 🎲 跳出來的技能選擇隨機：隨機2技能＋1強化、順序也隨機；✨自動選擇技能開時自動隨機選 */
   clearLevelUpTimers();
   S.state = "levelup";
   $("dgLevelUpSub").textContent = "⭐ Lv." + S.player.level + " — 🎲 隨機三選一（2技能＋1強化）" +
@@ -791,10 +943,11 @@ function castFire() {
   ring(p.x, p.y, R, "#f97316"); ring(p.x, p.y, R * 0.65, "#fbbf24");
   burst(p.x, p.y, "#fb923c", 70, 420); burst(p.x, p.y, "#fde68a", 36, 300);
   S.shake = Math.max(S.shake, 7);
+  dgSfx("fire", p.x, p.y, 1.15); /* 🔊 火焰新星施放音效 */
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) {
+    if (dist(p, f) < R + f.r && !dgBlocked(p.x, p.y, f.x, f.y)) { /* 🧱 石柱後的吃不到火焰 */
       var a = Math.atan2(f.y - p.y, f.x - p.x);
-      hurtFoe(f, effAtk() * 3.2 * skillMul("fire"), "#fb923c", false);
+      hurtFoe(f, effAtk() * 3.2 * skillMul("fire"), "#fb923c", false, p, "magicHit");
       knockFoe(f, a, 580); /* 火焰新星把敵人打飛，落地自動跑回來 */
     }
   });
@@ -807,6 +960,7 @@ function castBolt() {
     for (var j = 0; j < S.foes.length; j++) {
       var f = S.foes[j];
       if (hit[j]) continue;
+      if (dgBlocked(from.x, from.y, f.x, f.y)) continue; /* 🧱 閃電鏈不穿石柱跳 */
       var d = dist(from, f);
       if (d < bd) { bd = d; best = f; bj = j; }
     }
@@ -814,10 +968,10 @@ function castBolt() {
     hit[bj] = true; any = true;
     S.beams.push({ x1: from.x, y1: from.y, x2: best.x, y2: best.y - 10, t: 0, color: "#fde047" });
     burst(best.x, best.y, "#fde047", 16, 260);
-    hurtFoe(best, effAtk() * 2.4 * skillMul("bolt"), "#fde047", false);
+    hurtFoe(best, effAtk() * 2.4 * skillMul("bolt"), "#fde047", false, from, "thunder");
     from = { x: best.x, y: best.y - 10 };
   }
-  if (any) setCd(skillDef("bolt"));
+  if (any) { setCd(skillDef("bolt")); dgSfx("boltCast", p.x, p.y, 1.15); } /* 🔊 連鎖閃電施放音效 */
   return any;
 }
 function castFrost() {
@@ -826,9 +980,10 @@ function castFrost() {
   ring(p.x, p.y, R, "#38bdf8"); ring(p.x, p.y, R * 0.7, "#bae6fd");
   burst(p.x, p.y, "#7dd3fc", 60, 340);
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) { f.slow = 3; hurtFoe(f, effAtk() * 1.6 * skillMul("frost"), "#7dd3fc", false); }
+    if (dist(p, f) < R + f.r && !dgBlocked(p.x, p.y, f.x, f.y)) { f.slow = 3; hurtFoe(f, effAtk() * 1.6 * skillMul("frost"), "#7dd3fc", false, p, "ice"); }
   });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.08);
+  dgSfx("ice", p.x, p.y, 1.15); /* 🔊 冰霜領域施放音效 */
   text(p.x, p.y - 44, "❄️ 冰霜領域 · 回復", "#bae6fd", true);
 }
 function aoeCast(id, R, mul, color, color2, slow, knock) {
@@ -836,10 +991,12 @@ function aoeCast(id, R, mul, color, color2, slow, knock) {
   setCd(skillDef(id));
   ring(p.x, p.y, R, color); ring(p.x, p.y, R * 0.62, color2);
   burst(p.x, p.y, color, 64, 400); burst(p.x, p.y, color2, 30, 280);
+  dgSfx(id === "blizzard" ? "ice" : (id === "dragon" || id === "quake") ? "fire" :
+        id === "whirl" ? "swing" : id === "shadow" ? "magic" : "aoe", p.x, p.y, 1.15); /* 🔊 範圍魔法施放音效 */
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) {
+    if (dist(p, f) < R + f.r && !dgBlocked(p.x, p.y, f.x, f.y)) { /* 🧱 範圍魔法不穿石柱 */
       if (slow) f.slow = Math.max(f.slow, slow);
-      hurtFoe(f, effAtk() * mul * skillMul(id), color, false);
+      hurtFoe(f, effAtk() * mul * skillMul(id), color, false, p, "magicHit");
       if (knock) knockFoe(f, Math.atan2(f.y - p.y, f.x - p.x), 360 + knock * 7); /* 打飛→落地→自動跑回來 */
     }
   });
@@ -847,7 +1004,7 @@ function aoeCast(id, R, mul, color, color2, slow, knock) {
 function castMeteor() { /* 隕石砸向怪群最密集處 */
   var p = S.player, best = null, bestN = -1;
   S.foes.forEach(function (f) {
-    if (dist(p, f) > 560) return;
+    if (dist(p, f) > 560 || dgBlocked(p.x, p.y, f.x, f.y)) return; /* 🧱 隕石不隔石柱鎖定 */
     var n = 0;
     S.foes.forEach(function (g) { if (dist(f, g) < 190) n++; });
     if (n > bestN) { bestN = n; best = f; }
@@ -860,9 +1017,10 @@ function castMeteor() { /* 隕石砸向怪群最密集處 */
   burst(best.x, best.y, "#fb923c", 80, 460); burst(best.x, best.y, "#78716c", 30, 260);
   S.shake = Math.max(S.shake, 11);
   text(best.x, best.y - 60, "☄️ 烈焰隕石！", "#fdba74", true);
+  dgSfx("aoe", best.x, best.y, 1.15); /* 🔊 隕石落地音效 */
   S.foes.slice().forEach(function (f) {
-    if (dist(best, f) < R + f.r) {
-      hurtFoe(f, effAtk() * 4.2 * skillMul("meteor"), "#fb923c", false);
+    if (dist(best, f) < R + f.r && !dgBlocked(best.x, best.y, f.x, f.y)) { /* 🧱 爆心在柱外，柱後的吃不到 */
+      hurtFoe(f, effAtk() * 4.2 * skillMul("meteor"), "#fb923c", false, best, "fire");
       knockFoe(f, Math.atan2(f.y - best.y, f.x - best.x), 640); /* 隕石把敵人炸飛 */
     }
   });
@@ -870,15 +1028,16 @@ function castMeteor() { /* 隕石砸向怪群最密集處 */
 }
 function castThunder() {
   var p = S.player;
-  var targets = S.foes.filter(function (f) { return dist(p, f) < 480 * p.area; })
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 480 * p.area && !dgBlocked(p.x, p.y, f.x, f.y); }) /* 🧱 天雷不隔石柱劈 */
     .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 8);
   if (!targets.length) return false;
   setCd(skillDef("thunder"));
+  dgSfx("thunder", p.x, p.y, 1.15); /* 🔊 雷霆萬鈞施放音效 */
   targets.forEach(function (f) {
     S.beams.push({ x1: f.x + rand(-36, 36), y1: f.y - 340, x2: f.x, y2: f.y - 8, t: 0, color: "#fde047" });
     burst(f.x, f.y, "#fde047", 20, 300);
     f.slow = Math.max(f.slow, 0.9);
-    hurtFoe(f, effAtk() * 2.1 * skillMul("thunder"), "#fde047", false);
+    hurtFoe(f, effAtk() * 2.1 * skillMul("thunder"), "#fde047", false, p, "thunder");
   });
   text(p.x, p.y - 52, "🌩️ 雷霆萬鈞！", "#fef08a", true);
   return true;
@@ -889,16 +1048,17 @@ function castHoly() {
   ring(p.x, p.y, R, "#fbbf24"); ring(p.x, p.y, R * 0.55, "#fffbeb");
   burst(p.x, p.y, "#fde68a", 66, 360);
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) hurtFoe(f, effAtk() * 2.2 * skillMul("holy"), "#fde68a", false);
+    if (dist(p, f) < R + f.r && !dgBlocked(p.x, p.y, f.x, f.y)) hurtFoe(f, effAtk() * 2.2 * skillMul("holy"), "#fde68a", false, p, "magicHit");
   });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.12);
+  dgSfx("heal", p.x, p.y, 1.15); /* 🔊 聖光審判音效 */
   S.mates.forEach(function (m) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.22); });
   text(p.x, p.y - 52, "✨ 聖光審判 · 全隊回復", "#fef3c7", true);
 }
 function castPoison() {
   var p = S.player, R = 330 * p.area, any = false;
   S.foes.slice().forEach(function (f) {
-    if (dist(p, f) < R + f.r) {
+    if (dist(p, f) < R + f.r && !dgBlocked(p.x, p.y, f.x, f.y)) { /* 🧱 毒霧不穿石柱 */
       any = true;
       f.poisonT = 5; f.poisonTick = 0.4;
       f.poisonDps = effAtk() * 0.6 * skillMul("poison");
@@ -907,6 +1067,7 @@ function castPoison() {
   });
   if (!any) return false;
   setCd(skillDef("poison"));
+  dgSfx("poison", p.x, p.y, 1.15); /* 🔊 毒霧沼澤施放音效 */
   ring(p.x, p.y, R, "#65a30d"); ring(p.x, p.y, R * 0.6, "#a3e635");
   burst(p.x, p.y, "#84cc16", 56, 330);
   text(p.x, p.y - 52, "☠️ 毒霧沼澤！", "#bef264", true);
@@ -914,10 +1075,11 @@ function castPoison() {
 }
 function castBarrage() {
   var p = S.player;
-  var targets = S.foes.filter(function (f) { return dist(p, f) < 460; })
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 460 && !dgBlocked(p.x, p.y, f.x, f.y); }) /* 🧱 魔彈不隔石柱鎖定 */
     .sort(function (a, b) { return dist(p, a) - dist(p, b); });
   if (!targets.length) return false;
   setCd(skillDef("barrage"));
+  dgSfx("magic", p.x, p.y, 1.15); /* 🔊 追蹤魔彈施放音效 */
   var cols = ["#a31621", "#38bdf8", "#fbbf24", "#4ade80", "#fb7185"];
   for (var i = 0; i < 10; i++) {
     var t = targets[i % targets.length];
@@ -930,28 +1092,30 @@ function castBarrage() {
 }
 function castStarfall() {
   var p = S.player;
-  var targets = S.foes.filter(function (f) { return dist(p, f) < 540 * p.area; })
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 540 * p.area && !dgBlocked(p.x, p.y, f.x, f.y); }) /* 🧱 流星雨不隔石柱砸 */
     .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 10);
   if (!targets.length) return false;
   setCd(skillDef("starfall"));
+  dgSfx("magic", p.x, p.y, 1.15); /* 🔊 流星雨施放音效 */
   targets.forEach(function (f) {
     S.beams.push({ x1: f.x - 120, y1: f.y - 320, x2: f.x, y2: f.y - 8, t: 0, color: "#cbb98d" });
     burst(f.x, f.y, "#a8843c", 22, 320); burst(f.x, f.y, "#fde68a", 10, 220);
-    hurtFoe(f, effAtk() * 1.9 * skillMul("starfall"), "#cbb98d", false);
+    hurtFoe(f, effAtk() * 1.9 * skillMul("starfall"), "#cbb98d", false, p, "magicHit");
   });
   text(p.x, p.y - 52, "🌠 流星雨！", "#ddd6fe", true);
   return true;
 }
 function castVampire() {
   var p = S.player;
-  var targets = S.foes.filter(function (f) { return dist(p, f) < 440 * p.area; })
+  var targets = S.foes.filter(function (f) { return dist(p, f) < 440 * p.area && !dgBlocked(p.x, p.y, f.x, f.y); }) /* 🧱 蝠群不穿石柱咬 */
     .sort(function (a, b) { return dist(p, a) - dist(p, b); }).slice(0, 6);
   if (!targets.length) return false;
   setCd(skillDef("vampire"));
+  dgSfx("magic", p.x, p.y, 1.15); /* 🔊 吸血蝠群施放音效 */
   targets.forEach(function (f) {
     S.beams.push({ x1: p.x, y1: p.y - 26, x2: f.x, y2: f.y - 10, t: 0, color: "#a31621" });
     burst(f.x, f.y, "#a31621", 18, 280);
-    hurtFoe(f, effAtk() * 2.0 * skillMul("vampire"), "#c9a44a", false);
+    hurtFoe(f, effAtk() * 2.0 * skillMul("vampire"), "#c9a44a", false, p, "magicHit");
   });
   p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.03 * targets.length);
   text(p.x, p.y - 52, "🦇 吸血蝠群 · 吸血回復", "#f3ead2", true);
@@ -960,14 +1124,16 @@ function castVampire() {
 function castBuff(sk) { /* 12 個 BUFF：全隊共享，生效秒數顯示在技能格上方 */
   var p = S.player;
   setCd(sk);
+  dgSfx(sk.id === "regenb" ? "heal" : "buff", p.x, p.y, 1.15); /* 🔊 BUFF 施放音效 */
   S.buffs[sk.id] = sk.dur * (1 + 0.08 * (skillLv(sk.id) - 1));
   ring(p.x, p.y, 170, sk.c2);
   burst(p.x, p.y, sk.c2, 42, 300);
   S.mates.forEach(function (m) { burst(m.x, m.y, sk.c2, 14, 190); });
   text(p.x, p.y - 56, sk.ic + " " + sk.name + " BUFF！", "#c9a44a", true);
   if (sk.id === "king") S.foes.slice().forEach(function (f) {
+    if (dgBlocked(p.x, p.y, f.x, f.y)) return; /* 🧱 王者威壓不穿石柱 */
     f.slow = Math.max(f.slow, 2.2);
-    hurtFoe(f, effAtk() * 1.2 * skillMul("king"), "#fbbf24", false);
+    hurtFoe(f, effAtk() * 1.2 * skillMul("king"), "#fbbf24", false, p, "magicHit");
   });
   updateHud();
 }
@@ -1064,7 +1230,7 @@ function update(dt) {
     p.x += mx / ml * effSpd() * dt; p.y += my / ml * effSpd() * dt;
     p.face = Math.atan2(my, mx);
   } else if (S.auto && S.state === "play") {
-    var target = S.portal || nearestFoe(p, 1e9);
+    var target = S.portal || nearestFoe(p, 1e9, true); /* 走位找怪不擋柱：柱後的也走過去繞柱打，不站著發呆 */
     var loot = null, ld = 420;
     for (var li = 0; li < S.loots.length; li++) {
       var dd = dist(p, S.loots[li]);
@@ -1103,10 +1269,12 @@ function update(dt) {
     for (var si = 0; si < sorted.length && fired < p.shots; si++) {
       var sf = sorted[si];
       if (dist(p, sf) > 360) break;
+      if (dgBlocked(p.x, p.y, sf.x, sf.y)) continue; /* 🧱 普攻不隔石柱打人，改打看得到的 */
       S.shots.push({ x: p.x, y: p.y - 18, target: sf, spd: 640, dmg: effAtk(), color: "#fbbf24", r: 7, friendly: true, crit: Math.random() < effCrit() });
       fired++;
     }
-    if (fired) { p.cd = S.auto ? BASE_ATK_RATE : p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 🤖 自動攻擊不加速：固定原速間隔；手動才吃疾風BUFF/攻速強化 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
+    if (fired) { dgSfx("boltCast", p.x, p.y, 1.15); /* 🔊 玩家普攻出手音效（優先發聲） */
+      p.cd = S.auto ? BASE_ATK_RATE : p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 🤖 自動攻擊不加速：固定原速間隔；手動才吃疾風BUFF/攻速強化 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
     else p.cd = 0.08;
   }
   /* 隊友：跟隨站位＋自動攻擊 */
@@ -1122,8 +1290,10 @@ function update(dt) {
     m.cd -= dt;
     if (foe && dist(m, foe) <= m.range + foe.r && m.cd <= 0) {
       m.cd = m.rate; m.face = Math.atan2(foe.y - m.y, foe.x - m.x);
-      if (m.range < 150) hurtFoe(foe, p.atk * m.dmg * teamMul(), m.color, false);
-      else S.shots.push({ x: m.x, y: m.y - 16, target: foe, spd: 560, dmg: p.atk * m.dmg * teamMul(), color: m.color, r: 6, friendly: true, crit: false });
+      if (m.range < 150) { dgSfx("swing", m.x, m.y, .95); /* 🔊 隊友近戰揮砍音效 */
+        hurtFoe(foe, p.atk * m.dmg * teamMul(), m.color, false, m); }
+      else { dgSfx(m.range > 320 ? "bow" : "boltCast", m.x, m.y, .95); /* 🔊 隊友弓箭/魔法音效 */
+        S.shots.push({ x: m.x, y: m.y - 16, target: foe, spd: 560, dmg: p.atk * m.dmg * teamMul(), color: m.color, r: 6, friendly: true, crit: false }); }
     }
     m.hp = Math.min(m.maxHp, m.hp + m.maxHp * (0.012 + (buffOn("regenb") ? 0.03 * buffPow("regenb") : 0)) * dt);
   });
@@ -1134,7 +1304,7 @@ function update(dt) {
     if (f.poisonT > 0) { /* 毒霧沼澤：持續中毒掉血 */
       f.poisonT -= dt;
       f.poisonTick = (f.poisonTick || 0) - dt;
-      if (f.poisonTick <= 0 && !f.dead) { f.poisonTick = 1; hurtFoe(f, f.poisonDps || 1, "#a3e635", false); }
+      if (f.poisonTick <= 0 && !f.dead) { f.poisonTick = 1; hurtFoe(f, f.poisonDps || 1, "#a3e635", false, null, "poison"); }
       if (f.dead) return;
     }
     f.wob += dt * 6;
@@ -1170,7 +1340,8 @@ function update(dt) {
     var spd = f.spd * (f.slow > 0 ? 0.42 : 1) * (buffOn("king") ? 0.65 : 1); /* 王者威壓全場減速 */
     if (returning) spd *= f.rival ? 1.75 : 1.4; /* 跑回來時加速，保證追得上玩家、不會被甩在牆邊 */
     var wantD = f.ranged ? (returning ? 185 : 250) : f.r + prey.r + 4;
-    if (pd > wantD) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
+    var wallBetween = dgBlocked(f.x, f.y, prey.x, prey.y); /* 🧱 石柱擋著：敵人繞柱追，不隔牆打人 */
+    if (pd > wantD || wallBetween) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
     else { f.returnT = 0; if (f.ranged && pd < 170 && !returning) { f.x -= (prey.x - f.x) / pd * spd * 0.8 * dt; f.y -= (prey.y - f.y) / pd * spd * 0.8 * dt; } }
     if (f.rival) S.foes.forEach(function (g) { /* 五名敵人彼此拉開站位，不疊成一團 */
       if (g === f || !g.rival || g.dead) return;
@@ -1179,12 +1350,13 @@ function update(dt) {
     });
     collide(f);
     f.cd -= dt;
-    if (f.cd <= 0 && pd <= wantD + 26) {
+    if (f.cd <= 0 && pd <= wantD + 26 && !wallBetween) { /* 🧱 隔著石柱不攻擊，先繞過來 */
       f.cd = f.rival ? (f.ranged ? 1.45 : 0.85) : (f.ranged ? 1.7 : 0.95);
       if (f.ranged) {
+        dgSfx(f.rival ? "boltCast" : "magic", f.x, f.y, prey === p ? 1.1 : .9); /* 🔊 敵人遠程/魔法音效 */
         S.shots.push({ x: f.x, y: f.y - 14, tx: prey.x, ty: prey.y, spd: f.rival ? 390 : 330, dmg: f.dmg, color: f.rival ? f.color : "#a31621", r: 8, friendly: false });
-      } else if (prey === p) hurtPlayer(f.dmg);
-      else prey.hp = Math.max(30, prey.hp - f.dmg);
+      } else if (prey === p) { dgSfx("swing", f.x, f.y, 1.1); hurtPlayer(f.dmg, f); } /* 🔊 敵人近戰音效 */
+      else { dgSfx("swing", f.x, f.y, .85); prey.hp = Math.max(30, prey.hp - f.dmg); }
     }
     if (f.boss) {
       f.skillT -= dt;
@@ -1194,7 +1366,8 @@ function update(dt) {
         burst(f.x, f.y, "#fb7185", 54, 360);
         S.shake = Math.max(S.shake, 10);
         text(f.x, f.y - 80, "💥 暗影新星！", "#fda4af", true);
-        if (dist(f, p) < 300) hurtPlayer(f.dmg * 1.5);
+        dgSfx("aoe", f.x, f.y, 1.15); /* 🔊 BOSS 暗影新星音效 */
+        if (dist(f, p) < 300) hurtPlayer(f.dmg * 1.5, f); /* 🧱 躲石柱後吃不到新星 */
         for (var bi = 0; bi < 10; bi++) {
           var ba = bi / 10 * 6.283;
           S.shots.push({ x: f.x, y: f.y - 20, tx: f.x + Math.cos(ba) * 420, ty: f.y + Math.sin(ba) * 420,
@@ -1216,13 +1389,20 @@ function update(dt) {
     if (d < 22) {
       s.dead = true;
       if (s.friendly) {
-        hurtFoe(s.target, s.dmg * (s.crit ? 2 : 1), s.color, s.crit);
+        hurtFoe(s.target, s.dmg * (s.crit ? 2 : 1), s.color, s.crit, s, s.crit ? "crit" : "magicHit"); /* 🔊 彈道命中音效 */
         if (s.crit) knockFoe(s.target, Math.atan2(s.target.y - p.y, s.target.x - p.x), 430); /* 暴擊也能把敵人打飛 */
       }
-      else if (dist(s, p) < 46) hurtPlayer(s.dmg);
+      else if (dist(s, p) < 46) hurtPlayer(s.dmg, s);
       burst(s.x, s.y, s.color, 8, 170);
     } else {
-      s.x += dx / d * s.spd * dt; s.y += dy / d * s.spd * dt;
+      var nx = s.x + dx / d * s.spd * dt, ny = s.y + dy / d * s.spd * dt;
+      if (dgBlocked(s.x, s.y, nx, ny)) { /* 🧱 投射物撞石柱停下，不穿柱打人 */
+        s.dead = true;
+        dgSfx("gateHit", s.x, s.y, s.friendly ? 1.05 : 1.1); /* 撞柱聲：聽得出被擋下 */
+        burst(s.x, s.y, "#d6c9a8", 10, 160);
+        return;
+      }
+      s.x = nx; s.y = ny;
       if (S.parts.length < 420 && Math.random() < 0.65)
         S.parts.push({ x: s.x, y: s.y, vx: rand(-24, 24), vy: rand(-24, 24), life: 0.3, t: 0, r: 3, color: s.color });
     }
@@ -1242,17 +1422,18 @@ function update(dt) {
     if (d < 42) {
       l.dead = true;
       if (l.kind === "xp") { gainXp(Math.round(l.val * (buffOn("luck") ? 1.3 : 1))); burst(p.x, p.y - 20, "#38bdf8", 6, 150); }
-      else if (l.kind === "gold") { var gv = Math.round(l.val * (buffOn("luck") ? 1.5 : 1));
+      else if (l.kind === "gold") { dgSfx("loot", p.x, p.y, .9); var gv = Math.round(l.val * (buffOn("luck") ? 1.5 : 1));
         S.gold += gv; bankGold(gv); text(p.x, p.y - 34, "🪙 +" + gv + " 回主世界", "#ffd75e", false); }
-      else if (l.kind === "rune") { S.runes = (S.runes || 0) + l.val; bankRunes(l.val);
+      else if (l.kind === "rune") { dgSfx("loot", p.x, p.y, 1.1); S.runes = (S.runes || 0) + l.val; bankRunes(l.val);
         text(p.x, p.y - 46, "💎 +" + l.val + " 符元回主世界", "#67e8f9", true);
         burst(p.x, p.y, "#67e8f9", 30, 260); ring(p.x, p.y, 150, "#67e8f9");
         lootToast("💎 打到符元 +" + l.val + " 顆 → 回到主世界持有（贊助／收費投票優先抵扣）"); }
       else if (l.kind === "heal") {
+        dgSfx("heal", p.x, p.y, 1.05);
         p.hp = Math.min(p.maxHp, p.hp + p.maxHp * l.val);
         text(p.x, p.y - 40, "🧪 回復生命", "#4ade80", true);
         burst(p.x, p.y, "#4ade80", 26, 220);
-      } else if (l.kind === "equip") { /* 武器／裝備／副手／飾品：地牢加成＋傳送到主世界 */
+      } else if (l.kind === "equip") { dgSfx("loot", p.x, p.y, 1.1); /* 🔊 掉寶音效 */ /* 武器／裝備／副手／飾品：地牢加成＋傳送到主世界 */
         var it = l.item, qMul = 0.5 + it.quality * 0.25;
         if (it.atk) p.atk *= 1 + it.atk * qMul;
         if (it.hp) { p.maxHp = Math.round(p.maxHp * (1 + it.hp * qMul)); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); }
@@ -1265,7 +1446,7 @@ function update(dt) {
         saveRun();
         burst(p.x, p.y, "#ffd75e", 70, 360);
         ring(p.x, p.y, 230, "#ffd75e");
-      } else if (l.kind === "item") { /* 各種物品：傳送到主世界入袋／學技能／進場領取 */
+      } else if (l.kind === "item") { dgSfx("loot", p.x, p.y, 1.05); /* 各種物品：傳送到主世界入袋／學技能／進場領取 */
         S.itemsGot = (S.itemsGot || 0) + 1;
         var itemMsg = bankItem(l.rec);
         lootToast(l.rec.name + " → 傳送到主世界" + (itemMsg ? "（" + itemMsg + "）" : ""));
@@ -1299,6 +1480,7 @@ function update(dt) {
       if (!S.pillars.some(function (pl) { return dist(cand, pl) < pl.r + 90; })) { S.portal = cand; break; }
     }
     S.clearTimer = 5;
+    dgSfx("levelup", p.x, p.y, 1.1); /* 🔊 清層傳送門音效 */
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25);
     saveRun(); /* 每關清除保存進度，下次接續 */
     toast("✨ 第 " + S.floor + " / 100 關清除！", "🌀 走進隨機傳送門前往第 " + (S.floor + 1) + " 關" + ((S.floor + 1) % 5 === 0 ? "（👹 BOSS關！）" : "") + "（生命回復 25%）");
@@ -1326,9 +1508,11 @@ function dungeonClear() { /* 100關通關：結算本趟寶物金幣（都已即
   ring(S.player.x, S.player.y, 280, "#ffd75e");
   updateHud();
 }
-function hurtPlayer(dmg) {
+function hurtPlayer(dmg, src) {
   var p = S.player;
+  if (src && dgBlocked(src.x, src.y, p.x, p.y)) return; /* 🧱 不能隔牆打人：躲石柱後不吃傷害 */
   if (S.state !== "play" || p.hurtT > 0.12) return;
+  dgSfx("hurt", p.x, p.y, 1.15); /* 🔊 玩家受傷音效（優先發聲） */
   if (buffOn("shield")) dmg *= Math.max(0.15, 1 - 0.6 * buffPow("shield")); /* 守護聖盾 */
   if (buffOn("king")) dmg *= 0.8; /* 王者威壓 */
   if (buffOn("ironwall")) dmg *= Math.max(0.3, 1 - 0.4 * buffPow("ironwall")); /* 鐵壁護體 */
@@ -1336,7 +1520,7 @@ function hurtPlayer(dmg) {
   if (buffOn("thorns")) { /* 荊棘反甲：受擊反傷周圍敵人 */
     ring(p.x, p.y, 190, "#22c55e");
     S.foes.slice().forEach(function (f) {
-      if (dist(p, f) < 190 + f.r) hurtFoe(f, effAtk() * 1.1 * skillMul("thorns"), "#4ade80", false);
+      if (dist(p, f) < 190 + f.r) hurtFoe(f, effAtk() * 1.1 * skillMul("thorns"), "#4ade80", false, p, "hit");
     });
   }
   p.hurtT = 0.35;
@@ -1814,6 +1998,7 @@ function openDungeon() {
   var st = mainState();
   S.heroName = st.name || S.heroName || "你"; /* 地牢和主地圖共同：同一個角色 */
   if (!running) { running = true; lastT = performance.now(); _dgAcc = 0; _dgHudAt = 0; raf = requestAnimationFrame(loop); }
+  try { dgSfxInit(); } catch (e) {} /* 🔊 地牢攻擊和魔法音效：進場手勢當下建引擎、預載錄音 sprite */
   /* 地牢音樂用卡片同一套打怪曲；登入音樂先停，離開再接回 */
   try {
     if (window.__introMusicEl && !window.__introMusicEl.paused) window.__introMusicEl.pause();

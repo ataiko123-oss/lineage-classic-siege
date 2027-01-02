@@ -3935,9 +3935,10 @@ function castLearned(u,sk){
   var c=CLASSES[u.cls];
   function hitList(cx,cy,r){
     var hit=[];
-    if(isHuntPhase()&&!dualActive())monsters.forEach(function(o){if(o.alive&&Math.hypot(o.x-cx,o.y-cy)<r)hit.push(o);});
+    if(isHuntPhase()&&!dualActive())monsters.forEach(function(o){if(o.alive&&Math.hypot(o.x-cx,o.y-cy)<r&&!lineBlocked(cx,cy,o.x,o.y,u))hit.push(o);});
     units.forEach(function(o){
       if(o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)&&Math.hypot(o.x-cx,o.y-cy)<r&&
+        !lineBlocked(cx,cy,o.x,o.y,u)&& /* 🧱 範圍魔法不穿牆：爆心到目標有牆就不吃傷害 */
         (isHuntPhase()||zonesOpen(zoneOf(u.x,u.y),zoneOf(o.x,o.y),u)))hit.push(o);});
     if(phase===2){
       WALL_GUARDS.forEach(function(g){if(canAttackGuard(u,g)&&Math.hypot(g.x-cx,g.y-cy)<r)hit.push(g);});
@@ -3982,7 +3983,7 @@ function castLearned(u,sk){
     smoke(t.x,t.y,6);
     if(u.isPlayer&&typeof edgePulse==="function")edgePulse("rgba(249,115,22,.55)",.6);
     burst(t.x,t.y,"#9a5a24",38,270,{vz:210});
-    hitList(t.x,t.y,175).forEach(function(o){damage(u,o,c.dmg*1.9*(u.atkMul||1),"magic");});
+    u._hitX=t.x;u._hitY=t.y;hitList(t.x,t.y,175).forEach(function(o){damage(u,o,c.dmg*1.9*(u.atkMul||1),"magic");});u._hitX=null;u._hitY=null;
   }else if(sk.id==="frostNova"){
     magicCircle(u.x,u.y,195,"#2e5e8a");
     fx({type:"pillar",x:u.x,y:u.y,life:.95,color:"#2e5e8a"});
@@ -4002,8 +4003,11 @@ function castLearned(u,sk){
     foes.sort(function(a,b){return dist(u,a)-dist(u,b);});
     var from=u;
     foes.slice(0,4).forEach(function(o,i){
+      if(lineBlocked(from.x,from.y,o.x,o.y,u))return; /* 🧱 閃電鏈不穿牆跳人 */
       lightning(from.x,from.y,o.x,o.y,"#c084fc");
+      u._hitX=from.x;u._hitY=from.y;
       damage(u,o,c.dmg*(1.75-i*.28)*(u.atkMul||1),"bolt");
+      u._hitX=null;u._hitY=null;
       from=o;
     });
     burst(u.x,u.y,"#c084fc",24,200,{vz:200});
@@ -4035,15 +4039,20 @@ function castLearned(u,sk){
       fx({type:"pillar",x:t.x,y:t.y,life:.85,color:col});
       fx({type:"ring",x:t.x,y:t.y,r:R+12,life:.65,color:col});
       burst(t.x,t.y,col,24+tier*3,240,{vz:190});
+      u._hitX=t.x;u._hitY=t.y;
       hitList(t.x,t.y,R).forEach(function(o){
         damage(u,o,c.dmg*sk.power*(u.atkMul||1),"magic");
         if(kind==="slowAoe"&&o.cls)o.slow=Math.max(o.slow||0,1.6+tier*.18);});
+      u._hitX=null;u._hitY=null;
     }else if(kind==="chain"){
       var foes2=hitList(u.x,u.y,skillReach(u,440)).sort(function(a,b){return dist(u,a)-dist(u,b);});
       var from2=u,n=Math.min(foes2.length,3+Math.floor(tier/3));
       for(var ci=0;ci<n;ci++){var o2=foes2[ci];
+        if(lineBlocked(from2.x,from2.y,o2.x,o2.y,u))continue; /* 🧱 連鎖魔法不穿牆 */
         lightning(from2.x,from2.y,o2.x,o2.y,col);
-        damage(u,o2,c.dmg*sk.power*(1-ci*.16)*(u.atkMul||1),"bolt");from2=o2;}
+        u._hitX=from2.x;u._hitY=from2.y;
+        damage(u,o2,c.dmg*sk.power*(1-ci*.16)*(u.atkMul||1),"bolt");
+        u._hitX=null;u._hitY=null;from2=o2;}
       burst(u.x,u.y,col,16,170,{vz:170});
     }else if(kind==="heal"||kind==="shieldHeal"){
       units.forEach(function(o){ /* BUFF共享：治癒/守護/再生全隊共享（雙城同邊盟友一起補） */
@@ -4710,7 +4719,7 @@ function systemsDetailHtml(){
    ["🃏 天堂M系統","變身卡抽卡合成／魔法娃娃／收藏圖鑑／強化分武器裝備副手飾品（G鍵）；🔨 天M製作已關閉（入口、J鍵與製作加成停用）；血盟攻城、世界王、狩獵場照常。"],
    ["⚔️ 天堂W系統","靈魂刻印六系（火攻／水命／風速暴／地防／光攻命／暗暴攻，各Lv.10，升級耗刻印石×1＋金幣500×目標等級；刻印石300金幣或3符元製作）＋坐騎收藏六隻（一般～神話，金幣或符元購買、收藏每隻攻命+0.5%、騎乘再加攻命移速）＋血盟捐獻技能（100金幣=1點、100點升1級上限Lv.10、每級攻命+1%）＋討伐成就八項與每日補給（金幣+500、藥水+20）。右上選單⚔️W系統小按鈕直接按或X鍵開啟，全部永久收藏跨輪保留、加成實際套用到攻擊／生命／防禦／暴擊／移速。"],
    ["🧸 變身・劇情・共創","變身卡（T鍵）45秒強化造型；紅獅傳說劇情14章（L鍵）；玩家共創（U鍵）提建議投票、熱門優先製作；公頻彈幕全員看得到，喊「GM」線上GM到場；🗣️玩家與電腦隨機講話（依打怪/攻城/守城/雙城/村莊/低血/職業/天氣情境，頭上泡泡、隊友接話、敵盟嗆聲，地牢隊友與五敵也會講）。"],
-   ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；<b>🩸 兩城攻城用嗜血音效</b>：攻城與雙城對戰心跳戰鼓・戰吼吶喊・刀劍交擊・撞城門繞著玩家環繞響起，雙城對戰北城南城兩邊全員聽戰鼓重金屬（最後一分鐘心跳加速），攻擊音效加低沉斬擊嗜血層；<b>🎧 攻擊和音效用環繞立體聲</b>：HRTF 3D 定位分前後左右、距離越遠越小聲越悶、雷與範圍魔法聲源抬高，戴耳機聽得出敵人從哪邊打來。刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
+   ["🎵 音樂音效","固定四段暗黑史詩真實樂器錄音（大廳殘響混音）：野外管弦／攻城戰鼓重金屬／奪冠合唱（只有奪冠隊伍聽得到）／榮耀管弦；<b>🩸 兩城攻城用嗜血音效</b>：攻城與雙城對戰心跳戰鼓・戰吼吶喊・刀劍交擊・撞城門繞著玩家環繞響起，雙城對戰北城南城兩邊全員聽戰鼓重金屬（最後一分鐘心跳加速），攻擊音效加低沉斬擊嗜血層；<b>🎧 攻擊和音效用環繞立體聲</b>：HRTF 3D 定位分前後左右、距離越遠越小聲越悶、雷與範圍魔法聲源抬高，戴耳機聽得出敵人從哪邊打來。刀劍弓箭魔法破門音效為真實錄音加空間殘響、小於音樂聲，公告沉穩男聲。<b>🔊 主世界與地牢都有攻擊和魔法音效</b>：出手、命中、暴擊、弓箭、火冰雷暗魔法、治癒、BUFF、受傷、擊殺、掉寶都有聲，玩家自己出手施法優先發聲不被混戰吃掉，簡約版也有輕量攻擊魔法音效，音量滑桿同步、小於音樂。<b>🧱 不能隔牆打人</b>：兩城外城牆、內城牆與未破城門擋普攻、技能、箭、魔法、範圍爆炸與閃電連鎖，投射物撞牆停下並有撞牆聲（城牆弓手／箭塔在高處可越牆射擊、打城門本身照常、中毒已上身照樣掉血）；地牢石柱也擋攻擊，敵人會繞柱追打。設定（O鍵）調音樂音效、速度、解析度、畫面、硬體加速、簡約／完整版，卡片與瀏覽器同步。"],
    ["🚦 防LAG・光影・流暢","🌗光影加強：太陽/月亮隨晝夜移動方向、黃昏長影、夜晚火把與玩家暖光更亮、角色腳下接觸影（手機無陰影遍也立體）、輪廓光與曝光平滑過渡；🌊流暢度：幀率節拍對齊不抖、鏡頭指數平滑、手機模擬跟著畫面走不頓挫（太重自動降20Hz）、陰影更新更密不跳格。解析度開機鎖定不跳動、AI與索敵降頻錯峰、粒子特效彈幕有上限、HUD合併更新、自動防LAG分級關背景程式只留對局連線；小問題遊戲裡自動修、大問題送後臺維修佇列，不中斷戰鬥。"],
    ["⌨️ 快捷鍵","傳送鍵已關閉（空白/Q無效） · H回捲 · C回城 · F自動/手動 · B商店 · N商城 · M地圖 · T變身 · L劇情 · U共創 · Y贊助 · O設定 · V系統總覽 · G變身卡系統 · J天M製作已關閉 · X天堂W系統 · Esc選單 · /公頻 · WASD/搖桿移動"]
   ];
@@ -5577,19 +5586,19 @@ function sfxLoadRec(){
     .then(function(buf){SFX_FANFARE=buf;}).catch(function(){});}catch(e){SFX_REC_LOADING=false;}
 }
 function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開場、加入遊戲、調整音量時） */
-  if(window.__SIMPLE_MODE)return false; /* 簡約版：不建音效、不下載音效包與人聲，先能玩 */
+  /* 簡約版也照樣有攻擊/魔法音效：只用輕量合成備援，不下載音效包/人聲、不建殘響，先能玩又聽得到 */
   if(sfxCtx){if(sfxCtx.state==="suspended")sfxCtx.resume();return true;}
   try{
     var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
     sfxCtx=new AC();
-    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol*.68:0; /* 暗黑哥德重擊：刀劍破門更有重量，仍小於音樂 */
+    sfxMaster=sfxCtx.createGain();sfxMaster.gain.value=sfxOn?sfxVol:0; /* 🔊 攻擊/魔法音效要聽得到：總音量照滑桿（預設.20/上限.30），仍小於音樂.66~.82 */
     var comp=sfxCtx.createDynamicsCompressor();
     comp.threshold.value=-26;comp.knee.value=30;comp.ratio.value=12;comp.attack.value=.004;comp.release.value=.24;
     var soft=sfxCtx.createBiquadFilter();soft.type="lowpass";soft.frequency.value=7600;soft.Q=.35; /* 暗黑哥德金屬刃口與魔法尾音清楚、不刺耳 */
     sfxMaster.connect(soft);soft.connect(comp);comp.connect(sfxCtx.destination);
     sfxListenerInit(); /* 🎧 環繞立體聲聆聽者：玩家位置為中心，面朝北方（前方=-Z） */
     /* 天堂W大廳殘響：音效送入程式合成殘響，刀劍魔法更有空間感 */
-    try{var _vl=Math.floor(sfxCtx.sampleRate*.9) /* 音效殘響縮短省 CPU 不卡頓 */,_vir=sfxCtx.createBuffer(2,_vl,sfxCtx.sampleRate);
+    try{if(window.__SIMPLE_MODE)throw 0;var _vl=Math.floor(sfxCtx.sampleRate*.9) /* 音效殘響縮短省 CPU 不卡頓 */,_vir=sfxCtx.createBuffer(2,_vl,sfxCtx.sampleRate);
       for(var _ch=0;_ch<2;_ch++){var _vd=_vir.getChannelData(_ch);
         for(var _vi=0;_vi<_vl;_vi++)_vd[_vi]=(fixed01()*2-1)*Math.pow(1-_vi/_vl,2.8);}
       var _verb=sfxCtx.createConvolver();_verb.buffer=_vir;
@@ -5599,15 +5608,17 @@ function sfxInit(){ /* 使用者手勢後建立/喚醒 AudioContext（關閉開�
     var len=sfxCtx.sampleRate;sfxNoiseBuf=sfxCtx.createBuffer(1,len,sfxCtx.sampleRate);
     var d=sfxNoiseBuf.getChannelData(0);
     for(var i=0;i<len;i++)d[i]=fixed01()*2-1;
-    window.__idleRun(function(){try{sfxBuildSamples();}catch(e){}},6000,0,"sfx-samples"); /* 取樣緩衝空閒時分片渲染：點進入遊戲當下不卡住畫面，之後播放零運算 */
-    window.__idleRun(function(){try{sfxLoadRec();}catch(e){}},8000,0,"sfx-rec"); /* 修進場卡住：錄音音效包空閒才下載解碼，不跟進場/音樂搶頻寬 */
+    if(!window.__SIMPLE_MODE){
+      window.__idleRun(function(){try{sfxBuildSamples();}catch(e){}},6000,0,"sfx-samples"); /* 取樣緩衝空閒時分片渲染：點進入遊戲當下不卡住畫面，之後播放零運算 */
+      window.__idleRun(function(){try{sfxLoadRec();}catch(e){}},8000,0,"sfx-rec"); /* 修進場卡住：錄音音效包空閒才下載解碼，不跟進場/音樂搶頻寬 */
+    }
     return true;
   }catch(e){return false;}
 }
 function sfxPersist(){try{localStorage.setItem("lineage-siege-sfx-vol",String(sfxVol));
   localStorage.setItem("lineage-siege-sfx-on",sfxOn?"1":"0");}catch(e){}
   if(typeof saveSettings==="function")saveSettings();} /* 音效設定自動存檔 */
-function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol*.68:0;} /* 暗黑哥德重擊音效 */
+function sfxApplyGain(){if(sfxMaster)sfxMaster.gain.value=sfxOn?sfxVol:0;} /* 🔊 音效總音量照滑桿，攻擊魔法聽得到、仍小於音樂 */
 function sfxSetVol(v){sfxVol=clamp(v,0,.30); /* 音效小於音樂聲 */if(sfxVol>0)sfxOn=true;sfxPersist();sfxInit();sfxApplyGain();
   if(typeof syncSfxUI==="function")syncSfxUI();}
 function sfxToggle(){sfxOn=!sfxOn;sfxPersist();if(sfxOn)sfxInit();else{voiceClipStop();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}sfxApplyGain();
@@ -5629,7 +5640,7 @@ window.__startIntroMusic=function(){
 };
 /* 修登入卡住：開頁不先載音樂檔搶頻寬（自動播放會被擋）；第一次觸碰/按進入遊戲即播放 */
 var SFX_THROTTLE={swing:175,dagger:165,hit:140,crit:240,bow:175,arrowHit:165,boltCast:240,magicHit:210, /* 攻速兩倍：同類音效節流拉長一點，30人混戰音效不疊爆不吃效能 */
-  fire:420,ice:420,thunder:520,heal:650,buff:800,hurt:800,death:420,gateHit:280,gateBreak:1400,
+  fire:420,ice:420,thunder:520,magic:260,heal:650,buff:800,hurt:800,death:420,gateHit:280,gateBreak:1400,
   crown:1500,levelup:900,loot:500,stealth:650,poison:650,shield:360,warcry:1000,aoe:520,blood:650}; /* blood=兩城攻城嗜血心跳戰鼓 */ /* 柔和不吵：同類音效間隔拉長，30人混戰不疊爆 */
 /* ---- 取樣式合成引擎：物理建模渲染成緩衝（金屬模態共振／撥弦／木頭／號角／人聲共振峰），
    聽感接近真實錄音，沒有電子振盪器嗶嗶音；只在首次解鎖時渲染一次，播放零運算 ---- */
@@ -5919,11 +5930,14 @@ function bloodlustTick(){
 }
 setInterval(bloodlustTick,1150);
 function sfx(kind,x,y,boost){
-  if(!sfxOn||sfxVol<=0||!sfxCtx||document.hidden)return;
+  if(!sfxOn||sfxVol<=0||document.hidden)return;
+  if(!sfxCtx){sfxInit();if(!sfxCtx)return;} /* 🔊 攻擊/魔法音效保證有引擎：沒建就當下建（手勢後） */
+  if(sfxCtx.state==="suspended"){try{sfxCtx.resume();}catch(e){}} /* 被系統暫停就喚醒，不默默無聲 */
   var now=performance.now(),th=SFX_THROTTLE[kind]||120;
-  if(now-(sfxLast[kind]||0)<th)return; /* 同類節流：混戰不疊爆 */
+  var _prio=(boost||1)>=1.05; /* 玩家自己出手/被打/施法：優先發聲，不被30人混戰的同類節流與發聲上限吃掉 */
+  if(!_prio&&now-(sfxLast[kind]||0)<th)return; /* 同類節流：混戰不疊爆（玩家自己的攻擊魔法除外） */
   var g,dx=0,dy=-140,d=140; /* 預設正前方：全場事件沒玩家位置時也環繞定位在前方 */
-  var ATK={swing:1,dagger:1,hit:1,crit:1,bow:1,arrowHit:1,boltCast:1,magicHit:1,fire:1,ice:1,thunder:1,hurt:1,death:1,gateHit:1,gateBreak:1,aoe:1,shield:1,poison:1};
+  var ATK={swing:1,dagger:1,hit:1,crit:1,bow:1,arrowHit:1,boltCast:1,magicHit:1,magic:1,fire:1,ice:1,thunder:1,hurt:1,death:1,gateHit:1,gateBreak:1,aoe:1,shield:1,poison:1};
   var blood=bloodSiegeActive(); /* 🩸 兩城攻城中：攻擊音效加嗜血層 */
   if(boost>=2){g=.55; /* 奪冠/轉生等全場事件：全圖都聽得到但柔和不大聲，方向照事件位置環繞 */
     if(joined&&player){dx=x-player.x;dy=y-player.y;d=Math.sqrt(dx*dx+dy*dy);}}
@@ -5932,15 +5946,16 @@ function sfx(kind,x,y,boost){
     dx=x-player.x;dy=y-player.y;d=Math.sqrt(dx*dx+dy*dy);
     if(d>((typeof LAGGOV!=="undefined"&&LAGGOV.level>=3)?420:760))return; /* 距離衰減：只聽附近戰鬥，防LAG L3半徑再收斂省音訊運算 */
     g=Math.pow(1-d/760,1.5)*(boost||1)*.72; /* 整體柔化係數 */
+    if(ATK[kind]||kind==="magic")g*=1.45; /* 🔊 攻擊與魔法音效加大：近身出手/命中/施法清楚聽得到（總量仍受滑桿上限.30、小於音樂） */
     if(blood&&ATK[kind])g*=1.12; /* 🩸 嗜血：兩城攻城攻擊更兇一點（仍小於音樂） */
     if(g<.03)return;
-    if(g>.85)g=.85;
+    if(g>.95)g=.95;
   }
   while(sfxVoiceExp.length&&sfxVoiceExp[0]<=now)sfxVoiceExp.shift(); /* 發聲到期原地清理，不用 setTimeout 堆計時器 */
-  if(sfxVoiceExp.length>=Math.max(2,5-(typeof LAGGOV!=="undefined"?LAGGOV.level:0)))return; /* 🚦防LAG：音效同時發聲上限降低 */ /* 同時發聲上限6：30人混戰也不吵、不吃效能 */
+  if(!_prio&&sfxVoiceExp.length>=Math.max(2,5-(typeof LAGGOV!=="undefined"?LAGGOV.level:0)))return; /* 🚦防LAG：混戰發聲上限（玩家自己的攻擊魔法優先、不被吃掉） */
   sfxLast[kind]=now;sfxVoiceExp.push(now+520);
-  if(!SFX_BUF._done)sfxBuildSamples(); /* 後臺空閒分片渲染，不在戰鬥當下同步渲染取樣 */
-  if(!SFX_REC&&!SFX_REC_LOADING)window.__idleRun(function(){try{sfxLoadRec();}catch(e){}},8000,0,"sfx-rec");
+  if(!window.__SIMPLE_MODE&&!SFX_BUF._done)sfxBuildSamples(); /* 後臺空閒分片渲染，不在戰鬥當下同步渲染取樣 */
+  if(!window.__SIMPLE_MODE&&!SFX_REC&&!SFX_REC_LOADING)window.__idleRun(function(){try{sfxLoadRec();}catch(e){}},8000,0,"sfx-rec");
   var t0=sfxCtx.currentTime;
   var elev=(kind==="thunder"||kind==="aoe"||kind==="crown"||kind==="levelup"||kind==="buff")?.45:(kind==="heal"?.25:0); /* 雷/範圍/奪冠聲源抬高，環繞有上下感 */
   var bus=sfxSurroundBus(dx,dy,boost>=2?Math.min(d,420):d,elev); /* 🎧 一次音效一個環繞匯流排：前後左右＋距離悶音＋殘響 */
@@ -5981,18 +5996,18 @@ function sfx(kind,x,y,boost){
     case "hit":if(rec(pick(["clash1","clash2"]),.8))rec("chop",.45);
       else{buf("clang",.62);buf("wood",.4,0,1.15);noise(.09,"lowpass",1000,260,.4);}break; /* 真實刀劍交擊＋斬擊 */
     case "crit":if(rec("clash3",.9,0,1.12))rec("ring",.5,.02,1.2);
-      else{buf("clangHi",.7);buf("clang",.45,.03,1.3);}break; /* 重擊交擊＋金屬鳴響 */
-    case "bow":rec("arrow",.85);buf("bowString",.32,0,1.6);break; /* 箭羽破風＋弓弦 */
-    case "arrowHit":if(!rec("wood",.75,0,1.3))buf("wood",.6,0,1.5);rec("chop",.3,.01,1.2);break;
+      else{buf("clangHi",.7);buf("clang",.45,.03,1.3);noise(.14,"bandpass",700,2600,.5,0,1.1);}break; /* 重擊交擊＋金屬鳴響 */
+    case "bow":if(!rec("arrow",.85))noise(.18,"bandpass",900,3200,.5,0,1.2);buf("bowString",.32,0,1.6);break; /* 箭羽破風＋弓弦（錄音未載入也有破風聲） */
+    case "arrowHit":if(!rec("wood",.75,0,1.3)){buf("wood",.6,0,1.5);noise(.1,"lowpass",1100,300,.45);}rec("chop",.3,.01,1.2);break;
     case "boltCast":if(!rec("spell",.7))noise(.22,"bandpass",700,2900,.34,0,2.0);harp([2,3],.13,.06);break;
     case "magicHit":if(!rec(pick(["magic1","magic2"]),.6,0,1.25)){noise(.22,"lowpass",1500,300,.55);buf("ice",.22,.02,.8);}rec("wood",.35,0,.9);break;
     case "fire":if(!rec(pick(["fire1","fire2"]),.9)){noise(.6,"lowpass",1800,210,.8);noise(.5,"bandpass",420,180,.4,.08,1.4);}break; /* 真實火焰法術 */
-    case "ice":if(!rec("ice",.85)){buf("ice",.65);buf("ice",.4,.09,1.34);}break; /* 真實冰凍碎裂 */
-    case "thunder":rec("thunder",.95);noise(.7,"lowpass",420,70,.5,.04);break; /* 真實電弧＋雷聲轟隆 */
-    case "heal":rec("heal",.75);harp([1.5,2,2.5,3],.24,.1);buf("healVoice",.26,.05);break; /* 治癒鈴音＋豎琴＋吟唱人聲 */
-    case "buff":rec("ring",.55);rec("gem",.45,.05);buf("horn",.3,.02);harp([1,1.5,2],.18,.08);break; /* 外部錄音鈴鳴＋寶石＋號角 */
+    case "ice":if(!rec("ice",.85)){buf("ice",.65);buf("ice",.4,.09,1.34);noise(.4,"highpass",2400,5200,.34,0,.7);}break; /* 真實冰凍碎裂 */
+    case "thunder":if(!rec("thunder",.95))noise(.28,"bandpass",1800,4200,.55,0,1.6);noise(.7,"lowpass",420,70,.5,.04);break; /* 真實電弧＋雷聲轟隆 */
+    case "heal":if(!rec("heal",.75))noise(.45,"bandpass",900,2100,.3,0,2.2);harp([1.5,2,2.5,3],.24,.1);buf("healVoice",.26,.05);break; /* 治癒鈴音＋豎琴＋吟唱人聲 */
+    case "buff":if(!rec("ring",.55))noise(.35,"bandpass",1200,2600,.3,0,2.4);rec("gem",.45,.05);buf("horn",.3,.02);harp([1,1.5,2],.18,.08);break; /* 外部錄音鈴鳴＋寶石＋號角 */
     case "hurt":if(!rec("hurt",.8))buf("grunt",.58);rec("chop",.22,0,.85);break; /* 外部錄音受傷聲＋悶擊 */
-    case "death":buf("deathVoice",.6);rec("die",.45,.05,.95);rec("wood",.4,.22,.75);break; /* 陣亡人聲＋怪物倒下＋落地 */
+    case "death":buf("deathVoice",.6);if(!rec("die",.45,.05,.95))noise(.5,"lowpass",700,140,.5,.02);rec("wood",.4,.22,.75);break; /* 陣亡人聲＋怪物倒下＋落地 */
     case "gateHit":if(rec("gate",.95,0,.82))rec("wood",.5,.01,.8);
       else{buf("gateWood",.85);buf("clang",.3,.01,.62);}break; /* 真實撞木城門 */
     case "gateBreak":rec("door",.95,0,.78);rec("gate",.85,.16,.66);rec("wood",.7,.36,.7);
@@ -6007,11 +6022,13 @@ function sfx(kind,x,y,boost){
     case "shield":if(rec(pick(["clash1","clash2"]),.75,0,1.28))rec("ring",.35,.02,1.3);else buf("clangHi",.66);break;
     case "warcry":buf("shout",.82);rec("roar",.38,.03,.92);buf("horn",.4,.06);break; /* 戰吼人聲吶喊＋獸吼＋號角 */
     case "aoe":rec("fire2",.5,0,.82);noise(.55,"lowpass",1250,125,.65);buf("gateWood",.5,0,.8);break;
-    case "ui":if(!rec("gem",.65))rec("coin",.5);break; /* 圖示切換點擊：外部錄音寶石清鳴 */
-    case "loot":rec("coin",.8);rec("gem",.6,.07);rec("ring",.45,.16,1.15);break; /* 掉寶：CC0 金幣＋寶石＋鈴鳴錄音 */
+    case "ui":if(!rec("gem",.65)&&!rec("coin",.5))noise(.12,"bandpass",1600,2800,.3,0,2.6);break; /* 圖示切換點擊：外部錄音寶石清鳴 */
+    case "loot":if(!rec("coin",.8))noise(.16,"bandpass",2000,3400,.35,0,2.4);rec("gem",.6,.07);rec("ring",.45,.16,1.15);break; /* 掉寶：CC0 金幣＋寶石＋鈴鳴錄音 */
+    case "magic":if(!rec("spell",.8))noise(.3,"bandpass",600,2400,.45,0,1.8);harp([1.5,2.25],.14,.07);rec("magic1",.35,.04,1.15);break; /* 🔊 暗屬性魔法施放：法術錄音＋豎琴（原本缺這格、暗魔法無聲） */
     case "blood": /* 🩸 嗜血心跳戰鼓：低沉大鼓雙擊（咚、咚）＋斬擊悶響，兩城攻城環繞層專用 */
       buf("gateWood",.95,0,.55);noise(.32,"lowpass",170,55,.85);rec("chop",.3,.02,.6);
       buf("gateWood",.6,.19,.5);noise(.24,"lowpass",150,50,.55,.19);break;
+    default:if(!rec("spell",.65))noise(.22,"bandpass",700,2200,.38,0,1.8);break; /* 未知種類也出聲，不默默無聲 */
   }
   if(blood&&ATK[kind]){ /* 🩸 兩城攻城嗜血加層：每次攻擊多一記低沉斬肉悶響，暴擊/受傷/陣亡再疊悶哼，破門/範圍再疊低頻轟鳴 */
     rec("chop",.32,.015,.68);
@@ -6929,7 +6946,7 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
       for(var si2=0;si2<units.length;si2++){var o=units[si2];
         if(!o.alive||safeOf(o)||!canSeeUnit(m,o))continue; /* 暗影隱身黑暗妖精不被怪索敵 */
         var sdx=o.x-m.x,sdy=o.y-m.y,sd2=sdx*sdx+sdy*sdy;
-        if(sd2<bd2){bd2=sd2;near=o;}}
+        if(sd2<bd2&&!lineBlocked(m.x,m.y,o.x,o.y,m)){bd2=sd2;near=o;}} /* 🧱 怪物不隔牆打人 */
       m.aggro=near;
     }
     var tgt=(m.aggro&&m.aggro.alive&&!inSafe(m.aggro.x,m.aggro.y)&&canSeeUnit(m,m.aggro)&&dist(m,m.aggro)<(m.isBoss?860:460))?m.aggro:null;
@@ -6947,6 +6964,7 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
         m.walk+=mdt*(4+Math.hypot(m.vx,m.vy)*.05);m.moving=true;
       }else if(m.atkTimer<=0){
         m.atkTimer=m.cd;m.swing=.32;m.swingDur=.32;
+        sfx("swing",m.x,m.y,tgt.isPlayer?1.1:.85); /* 🔊 怪物攻擊音效 */
         damage(m,tgt,m.dmg,"melee");
       }
     }else{
@@ -7102,6 +7120,7 @@ return acted;
 function damage(src,tgt,amount,kind){
   if(tgt&&tgt.isDualCastle){damageDualCastle(src,amount,tgt);return;} /* 雙城對戰：打對方城堡扣守護塔血量 */
   if(src&&tgt&&dualAllyF(src.faction,tgt.faction))return; /* 雙城對戰：同邊盟友不互打（普攻/技能/投射物/AoE/毒全擋） */
+  if(wallBlocksHit(src,tgt,kind)){wallHitFeedback(src,tgt);return;} /* 🧱 不能隔牆打人：城牆/未破城門擋下普攻、技能、投射物、AoE、連鎖（打門本身除外） */
   if(tgt&&tgt.isSouthGate){damageSouthGate(src,amount,tgt);return;} /* 南城艾爾摩城三門 */
   if(tgt&&tgt.isGate){damageGate(src,amount,tgt);return;}
 if(tgt&&tgt.isInnerGate){damageInnerGate(src,amount,tgt);return;}
@@ -7318,7 +7337,9 @@ function damageGuard(src,g,amount,kind){
 function fireProjectile(src,tgt,dmg,kind,aoe,delay){
   var dx=tgt.x-src.x,dy=tgt.y-src.y,d=Math.sqrt(dx*dx+dy*dy)||1;
   var spd=kind==="arrow"?1120:kind==="bolt"?1380:kind==="tower"?720:680; /* 攻速兩倍彈道同步加速：出手即飛、下一發前命中，不拖沓不堆積投射物（不LAG） */
-  projectiles.push({x:src.x+dx/d*20,y:src.y+dy/d*20,vx:dx/d*spd,vy:dy/d*spd,src:src,tgt:tgt,
+  var _sx=src.x+dx/d*20,_sy=src.y+dy/d*20;
+  if(lineBlocked(_sx,_sy,_sx,_sy,src)){_sx=src.x;_sy=src.y;} /* 出手點不埋進城牆裡，免得投射物穿牆 */
+  projectiles.push({x:_sx,y:_sy,vx:dx/d*spd,vy:dy/d*spd,src:src,tgt:tgt,
     dmg:dmg,kind:kind,aoe:aoe||0,life:1.7,delay:delay||0,faction:src.faction,tx:tgt.x,ty:tgt.y});
 }
 /* ===== 流暢戰鬥風格：三段連招＋技能銜接＋施法移動不卡頓 =====
@@ -7357,6 +7378,8 @@ function combatStrafe(u,tx,ty,dt){ /* 邊打邊走：遠程繞目標緩慢橫移
 }
 var castFlash={atk:0,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0,s7:0,s8:0,pot:0,learned:{}}; /* 二二十格魔法欄施放亮起時間（11~20格為已學魔法） */
 function basicAttack(u,tgt){
+  var _bk=u.cls==="mage"?"bolt":u.cls==="elf"?"arrow":"melee";
+  if(wallBlocksHit(u,tgt,_bk)){u.atkTimer=Math.max(u.atkTimer||0,.22);wallHitFeedback(u,tgt);return false;} /* 🧱 隔牆不出手：不揮空刀、不射穿牆箭 */
   if(u.isPlayer){castFlash.atk=performance.now();}
   if(u.isPlayer&&netRole==="client")netSend({t:"atk"});
   var c=CLASSES[u.cls];
@@ -7380,8 +7403,8 @@ function castSkill(u,which){
   var damaging=(u.cls==="knight"||u.cls==="mage"||u.cls==="elf")&&which===1;
   if(damaging&&inSafe(u.x,u.y))return false;
   if((which===1?u.s1Cd:u.s2Cd)>0||u.mp<sk.mp)return false;
-  var foes=units.filter(function(o){return o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)&&canSeeUnit(u,o);}); /* 暗影隱身黑暗妖精難以被技能索敵 */
-  if(isHuntPhase()&&!dualActive())foes=monsters.filter(function(o){return o.alive;}).concat(foes); /* 野外 PK：技能可打怪也可打敵對血盟 */
+  var foes=units.filter(function(o){return o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)&&canSeeUnit(u,o)&&!lineBlocked(u.x,u.y,o.x,o.y,u);}); /* 🧱 職業魔法不隔牆打人；暗影隱身難以被索敵 */
+  if(isHuntPhase()&&!dualActive())foes=monsters.filter(function(o){return o.alive&&!lineBlocked(u.x,u.y,o.x,o.y,u);}).concat(foes); /* 野外 PK：技能可打怪也可打敵對血盟（不隔牆） */
   else if(phase===2){ /* 技能也可打城門／守護塔／城主／弓手警衛（攻城與雙城一致，守方不打自己城防） */
 if(gateBroken&&zoneOf(u.x,u.y)===1)foes=foes.concat(INNER_OBJS.filter(function(o){return !o.broken&&dist(u,o)<=340;}));
 else if(innerBroken&&zoneOf(u.x,u.y)===2)foes=foes.concat([TOWER_OBJ,KING].filter(function(o){return o.alive;})); /* 技能可打北城守護塔掉王冠 */
@@ -7509,7 +7532,9 @@ function nearestFoe(u,maxD){ /* 只打最近的敵人：怪物/BOSS、敵對血�
   var best=null,bd2=maxD*maxD,uz=phase===2?zoneOf(u.x,u.y):0;
   function consider(o){if(!o||!o.alive)return;
     var dx=o.x-u.x,dy=o.y-u.y,d2=dx*dx+dy*dy;
-    if(d2<bd2){bd2=d2;best=o;}}
+    if(d2>=bd2)return;
+    if(!o.isGate&&!o.isInnerGate&&!o.isSouthGate&&lineBlocked(u.x,u.y,o.x,o.y,u))return; /* 🧱 技能不隔牆鎖人（騎士衝擊/背刺不穿牆瞬移） */
+    bd2=d2;best=o;}
   if(isHuntPhase()&&!dualActive())for(var mi=0;mi<monsters.length;mi++)consider(monsters[mi]);
   for(var ui=0;ui<units.length;ui++){var o=units[ui];
     if(!dualEnemyF(u.faction,o.faction)||safeOf(o)||!canSeeUnit(u,o))continue;
@@ -7573,9 +7598,10 @@ function castExtra(u,which){
     fx({type:"ring",x:cx4,y:cy4,r:185,life:.7,color:col4});
     burst(cx4,cy4,col4,36,260,{vz:200});
     var center={x:cx4,y:cy4},hit=[];
-    if(isHuntPhase()&&!dualActive())monsters.forEach(function(o){if(o.alive&&dist(center,o)<185)hit.push(o);});
+    if(isHuntPhase()&&!dualActive())monsters.forEach(function(o){if(o.alive&&dist(center,o)<185&&!lineBlocked(cx4,cy4,o.x,o.y,u))hit.push(o);});
     units.forEach(function(o){
       if(o.alive&&dualEnemyF(u.faction,o.faction)&&!inSafe(o.x,o.y)&&dist(center,o)<185&&
+        !lineBlocked(cx4,cy4,o.x,o.y,u)&& /* 🧱 範圍魔法不穿牆 */
         (isHuntPhase()||zonesOpen(zoneOf(u.x,u.y),zoneOf(o.x,o.y),u)))hit.push(o);
     });
     if(phase===2){
@@ -7590,10 +7616,12 @@ function castExtra(u,which){
     }
     fx({type:"pillar",x:cx4,y:cy4,life:.9,color:col4}); /* 範圍魔法光柱 */
     if(u.isPlayer&&typeof edgePulse==="function")edgePulse("rgba(255,190,80,.5)",.5);
+    u._hitX=cx4;u._hitY=cy4; /* 爆心為攻擊原點：牆後的人不吃範圍傷害 */
     hit.forEach(function(o){
       damage(u,o,dmg4,u.cls==="rogue"?"melee":"magic"); /* 暗影連斬可上毒/暴擊 */
       if(o.cls&&(u.cls==="prince"||u.cls==="mage"))o.slow=Math.max(o.slow,2); /* 威壓/冰霜緩速 */
     });
+    u._hitX=null;u._hitY=null;
     
   }else{ /* BUFF 增益魔法 */
     fx({type:"pillar",x:u.x,y:u.y,life:.8,color:def.color});
@@ -7761,20 +7789,50 @@ if(phase===2&&!postSiege&&!u.retreat&&performance.now()<braveChargeUntil)spd*=1.
   separate(u,dt,spd); /* 移動中分散，不跟隊友擠成一團 */
   return Math.hypot(tx-u.x,ty-u.y)<16;
 }
-function lineBlocked(x1,y1,x2,y2,u){ /* u=攻擊者：王冠血盟可隔著未破的內城門攻擊（自由進出），其他血盟不行 */
-  var d=Math.hypot(x2-x1,y2-y1),n=Math.max(2,Math.floor(d/18));
-  for(var i=1;i<n;i++){
-    var px=x1+(x2-x1)*i/n,py=y1+(y2-y1)*i/n;
-    for(var j=0;j<WALLS.length;j++){var w=WALLS[j];
-      if(px>w.x+2&&px<w.x+w.w-2&&py>w.y+2&&py<w.y+w.h-2)return true;}
-    for(var gi=0;gi<GATE_OBJS.length;gi++){var go3=GATE_OBJS[gi],gv=(go3.side==="e"||go3.side==="w");
-      if(!go3.broken&&px>go3.x-(gv?14:54)&&px<go3.x+(gv?14:54)&&py>go3.y-(gv?54:14)&&py<go3.y+(gv?54:14))return true;}
-    if(!canPassInnerGate(u))for(var ii=0;ii<INNER_OBJS.length;ii++){var io3=INNER_OBJS[ii],iv=(io3.side==="e"||io3.side==="w");
-      if(!io3.broken&&px>io3.x-(iv?14:54)&&px<io3.x+(iv?14:54)&&py>io3.y-(iv?54:14)&&py<io3.y+(iv?54:14))return true;}
-    if(!canPassCastleGate(u,1))for(var si3=0;si3<SOUTH_GATES.length;si3++){var so3=SOUTH_GATES[si3],sv=(so3.side==="e"||so3.side==="w");
-      if(!so3.broken&&px>so3.x-(sv?14:54)&&px<so3.x+(sv?14:54)&&py>so3.y-(sv?54:14)&&py<so3.y+(sv?54:14))return true;} /* 南城城門未破擋射線 */
-  }
+function segRectHit(x1,y1,x2,y2,rx,ry,rw,rh){ /* 線段×矩形精確相交（slab法）：矩形先內縮4px，貼牆站/站牆上不誤擋，穿牆必擋 */
+  var minx=rx+4,maxx=rx+rw-4,miny=ry+4,maxy=ry+rh-4;
+  if(maxx<=minx||maxy<=miny)return false;
+  var dx=x2-x1,dy=y2-y1,t0=0,t1=1,ta,tb,tmp;
+  if(Math.abs(dx)<1e-9){if(x1<minx||x1>maxx)return false;}
+  else{ta=(minx-x1)/dx;tb=(maxx-x1)/dx;if(ta>tb){tmp=ta;ta=tb;tb=tmp;}
+    if(ta>t0)t0=ta;if(tb<t1)t1=tb;if(t0>t1)return false;}
+  if(Math.abs(dy)<1e-9){if(y1<miny||y1>maxy)return false;}
+  else{ta=(miny-y1)/dy;tb=(maxy-y1)/dy;if(ta>tb){tmp=ta;ta=tb;tb=tmp;}
+    if(ta>t0)t0=ta;if(tb<t1)t1=tb;if(t0>t1)return false;}
+  return t1>.03&&t0<.97&&(t1-t0)>.004; /* 只擦到端點附近（目標貼牆/站牆上）不算隔牆 */
+}
+function lineBlocked(x1,y1,x2,y2,u){ /* 🧱 不能隔牆打人：兩城外城牆/內城牆＋未破城門（守方也一樣，關著的門就是牆）都擋攻擊線 */
+  var minx=Math.min(x1,x2),maxx=Math.max(x1,x2),miny=Math.min(y1,y2),maxy=Math.max(y1,y2);
+  var nearCastle=(maxx>CASTLE.x-60&&minx<CASTLE.x+CASTLE.w+60&&maxy>CASTLE.y-60&&miny<CASTLE.y+CASTLE.h+60)||
+    (maxx>CASTLE2.x-60&&minx<CASTLE2.x+CASTLE2.w+60&&maxy>CASTLE2.y-60&&miny<CASTLE2.y+CASTLE2.h+60);
+  if(!nearCastle)return false; /* 野外/村莊快速排除，不每下掃全部城牆（不LAG） */
+  for(var j=0;j<WALLS.length;j++){var w=WALLS[j];
+    if(maxx<w.x||minx>w.x+w.w||maxy<w.y||miny>w.y+w.h)continue;
+    if(segRectHit(x1,y1,x2,y2,w.x,w.y,w.w,w.h))return true;}
+  var gates=GATE_OBJS.concat(INNER_OBJS,SOUTH_GATES);
+  for(var gi=0;gi<gates.length;gi++){var go=gates[gi];if(go.broken)continue;
+    var gv=(go.side==="e"||go.side==="w"); /* 門洞全寬144×牆厚38：門框邊縫也不能隔門打人 */
+    var gx=gv?go.x-19:go.x-72,gy=gv?go.y-72:go.y-19,gw=gv?38:144,gh=gv?144:38;
+    if(maxx<gx||minx>gx+gw||maxy<gy||miny>gy+gh)continue;
+    if(segRectHit(x1,y1,x2,y2,gx,gy,gw,gh))return true;}
   return false;
+}
+function wallBlocksHit(src,tgt,kind){ /* 攻擊落點判定：普攻/技能/投射物/AoE/連鎖共用，隔牆一律不扣血 */
+  if(!src||!tgt||src===tgt||kind==="poison")return false; /* 中毒已上身，躲到牆後照樣掉血 */
+  if(tgt.isGate||tgt.isInnerGate||tgt.isSouthGate||tgt.isDualCastle)return false; /* 打城門本身不是隔牆打人 */
+  var ranged=kind==="arrow"||kind==="bolt"||kind==="magic"||kind==="tower"||kind==="bigfire";
+  if(ranged&&((src.z||0)>=90||(tgt.z||0)>=90||src.arrowTower))return false; /* 城牆弓手/箭塔在高處，箭與魔法越牆射擊；近戰隔牆照擋 */
+  var ox=src._hitX!=null?src._hitX:src.x,oy=src._hitY!=null?src._hitY:src.y;
+  if(ox==null||oy==null||tgt.x==null||tgt.y==null)return false;
+  return lineBlocked(ox,oy,tgt.x,tgt.y,src);
+}
+var _wallHitFbAt=0;
+function wallHitFeedback(src,tgt){ /* 玩家隔牆打不到要有回饋：飄字＋撞牆聲（節流不洗版） */
+  if(!src||!tgt||(!src.isPlayer&&!tgt.isPlayer))return;
+  var now=performance.now();if(now-_wallHitFbAt<1100)return;_wallHitFbAt=now;
+  var mx=(src.x+tgt.x)/2,my=(src.y+tgt.y)/2;
+  addFloater(mx,my,"🧱 隔牆打不到！","#fca5a5",15,36);
+  if(typeof sfx==="function")sfx("gateHit",mx,my,1.05);
 }
 
 /* ================= AI ================= */
@@ -7790,12 +7848,12 @@ function huntThink(u){
     if(!m2.alive)continue;
     var dx2=m2.x-u.x,dy2=m2.y-u.y,d22=dx2*dx2+dy2*dy2;
     if(!m2.isBoss&&m2.lv>(u.level||1)+30&&d22>380*380)continue; /* 怪物1～100級：不主動遠追高自己30級以上的怪，貼身照打 */
-    if(d22<bd2){bd2=d22;best=m2;}}
+    if(d22<bd2&&!lineBlocked(u.x,u.y,m2.x,m2.y,u)){bd2=d22;best=m2;}} /* 🧱 隔牆不鎖怪 */
   if(best)bd=Math.sqrt(bd2);
   if(!safeOf(u))for(var ui2=0;ui2<units.length;ui2++){var o2=units[ui2];
     if(!o2.alive||!dualEnemyF(u.faction,o2.faction)||safeOf(o2)||!canSeeUnit(u,o2))continue;
     var dx3=o2.x-u.x,dy3=o2.y-u.y,d23=dx3*dx3+dy3*dy3;
-    if(d23<bd2){bd2=d23;bd=Math.sqrt(d23);best=o2;}}
+    if(d23<bd2&&!lineBlocked(u.x,u.y,o2.x,o2.y,u)){bd2=d23;bd=Math.sqrt(d23);best=o2;}} /* 🧱 隔牆不鎖人 */
   var boss=getBoss(); /* BOSS 出現：各血盟組隊圍攻（血太低先不去送頭） */
   if((botH||!meleeH)&&boss&&boss.alive&&!u.retreat&&u.hp>u.maxHp*.3){ /* 電腦近戰也主動圍攻BOSS；玩家近戰移到旁邊才打 */
     var bdBoss=dist(u,boss);
@@ -7936,7 +7994,7 @@ if(ad2>=bd2)continue;
 if(safeOf(o)||!canSeeUnit(u,o))continue;
 if(defending&&!inCastle(o.x,o.y)&&dist(o,GATE)>240)continue; /* 守城反撲到城門前，不追太遠 */
 if(!zonesOpen(uz2,zoneOf(o.x,o.y),u))continue; /* 城門未破不能隔門打內外 */
-if(ad2>CLASSES[u.cls].range*CLASSES[u.cls].range&&lineBlocked(u.x,u.y,o.x,o.y,u))continue;
+if(lineBlocked(u.x,u.y,o.x,o.y,u))continue; /* 🧱 不能隔牆打人：射程內隔牆也不鎖定，改打城門/繞路 */
 bd2=ad2;best=o;
 }
 var crownT2=crownPrinceTarget(u,(botS||!isMelee(u))?760:CLASSES[u.cls].range); /* 電腦主動追擊持冠君主；玩家近戰移到旁邊才鎖定 */ /* 打破中庭守護塔掉皇冠即可奪冠，不需殺君主：攻擊方優先獵殺他，不戀戰其他成員 */
@@ -8080,6 +8138,7 @@ function updateWallGuards(dt){ /* 兩城弓手射擊＋步兵警衛追打：攻�
         if(!guardReachable(o,g))return; /* 城門未破不隔門打 */
       }
       var d=dist(g,o);
+      if(isMeleeGuard&&lineBlocked(g.x,g.y,o.x,o.y,g))return; /* 🧱 步兵警衛不隔牆打人（弓手在牆上高處射擊除外） */
       if(isMeleeGuard&&!hunting&&Math.hypot(o.x-g.homeX,o.y-g.homeY)>680)return; /* 警衛守崗位附近，不追太遠離城（追殺失敗方時除外） */
       if(d<bd){bd=d;best=o;}
     });
@@ -8096,11 +8155,12 @@ function updateWallGuards(dt){ /* 兩城弓手射擊＋步兵警衛追打：攻�
         if(bd>88){moveToward(g,best.x,best.y,dt,hunting?1.32:1.05);} /* 步兵警衛主動追上去打人（追殺失敗方時加速全圖追打） */
         else{g.moving=false;
           if(g.atkTimer<=0){g.atkTimer=.62;g.swing=.36;g.swingDur=.36;g.swingCombo=((g.swingCombo||0)+1)%3;
-            flowSwing(g,"atk");slashFx(g);
+            flowSwing(g,"atk");slashFx(g);sfx("swing",g.x,g.y,best.isPlayer?1.1:.9); /* 🔊 步兵警衛揮刀音效 */
             damage(g,best,Math.round(30*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),"melee");}}
       }else if(g.atkTimer<=0){
         g.atkTimer=1.15;g.swing=.36;g.swingDur=.36;g.swingCombo=((g.swingCombo||0)+1)%3;
-        fireProjectile({x:g.x,y:g.y,faction:g.faction,name:g.name},best,Math.round(14*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),"arrow",0); /* 弓手射擊闖入者與攻城車 */
+        sfx("bow",g.x,g.y,best.isPlayer?1.1:.9); /* 🔊 城牆弓手放箭音效 */
+        fireProjectile({x:g.x,y:g.y,z:g.z||94,faction:g.faction,name:g.name},best,Math.round(14*fieldDmgScale()*(1+(WORLD_POWER-1)*.85)),"arrow",0); /* 弓手射擊闖入者與攻城車 */
       }
     }else if(isMeleeGuard){
       if(Math.hypot(g.homeX-g.x,g.homeY-g.y)>26)moveToward(g,g.homeX,g.homeY,dt,.95); /* 無敵人回崗位 */
@@ -8351,7 +8411,7 @@ if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
   if(!inSafe(u.x,u.y)){
     var bd2p=bd*bd;
     function considerP(o){var dx=o.x-u.x,dy=o.y-u.y,d2=dx*dx+dy*dy;
-      if(d2<bd2p){bd2p=d2;bd=Math.sqrt(d2);best=o;}}
+      if(d2<bd2p&&!lineBlocked(u.x,u.y,o.x,o.y,u)){bd2p=d2;bd=Math.sqrt(d2);best=o;}} /* 🧱 玩家自動攻擊不隔牆打人 */
     if(isHuntPhase()){ /* 只打最近的敵人：怪物與敵對血盟一起比距離（平方距離；雙城只打敵邊） */
       if(!dualActive())for(var pi2=0;pi2<monsters.length;pi2++)if(monsters[pi2].alive)considerP(monsters[pi2]);
       for(var pj2=0;pj2<units.length;pj2++){var po=units[pj2];
@@ -8535,11 +8595,11 @@ function updateMercenaries(dt){
       for(var mj=0;mj<monsters.length;mj++){var mo=monsters[mj]; /* 先打領隊身邊的怪物 */
         if(!mo.alive)continue;
         var mdx=mo.x-anchor.x,mdy=mo.y-anchor.y,md2=mdx*mdx+mdy*mdy;
-        if(md2<bd2){bd2=md2;best=mo;}}
+        if(md2<bd2&&!lineBlocked(m.x,m.y,mo.x,mo.y,m)){bd2=md2;best=mo;}} /* 🧱 傭兵不隔牆打人 */
       for(var j=0;j<units.length;j++){var o=units[j];
         if(!o.alive||!dualEnemyF(m.faction,o.faction)||safeOf(o)||!canSeeUnit(m,o))continue; /* 雙城不打同邊盟友 */
         var dx=o.x-anchor.x,dy=o.y-anchor.y,d2=dx*dx+dy*dy;
-        if(d2<bd2){bd2=d2;best=o;}}
+        if(d2<bd2&&!lineBlocked(m.x,m.y,o.x,o.y,m)){bd2=d2;best=o;}}
       }
       m.target=best;}
     var range=m.cls==="knight"||m.cls==="rogue"?88:m.cls==="elf"?360:330;
@@ -8801,7 +8861,7 @@ function updateDualCannons(dt){ /* 兩城箭塔守城：北城塔只打南邊、
       if(!o.alive||dualSideOf(o.faction)!==foeSide||safeOf(o)||!canSeeUnit(tw,o))return;
       var d=dist(tw,o);if(d<bd){bd=d;best=o;}
     });
-    if(best)fireProjectile({x:tw.x,y:tw.y,faction:bothCityActive()?BOTH_CITY_F:dualOwner(side),name:dualCastleName(side)+"箭塔"},best,16,"tower",0);
+    if(best){sfx("bow",tw.x,tw.y,best.isPlayer?1.1:.85);fireProjectile({x:tw.x,y:tw.y,z:180,arrowTower:true,faction:bothCityActive()?BOTH_CITY_F:dualOwner(side),name:dualCastleName(side)+"箭塔"},best,16,"tower",0);} /* 🔊 箭塔放箭音效 */
   });
 }
 function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，依序打破外城門→內城門→守護塔掉王冠（電腦與自動模式玩家都自己追敵陣營殺人） */
@@ -8811,6 +8871,7 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
   if(!safeOf(u))for(var i=0;i<units.length;i++){var o=units[i];
     if(!o.alive||!dualEnemyF(u.faction,o.faction)||safeOf(o)||!canSeeUnit(u,o))continue;
     if(castleZone(foeSide,o.x,o.y)>0&&castleZone(foeSide,u.x,u.y)===0)continue; /* 敵人在敵城內、自己還在城外：先破城門，不隔牆追人 */
+    if(lineBlocked(u.x,u.y,o.x,o.y,u))continue; /* 🧱 不能隔牆打人：內城牆/未破城門後的人不鎖定 */
     var dx=o.x-u.x,dy=o.y-u.y,d2=dx*dx+dy*dy;
     if(d2<bd2){bd2=d2;bd=Math.sqrt(d2);best=o;}}
   u.target=best;
@@ -9075,7 +9136,7 @@ if(tw.south){ /* 南城艾爾摩城箭塔也會攻擊：外塔打城外與庭院
     var d=Math.hypot(o.x-tw.x,o.y-tw.y);
     if(d<sbd){sbd=d;sbest=o;}
   });
-  if(sbest)fireProjectile({x:tw.x,y:tw.y,faction:bothCityActive()?BOTH_CITY_F:-95,name:tw.label||"艾爾摩城箭塔"},sbest,16,"tower",0);
+  if(sbest){sfx("bow",tw.x,tw.y,sbest.isPlayer?1.1:.85);fireProjectile({x:tw.x,y:tw.y,z:180,arrowTower:true,faction:bothCityActive()?BOTH_CITY_F:-95,name:tw.label||"艾爾摩城箭塔"},sbest,16,"tower",0);}
   return;
 }
 if(!tw.arrowTower&&crownHolder<0)return;
@@ -9086,7 +9147,7 @@ var best=null,bd=315;
       var d=Math.hypot(o.x-tw.x,o.y-tw.y);
       if(d<bd){bd=d;best=o;}
     });
-    if(best)fireProjectile({x:tw.x,y:tw.y,faction:crownHolder,name:tw.label||"箭塔"},best,16,"tower",0);
+    if(best){sfx("bow",tw.x,tw.y,best.isPlayer?1.1:.85);fireProjectile({x:tw.x,y:tw.y,z:180,arrowTower:true,faction:crownHolder,name:tw.label||"箭塔"},best,16,"tower",0);}
   });
 }
 
@@ -9218,6 +9279,7 @@ function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（�
           fx({type:"ring",x:p.x,y:p.y,r:p.aoe*1.45,life:.85,color:"#ffd75e"});
           battleBlast(p.x,p.y,Math.max(.8,p.aoe/150)); /* 大火球＋黑煙柱＋衝擊波＋焦土 */
           if(typeof edgePulse==="function"&&player&&Math.hypot(p.x-player.x,p.y-player.y)<620)edgePulse("rgba(249,115,22,.55)",.55);
+          if(p.src){p.src._hitX=p.x;p.src._hitY=p.y;} /* 🧱 爆心為原點：牆後的人不吃爆炸傷害 */
           units.forEach(function(o){
             if(o.alive&&dualEnemyF(p.faction,o.faction)&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe)
               damage(p.src,o,p.dmg,"magic");
@@ -9234,20 +9296,31 @@ if(KING.alive&&Math.hypot(KING.x-p.x,KING.y-p.y)<p.aoe+30)
 damage(p.src,KING,p.dmg,"magic");
 if(WITCH.alive&&Math.hypot(WITCH.x-p.x,WITCH.y-p.y)<p.aoe+30)
 damage(p.src,WITCH,p.dmg,"magic");
+          if(p.src){p.src._hitX=null;p.src._hitY=null;}
           
         }else{
           burst(p.x,p.y,p.kind==="bolt"?"#67e8f9":"#fde68a",9,180,{vz:160,r:3.4}); /* 命中火花 */
+          if(p.src){p.src._hitX=p.x;p.src._hitY=p.y;} /* 彈道已實飛到命中點（穿已破城門進來照常命中） */
           damage(p.src,p.tgt,p.dmg,p.kind==="arrow"||p.kind==="tower"?"arrow":p.kind==="bolt"?"bolt":"magic");
+          if(p.src){p.src._hitX=null;p.src._hitY=null;}
           if(p.kind==="bolt"){
             /* 閃電鏈跳躍 */
             var chained=0,from=p.tgt;
             units.forEach(function(o){
               if(chained>=3||!o.alive||o===p.tgt||!dualEnemyF(p.faction,o.faction))return;
-              if(dist(from,o)<165){lightning(from.x,from.y,o.x,o.y);damage(p.src,o,p.dmg*.45,"bolt");chained++;}
+              if(dist(from,o)<165&&!lineBlocked(from.x,from.y,o.x,o.y,p.src)){lightning(from.x,from.y,o.x,o.y);
+                if(p.src){p.src._hitX=from.x;p.src._hitY=from.y;}
+                damage(p.src,o,p.dmg*.45,"bolt");
+                if(p.src){p.src._hitX=null;p.src._hitY=null;}
+                chained++;}
             });
             monsters.forEach(function(o){
               if(chained>=2||!o.alive||o===p.tgt)return;
-              if(dist(from,o)<165){lightning(from.x,from.y,o.x,o.y);damage(p.src,o,p.dmg*.45,"bolt");chained++;}
+              if(dist(from,o)<165&&!lineBlocked(from.x,from.y,o.x,o.y,p.src)){lightning(from.x,from.y,o.x,o.y);
+                if(p.src){p.src._hitX=from.x;p.src._hitY=from.y;}
+                damage(p.src,o,p.dmg*.45,"bolt");
+                if(p.src){p.src._hitX=null;p.src._hitY=null;}
+                chained++;}
             });
             lightning(p.src&&p.src.x!==undefined?p.src.x:p.x,p.src&&p.src.y!==undefined?p.src.y:p.y,p.tgt.x,p.tgt.y);
             burst(p.tgt.x,p.tgt.y,"#ffffff",8,150,{vz:130});
@@ -9256,7 +9329,17 @@ damage(p.src,WITCH,p.dmg,"magic");
         continue;
       }
     }
-    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    var _nx=p.x+p.vx*dt,_ny=p.y+p.vy*dt;
+    var _wallExempt=(p.src&&((p.src.z||0)>=90||p.src.arrowTower))||(p.tgt&&(p.tgt.z||0)>=90)||
+      (p.tgt&&(p.tgt.isGate||p.tgt.isInnerGate||p.tgt.isSouthGate)); /* 城牆弓手/箭塔越牆射、打城門本身不擋 */
+    if(!_wallExempt&&lineBlocked(p.x,p.y,_nx,_ny,p.src)){ /* 🧱 箭/魔彈/火球撞城牆或未破城門停下，不穿牆打人 */
+      burst(p.x,p.y,"#d6c9a8",10,150,{vz:120});smoke(p.x,p.y,1);
+      sfx("gateHit",p.x,p.y,(p.src&&p.src.isPlayer)||(p.tgt&&p.tgt.isPlayer)?1.1:.8); /* 撞牆聲：聽得出被牆擋下 */
+      wallHitFeedback(p.src,p.tgt);
+      if(p.aoe>0){p.tgt={x:p.x,y:p.y,alive:true};projectiles[projW++]=p;} /* 範圍火球在牆外爆炸，牆後不吃傷害 */
+      continue;
+    }
+    p.x=_nx;p.y=_ny;
     if(p.x>0&&p.x<WORLD.w&&p.y>0&&p.y<WORLD.h)projectiles[projW++]=p;
   }
   projectiles.length=projW; /* 原地壓縮：不每幀建新陣列，長時間掛機不累積 GC 卡頓 */
