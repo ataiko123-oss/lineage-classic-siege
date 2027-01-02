@@ -10,6 +10,8 @@
    進度自動保存，下次打開從上次關卡接續；第100關BOSS打倒即通關，寶物金幣符元全帶回主世界。
    二十八個技能+BUFF（16主動技能＋12 BUFF，自動隨機施放、升級隨機三選一可強化）；
    每關也有五名敵人（敵方五人小隊）一起打，被技能打飛會飛出去、落地後自動加速跑回來繼續打，不會卡在牆邊或消失；
+   🧍 不能穿人：玩家、隊友、五名敵人與怪物都有身體，撞到人被擋下貼著滑開，不能從別人身上穿過去（被打飛在空中除外、落地結算）；
+   🤖 自動不亂跑：自動刷怪鎖定一隻打到底不換目標、到射程站定開打不後退放風箏，隊友固定隊形站位不繞圈，敵人鎖定同一人打到底；
    🗣️ 玩家、血盟隊友與五名敵人（BOSS）都會隨機講話（頭上泡泡、隊友接話、敵人嗆聲）；🌗 火把/玩家暖光＋暗角光影，地板圖樣與光暈快取不每幀重算，流暢不卡。
    武器／裝備／副手／飾品與各種物品（藥水包／強化卷軸／祝福卷軸／技能書／變身卡／魔法娃娃／經驗寶珠）
    都會掉落，撿起即傳送到主世界（穿上／入袋／進場自動領取）。 */
@@ -191,7 +193,7 @@ root.innerHTML =
   '<div id="dgAutoCast" role="status" aria-label="自動功能目前動作"></div>' +
   '<div id="dgBuffBar" aria-label="地牢BUFF狀態"></div>' +
   '<div id="dgSkills" aria-label="地牢二十八個技能與BUFF，點按施放，自動選擇技能開時隨機施放"></div>' +
-  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢正常速度（不加速） · 📢公告半透明<br>🤖 左下自動刷怪只管走位＋普攻不加速（原速）<br>✨ 左下「選技能」開關：開＝二十八技能隨機施放＋升級三選一自動選；關＝自己點技能格、升級自己選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
+  '<div id="dgHint">🕹️ 按住拖動移動（WASD 也可以）· ⏱️地牢正常速度（不加速） · 📢公告半透明<br>🤖 左下自動刷怪只管走位＋普攻不加速（原速）：鎖定一隻打到底、站定開打不亂跑，🧍不能穿人<br>✨ 左下「選技能」開關：開＝二十八技能隨機施放＋升級三選一自動選；關＝自己點技能格、升級自己選<br>🎲 地牢每關隨機：佈局／敵人／掉落／層詞綴都不同<br>👹 每五關打一BOSS（第5/10/…/100關）· ⚔️每關五名敵人被打飛會跑回來<br>🎁 武器／裝備／副手／飾品與各種物品都傳送主世界 · 共100關</div>' +
   '<div id="dgJoy"><div id="dgJoyKnob"></div></div>' +
   '<div class="dgOverlay" id="dgLevelUp"><div class="dgCard"><h2>⭐ 升級！🎲</h2><p id="dgLevelUpSub">隨機三選一，越刷越強</p><p id="dgLevelUpAuto"></p><button class="dgAutoSkillToggle" id="dgLevelUpAutoToggle" type="button" aria-pressed="true">✨ 自動選擇技能<span class="dgTglState">開</span></button><div class="dgChoices" id="dgChoices"></div></div></div>' +
   '<div class="dgOverlay" id="dgSkillPanel"><div class="dgCard"><h2>✨ 二十八個技能+BUFF</h2><p>16 個主動技能＋12 個 BUFF。✨自動選擇技能開關（左下圓鈕或下方開關，預設開）：開＝隨機選擇施放＋升級三選一自動隨機選；關＝點右下技能格手動施放、升級自己選。與🤖自動刷怪（走位＋普攻不加速）分開控制。BUFF 全隊共享，生效中顯示在技能格上方。</p><button class="dgAutoSkillToggle" id="dgSkillPanelAutoToggle" type="button" aria-pressed="true">✨ 自動選擇技能<span class="dgTglState">開</span></button><div id="dgSkillList"></div>' +
@@ -485,7 +487,7 @@ function newRun(saved) {
 function nextFloor(n) {
   S.floor = n;
   S.best = Math.max(S.best, n);
-  S.foes = []; S.shots = []; S.portal = null; S.boss = null; S.clearTimer = 0; S.talkT = 1.1; S.talkReply = null; /* 🗣️ 進層不久開始隨機講話 */
+  S.foes = []; S.shots = []; S.portal = null; S.boss = null; S.autoTarget = null; S.mates.forEach(function (m) { m.foe = null; }); S.clearTimer = 0; S.talkT = 1.1; S.talkReply = null; /* 🗣️ 進層不久開始隨機講話 */
   var p = S.player;
   p.x = W / 2; p.y = H - 190;
   for (var i = 0; i < S.mates.length; i++) {
@@ -1201,6 +1203,40 @@ function collide(e) {
     if (d > 0.01 && d < min) { e.x = pl.x + dx / d * min; e.y = pl.y + dy / d * min; }
   }
 }
+/* 🧍 不能穿人（地牢）：玩家、隊友、五名敵人、怪物、BOSS 都有身體（半徑用各自 r 的 0.82 倍，
+   近戰貼身距離 r+對方r+4 仍打得到）；重疊就沿連心線推開到剛好貼著（BOSS/精英較重推不太動），
+   被打飛在空中（air>30）從人頭上飛過不擋，落地立刻結算不疊在一起。 */
+function dgBodyInvMass(e) { return e.boss ? 0.18 : e.elite ? 0.45 : e.rival ? 0.8 : 1; }
+function dgResolveBodies() {
+  var list = [S.player].concat(S.mates, S.foes.filter(function (f) { return !f.dead && !((f.air || 0) > 30); }));
+  for (var pass = 0; pass < 2; pass++) {
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        var a = list[i], b = list[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var min = (a.r + b.r) * 0.82;
+        if (dx > min || dx < -min || dy > min || dy < -min) continue;
+        var d2 = dx * dx + dy * dy;
+        if (d2 >= min * min) continue;
+        var ia = dgBodyInvMass(a), ib = dgBodyInvMass(b), tot = ia + ib;
+        var d = Math.sqrt(d2), nx, ny;
+        if (d < 0.01) { var ang = (i * 31 + j) * 2.399963; nx = Math.cos(ang); ny = Math.sin(ang); d = 0; }
+        else { nx = dx / d; ny = dy / d; }
+        var overlap = min - d;
+        a.x -= nx * overlap * ia / tot; a.y -= ny * overlap * ia / tot;
+        b.x += nx * overlap * ib / tot; b.y += ny * overlap * ib / tot;
+        /* 擊飛速度撞到人也停在人身前（空中飛過除外，上面已排除） */
+        var rkx = (b.kx || 0) - (a.kx || 0), rky = (b.ky || 0) - (a.ky || 0);
+        var relk = rkx * nx + rky * ny;
+        if (relk < 0) {
+          a.kx = (a.kx || 0) + nx * relk * ia / tot; a.ky = (a.ky || 0) + ny * relk * ia / tot;
+          b.kx = (b.kx || 0) - nx * relk * ib / tot; b.ky = (b.ky || 0) - ny * relk * ib / tot;
+        }
+      }
+    }
+    list.forEach(collide); /* 被人推開也不能推穿牆/石柱 */
+  }
+}
 function update(dt) {
   S.time += dt;
   var p = S.player;
@@ -1230,24 +1266,29 @@ function update(dt) {
     p.x += mx / ml * effSpd() * dt; p.y += my / ml * effSpd() * dt;
     p.face = Math.atan2(my, mx);
   } else if (S.auto && S.state === "play") {
-    var target = S.portal || nearestFoe(p, 1e9, true); /* 走位找怪不擋柱：柱後的也走過去繞柱打，不站著發呆 */
-    var loot = null, ld = 420;
-    for (var li = 0; li < S.loots.length; li++) {
-      var dd = dist(p, S.loots[li]);
-      if (dd < ld) { ld = dd; loot = S.loots[li]; }
+    /* 🤖 自動不亂跑：鎖定一隻打到底（死了才換下一隻），不因別隻稍近就改追別的；
+       走位找怪不擋柱：柱後的也走過去繞柱打，不站著發呆 */
+    if (!S.autoTarget || S.autoTarget.dead || S.foes.indexOf(S.autoTarget) < 0)
+      S.autoTarget = nearestFoe(p, 1e9, true);
+    var target = S.portal || S.autoTarget;
+    var loot = null, ld = 260;
+    if (!S.portal && (!target || dist(p, target) > 420)) { /* 有怪在身邊先打完，只撿260內的掉落，不跑遍房間撿東西 */
+      for (var li = 0; li < S.loots.length; li++) {
+        var dd = dist(p, S.loots[li]);
+        if (dd < ld) { ld = dd; loot = S.loots[li]; }
+      }
     }
     var goal = loot || target;
     if (goal) {
       var want = (goal === S.portal) ? 10 : (loot ? 6 : 215);
       var gd = dist(p, goal);
-      if (gd > want) {
+      if (gd > want + 10) { /* 直線走到射程就站定，10px容差不微調抖動 */
         p.x += (goal.x - p.x) / gd * effSpd() * dt;
         p.y += (goal.y - p.y) / gd * effSpd() * dt;
         p.face = Math.atan2(goal.y - p.y, goal.x - p.x);
       } else if (target && target !== S.portal) {
         p.face = Math.atan2(target.y - p.y, target.x - p.x);
-        /* 太近就拉開距離放風箏 */
-        if (gd < 130 && !loot) { p.x -= (goal.x - p.x) / gd * effSpd() * 0.7 * dt; p.y -= (goal.y - p.y) / gd * effSpd() * 0.7 * dt; }
+        /* 🤖 站定開打：敵人貼身也不後退放風箏跑來跑去（🧍身體碰撞擋著，敵人穿不過來） */
       }
     }
   }
@@ -1277,15 +1318,19 @@ function update(dt) {
       p.cd = S.auto ? BASE_ATK_RATE : p.rate / (buffOn("haste") ? 1 + 0.35 * buffPow("haste") : 1); /* 🤖 自動攻擊不加速：固定原速間隔；手動才吃疾風BUFF/攻速強化 */ p.face = Math.atan2(sorted[0].y - p.y, sorted[0].x - p.x); }
     else p.cd = 0.08;
   }
-  /* 隊友：跟隨站位＋自動攻擊 */
+  /* 隊友：🤖 固定隊形站位（不再繞著玩家轉圈）＋鎖定一隻打到底＋自動攻擊；
+     近戰隊友直線走到射程站定打，遠程隊友站隊形點射擊，玩家不動隊友就不動 */
+  var MATE_FORM = [[-128, 30], [-46, 88], [46, 88], [128, 30]];
   S.mates.forEach(function (m, idx) {
-    var ang = S.time * 0.35 + idx * (Math.PI / 2);
-    var hx = p.x + Math.cos(ang) * 124, hy = p.y + Math.sin(ang) * 104 + 14;
-    var foe = nearestFoe(m, m.range + 130);
+    var hx = p.x + MATE_FORM[idx][0], hy = p.y + MATE_FORM[idx][1];
+    if (!m.foe || m.foe.dead || S.foes.indexOf(m.foe) < 0 || dist(m, m.foe) > m.range + 260)
+      m.foe = nearestFoe(m, m.range + 160);
+    var foe = m.foe;
     var gx = hx, gy = hy;
-    if (foe && m.range < 150) { gx = foe.x + (m.x - foe.x) * 0.4; gy = foe.y + (m.y - foe.y) * 0.4; }
+    if (foe && m.range < 150) { gx = foe.x; gy = foe.y; } /* 近戰隊友到敵人身邊站定打，不在隊形點與敵人之間來回跑 */
     var gd2 = Math.sqrt((gx - m.x) * (gx - m.x) + (gy - m.y) * (gy - m.y));
-    if (gd2 > 14) { m.x += (gx - m.x) / gd2 * m.spd * dt; m.y += (gy - m.y) / gd2 * m.spd * dt; m.face = Math.atan2(gy - m.y, gx - m.x); }
+    var stopD = (foe && m.range < 150 && gx === foe.x) ? m.range * 0.85 : 16;
+    if (gd2 > stopD) { m.x += (gx - m.x) / gd2 * m.spd * dt; m.y += (gy - m.y) / gd2 * m.spd * dt; m.face = Math.atan2(gy - m.y, gx - m.x); }
     collide(m);
     m.cd -= dt;
     if (foe && dist(m, foe) <= m.range + foe.r && m.cd <= 0) {
@@ -1332,8 +1377,15 @@ function update(dt) {
       }
       if (f.flying || f.air > 2) { f.cd = Math.max(f.cd, 0.25); return; } /* 空中不能攻擊 */
     }
-    var prey = p, pd = dist(f, p);
-    S.mates.forEach(function (m) { var d = dist(f, m); if (d < pd * (f.rival ? 0.55 : 0.75)) { pd = d; prey = m; } });
+    /* 🤖 敵人鎖定同一人打到底：不因隊友稍近就改追別的到處亂跑（目標不存在才重新選最近的） */
+    var prey = (f.prey && (f.prey === p || S.mates.indexOf(f.prey) >= 0) && dist(f, f.prey) < 520) ? f.prey : null;
+    if (!prey) {
+      prey = p;
+      var pd0 = dist(f, p);
+      S.mates.forEach(function (m) { var d = dist(f, m); if (d < pd0 * (f.rival ? 0.55 : 0.75)) { pd0 = d; prey = m; } });
+      f.prey = prey;
+    }
+    var pd = dist(f, prey);
     f.face = Math.atan2(prey.y - f.y, prey.x - f.x);
     f.returnT = Math.max(0, (f.returnT || 0) - dt);
     var returning = f.returnT > 0;
@@ -1341,13 +1393,8 @@ function update(dt) {
     if (returning) spd *= f.rival ? 1.75 : 1.4; /* 跑回來時加速，保證追得上玩家、不會被甩在牆邊 */
     var wantD = f.ranged ? (returning ? 185 : 250) : f.r + prey.r + 4;
     var wallBetween = dgBlocked(f.x, f.y, prey.x, prey.y); /* 🧱 石柱擋著：敵人繞柱追，不隔牆打人 */
-    if (pd > wantD || wallBetween) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
-    else { f.returnT = 0; if (f.ranged && pd < 170 && !returning) { f.x -= (prey.x - f.x) / pd * spd * 0.8 * dt; f.y -= (prey.y - f.y) / pd * spd * 0.8 * dt; } }
-    if (f.rival) S.foes.forEach(function (g) { /* 五名敵人彼此拉開站位，不疊成一團 */
-      if (g === f || !g.rival || g.dead) return;
-      var dx = f.x - g.x, dy = f.y - g.y, d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 0.01 && d < 56) { f.x += dx / d * (56 - d) * 0.5; f.y += dy / d * (56 - d) * 0.5; }
-    });
+    if (pd > wantD + 8 || wallBetween) { f.x += (prey.x - f.x) / pd * spd * dt; f.y += (prey.y - f.y) / pd * spd * dt; }
+    else f.returnT = 0; /* 🤖 到射程站定開打：遠程敵人不再後退放風箏（🧍身體碰撞擋著不穿人） */
     collide(f);
     f.cd -= dt;
     if (f.cd <= 0 && pd <= wantD + 26 && !wallBetween) { /* 🧱 隔著石柱不攻擊，先繞過來 */
@@ -1378,6 +1425,7 @@ function update(dt) {
   });
   S.foes = S.foes.filter(function (f) { return !f.dead; });
   if (S.boss && S.boss.dead) S.boss = null;
+  dgResolveBodies(); /* 🧍 不能穿人：玩家/隊友/敵人/怪物身體碰撞結算 */
   /* 投射物 */
   S.shots.forEach(function (s) {
     var tx, ty;

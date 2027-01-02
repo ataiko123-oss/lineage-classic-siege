@@ -4405,6 +4405,10 @@ function updateWitch(dt){ /* 魔女賽尼斯 AI：在南城艾爾摩城守城，
     if(d<205)nearCount++;
     if(d<bd){bd=d;best=o;}
   });
+  {var _wo=WITCH.target; /* 🤖 賽尼斯鎖定不換 */
+   if(_wo&&_wo!==best&&_wo.alive&&!inSafe(_wo.x,_wo.y)&&canSeeUnit(WITCH,_wo)&&dist(WITCH,_wo)<540&&
+      !(dualActive()&&dualSideOf(_wo.faction)!==0))
+     best=_wo,bd=dist(WITCH,best);}
   WITCH.target=best;
   /* 黑魔法回復：自己受傷且闖入者在場時，賽尼斯以黑魔法回復自己守南城 */
   if(WITCH.blessCd<=0&&best&&WITCH.hp<WITCH_MAX*.92){
@@ -4443,9 +4447,8 @@ function updateWitch(dt){ /* 魔女賽尼斯 AI：在南城艾爾摩城守城，
       fireProjectile(WITCH,best,Math.round(30*fieldDmgScale()*(1+(WORLD_POWER-1)*.5)),"magic",0);
     }
   }
-  /* 站位：守在南城王座旁；敵人貼身就後退拉開距離，不離王座太遠 */
+  /* 站位：守在南城王座旁定點施法；🤖 敵人貼身也不後退亂跑（身體碰撞擋著不穿人） */
   var ax=WITCH_HOME.x,ay=WITCH_HOME.y,tx2=ax,ty2=ay;
-  if(best&&bd<210){tx2=WITCH.x+(WITCH.x-best.x)/(bd||1)*160;ty2=WITCH.y+(WITCH.y-best.y)/(bd||1)*160;}
   var dx2=tx2-WITCH.x,dy2=ty2-WITCH.y,dd=Math.hypot(dx2,dy2);
   WITCH.moving=false;
   if(dd>16){
@@ -4530,6 +4533,10 @@ function updateKing(dt){ /* 反王肯恩 AI：守北城亞丁城王座，會放�
     if(zoneOf(o.x,o.y)!==2&&dist(o,KING)>330)return; /* 只守王座大廳 */
     var d=dist(KING,o);if(d<bd){bd=d;best=o;}
   });
+  {var _ko=KING.target; /* 🤖 反王鎖定不換 */
+   if(_ko&&_ko!==best&&_ko.alive&&!inSafe(_ko.x,_ko.y)&&canSeeUnit(KING,_ko)&&dist(KING,_ko)<520&&
+      !(dualActive()&&dualSideOf(_ko.faction)!==1)&&!(!dualActive()&&crownHolder>=0&&_ko.faction===crownHolder))
+     best=_ko,bd=dist(KING,best);}
   KING.target=best;KING.moving=false;
   if(best){
     KING.dir=best.x<KING.x?-1:1;KING.face=Math.atan2(best.y-KING.y,best.x-KING.x);
@@ -4674,7 +4681,7 @@ function recallToVillage(u,manual){
   fx({type:"ring",x:u.x,y:u.y,r:52,life:.7,color:"#2e7a44"});
   var f=FACTIONS[u.faction];
   if(housePlot){u.x=MAIN_VILLAGE.x+((u.slot||0)-1)*44;u.y=MAIN_VILLAGE.y+110+((u.slot||0)%2?34:0);} /* 買了盟屋：按回捲直接回主村（亞丁城鎮中央） */
-  else{u.x=f.spawn.x+((u.slot||0)-2)*26;u.y=f.spawn.y+((u.slot||0)%2?42:-10);}
+  else{u.x=f.spawn.x+((u.slot||0)-2)*50;u.y=f.spawn.y+((u.slot||0)%2?46:-12);} /* 🧍 回村落點間距大於身體直徑，不疊人 */
   u.vx=0;u.vy=0;u.lungeX=0;u.lungeY=0;
   u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;
   u.recallCd=isHumanUnit(u)?0:BOT_RECALL_CD;u.channel=0;
@@ -4708,7 +4715,7 @@ function systemsDetailHtml(){
    ["🚫 傳送鍵已關閉","順移按鈕與空白鍵／Q鍵全部停用，不能再瞬間移動。移動走村莊官道疾行（移速+50%），回村／回城用回捲（H鍵）。"],
    ["🛡️ 奪城傭兵・🦸 雙城英雄","<b>奪城隊伍可以雇十名傭兵跟在身上</b>：每名200金幣、上限十名。👑<b>一城的王拿另一城的王冠</b>（雙城抱回自己王座，或持冠後再撿南城王冠）就<b>得兩城防守、稅金雙倍</b>，並免費出現<b>十名英雄守護</b>：五名跟隨君主、五名守另一城王座，兩城弓手警衛與箭塔一起守兩城，陣亡12秒歸隊。"],
    ["🛣️ 村莊道路","<b>村莊的路通南北城</b>：每個血盟村莊三條官道——通正中央主村、直達北城亞丁城外城門（東村右門、西村左門）、直達南城艾爾摩城外城門；主村再往北連北城、往南連南城，共二十段。在官道上移動疾行（移速+50%），地圖與小地圖都畫得出路線，城門仍要打破才能進。"],
-   ["⚔️ 職業與戰鬥","五職業：君主、騎士、魔法師、妖精、黑暗妖精；六血盟每盟5人共30人，空位電腦補滿。攻速移速兩倍、自動／手動練功（F鍵或左中半透明圖示）、自動索敵打怪殺人、半血撤退喝藥（開場100瓶）。最高Lv.100，50級後難練，血盟共享經驗（隊友平分30%池）。"],
+   ["⚔️ 職業與戰鬥","五職業：君主、騎士、魔法師、妖精、黑暗妖精；六血盟每盟5人共30人，空位電腦補滿。攻速移速兩倍、自動／手動練功（F鍵或左中半透明圖示）、自動索敵打怪殺人、半血撤退喝藥（開場100瓶）。最高Lv.100，50級後難練，血盟共享經驗（隊友平分30%池）。<b>🧍 不能穿人</b>：玩家、電腦、傭兵、步兵警衛、兩位城主、怪物、商店NPC與攻城車都有身體，撞到人會被擋下貼著滑開繞過去，不能從別人身上穿過去（城牆弓手在牆上不擋地面、陣亡不擋路；地牢玩家、隊友、五名敵人與怪物也一樣）。<b>🤖 自動功能不亂跑</b>：開自動後玩家與電腦鎖定一個目標就打到底不換目標、進射程站定開打不繞圈不放風箏、沒目標守固定獵場／城門站位等怪、只撿附近掉落、撤退直線回安全點；地牢自動玩家鎖定一隻打到底、隊友固定隊形站位不繞圈。"],
    ["✨ 魔法與BUFF","魔法欄20格全自動施放：普攻、職業魔法、強襲、範圍魔法、藥水＋十種BUFF（戰意／守護／疾風／再生／暴擊／回魔／經驗／金幣／抗控／幸運）全隊共享不限距離。商店抽技能書學新魔法進欄自動放。"],
    ["🎁 裝備與強化","打怪掉武器／盔甲／副手／飾品（普通～神話六品質），自動撿起穿更好的；重覆裝備自動強化+1到+100，附加固定能力（暴擊／閃避／移速／攻速／魔力）。打倒電腦與玩家也會掉金幣裝備。"],
    ["🏰 攻城與雙城","北城亞丁城（反王肯恩）與南城艾爾摩城（賽尼斯）大小一樣，各有左右外城門、一個內城門、守護塔、八名弓手、十名步兵警衛（內城4／外城6）。破外門→破內門→打破守護塔王冠掉地撿起奪冠；失敗方會被步兵警衛出城追殺。雙城對戰互相搶王冠抱回自己王座獲勝，<b>一城的王拿另一城王冠得兩城防守、稅金雙倍、十名英雄守護</b>；<b>選陣營固定 15 對 15</b>：每邊三支血盟共15人，真人進場替代電腦位、換邊時玩家血盟替代目標邊一支全電腦血盟整盟換邊維持15對15（目標邊三盟都有真人則不能拆真人盟），選陣營面板縮小顯示每邊真人／電腦人數、換邊冷卻20秒，重生與傳飛都在自己主城。<b>遊戲視窗變小不互相擋、只有選陣營的選項可以縮放</b>（陣營面板右上角「－」縮小成小標籤、點「＋」還原）；<b>其他視窗不行縮放、選項按鈕都可以按</b>。"],
@@ -5460,8 +5467,7 @@ function musTrack(mode){
   if(mode!=="siege2"&&window.__introMusicEl&&!MUS.tracks.siege2)musTrack("siege2");
   try{
     var adopted=(mode==="siege2"&&window.__introMusicEl);
-    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode==="siege2"?("siege-"+audioPack):mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})();
-    if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData("siege-"+audioPack,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手登入攻城曲，不中斷 */ /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
+    var a=adopted?window.__introMusicEl:(function(){var _a=new Audio();if(window.__loadMusicData)window.__loadMusicData(mode==="siege2"?("siege-"+audioPack):mode,_a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;});else _a.src=MUSIC_SRC[mode];return _a;})(); if(adopted&&!a.src&&window.__loadMusicData)window.__loadMusicData("siege-"+audioPack,a,function(){return MUS.wanted&&MUS.mode===mode&&musicOn;}); /* 接手點「進入遊戲」手勢當下就開始播的那首，不中斷、不重播 */
     a.loop=false;a.preload="none";if(!adopted)a.volume=0; /* 串流播放：只載正在播的那首、不預載其他首搶頻寬，慢網路也不LAG */
     a.addEventListener("ended",function(){ /* 四段固定一首：播完循環同一首，永遠不換曲 */
       if(!MUS.wanted||MUS.mode!==mode)return;
@@ -6594,7 +6600,7 @@ function dropUnitLoot(src,tgt){ /* 🎁 打電腦會掉金幣和裝備；玩家�
 }
 function findLootFor(u){ /* 附近同血盟掉落、比身上更好或可重覆強化+1的裝備，自動跑去撿 */
   if(!isHuntPhase()||!u.alive||u.retreat)return null;
-  var best=null,bd=u.isPlayer?760:620;
+  var best=null,bd=340; /* 🤖 只撿340內的掉落，不為遠處裝備跑遍地圖 */
   drops.forEach(function(d){
     if(d.ownerFaction!==u.faction)return;
     if(d.claimedBy!==null&&d.claimedBy!==undefined&&d.claimedBy!==u.id)return;
@@ -6945,21 +6951,26 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
     /* 只打最近的敵人：定期重掃，永遠鎖定距離最近的玩家（安全區內不打），離開範圍就放棄、回巡邏 */
     m.scanT-=mdt; /* 找目標降頻掃描，不每幀掃全部單位 */
     if(m.scanT<=0){
-      m.scanT=(.38+((mi||0)%5)*.035)*(typeof lagThinkMul==="function"?lagThinkMul():1); /* 🚦防LAG：怪物索敵降頻（CPU軟體加速） */ /* 索敵降頻錯峰：130隻怪不每幀掃30人 */
+      m.scanT=(.38+((mi||0)%5)*.035)*(typeof lagThinkMul==="function"?lagThinkMul():1); /* 🚦防LAG：怪物索敵降頻（CPU軟體加速） */
+      var _keep=m.aggro;
+      if(_keep&&_keep.alive&&!safeOf(_keep)&&canSeeUnit(m,_keep)&&dist(m,_keep)<(m.isBoss?920:560)&&!lineBlocked(m.x,m.y,_keep.x,_keep.y,m)){
+        /* 🤖 怪物鎖定不換：追同一個人打到底，不因別人稍近就改追別的到處亂跑 */
+      }else{
       var bd2=(m.isBoss?640:380);bd2*=bd2;var near=null; /* BOSS 索敵範圍更大（平方距離） */
       for(var si2=0;si2<units.length;si2++){var o=units[si2];
         if(!o.alive||safeOf(o)||!canSeeUnit(m,o))continue; /* 暗影隱身黑暗妖精不被怪索敵 */
         var sdx=o.x-m.x,sdy=o.y-m.y,sd2=sdx*sdx+sdy*sdy;
         if(sd2<bd2&&!lineBlocked(m.x,m.y,o.x,o.y,m)){bd2=sd2;near=o;}} /* 🧱 怪物不隔牆打人 */
       m.aggro=near;
+      }
     }
-    var tgt=(m.aggro&&m.aggro.alive&&!inSafe(m.aggro.x,m.aggro.y)&&canSeeUnit(m,m.aggro)&&dist(m,m.aggro)<(m.isBoss?860:460))?m.aggro:null;
+    var tgt=(m.aggro&&m.aggro.alive&&!inSafe(m.aggro.x,m.aggro.y)&&canSeeUnit(m,m.aggro)&&dist(m,m.aggro)<(m.isBoss?920:560))?m.aggro:null;
     if(!tgt)m.aggro=null;
     m.moving=false;
     if(tgt){
       var d=dist(m,tgt);
       m.dir=tgt.x<m.x?-1:1;
-      if(d>m.range*.85){
+      if(d>Math.max(m.range*.85,52)){ /* 🧍 貼身距離以身體為準（人22+怪21=43）：到52內站定攻擊，不推著人走也打得到 */
         var dx=tgt.x-m.x,dy=tgt.y-m.y;
         var mk2=1-Math.exp(-7*mdt); /* 怪物追擊同樣平滑加速轉向 */
         m.vx=(m.vx||0)+(dx/d*m.speed-(m.vx||0))*mk2;
@@ -6972,23 +6983,18 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
         damage(m,tgt,m.dmg,"melee");
       }
     }else{
-      /* 沒有目標：在自己的野外區域巡邏徘徊（走走停停），絕不往村莊走 */
-      m.patrolT-=mdt;
-      var hx=m.patrolX-m.x,hy=m.patrolY-m.y,hd=Math.hypot(hx,hy);
-      if(hd<24||m.patrolT<=0){
-        if(m.patrolT<=-rand(1.2,3.2)||hd>=24){ /* 停留一會兒再換巡邏點 */
-          var pa=rand(0,Math.PI*2),pr=rand(0,m.zr*.82);
-          m.patrolX=m.zx+Math.cos(pa)*pr;m.patrolY=m.zy+Math.sin(pa)*pr*.8;
-          m.patrolT=rand(4,8);
-        }
-        m.hp=Math.min(m.maxHp,m.hp+mdt*5);
-      }else{
-        var ms=m.speed*.46;
+      /* 🤖 沒有目標：回自己的定點站好等玩家來打，不再巡邏徘徊到處亂跑，也絕不往村莊走 */
+      var hx=m.homeX-m.x,hy=m.homeY-m.y,hd=Math.hypot(hx,hy);
+      if(hd>18){
+        var ms=m.speed*.55;
         var mk3=1-Math.exp(-6*mdt);
         m.vx=(m.vx||0)+(hx/hd*ms-(m.vx||0))*mk3;
         m.vy=(m.vy||0)+(hy/hd*ms-(m.vy||0))*mk3;
         m.x+=m.vx*mdt;m.y+=m.vy*mdt;
         m.dir=hx<0?-1:1;m.walk+=mdt*(3.5+Math.hypot(m.vx,m.vy)*.05);m.moving=true;
+      }else{
+        m.vx=(m.vx||0)*Math.exp(-8*mdt);m.vy=(m.vy||0)*Math.exp(-8*mdt);
+        m.hp=Math.min(m.maxHp,m.hp+mdt*5);
       }
     }
     /* 保險：野怪絕不進任何村莊，靠近任一村莊邊界就推回野外並放棄追擊 */
@@ -7015,16 +7021,7 @@ function updateMonsters(dt){ /* 無仇恨野怪每4幀更新一次（時間累�
     }
     m.x=clamp(m.x,30,WORLD.w-30);m.y=clamp(m.y,30,WORLD.h-30);
   });
-  /* 野怪彼此推開（隔幀執行，推力補償）：避免疊成一團，又不每幀跑180²配對 */
-  mobSepParity=!mobSepParity;if(!mobSepParity)return;
-  for(var i=0;i<monsters.length;i++){var a=monsters[i];if(!a.alive)continue;
-    for(var j=i+1;j<monsters.length;j++){var b=monsters[j];if(!b.alive)continue;
-      var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
-      var rr=(a.isBoss||b.isBoss)?96:42;
-      if(d2<rr*rr&&d2>.01){var d=Math.sqrt(d2),push=(rr-d)/d*.55; /* 隔幀推力補償 */
-        a.x-=dx*push*.5;a.y-=dy*push*.5;b.x+=dx*push*.5;b.y+=dy*push*.5;}
-    }
-  }
+  /* 🧍 怪物與人/怪物之間由身體碰撞結算（resolveBodies），不重疊不穿人 */
 }
 
 /* ===== 🗡️ 黑暗妖精：暗影隱身／毒刃／背刺／暴擊／閃避 ===== */
@@ -7111,7 +7108,7 @@ if(u.kbx||u.kby){
 u.x+=u.kbx*dt;u.y+=u.kby*dt;
 var decay=Math.exp(-6.5*dt);u.kbx*=decay;u.kby*=decay;
 if(Math.abs(u.kbx)<6&&Math.abs(u.kby)<6){u.kbx=0;u.kby=0;}
-if(u.cls)resolveWalls(u);
+if(u.cls){resolveWalls(u);if(typeof resolveBodyFor==="function")resolveBodyFor(u);} /* 🧍 被擊退撞到人停在人身前 */
 }
 if(u.air>0){u.air-=dt;acted=true;
 var pr=1-Math.max(0,u.air)/(u.airMax||.78);
@@ -7375,12 +7372,12 @@ function flowAim(u,x,y,dt){ /* 瞄準轉向滑順趨近，不瞬間翻面 */
   u.face+=df*Math.min(1,(dt||.016)*13);
   if(Math.cos(u.face)<-.08)u.dir=-1;else if(Math.cos(u.face)>.08)u.dir=1;
 }
-function combatStrafe(u,tx,ty,dt){ /* 邊打邊走：遠程繞目標緩慢橫移保持射程，近戰小碎步調整站位，不站樁卡頓 */
-  var dx=u.x-tx,dy=u.y-ty,d=Math.hypot(dx,dy)||1;
-  var dirn=(u.id%2===0)?1:-1,melee=isMelee(u);
-  var px=-dy/d*dirn,py=dx/d*dirn;
-  moveToward(u,u.x+px*(melee?20:46)-dx/d*(melee?12:0),u.y+py*(melee?20:46)-dy/d*(melee?12:0),dt,melee?.34:.44);
-  flowAim(u,tx,ty,dt); /* 身體橫移、臉與武器仍對著目標 */
+function combatStrafe(u,tx,ty,dt){ /* 🤖 自動不亂跑：進射程就站定開打，不再繞著目標轉圈/小碎步漂移；
+   只有目標離開射程才直線追上去（身體碰撞會擋住不穿人），臉與武器對著目標 */
+  var dec=Math.exp(-10*dt);u.vx=(u.vx||0)*dec;u.vy=(u.vy||0)*dec;
+  if(Math.abs(u.vx)>5||Math.abs(u.vy)>5){u.x+=u.vx*dt;u.y+=u.vy*dt;resolveWalls(u);resolveBodyFor(u);}
+  u.moving=false;
+  flowAim(u,tx,ty,dt);
 }
 var castFlash={atk:0,s1:0,s2:0,s3:0,s4:0,s5:0,s6:0,s7:0,s8:0,pot:0,learned:{}}; /* 二二十格魔法欄施放亮起時間（11~20格為已學魔法） */
 function basicAttack(u,tgt){
@@ -7448,7 +7445,7 @@ foes=foes.concat(WALL_GUARDS.filter(function(g){return canAttackGuard(u,g)&&dist
   }else if(u.cls==="knight"&&which===1){
     var a=Math.atan2(t.y-u.y,t.x-u.x);
     burst(u.x,u.y,"#e0f2fe",10,120);
-    u.x=t.x-Math.cos(a)*40;u.y=t.y-Math.sin(a)*40;resolveWalls(u);
+    u.x=t.x-Math.cos(a)*48;u.y=t.y-Math.sin(a)*48;resolveWalls(u);resolveBodyFor(u); /* 🧍 衝鋒停在人身前不穿人 */
     damage(u,t,58*(u.atkMul||1),"melee");if(!t.isGate&&!t.isInnerGate&&!t.isGuardTower)t.stun=t.isKing?.7:1.4;slashFx(u);
     addFloater(t.x,t.y,"暈眩！","#fde68a",15);burst(t.x,t.y,"#fde68a",14,150);
     
@@ -7587,7 +7584,7 @@ function castExtra(u,which){
       if(u.cls==="rogue"&&!t.isGate&&!t.isInnerGate&&!t.isSouthGate&&!t.isGuardTower&&!t.isSouthGuardTower){ /* 🗡️ 背刺：瞬移到目標背後必暴擊 */
         var ba=(t.cls&&t.face!==undefined)?t.face:(t.dir<0?Math.PI:0);
         burst(u.x,u.y,"#c084fc",14,120,{vz:120});
-        u.x=t.x-Math.cos(ba)*46;u.y=t.y-Math.sin(ba)*46;resolveWalls(u);
+        u.x=t.x-Math.cos(ba)*48;u.y=t.y-Math.sin(ba)*48;resolveWalls(u);resolveBodyFor(u); /* 🧍 背刺落點在人身後貼著，不疊進身體 */
         u.face=Math.atan2(t.y-u.y,t.x-u.x);u.dir=t.x<u.x?-1:1;
         u._forceBackstab=true;
         burst(u.x,u.y,"#c084fc",14,120,{vz:120});
@@ -7750,33 +7747,100 @@ if(zu===2&&zt<2)return exitGate(true,120,115);
 if(zu===1&&zt===0)return exitGate(false,145,130);
 return{x:tx,y:ty};
 }
-function separate(u,dt,spd){ /* 電腦分散走位：與隊友保持距離不重疊擠在一起，敵人太貼也拉開一點（30人平方檢查極輕量） */
-if(u.isPlayer)return;
-var px=0,py=0;
-for(var i=0;i<units.length;i++){var o=units[i];
-if(o===u||!o.alive)continue;
-var dx=u.x-o.x,dy=u.y-o.y,R=o.faction===u.faction?60:38,d2=dx*dx+dy*dy;
-if(d2>R*R||d2<.01)continue;
-var d=Math.sqrt(d2),w=(1-d/R)*(o.faction===u.faction?1:.55);
-px+=dx/d*w;py+=dy/d*w;}
-if(px||py){var pl=Math.hypot(px,py),push=Math.min(1,pl)*spd*.95;
-u.x+=px/pl*push*dt;u.y+=py/pl*push*dt;u.moving=true;resolveWalls(u);}
+function separate(u,dt,spd){ /* 🤖 自動不亂跑：不再用軟推力把人推來推去（站定打怪/守城時不會被隊友擠著漂移）；
+   人與人只由下方身體碰撞處理——真的重疊才推開到剛好不重疊，站好就不動。 */ }
+/* ===== 🧍 不能穿人：玩家、電腦、傭兵、步兵警衛、兩位城主、怪物、商店NPC、攻城車都有身體 =====
+   身體是圓：兩人中心距離小於兩半徑和就沿連心線推開到剛好貼著（依重量分配，NPC/攻城車/遠端真人推不動，
+   本地玩家與電腦被擋下），並消掉朝對方衝的速度分量、保留切線分量——貼著人會滑著繞過去，不會穿過去也不會原地抖。
+   城牆弓手站在牆上（z>=90）不擋地面的人；陣亡的人不擋路。 */
+function bodyRadius(o){
+  if(o.isSiegeCar)return 56;
+  if(o.isBoss)return 46;
+  if(o.isKing||o.isWitch)return 27;
+  if(o.isMonster)return 21;
+  return 22; /* 玩家/電腦/傭兵/步兵警衛/商店NPC：直徑44，近戰射程72~76貼身照打得到 */
 }
-function integrateMove(u,dt){ /* 移速兩倍防穿牆：單幀位移切成≤24px子步進逐段碰撞，低幀率也不穿城門城牆；位移小就一步到位不浪費效能 */
+function bodyInvMass(o){
+  if(o.label&&o.sub)return 0; /* 商店NPC站定不動 */
+  if(o.isSiegeCar)return 0; /* 攻城車推不動，人要繞車走 */
+  if(typeof netRole!=="undefined"&&netRole==="client"&&!o.isPlayer)return 0; /* 連線客戶端：別人位置由房主同步，只推本地玩家 */
+  if(o.human&&!o.isPlayer)return 0; /* 遠端真人位置由對方輸入決定，本地角色被擋下不穿人 */
+  if(o.isBoss)return .2;
+  if(o.isKing||o.isWitch)return .25;
+  if(o.isGuard)return .7;
+  if(o.isMonster)return .8;
+  return 1;
+}
+function bodyAlive(o){return !!o&&o.alive!==false&&(o.z||0)<90;}
+function resolveBodyPair(a,b,seed){
+  if(a===b||!bodyAlive(a)||!bodyAlive(b))return;
+  var dx=b.x-a.x,dy=b.y-a.y,min=bodyRadius(a)+bodyRadius(b);
+  if(dx>min||dx<-min||dy>min||dy<-min)return;
+  var d2=dx*dx+dy*dy;
+  if(d2>=min*min)return;
+  var ia=bodyInvMass(a),ib=bodyInvMass(b),tot=ia+ib;
+  if(tot<=0)return;
+  var d=Math.sqrt(d2),nx,ny;
+  if(d<.01){var ang=(seed||0)*2.399963;nx=Math.cos(ang);ny=Math.sin(ang);d=0;} /* 完全重疊：固定角度分開，不隨機亂跳 */
+  else{nx=dx/d;ny=dy/d;}
+  var overlap=min-d;
+  a.x-=nx*overlap*ia/tot;a.y-=ny*overlap*ia/tot;
+  b.x+=nx*overlap*ib/tot;b.y+=ny*overlap*ib/tot;
+  /* 消掉互相接近的速度（保留切線滑行）：撞到人停下/繞開，不穿人、不抖動 */
+  var rvx=(b.vx||0)-(a.vx||0),rvy=(b.vy||0)-(a.vy||0),rel=rvx*nx+rvy*ny;
+  if(rel<0){
+    a.vx=(a.vx||0)+nx*rel*ia/tot;a.vy=(a.vy||0)+ny*rel*ia/tot;
+    b.vx=(b.vx||0)-nx*rel*ib/tot;b.vy=(b.vy||0)-ny*rel*ib/tot;
+  }
+  var rkx=(b.kbx||0)-(a.kbx||0),rky=(b.kby||0)-(a.kby||0),relk=rkx*nx+rky*ny;
+  if(relk<0){ /* 擊退撞到人也停在人身前，不穿人飛過去 */
+    a.kbx=(a.kbx||0)+nx*relk*ia/tot;a.kby=(a.kby||0)+ny*relk*ia/tot;
+    b.kbx=(b.kbx||0)-nx*relk*ib/tot;b.kby=(b.kby||0)-ny*relk*ib/tot;
+  }
+}
+var _bodyList=[];
+function collectBodies(){
+  _bodyList.length=0;
+  var i;
+  for(i=0;i<units.length;i++)if(bodyAlive(units[i]))_bodyList.push(units[i]);
+  for(i=0;i<WALL_GUARDS.length;i++)if(bodyAlive(WALL_GUARDS[i]))_bodyList.push(WALL_GUARDS[i]);
+  for(i=0;i<MERCENARIES.length;i++)if(bodyAlive(MERCENARIES[i]))_bodyList.push(MERCENARIES[i]);
+  for(i=0;i<monsters.length;i++)if(bodyAlive(monsters[i]))_bodyList.push(monsters[i]);
+  if(bodyAlive(KING))_bodyList.push(KING);
+  if(bodyAlive(WITCH))_bodyList.push(WITCH);
+  for(i=0;i<SHOP_NPCS.length;i++)_bodyList.push(SHOP_NPCS[i]);
+  for(i=0;i<SIEGE_CARS.length;i++)if(bodyAlive(SIEGE_CARS[i]))_bodyList.push(SIEGE_CARS[i]);
+  return _bodyList;
+}
+function resolveBodies(){ /* 每幀結尾結算：兩輪推開＋牆碰撞，人群擠在城門口也只排隊貼著、不重疊不穿人 */
+  var list=collectBodies(),i,j;
+  for(var pass=0;pass<2;pass++){
+    for(i=0;i<list.length;i++)for(j=i+1;j<list.length;j++)resolveBodyPair(list[i],list[j],i*31+j);
+    for(i=0;i<list.length;i++)if(list[i].cls&&bodyInvMass(list[i])>0)resolveWalls(list[i]); /* 被人推開也不能推穿城牆 */
+  }
+}
+function resolveBodyFor(u){ /* 移動子步進即時檢查：高速移動/大步進撞到人當下就擋下，不會一步穿過去 */
+  if(!bodyAlive(u))return;
+  var list=collectBodies();
+  for(var i=0;i<list.length;i++)if(list[i]!==u)resolveBodyPair(u,list[i],i+7);
+  if(u.cls)resolveWalls(u);
+}
+function integrateMove(u,dt){ /* 移速兩倍防穿牆＋🧍不能穿人：單幀位移切成≤24px子步進逐段查牆與身體，
+   低幀率/大步進也不穿城門城牆、不穿人；位移小就一步到位不浪費效能 */
   var stepX=u.vx*dt,stepY=u.vy*dt,dist=Math.hypot(stepX,stepY);
-  if(dist<=24){u.x+=stepX;u.y+=stepY;resolveWalls(u);return;}
-  var n=Math.min(6,Math.ceil(dist/24));
-  for(var i=0;i<n;i++){u.x+=stepX/n;u.y+=stepY/n;resolveWalls(u);}
+  if(dist<=24){u.x+=stepX;u.y+=stepY;resolveWalls(u);resolveBodyFor(u);return;}
+  var n=Math.min(8,Math.ceil(dist/24));
+  for(var i=0;i<n;i++){u.x+=stepX/n;u.y+=stepY/n;resolveWalls(u);resolveBodyFor(u);}
 }
 function moveToward(u,tx,ty,dt,spdMul){
   var wp=waypoint(u,tx,ty);
   var dx=wp.x-u.x,dy=wp.y-u.y,d=Math.hypot(dx,dy);
   u.moving=false;
   var spd=CLASSES[u.cls].speed*(1+(u.bonusSpd||0))*(u.speedBuff>0?1.55:1)*(u.slow>0?.55:1)*(u.stealth>0?1.35:1)*(spdMul||1); /* 附加移動速度＋暗影隱身加速 */
-  if(d<7){u._mvPrev=false; /* 到定點：速度平滑收停不急煞抖動，也分散站位不擠 */
-    var dec=Math.exp(-8*dt);u.vx=(u.vx||0)*dec;u.vy=(u.vy||0)*dec;
-    if(Math.abs(u.vx)>5||Math.abs(u.vy)>5){u.x+=u.vx*dt;u.y+=u.vy*dt;u.moving=true;resolveWalls(u);}
-    separate(u,dt,spd);return Math.hypot(tx-u.x,ty-u.y)<16;}
+  if(d<16){u._mvPrev=false; /* 🤖 到定點就站定：16px內不再微調走位，速度收停不抖、不繞圈 */
+    var dec=Math.exp(-10*dt);u.vx=(u.vx||0)*dec;u.vy=(u.vy||0)*dec;
+    if(Math.abs(u.vx)>5||Math.abs(u.vy)>5){u.x+=u.vx*dt;u.y+=u.vy*dt;u.moving=true;resolveWalls(u);resolveBodyFor(u);}
+    return Math.hypot(tx-u.x,ty-u.y)<24;}
 u._roadCd=(u._roadCd||0)-dt;if(u._roadCd<=0){u._roadCd=.25;u._road=onRoad(u.x,u.y);}
 if(u._road)spd*=1.5; /* 官道疾行（0.25秒快取，不每幀算八條路） */
 if(phase===2&&!postSiege&&!u.retreat)spd*=1.18; /* 攻城階段各方拼命搶城：全軍加速衝城 */
@@ -7792,8 +7856,7 @@ if(phase===2&&!postSiege&&!u.retreat&&performance.now()<braveChargeUntil)spd*=1.
   var vsp=Math.hypot(u.vx,u.vy);
   flowAim(u,u.x+u.vx,u.y+u.vy,dt);
   u.walk+=dt*(4.5+vsp*.038);u.moving=vsp>14;
-  separate(u,dt,spd); /* 移動中分散，不跟隊友擠成一團 */
-  return Math.hypot(tx-u.x,ty-u.y)<16;
+  return Math.hypot(tx-u.x,ty-u.y)<24;
 }
 function segRectHit(x1,y1,x2,y2,rx,ry,rw,rh){ /* 線段×矩形精確相交（slab法）：矩形先內縮4px，貼牆站/站牆上不誤擋，穿牆必擋 */
   var minx=rx+4,maxx=rx+rw-4,miny=ry+4,maxy=ry+rh-4;
@@ -7842,13 +7905,27 @@ function wallHitFeedback(src,tgt){ /* 玩家隔牆打不到要有回饋：飄字
 }
 
 /* ================= AI ================= */
+/* 🤖 自動不亂跑・鎖定不換：自動玩家與電腦鎖定一個目標就打到底（目標死亡/進安全區/隱身/隔牆/跑出牽引範圍才換），
+   不因旁邊出現稍近的怪或人就每輪改追別的、到處亂跑；只有新目標近到不到舊目標距離45%（貼身威脅）才切換。 */
+function stickyTarget(u,best,bd,leash){
+  var old=u.target;
+  if(!old||old===best||!old.alive)return best;
+  if(old.isMonster&&!isHuntPhase())return best;
+  if(!old.isMonster&&!dualEnemyF(u.faction,old.faction))return best;
+  if(safeOf(old)||!canSeeUnit(u,old))return best;
+  var od=dist(u,old);
+  if(od>leash)return best;
+  if(lineBlocked(u.x,u.y,old.x,old.y,u))return best;
+  if(best&&bd<od*.45)return best;
+  return old;
+}
 function huntThink(u){
   /* 自動打怪殺人（2026-12-29）：電腦與「自動模式的玩家」都主動索敵——
      怪物與敵對血盟一起比距離、鎖定最近的一個並主動追上去打（含近戰君主/騎士/黑暗妖精），
      不再只打貼身的；索敵範圍內沒目標時，前往最近還有怪的獵場找怪打。
      手動模式玩家維持原本方式：自己走位、敵人到旁邊才開打。 */
   var botH=isBotUnit(u)||(u.isPlayer&&autoMode); /* 自動功能：玩家跟電腦一樣自己打怪殺人 */
-  var meleeH=isMelee(u),searchR=botH?1150:(meleeH?CLASSES[u.cls].range:360); /* 自動主動索敵1150：看到怪/敵人就自己追上去打 */
+  var meleeH=isMelee(u),searchR=botH?760:(meleeH?CLASSES[u.cls].range:360); /* 🤖 自動索敵760內（不再看到1150外的就跑過去），鎖定後牽引920內打到底不換目標 */
   var best=null,bd=searchR,bd2=searchR*searchR;
   for(var mi2=0;mi2<monsters.length;mi2++){var m2=monsters[mi2];
     if(!m2.alive)continue;
@@ -7860,30 +7937,40 @@ function huntThink(u){
     if(!o2.alive||!dualEnemyF(u.faction,o2.faction)||safeOf(o2)||!canSeeUnit(u,o2))continue;
     var dx3=o2.x-u.x,dy3=o2.y-u.y,d23=dx3*dx3+dy3*dy3;
     if(d23<bd2&&!lineBlocked(u.x,u.y,o2.x,o2.y,u)){bd2=d23;bd=Math.sqrt(d23);best=o2;}} /* 🧱 隔牆不鎖人 */
+  if(botH){var _stk=stickyTarget(u,best,bd,920);if(_stk!==best){best=_stk;bd=dist(u,best);}} /* 🤖 鎖定不換，不到處亂跑 */
   var boss=getBoss(); /* BOSS 出現：各血盟組隊圍攻（血太低先不去送頭） */
   if((botH||!meleeH)&&boss&&boss.alive&&!u.retreat&&u.hp>u.maxHp*.3){ /* 電腦近戰也主動圍攻BOSS；玩家近戰移到旁邊才打 */
     var bdBoss=dist(u,boss);
-    if(bdBoss<900){best=boss;bd=bdBoss;u.lootTarget=null;} /* 靠近BOSS才圍攻 */
+    if(bdBoss<720){best=boss;bd=bdBoss;u.lootTarget=null;} /* 靠近BOSS才圍攻，太遠不全圖亂跑過去 */
   }
   u.target=best;u.guardTarget=null;u.objTarget=null;
 if(best&&(botH||!meleeH)){u.tx=best.x;u.ty=best.y;} /* 電腦鎖定就主動追上去打怪/打人；玩家近戰照常前往獵場、敵人到旁邊才開打 */
   else{
-    /* 沒鎖到目標：前往最近「還有活怪」的獵場找怪打（怪死光的獵場不站著發呆），都沒怪才去最近獵場等重生 */
-    var z=null,zd=1e18,zAny=null,zdAny=1e18;
+    /* 🤖 沒鎖到目標：守自己那一處獵場定點站位等怪重生（9秒），不在獵場之間跑來跑去；
+       第一次/離獵場太遠（手動走遠再開自動）才選最近「還有活怪」的獵場，選了就固定守那一處 */
+    var z=null,zd=1e18,zAny=null,zdAny=1e18,zIdx=-1,zAnyIdx=-1;
+    if(u._huntZone!=null&&HUNT_ZONES[u._huntZone]){
+      var _hz0=HUNT_ZONES[u._huntZone];
+      if(Math.hypot(u.x-_hz0.x,u.y-_hz0.y)<1150){z=_hz0;zIdx=u._huntZone;}
+    }
+    if(!z){
     for(var hzi=0;hzi<HUNT_ZONES.length;hzi++){var hz=HUNT_ZONES[hzi];
       var hdx=u.x-hz.x,hdy=u.y-hz.y,hd2=hdx*hdx+hdy*hdy;
-      if(hd2<zdAny){zdAny=hd2;zAny=hz;}
+      if(hd2<zdAny){zdAny=hd2;zAny=hz;zAnyIdx=hzi;}
       if(hd2<zd){var hasMob=false,hr=(hz.r||300)+170;
         for(var hmi=0;hmi<monsters.length;hmi++){var hm=monsters[hmi];
           if(!hm.alive)continue;var mdx=hm.x-hz.x,mdy=hm.y-hz.y;
           if(mdx*mdx+mdy*mdy<hr*hr){hasMob=true;break;}}
-        if(hasMob){zd=hd2;z=hz;}}}
-    if(!z)z=zAny;
+        if(hasMob){zd=hd2;z=hz;zIdx=hzi;}}}
+    if(!z){z=zAny;zIdx=zAnyIdx;}
+    u._huntZone=zIdx;
+    }
     u.tx=z.x+Math.cos(u.slot*2.4+u.faction)*178; /* 練功分散站位：獵場內各自散開不擠 */
 u.ty=z.y+Math.sin(u.slot*2.4+u.faction)*138;
 }
-/* 自動撿裝備：附近有比身上更好的同血盟掉落，先跑去撿起穿上（移動途中敵人進射程照樣自動攻擊） */
-if(!u.retreat&&!(best&&best.isBoss)&&!(botH&&best&&bd<460)){ /* 圍攻 BOSS／電腦正在打怪打人時不分心撿裝備，打完再撿 */
+/* 自動撿裝備：🤖 沒鎖定目標時才去撿附近掉落（正在打怪打人不分心跑去撿，打完再撿，不到處亂跑） */
+if(best)u.lootTarget=null;
+else if(!u.retreat){
 if(u.lootTarget&&drops.indexOf(u.lootTarget)<0)u.lootTarget=null;
 if(!u.lootTarget)u.lootTarget=findLootFor(u);
 if(u.lootTarget){u.tx=u.lootTarget.x;u.ty=u.lootTarget.y;}
@@ -7946,15 +8033,8 @@ function fleeThink(u){ /* 回傳 true=本輪 AI 由撤退接管 */
   /* 極低血：電腦直接回捲瞬間滿血，玩家提示按回捲 */
   if(frac<.16&&!u.isPlayer&&(u.recallCd||0)<=0){u.fleeing=false;recallToVillage(u);return true;}
   u.target=null;u.guardTarget=null;u.objTarget=null;u.lootTarget=null;
-  var th=nearestThreat(u),safe=fleeSafePoint(u);
-  var ax=0,ay=0;
-  if(th&&th.d>1){ax+=(u.x-th.o.x)/th.d*1.3;ay+=(u.y-th.o.y)/th.d*1.3;} /* 先遠離威脅 */
-  var sx=safe.x-u.x,sy=safe.y-u.y,sd=Math.hypot(sx,sy)||1;
-  ax+=sx/sd;ay+=sy/sd; /* 再往安全區 */
-  var al=Math.hypot(ax,ay)||1;
-  u.tx=clamp(u.x+ax/al*480,50,WORLD.w-50);
-  u.ty=clamp(u.y+ay/al*480,50,WORLD.h-50);
-  if(sd<170){u.tx=safe.x;u.ty=safe.y;} /* 快到安全區就直奔進去補滿 */
+  var safe=fleeSafePoint(u);
+  u.tx=safe.x;u.ty=safe.y; /* 🤖 撤退直線回固定安全點，不再依威脅方向每輪改向蛇行亂跑 */
   /* 邊跑邊補：治癒技能＋再生/疾風 BUFF（不攻擊） */
   if(u.cls!=="rogue")castSkill(u,2);
   autoExtraSkills(u,false);
@@ -7992,7 +8072,7 @@ u.lootTarget=null; /* 攻城階段拼命搶城：不打怪、不閒逛、不分�
 var myPrince=princeOf(u.faction);
 var defending=crownHolder===u.faction;
 var botS=isBotUnit(u)||(u.isPlayer&&autoMode); /* 自動功能：玩家攻城也自己打人 */
-var best=null,bd=botS?(defending?780:600):(isMelee(u)?CLASSES[u.cls].range:Math.max(defending?640:(innerBroken&&KING.alive?280:420),CLASSES[u.cls].range)),bd2=bd*bd,uz2=zoneOf(u.x,u.y); /* 電腦與自動模式玩家會自己打人：攻城時主動索敵600內敵人追上去打、守城780反撲；手動玩家近戰只打旁邊的敵人 */
+var best=null,bd=botS?(defending?560:460):(isMelee(u)?CLASSES[u.cls].range:Math.max(defending?640:(innerBroken&&KING.alive?280:420),CLASSES[u.cls].range)),bd2=bd*bd,uz2=zoneOf(u.x,u.y); /* 🤖 電腦與自動玩家攻城索敵460內、守城560內反撲（不再追600~780外的敵人到處跑），鎖定後牽引640內打到底；手動玩家近戰只打旁邊的敵人 */
 for(var ai=0;ai<units.length;ai++){var o=units[ai];
 if(!o.alive||!dualEnemyF(u.faction,o.faction))continue;
 var adx=o.x-u.x,ady=o.y-u.y,ad2=adx*adx+ady*ady;
@@ -8003,7 +8083,8 @@ if(!zonesOpen(uz2,zoneOf(o.x,o.y),u))continue; /* 城門未破不能隔門打內
 if(lineBlocked(u.x,u.y,o.x,o.y,u))continue; /* 🧱 不能隔牆打人：射程內隔牆也不鎖定，改打城門/繞路 */
 bd2=ad2;best=o;
 }
-var crownT2=crownPrinceTarget(u,(botS||!isMelee(u))?760:CLASSES[u.cls].range); /* 電腦主動追擊持冠君主；玩家近戰移到旁邊才鎖定 */ /* 打破中庭守護塔掉皇冠即可奪冠，不需殺君主：攻擊方優先獵殺他，不戀戰其他成員 */
+if(botS){var _stk2=stickyTarget(u,best,Math.sqrt(bd2),640);if(_stk2!==best)best=_stk2;} /* 🤖 鎖定不換 */
+var crownT2=crownPrinceTarget(u,(botS||!isMelee(u))?560:CLASSES[u.cls].range); /* 電腦主動追擊持冠君主；玩家近戰移到旁邊才鎖定 */ /* 打破中庭守護塔掉皇冠即可奪冠，不需殺君主：攻擊方優先獵殺他，不戀戰其他成員 */
 if(crownT2)best=crownT2;
 u.target=best;
 /* 兩城弓手與步兵警衛：在射程附近時列入攻擊目標（守方不打自己城守軍） */
@@ -8031,7 +8112,7 @@ zoneOf2(u.x,u.y)===2&&dist(u,WITCH)<=CLASSES[u.cls].range+210)u.objTarget=WITCH;
 else if(gateBroken&&innerBroken&&KING.alive&&(zoneOf(u.x,u.y)===2||dist(u,KING)<400)&&
 dist(u,KING)<=CLASSES[u.cls].range+210)u.objTarget=KING;
 }
-var ang=(u.slot/teamSize(u.faction))*Math.PI*2;
+var ang=(u.slot/teamSize(u.faction))*Math.PI*2+u.faction*1.047; /* 站位依血盟錯開，六盟不擠同一點 */
 var holderPrince=crownHolder>=0?princeOf(crownHolder):null;
 if(u.cls==="prince"){
 if(defending){u.tx=THRONE.x+Math.cos(ang)*52;u.ty=KING_HOME.y+26;} /* 持冠君主鎮守王座下，成員在亞丁城裡重生、內城門自由進出 */
@@ -8054,13 +8135,7 @@ var objPt=!gateBroken?gateApproach(preferredGateObj(u,false)||GATE_OBJ,78): /* �
 if(innerBroken&&!crownDropped){ /* 全軍分散包圍中庭守護塔，打破王冠掉地上撿起奪冠（塔身半徑大，站位拉開） */
 u.tx=GUARD_TOWER.x+Math.cos(ang)*(u.cls==="knight"?132:u.cls==="rogue"?128:292);
 u.ty=GUARD_TOWER.y+Math.sin(ang)*(u.cls==="knight"?132:u.cls==="rogue"?128:252);
-}else if(myPrince&&myPrince.alive&&dist(myPrince,objPt)<760){
-var front=u.cls==="knight"?108:u.cls==="rogue"?22:-88; /* 黑暗妖精側翼切入 */
-var pa=Math.atan2(objPt.y-myPrince.y,objPt.x-myPrince.x);
-var side=(u.slot-2)*48; /* 護衛君主橫向分散隊形不擠 */
-u.tx=myPrince.x+Math.cos(pa)*front-Math.sin(pa)*side;
-u.ty=myPrince.y+Math.sin(pa)*front+Math.cos(pa)*side;
-}else{
+}else{ /* 🤖 固定目標站位：不再跟著君主移動的隊形點跑來跑去，各自到城門/守護塔前定點站好開打 */
 u.tx=objPt.x+Math.cos(ang)*(u.cls==="knight"?132:222); /* 攻城分散包圍目標 */
 u.ty=objPt.y+Math.sin(ang)*108+(u.cls==="knight"?0:58);
 }
@@ -8148,6 +8223,13 @@ function updateWallGuards(dt){ /* 兩城弓手射擊＋步兵警衛追打：攻�
       if(isMeleeGuard&&!hunting&&Math.hypot(o.x-g.homeX,o.y-g.homeY)>680)return; /* 警衛守崗位附近，不追太遠離城（追殺失敗方時除外） */
       if(d<bd){bd=d;best=o;}
     });
+    {var _go=g.target; /* 🤖 警衛鎖定不換：打同一個闖入者到底，不因別人稍近就改追到處跑 */
+     if(_go&&_go!==best&&_go.alive&&!safeOf(_go)&&canSeeUnit(g,_go)&&
+        (hunting?guardHuntTargetOf(g,_go):guardEnemyOf(g,_go.faction))&&
+        !(isMeleeGuard&&lineBlocked(g.x,g.y,_go.x,_go.y,g))){
+       var _god=dist(g,_go);
+       if(_god<(hunting?1e9:700)&&(!best||bd>=_god*.45)){best=_go;bd=_god;}
+     }}
     if(!isMeleeGuard)SIEGE_CARS.forEach(function(car){ /* 北城弓手集火攻城車：車比人近就先射車 */
       if(!car.alive||g.castle||crownHolder>=0)return;
       if(!guardReachable(car,g))return;
@@ -8307,7 +8389,7 @@ return;
 if(u.cls==="prince"&&phase===2&&!postSiege){
 if(crownHolder===u.faction)moveToward(u,u.tx,u.ty,dt); /* 守城君主鎮守王座 */
 else if(crownHolder<0&&innerBroken&&crownDropped)moveToward(u,CROWN.x,CROWN.y+118,dt); /* 皇冠在城堡正中央 */ /* 王冠已從守護塔掉落：直衝王座摸王冠；守護塔未破依 tx 去打塔，王冠已被拿走依 tx 追殺持冠君主 */
-else if(t&&t.alive&&dist(u,t)<=(isBotUnit(u)?560:c.range)&&zoneOf(u.x,u.y)===0){
+else if(t&&t.alive&&dist(u,t)<=(isBotUnit(u)?440:c.range)&&zoneOf(u.x,u.y)===0){
 /* 電腦君主會自己打人：560內有敵人主動追上去打（城門在射程內仍優先破門）；玩家君主敵人到旁邊才參戰 */
 if(dist(u,t)>c.range*.85)moveToward(u,t.x,t.y,dt);
 else combatStrafe(u,t.x,t.y,dt);
@@ -8328,10 +8410,7 @@ else if(d>want){ /* 遠程依編號角度分散包圍目標射擊，不擠在同
 if(u.cls==="mage"||u.cls==="elf"){var oa=(u.slot/teamSize(u.faction))*Math.PI*2+u.faction*1.26;
 moveToward(u,t.x+Math.cos(oa)*want*.96,t.y+Math.sin(oa)*want*.8,dt);}
 else moveToward(u,t.x,t.y,dt);}
-    else if((u.cls==="mage"||u.cls==="elf")&&d<c.range*.4){
-      var a=Math.atan2(u.y-t.y,u.x-t.x);
-      moveToward(u,u.x+Math.cos(a)*95,u.y+Math.sin(a)*95,dt);
-    }else{combatStrafe(u,t.x,t.y,dt);separate(u,dt,c.speed);} /* 邊打邊走保持間距，攻擊移動不卡頓 */
+    else combatStrafe(u,t.x,t.y,dt); /* 🤖 進射程站定開打：遠程不再後退放風箏跑來跑去，敵人貼身有身體碰撞擋著 */
     if(d<=c.range&&u.atkTimer<=0)basicAttack(u,t);
   }else moveToward(u,u.tx,u.ty,dt);
 }
@@ -8403,7 +8482,7 @@ combatStrafe(u,u._southGateObj.x,u._southGateObj.y,dt);attackObjective(u,u._sout
         if(u.atkTimer<=0)basicAttack(u,u.guardTarget);
       }else if(u.objTarget&&u.objTarget.alive&&dist(u,u.objTarget)<=c.range+64&&(!at||!at.alive||dist(u,at)>105)){
 combatStrafe(u,u.objTarget.x,u.objTarget.y,dt);attackObjective(u,u.objTarget);
-      }else if(isHuntPhase()&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0&&!(at&&at.alive&&dist(u,at)<460)){
+      }else if(isHuntPhase()&&u.lootTarget&&drops.indexOf(u.lootTarget)>=0&&!(at&&at.alive)){ /* 🤖 有鎖定目標先打完，不分心跑去撿 */
 moveToward(u,u.lootTarget.x,u.lootTarget.y,dt); /* 自動跑去撿裝備穿上／重覆強化+1（身邊有怪/敵人先打） */
 }else if(at&&at.alive&&!inSafe(at.x,at.y)){
 /* 🤖 自動打怪殺人：自動模式鎖定最近的怪物或敵人就主動追上去打（含近戰），
@@ -8427,12 +8506,12 @@ if(dist(u,at)>c.range*.85)moveToward(u,at.x,at.y,dt);
         if(po2.alive&&dualEnemyF(u.faction,po2.faction)&&!safeOf(po2)&&canSeeUnit(u,po2)&&zonesOpen(puz,zoneOf(po2.x,po2.y),u))considerP(po2);}
       if(innerBroken&&WITCH.alive&&puz===2)considerP(WITCH); /* 玩家自動攻擊也會打身邊的魔女賽尼斯 */}
   }
-  var crownPlayerT=crownPrinceTarget(u,autoMode?760:c.range); /* 自動模式主動追擊持冠君主；手動只打旁邊的 */
+  var crownPlayerT=crownPrinceTarget(u,autoMode?560:c.range); /* 自動模式主動追擊持冠君主；手動只打旁邊的 */
   if(crownPlayerT&&dist(u,crownPlayerT)<=c.range)best=crownPlayerT;
   /* 🤖 自動打怪殺人：自動模式保留 AI 鎖定的怪/敵人目標追上去打，不因離開攻擊距離就解除；
      手動模式近戰敵人離開旁邊就解除鎖定、不追擊 */
   var keepT=u.target;
-  if(!(autoMode&&keepT&&keepT.alive&&!inSafe(keepT.x,keepT.y)&&dist(u,keepT)<1350&&
+  if(!(autoMode&&keepT&&keepT.alive&&!inSafe(keepT.x,keepT.y)&&dist(u,keepT)<920&&
        (keepT.isMonster||dualEnemyF(u.faction,keepT.faction))))keepT=null;
   u.target=best||keepT||(isMelee(u)?null:u.target);
   /* 全自動普通攻擊：敵人/野怪進入攻擊距離就自動打，完全不用按攻擊鍵 */
@@ -8595,7 +8674,11 @@ function updateMercenaries(dt){
       burst(m.x,m.y,"#ffd75e",8,130,{vz:130});}
     m._scan-=dt;
     if(m._scan<=0){m._scan=.25+i*.03; /* 索敵降頻錯峰，不LAG；以領隊為中心索敵，一起打怪 */
-      var best=null,bd2=520*520;
+      var best=null,bd2=440*440; /* 🤖 傭兵只打領隊440內的敵人，鎖定後不換目標不到處跑 */
+      if(m.target&&m.target.alive&&Math.hypot(m.target.x-anchor.x,m.target.y-anchor.y)<640&&
+         (m.target.isMonster||dualEnemyF(m.faction,m.target.faction))&&!lineBlocked(m.x,m.y,m.target.x,m.target.y,m))
+        best=m.target; /* 鎖定不換 */
+      else
       if(prince.target&&prince.target.alive&&dualEnemyF(m.faction,prince.target.faction)&&(!m.isHero||m.slot<5))best=prince.target; /* 跟隨組優先集火君主目標（不打同邊盟友） */
       else{
       for(var mj=0;mj<monsters.length;mj++){var mo=monsters[mj]; /* 先打領隊身邊的怪物 */
@@ -8872,7 +8955,7 @@ function updateDualCannons(dt){ /* 兩城箭塔守城：北城塔只打南邊、
 }
 function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，依序打破外城門→內城門→守護塔掉王冠（電腦與自動模式玩家都自己追敵陣營殺人） */
   var side=dualSideOf(u.faction),foeSide=1-side,bot=isBotUnit(u)||(u.isPlayer&&autoMode);
-  var searchR=bot?1250:(isMelee(u)?CLASSES[u.cls].range:900);
+  var searchR=bot?820:(isMelee(u)?CLASSES[u.cls].range:900); /* 🤖 雙城索敵820內、鎖定牽引700內打到底，不追全圖敵人亂跑 */
   var best=null,bd=searchR,bd2=searchR*searchR;
   if(!safeOf(u))for(var i=0;i<units.length;i++){var o=units[i];
     if(!o.alive||!dualEnemyF(u.faction,o.faction)||safeOf(o)||!canSeeUnit(u,o))continue;
@@ -8880,6 +8963,7 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
     if(lineBlocked(u.x,u.y,o.x,o.y,u))continue; /* 🧱 不能隔牆打人：內城牆/未破城門後的人不鎖定 */
     var dx=o.x-u.x,dy=o.y-u.y,d2=dx*dx+dy*dy;
     if(d2<bd2){bd2=d2;bd=Math.sqrt(d2);best=o;}}
+  if(bot){var _stk3=stickyTarget(u,best,bd,700);if(_stk3!==best){best=_stk3;bd=dist(u,best);}} /* 🤖 鎖定不換 */
   u.target=best;
   /* 敵城弓手/步兵警衛在射程附近列入攻擊（守方不打自己城守軍） */
   u.guardTarget=null;
@@ -8910,7 +8994,7 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
       autoExtraSkills(u,!!(best&&bd<skillReach(u,400)));
       autoLearnedSkills(u,!!(best&&bd<skillReach(u,430)));
       return;}}
-  if(best&&(bot||!isMelee(u))&&bd<620){u.tx=best.x;u.ty=best.y;}
+  if(best&&(bot||!isMelee(u))&&bd<520){u.tx=best.x;u.ty=best.y;} /* 敵人520內才追，太遠先往敵城目標推進定點打門/塔 */
   else if(best&&bd<=CLASSES[u.cls].range+30){u.tx=best.x;u.ty=best.y;}
   else if(obj){ /* 全軍往敵城當前目標推進：外城門前→內城門前→守護塔旁，隊形散開不擠 */
     if(objective.stage==="tower"){
@@ -8926,9 +9010,9 @@ function dualThink(u){ /* 雙城 AI：只鎖敵邊、無近敵往敵城推進，
     u.tx=ef.x+offx*.85;u.ty=ef.y+offy;
   }
   u.lootTarget=null;
-  if(!u.retreat&&!(best&&bd<460)){ /* 路過掉落照撿，不分心追遠 */
+  if(!u.retreat&&!best){ /* 🤖 沒鎖定目標才撿附近掉落，不分心跑遠 */
     var loot=findLootFor(u);
-    if(loot&&dist(u,loot)<420){u.lootTarget=loot;u.tx=loot.x;u.ty=loot.y;}
+    if(loot&&dist(u,loot)<300){u.lootTarget=loot;u.tx=loot.x;u.ty=loot.y;}
   }
   var allyHurt=units.some(function(o){if(!o.alive||(o.faction!==u.faction&&!dualAllyF(u.faction,o.faction))||o.hp>=o.maxHp*.72)return false;
     var dx2=o.x-u.x,dy2=o.y-u.y;return dx2*dx2+dy2*dy2<96100;});
@@ -9051,7 +9135,7 @@ units.forEach(function(o){
   burst(o.x,o.y,"#c084fc",18,170,{vz:150});
   fx({type:"ring",x:o.x,y:o.y,r:40,life:.6,color:"#c084fc"});
   var plot=clanHousePlot(o.faction);
-  if(plot){o.x=plot.x+((o.slot||0)-1)*34+rand(-14,14);o.y=plot.y+96+((o.slot||0)%2?26:0);toHouse++;}
+  if(plot){o.x=plot.x+((o.slot||0)-1)*50+rand(-8,8);o.y=plot.y+96+((o.slot||0)%2?46:0);toHouse++;}
   else{var of=FACTIONS[o.faction];o.x=of.spawn.x+rand(-84,84);o.y=of.spawn.y+rand(-52,52);}
   o.channel=0;o.target=null;o.objTarget=null;o.retreat=false;o.fleeing=false;
   if(o.alive)villageFullRestore(o,plot?"🏠 傳回盟屋 · 瞬間滿血滿魔":"🏠 傳回村莊 · 瞬間滿血滿魔",true);
@@ -9250,13 +9334,7 @@ function step(dt){ /* 🤖 電腦24H自動循環：沒真人也照常推進（�
   fieldTick(dt); /* 全場平均等級→怪物/城防固定不變（1.5秒檢查一次，不每幀算） */
   for(var sfi=0;sfi<units.length;sfi++)units[sfi]._safe=inSafe(units[sfi].x,units[sfi].y); /* 安全區每人每幀只算一次 */
   var _st0=performance.now();units.forEach(function(u){updateUnit(u,dt);});if(typeof PERF!=="undefined")perfPart("units",performance.now()-_st0);var _st1=performance.now();
-  for(var i=0;i<units.length;i++){var a=units[i];if(!a.alive)continue;
-    for(var j=i+1;j<units.length;j++){var b=units[j];if(!b.alive)continue;
-      var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
-      if(d2<1156&&d2>.01){var d=Math.sqrt(d2),push=(34-d)/d*.3; /* 貼身混戰更密集，接近經典版攻城大混戰 */
-        a.x-=dx*push*.5;a.y-=dy*push*.5;b.x+=dx*push*.5;b.y+=dy*push*.5;}
-    }
-  }
+  resolveBodies(); /* 🧍 不能穿人：玩家/電腦身體碰撞結算（取代舊軟推力，站定不漂移、貼身不重疊） */
   var projW=0;
   for(var projI=0;projI<projectiles.length;projI++){var p=projectiles[projI];
     if(p.delay>0){p.delay-=dt;projectiles[projW++]=p;continue;} /* 連射間隔：三重矢依序出手 */
@@ -9386,6 +9464,7 @@ updateWallGuards(dt);
   updateSiegeCars(dt); /* 攻城車：一般攻城兩台、大攻城四台分攻外城左門與右門 */
   updateShells(dt); /* 投石火球互擲＋焦土彈坑老化（俯視戰場爆炸） */
   updateGM(dt); /* 🛡️ 線上GM本人巡邏守護 */
+  resolveBodies(); /* 🧍 怪物/警衛/傭兵/城主/攻城車移動後再結算一次身體碰撞，誰都不能穿人 */
   /* 粒子/飄字/特效原地壓縮：不每幀建立新陣列，長時間掛機不累積垃圾回收卡頓 */
   var pw=0;for(var pi3=0;pi3<particles.length;pi3++){var pp=particles[pi3];
     pp.t+=dt;pp.x+=pp.vx*dt;pp.y+=pp.vy*dt;pp.z+=(pp.vz||0)*dt;
@@ -14804,6 +14883,7 @@ function loop(now){
     if(loop._stepErr===1||loop._stepErr%600===0)try{feed("🛠️ 線上GM黑屏守護：偵測到異常幀已自動略過，畫面繼續顯示不黑屏");}catch(e2){}}
   if(typeof PERF!=="undefined"){var _sw=performance.now()-work0;PERF.stepEma=PERF.stepEma?PERF.stepEma*.9+_sw*.1:_sw;} /* 模擬耗時 */
   try{if(typeof netInterpStep==="function"&&joined)netInterpStep(Math.min(.05,dt||.016));}catch(e){} /* 連線插值預測：遠端角色每幀平滑移動不LAG */
+  try{if(typeof resolveBodies==="function")resolveBodies();}catch(e){} /* 🧍 連線插值後再擋一次：遠端真人也穿不過去 */
   if(window.__introOpen)return; /* 開場動畫播放中：不重複渲染被擋住的遊戲畫面（不卡頓），關閉後立即恢復 */
   if(!joined&&now-(loop._lobbyDrawT||0)<(QUALITY.tier>=2?800:500))return; /* 大廳未加入：背景觀戰降為約2幀，CPU留給選角點選不卡 */
   loop._lobbyDrawT=now;
@@ -15417,7 +15497,7 @@ function toggleAuto(){ /* 點圖示切換 手動／自動練功 */
   if(typeof autoSaveAll==="function")autoSaveAll("設定",true); /* 自動/手動設定同步到瀏覽器/卡片 */
   try{if(typeof sfx==="function"&&player)sfx("ui",player.x,player.y,1);}catch(e){}
   feed(autoMode
-    ?"🤖 自動練功：自己打怪殺人（主動索敵追打怪物與敵人）、攻城、撿裝備、半血自動撤退邊跑邊喝藥 — 不用按鍵（點左中半透明圖示或F鍵切手動）"
+    ?"🤖 自動練功：自己打怪殺人、攻城、撿附近裝備、半血自動撤退喝藥 — 鎖定一個目標打到底、進射程站定開打、沒目標守定點，🧍不能穿人、🤖不會到處亂跑，不用按鍵（點左中半透明圖示或F鍵切手動）"
     :"🕹️ 手動練功：自己走位（按住畫面浮動搖桿／WASD／點地移動），靠近敵人自動攻擊、施放魔法、喝藥；不自動跑圖、不自動撤退（點左中半透明圖示或F鍵切自動）");
 }
 $("autoBtn").addEventListener("click",function(){toggleAuto();});
